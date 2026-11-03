@@ -276,6 +276,8 @@ export const POSProvider = ({ children }) => {
         updateActiveTab({ cartDiscount: { type, value: parseFloat(value) || 0 } });
     };
 
+    const roundCurrency = (val) => Math.round((Number(val || 0) + Number.EPSILON) * 100) / 100;
+
     // Centralized Totals Calculation
     const totals = useMemo(() => {
         if (!activeTab) return { subtotal: 0, productSubtotal: 0, serviceSubtotal: 0, manualDiscountAmount: 0, finalTotal: 0 };
@@ -284,24 +286,25 @@ export const POSProvider = ({ children }) => {
         let serviceSubtotal = 0;
         
         activeTab.cartItems.forEach(item => {
-            const itemTotal = item.unit_price * item.quantity;
+            const itemTotal = roundCurrency(item.unit_price * item.quantity);
             let finalPrice = itemTotal;
 
             // Only apply individual discounts to regular products, NEVER services
             if (!item.is_service) {
                 if (item.discount_type === 'percentage') {
-                    finalPrice = itemTotal * (1 - item.discount_value / 100);
+                    const disc = roundCurrency(itemTotal * (item.discount_value / 100));
+                    finalPrice = itemTotal - disc;
                 } else if (item.discount_type === 'price') {
                     finalPrice = itemTotal - item.discount_value;
                 }
             }
 
-            const processedPrice = Math.max(0, finalPrice);
+            const processedPrice = Math.max(0, roundCurrency(finalPrice));
             
             if (!!item.is_service) {
-                serviceSubtotal += itemTotal; // Services are always added at their full unit price * quantity
+                serviceSubtotal = roundCurrency(serviceSubtotal + itemTotal); // Services are always added at their full unit price * quantity
             } else {
-                productSubtotal += processedPrice;
+                productSubtotal = roundCurrency(productSubtotal + processedPrice);
             }
         });
 
@@ -310,21 +313,21 @@ export const POSProvider = ({ children }) => {
         let manualDiscountAmount = 0;
         if (cartDiscount.value > 0) {
             if (cartDiscount.type === 'percentage') {
-                manualDiscountAmount = productSubtotal * (cartDiscount.value / 100);
+                manualDiscountAmount = roundCurrency(productSubtotal * (cartDiscount.value / 100));
             } else {
-                manualDiscountAmount = Math.min(cartDiscount.value, productSubtotal);
+                manualDiscountAmount = roundCurrency(Math.min(cartDiscount.value, productSubtotal));
             }
         }
         
         // Final Total: Product Subtotal (net of manual discount) + Service Add-ons
-        const finalTotal = Math.max(0, (productSubtotal - manualDiscountAmount) + serviceSubtotal);
+        const finalTotal = Math.max(0, roundCurrency((productSubtotal - manualDiscountAmount) + serviceSubtotal));
 
-        const currentPaid = (activeTab?.payments || []).reduce((sum, p) => sum + p.amount, 0);
-        const changeDue = Math.max(0, currentPaid - finalTotal);
-        const remaining = Math.max(0, finalTotal - currentPaid);
+        const currentPaid = roundCurrency((activeTab?.payments || []).reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0));
+        const changeDue = Math.max(0, roundCurrency(currentPaid - finalTotal));
+        const remaining = Math.max(0, roundCurrency(finalTotal - currentPaid));
 
         return {
-            subtotal: productSubtotal + serviceSubtotal,
+            subtotal: roundCurrency(productSubtotal + serviceSubtotal),
             productSubtotal,
             serviceSubtotal,
             manualDiscountAmount,

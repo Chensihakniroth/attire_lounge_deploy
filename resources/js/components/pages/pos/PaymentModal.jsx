@@ -19,13 +19,17 @@ import { motion, AnimatePresence } from 'framer-motion';
 import ModernModal from '../../common/ModernModal';
 import { printReceipt } from './ThermalReceipt';
 
+const roundCurrency = (val) => Math.round((Number(val || 0) + Number.EPSILON) * 100) / 100;
+
 const PaymentModal = ({ onClose }) => {
     const { activeTab, closeTab, activeTabIndex, updatePayments, totals } = usePOS();
     const { activeOutlet } = useAdmin();
     const payments = activeTab.payments || [];
-    const currentPaid = totals.currentPaid || 0;
-    const remaining = totals.remaining || Math.max(0, totals.finalTotal - currentPaid);
-    const noPaymentRequired = totals.finalTotal <= 0.005;
+    const currentPaid = roundCurrency(totals.currentPaid ?? 0);
+    const finalTotal = roundCurrency(totals.finalTotal ?? 0);
+    const remaining = roundCurrency(totals.remaining !== undefined ? totals.remaining : Math.max(0, finalTotal - currentPaid));
+    const noPaymentRequired = finalTotal <= 0.005;
+    const isFullyPaid = remaining <= 0.005;
     const [currentMethod, setCurrentMethod] = useState('Cash');
     const [amountInput, setAmountInput] = useState('');
     const [loading, setLoading] = useState(false);
@@ -56,7 +60,7 @@ const PaymentModal = ({ onClose }) => {
         if (isNaN(amount) || amount <= 0) return;
 
         // Allow overpayment for Cash only
-        const actualAmount = currentMethod === 'Cash' ? amount : Math.min(amount, remaining);
+        const actualAmount = currentMethod === 'Cash' ? roundCurrency(amount) : roundCurrency(Math.min(amount, remaining));
         
         updatePayments([...payments, { method: currentMethod, amount: actualAmount }]);
         setAmountInput('');
@@ -69,7 +73,7 @@ const PaymentModal = ({ onClose }) => {
     const handleCheckout = async () => {
         if (loading) return;
 
-        if (!activeTab.isRefundMode && currentPaid < totals.finalTotal) {
+        if (!activeTab.isRefundMode && (currentPaid + 0.005) < finalTotal) {
             setError('Please pay the full amount before checking out.');
             return;
         }
@@ -416,21 +420,21 @@ const PaymentModal = ({ onClose }) => {
                         <div className="pt-8 border-t border-black/5 dark:border-[#30363d] space-y-6">
                             <div className="space-y-1 text-right">
                                 <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400 dark:text-[#8b949e]/40">Remaining Balance</p>
-                                <p className={`text-3xl font-bold tracking-tighter ${remaining === 0 ? 'text-green-500' : 'text-gray-900 dark:text-[#c9d1d9]'}`}>
-                                    ${remaining.toLocaleString()}
+                                <p className={`text-3xl font-bold tracking-tighter ${isFullyPaid ? 'text-green-500' : 'text-gray-900 dark:text-[#c9d1d9]'}`}>
+                                    ${remaining.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                 </p>
                                 {noPaymentRequired ? (
                                     <p className="text-[8px] font-bold text-green-500 uppercase tracking-[0.3em]">No payment required</p>
-                                ) : remaining === 0 ? (
+                                ) : isFullyPaid ? (
                                     <p className="text-[8px] font-bold text-green-500 uppercase tracking-[0.3em]">Fully Paid</p>
                                 ) : null}
                             </div>
 
                                  <button 
-                                disabled={(remaining > 0 && !activeTab.isRefundMode) || loading}
+                                disabled={(!isFullyPaid && !activeTab.isRefundMode) || loading}
                                 onClick={handleCheckout}
                                  className={`w-full py-5 rounded-[1.5rem] flex items-center justify-center gap-3 transition-all active:scale-95 relative overflow-hidden group ${
-                                    (remaining === 0 || activeTab.isRefundMode) && !loading 
+                                    (isFullyPaid || activeTab.isRefundMode) && !loading 
                                         ? (activeTab.isRefundMode 
                                             ? 'bg-red-600 text-white shadow-lg shadow-red-600/20 hover:bg-red-700' 
                                             : 'bg-gradient-to-r from-[#f5a81c] to-[#d48c0a] text-[#0d1117] shadow-2xl shadow-[#f5a81c]/40') 
@@ -443,7 +447,7 @@ const PaymentModal = ({ onClose }) => {
                                             {activeTab.isRefundMode ? 'Confirm Refund' : 'Complete Order'}
                                         </span>
                                         <ArrowRightCircle size={20} className="relative z-10 group-hover:translate-x-1 transition-transform" />
-                                        {(remaining === 0 || activeTab.isRefundMode) && !loading && !activeTab.isRefundMode && (
+                                        {(isFullyPaid || activeTab.isRefundMode) && !loading && !activeTab.isRefundMode && (
                                             <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                                         )}
                                     </>

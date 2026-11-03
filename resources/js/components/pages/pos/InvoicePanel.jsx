@@ -91,7 +91,7 @@ const InvoicePanel = () => {
                 <div className="space-y-3">
                     <div className="flex items-center justify-between text-[11px] font-black uppercase tracking-[0.3em] text-gray-400/80 dark:text-[#8b949e]/80">
                         <span>Product Subtotal</span>
-                        <span className="font-mono text-gray-900 dark:text-white text-[14px]">${totals.productSubtotal.toLocaleString()}</span>
+                        <span className="font-mono text-gray-900 dark:text-white text-[14px]">${totals.productSubtotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                     </div>
 
                     {/* Manual Discount Input */}
@@ -144,7 +144,7 @@ const InvoicePanel = () => {
                                     <Tag size={14} />
                                     <span>Discount ({totals.cartDiscountType === 'percentage' ? `${totals.cartDiscountValue}%` : `$${totals.cartDiscountValue}`})</span>
                                 </div>
-                                <span className="font-mono text-[14px]">-${totals.manualDiscountAmount.toLocaleString()}</span>
+                                <span className="font-mono text-[14px]">-${totals.manualDiscountAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                             </motion.div>
                         )}
                     </AnimatePresence>
@@ -161,7 +161,7 @@ const InvoicePanel = () => {
                                     <Plus size={14} />
                                     <span>Service Add-ons</span>
                                 </div>
-                                <span className="font-mono text-[14px]">+${totals.serviceSubtotal.toLocaleString()}</span>
+                                <span className="font-mono text-[14px]">+${totals.serviceSubtotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                             </motion.div>
                         )}
                     </AnimatePresence>
@@ -178,7 +178,7 @@ const InvoicePanel = () => {
                             </span>
                         </div>
                         <span className={`text-5xl font-black tracking-tighter leading-none font-mono ${activeTab.isRefundMode ? 'text-red-500' : 'text-[#f5a81c]'}`}>
-                            ${totals.finalTotal.toLocaleString()}
+                            ${totals.finalTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
                     </div>
 
