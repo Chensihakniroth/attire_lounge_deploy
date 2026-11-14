@@ -1,6 +1,6 @@
 import React, { useRef, useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Minus, Plus, Printer, X, SlidersHorizontal } from 'lucide-react';
+import { Minus, Plus, Printer, X, SlidersHorizontal, Copy } from 'lucide-react';
 import Barcode from 'react-barcode';
 import { Button } from '@/components/ui/button';
 import { getLabelPrintConfig, setLabelPrintConfig } from './labelPrintConfig';
@@ -8,8 +8,10 @@ import { getLabelPrintConfig, setLabelPrintConfig } from './labelPrintConfig';
 /**
  * BarcodePrintModal — Shared barcode label printer modal used by PosProductManager and ShoeManager.
  *
- * Fixed label size: 35×22mm, 2 labels per row (sheet = 72mm wide). Renders a preview grid
- * of labels and opens a print window whose markup is generated from the product data, so the
+ * Label size / per-row count / gutter come from labelPrintConfig (default 32×22mm, 2-up, 2mm
+ * gutter → 66mm wide sheet). The preview renders each label at its true physical size
+ * (3.78 px per mm, i.e. 96 DPI) in fixed-width grid columns, so the on-screen gaps are the
+ * printed gaps, and the print window's markup is generated from the product data so the
  * preview's Tailwind/inline styles can never leak into the printed output.
  *
  * Props:
@@ -37,15 +39,29 @@ const splitPrice = (raw) => {
     return { currency: '', amount: s };
 };
 
-const getNameFontSize = (name, baseMm) => {
+/**
+ * Pick a name font size (mm) that keeps the name on ONE line inside the label's
+ * usable width. A wrapped name costs a whole extra line of a 22mm label and
+ * pushes the price out of the box, so the size is fitted to the string length
+ * instead of being picked from coarse length buckets.
+ *
+ * GLYPH_RATIO is measured, not guessed: Arial/Helvetica bold uppercase averages
+ * ~0.59-0.62em per glyph for real product names ("BRUSH (HORSEHAIR)" = 0.618),
+ * ~0.89em for wide-letter strings ("MMMWWW"). 0.65 leaves ~5% headroom.
+ */
+const GLYPH_RATIO = 0.65;
+const MIN_NAME_MM = 1.7;
+
+const getNameFontSize = (name, baseMm, usableMm = 29.6) => {
     const text = String(name ?? '').trim();
     const base = Number.parseFloat(baseMm) || 3.1;
+    const usable = Number.parseFloat(usableMm) || 29.6;
     const len = text.length;
 
-    if (len <= 18) return `${base}mm`;
-    if (len <= 24) return `${Math.max(base - 0.4, 2.3)}mm`;
-    if (len <= 30) return `${Math.max(base - 0.8, 2.0)}mm`;
-    return `${Math.max(base - 1.3, 1.7)}mm`;
+    if (!len) return `${base}mm`;
+
+    const fitted = usable / (len * GLYPH_RATIO);
+    return `${Math.max(Math.min(base, fitted), MIN_NAME_MM)}mm`;
 };
 
 const getProductColor = (p) => {
@@ -77,8 +93,15 @@ const BarcodePrintModal = ({ products, onClose, formatPrice }) => {
     const LABEL_H = Number(layout.label.heightMm || DEFAULT_LAYOUT.label.heightMm);
     const LABEL_UP = Number(layout.label.labelsPerRow || DEFAULT_LAYOUT.label.labelsPerRow);
     const GUTTER = Number(layout.label.gutterMm || DEFAULT_LAYOUT.label.gutterMm);
+    // px per mm at 96 DPI — the preview shows the label at 1:1 (100% zoom).
     const PREVIEW_SCALE = 3.78;
     const SHEET_W = LABEL_W * LABEL_UP + (LABEL_UP - 1) * GUTTER;
+    // Preview geometry. Each preview card gets a DEFINITE width — the true label
+    // width — and the on-screen gutter mirrors the print gutter, with a small
+    // floor so two cards can never merge into one white block when the gutter is
+    // configured as 0mm.
+    const PREVIEW_CARD_W = LABEL_W * PREVIEW_SCALE;
+    const PREVIEW_GUTTER = Math.max(GUTTER * PREVIEW_SCALE, 8);
     const MM = {
         padX: layout.label.paddingX || DEFAULT_LAYOUT.label.paddingX,
         padY: layout.label.paddingY || DEFAULT_LAYOUT.label.paddingY,
@@ -91,6 +114,9 @@ const BarcodePrintModal = ({ products, onClose, formatPrice }) => {
         barcodeH: layout.label.barcodeHeight || DEFAULT_LAYOUT.label.barcodeHeight,
         priceRuleW: layout.label.priceRuleWidth || DEFAULT_LAYOUT.label.priceRuleWidth,
     };
+    // Width the name can actually use (label width minus its horizontal padding) —
+    // feeds getNameFontSize so the name never wraps onto a second line.
+    const NAME_USABLE_MM = LABEL_W - 2 * (Number.parseFloat(MM.padX) || 1.2);
     const baseCardStyle = {
         display: 'flex',
         flexDirection: 'column',
@@ -196,7 +222,7 @@ const BarcodePrintModal = ({ products, onClose, formatPrice }) => {
             row.forEach(({ p, k }) => {
                 const svg = svgByKey[k] || '';
                 const t = labelText(p);
-                const nameSize = getNameFontSize(t.name, MM.name);
+                const nameSize = getNameFontSize(t.name, MM.name, NAME_USABLE_MM);
                 cells += `
                     <div class="bc-label">
                         <div class="ln" style="font-size:${nameSize} !important;">${esc(t.name)}</div>
@@ -442,15 +468,19 @@ const BarcodePrintModal = ({ products, onClose, formatPrice }) => {
                         ref={labelsRef}
                         className="grid"
                         style={{
-                            // Auto-fill cards horizontally to fill the modal width.
-                            // Each card keeps its true-to-print shape (aspect-ratio
-                            // LABEL_W/LABEL_H) and CSS grid wraps onto new rows as
-                            // needed. The print sheet layout (2-up etc.) is built
-                            // separately in handlePrint() — this is preview only.
-                            gridTemplateColumns: `repeat(auto-fill, minmax(${LABEL_W * PREVIEW_SCALE}px, 1fr))`,
-                            columnGap: `${GUTTER * PREVIEW_SCALE}px`,
+                            // One grid column per label, each column exactly the
+                            // printed label width (aspect-ratio LABEL_W/LABEL_H keeps
+                            // the shape true-to-print). Columns are FIXED px, not
+                            // minmax(px, 1fr): a barcode SVG is drawn at its natural
+                            // 96 DPI width, which can be wider than the column, so a
+                            // 1fr grid item grew to fit the SVG and the cards bled
+                            // into their neighbours — swallowing the gutter. The print
+                            // sheet layout (2-up etc.) is built separately in
+                            // handlePrint() — this is preview only.
+                            gridTemplateColumns: `repeat(auto-fill, ${PREVIEW_CARD_W}px)`,
+                            columnGap: `${PREVIEW_GUTTER}px`,
                             rowGap: '12px',
-                            justifyItems: 'flex-start',
+                            justifyContent: 'flex-start',
                             width: '100%',
                         }}
                     >
@@ -461,7 +491,7 @@ const BarcodePrintModal = ({ products, onClose, formatPrice }) => {
                             // visual size (scale = px-per-mm ratio at 96 DPI: 1mm = 3.78px).
                             // The preview's INTERNAL CSS matches the print CSS exactly, so
                             // the on-screen card is WYSIWYG against the printed output.
-                            const nameSizePx = parseFloat(getNameFontSize(t.name, MM.name)) * PREVIEW_SCALE;
+                            const nameSizePx = parseFloat(getNameFontSize(t.name, MM.name, NAME_USABLE_MM)) * PREVIEW_SCALE;
                             return (
                                 <div key={k} className="flex flex-col items-center gap-3 group">
                                 {/* True-to-print card. WYSIWYG sizing — same internal CSS as the
@@ -518,7 +548,16 @@ const BarcodePrintModal = ({ products, onClose, formatPrice }) => {
                                             width: '100%', textAlign: 'center', lineHeight: 0,
                                             flex: '0 0 auto', margin: 0, padding: 0,
                                         }}>
-                                        <Barcode value={t.code} format="CODE128" width={1.2} height={Math.round(parseFloat(MM.barcodeH) * PREVIEW_SCALE)} displayValue={false} margin={6} background="#fff" />
+                                        {/* margin={0}: jsbarcode's margin is SVG padding, and it
+                                           inflated the barcode box past the configured
+                                           barcodeHeight — the print CSS then had to scale the
+                                           SVG down to fit, printing a smaller barcode than the
+                                           preview showed. The quiet zone around the bars comes
+                                           from the label itself (centred in white space), so the
+                                           SVG only needs to be as tall as the bars.
+                                           max-w-full mirrors the print CSS so a too-wide
+                                           barcode scales down on screen exactly like it prints. */}
+                                        <Barcode className="max-w-full" value={t.code} format="CODE128" width={1.2} height={Math.round(parseFloat(MM.barcodeH) * PREVIEW_SCALE)} displayValue={false} margin={0} background="#fff" />
                                     </div>
                                     <div className="ls"
                                         style={{
@@ -546,9 +585,13 @@ const BarcodePrintModal = ({ products, onClose, formatPrice }) => {
                                 </div>
                                 {/* Copies stepper — OUTSIDE the print card so it has its own row
                                    and never gets clipped by the card's overflow:hidden. */}
-                                <div className="w-full flex items-center justify-between bg-gray-50 rounded-xl border border-gray-200 px-3 py-2 shadow-sm">
-                                    <span className="text-[9px] font-black uppercase tracking-widest text-gray-400">Copies</span>
-                                    <div className="flex items-center gap-1">
+                                <div className="w-full min-w-0 flex items-center justify-between gap-1 bg-gray-50 rounded-xl border border-gray-200 px-3 py-2 shadow-sm" title="Copies">
+                                    {/* Icon instead of the word "Copies": at the true 32mm card
+                                       width the word truncated to "COP…" and pushed the + / -
+                                       buttons to the pill edge. */}
+                                    <Copy size={13} className="shrink-0 text-gray-400" aria-hidden="true" />
+                                    <span className="sr-only">Copies</span>
+                                    <div className="flex items-center gap-1 shrink-0">
                                         <button type="button" aria-label={`Decrease copies for ${t.name}`} onClick={() => bump(k, -1)} className="h-6 w-6 flex items-center justify-center text-gray-500 hover:text-[#0d3542] rounded-md hover:bg-white"><Minus size={12} /></button>
                                         <span className="text-[11px] font-black text-gray-700 w-5 text-center tabular-nums">{copies[k] ?? 1}</span>
                                         <button type="button" aria-label={`Increase copies for ${t.name}`} onClick={() => bump(k, 1)} className="h-6 w-6 flex items-center justify-center text-gray-500 hover:text-[#0d3542] rounded-md hover:bg-white"><Plus size={12} /></button>
@@ -611,7 +654,7 @@ const BarcodePrintModal = ({ products, onClose, formatPrice }) => {
                                     }}>
                                     <div style={{
                                         width: '100%',
-                                        fontSize: `${parseFloat(getNameFontSize(et.name, MM.name)) * BIG}px`,
+                                        fontSize: `${parseFloat(getNameFontSize(et.name, MM.name, NAME_USABLE_MM)) * BIG}px`,
                                         fontWeight: 700, textTransform: 'uppercase',
                                         lineHeight: 1, color: '#000',
                                         whiteSpace: 'normal', overflow: 'hidden',
@@ -633,7 +676,7 @@ const BarcodePrintModal = ({ products, onClose, formatPrice }) => {
                                         width: '100%', textAlign: 'center', lineHeight: 0,
                                         flex: '0 0 auto', margin: 0, padding: 0,
                                     }}>
-                                        <Barcode value={et.code} format="CODE128" width={1.2} height={Math.round(parseFloat(MM.barcodeH) * BIG)} displayValue={false} margin={6} background="#fff" />
+                                        <Barcode className="max-w-full" value={et.code} format="CODE128" width={1.2} height={Math.round(parseFloat(MM.barcodeH) * BIG)} displayValue={false} margin={0} background="#fff" />
                                     </div>
                                     <div style={{
                                         fontSize: `${parseFloat(MM.sku) * BIG}px`,
