@@ -548,16 +548,19 @@ const BarcodePrintModal = ({ products, onClose, formatPrice }) => {
                                             width: '100%', textAlign: 'center', lineHeight: 0,
                                             flex: '0 0 auto', margin: 0, padding: 0,
                                         }}>
-                                        {/* margin={0}: jsbarcode's margin is SVG padding, and it
-                                           inflated the barcode box past the configured
-                                           barcodeHeight — the print CSS then had to scale the
-                                           SVG down to fit, printing a smaller barcode than the
-                                           preview showed. The quiet zone around the bars comes
-                                           from the label itself (centred in white space), so the
-                                           SVG only needs to be as tall as the bars.
-                                           max-w-full mirrors the print CSS so a too-wide
-                                           barcode scales down on screen exactly like it prints. */}
-                                        <Barcode className="max-w-full" value={t.code} format="CODE128" width={1.2} height={Math.round(parseFloat(MM.barcodeH) * PREVIEW_SCALE)} displayValue={false} margin={0} background="#fff" />
+                                        {/* margin={0} + left/right only: jsbarcode's `margin` is SVG
+                                           padding on ALL four sides, and the vertical half inflated
+                                           the barcode box past the configured barcodeHeight — the
+                                           print CSS then scaled the whole SVG down, printing a
+                                           smaller barcode than the preview showed (and pushing the
+                                           price out of the label). The horizontal margin is the
+                                           barcode quiet zone that stops multi-beep scans, so it is
+                                           kept; the vertical space is just white label stock.
+                                           NB: marginTop/Bottom fall back to `margin` via `||`, so
+                                           margin MUST be 0 for the per-side margins to take effect.
+                                           max-w-full mirrors the print CSS so an over-wide barcode
+                                           scales down on screen exactly like it prints. */}
+                                        <Barcode className="max-w-full" value={t.code} format="CODE128" width={1.2} height={Math.round(parseFloat(MM.barcodeH) * PREVIEW_SCALE)} displayValue={false} margin={0} marginLeft={6} marginRight={6} background="#fff" />
                                     </div>
                                     <div className="ls"
                                         style={{
@@ -676,7 +679,7 @@ const BarcodePrintModal = ({ products, onClose, formatPrice }) => {
                                         width: '100%', textAlign: 'center', lineHeight: 0,
                                         flex: '0 0 auto', margin: 0, padding: 0,
                                     }}>
-                                        <Barcode className="max-w-full" value={et.code} format="CODE128" width={1.2} height={Math.round(parseFloat(MM.barcodeH) * BIG)} displayValue={false} margin={0} background="#fff" />
+                                        <Barcode className="max-w-full" value={et.code} format="CODE128" width={1.2} height={Math.round(parseFloat(MM.barcodeH) * BIG)} displayValue={false} margin={0} marginLeft={6} marginRight={6} background="#fff" />
                                     </div>
                                     <div style={{
                                         fontSize: `${parseFloat(MM.sku) * BIG}px`,
