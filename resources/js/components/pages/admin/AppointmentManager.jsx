@@ -1,8 +1,8 @@
 import React, { useState, useCallback, useMemo, memo } from 'react';
 import {
     User, Mail, Phone, Calendar, Clock, MessageSquare,
-    AlertTriangle, Check, X, Trash2, Plus, Filter, History,
-    Loader2, ChevronRight, Sparkles
+    Check, X, Trash2, Plus, Filter, History,
+    Loader2, ChevronRight, ChevronDown, Sparkles, Copy
 } from 'lucide-react';
 import { LumaSpin } from '@/components/ui/luma-spin';
 import { useAdmin } from './AdminContext';
@@ -25,28 +25,80 @@ import { useConfirm } from '@/components/ui/confirm-dialog';
 const STATUS_DATA = {
     pending: {
         label: 'Active',
-        color: 'text-amber-600 dark:text-amber-400',
         dot: 'bg-amber-400',
-        bg: 'bg-amber-500/5',
-        border: 'border-amber-500/20',
-        ring: 'ring-amber-400/20',
+        badge: 'bg-amber-500/10 border-amber-500/25 text-amber-700 dark:text-amber-300',
+        bar: 'bg-gradient-to-r from-amber-400 via-amber-400/50 to-transparent',
+        accent: 'border-l-amber-400',
+        tone: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
     },
     done: {
         label: 'Closed',
-        color: 'text-emerald-600 dark:text-emerald-400',
         dot: 'bg-emerald-400',
-        bg: 'bg-emerald-500/5',
-        border: 'border-emerald-500/20',
-        ring: 'ring-emerald-400/20',
+        badge: 'bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-300',
+        bar: 'bg-gradient-to-r from-emerald-400 via-emerald-400/50 to-transparent',
+        accent: 'border-l-emerald-400',
+        tone: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
     },
     cancelled: {
         label: 'Void',
-        color: 'text-rose-600 dark:text-rose-400',
         dot: 'bg-rose-400',
-        bg: 'bg-rose-500/5',
-        border: 'border-rose-500/20',
-        ring: 'ring-rose-400/20',
+        badge: 'bg-rose-500/10 border-rose-500/25 text-rose-700 dark:text-rose-300',
+        bar: 'bg-gradient-to-r from-rose-400 via-rose-400/50 to-transparent',
+        accent: 'border-l-rose-400',
+        tone: 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
     },
+};
+
+/* ------------------------------------------------------------------ */
+/*  Helpers                                                            */
+/* ------------------------------------------------------------------ */
+const SERVICE_LABELS = {
+    consultation: 'Consultation',
+    fitting: 'Fitting Session',
+    pickup: 'Order Pickup',
+};
+
+const serviceLabel = (service) => {
+    if (!service) return 'Appointment';
+    if (SERVICE_LABELS[service]) return SERVICE_LABELS[service];
+    return String(service).replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+};
+
+const activeTabLabel = (tab) => {
+    const labels = { pending: 'active', done: 'closed', cancelled: 'void' };
+    return labels[tab] || tab;
+};
+
+/** Returns "Today" / "Tomorrow" / "Yesterday" when the date lands on those days. */
+const relativeDayLabel = (dateStr) => {
+    if (!dateStr) return null;
+    const d = new Date(dateStr);
+    if (Number.isNaN(d.getTime())) return null;
+    const startOf = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const diff = Math.round((startOf(d) - startOf(new Date())) / 86400000);
+    if (diff === 0) return 'Today';
+    if (diff === 1) return 'Tomorrow';
+    if (diff === -1) return 'Yesterday';
+    return null;
+};
+
+const formatApptDate = (dateStr, opts = { month: 'short', day: 'numeric', year: 'numeric' }) => {
+    if (!dateStr) return '';
+    const d = new Date(dateStr);
+    if (Number.isNaN(d.getTime())) return String(dateStr);
+    return d.toLocaleDateString('en-US', opts);
+};
+
+/** Normalises the reference-image payload which arrives as a JSON string or array. */
+const parseImageUrls = (raw) => {
+    try {
+        if (typeof raw === 'string') {
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed) ? parsed : [];
+        }
+        if (Array.isArray(raw)) return raw;
+    } catch { /* ignore malformed payloads */ }
+    return [];
 };
 
 /* ------------------------------------------------------------------ */
@@ -62,11 +114,11 @@ const TabButton = memo(({ active, label, count, onClick, dot }) => (
         }`}
     >
         {dot && (
-            <span className={`w-1.5 h-1.5 rounded-full ${active ? 'bg-white/60' : dot}`} />
+            <span className={`w-1.5 h-1.5 rounded-full ${active ? 'bg-white/60 dark:bg-black/40' : dot}`} />
         )}
         <span className="text-[10px] font-bold uppercase tracking-widest">{label}</span>
         {count > 0 && (
-            <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${
+            <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold tabular-nums ${
                 active
                     ? 'bg-white/20 dark:bg-black/20'
                     : 'bg-black/5 dark:bg-white/10'
@@ -78,30 +130,188 @@ const TabButton = memo(({ active, label, count, onClick, dot }) => (
 ));
 
 /* ------------------------------------------------------------------ */
+/*  Stat Card (summary strip)                                          */
+/* ------------------------------------------------------------------ */
+const StatCard = memo(({ icon, label, value, tone, active, onClick }) => (
+    <button
+        type="button"
+        onClick={onClick}
+        disabled={!onClick}
+        className={`group text-left rounded-2xl border px-4 py-3.5 transition-all duration-200 bg-white dark:bg-[#161b22] ${
+            active
+                ? 'border-[#0d3542]/25 dark:border-[#58a6ff]/30 ring-1 ring-[#0d3542]/10 dark:ring-[#58a6ff]/15'
+                : 'border-black/[0.06] dark:border-[#30363d]'
+        } ${onClick ? 'hover:border-[#0d3542]/20 dark:hover:border-[#58a6ff]/25 active:scale-[0.99]' : 'cursor-default'}`}
+    >
+        <div className="flex items-center gap-2.5">
+            <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${tone}`}>
+                {icon}
+            </div>
+            <div className="min-w-0">
+                <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-gray-500 dark:text-[#8b949e]/70 leading-none">
+                    {label}
+                </p>
+                <p className="text-lg font-bold text-gray-900 dark:text-[#c9d1d9] leading-tight tabular-nums mt-1">
+                    {value}
+                </p>
+            </div>
+        </div>
+    </button>
+));
+
+/* ------------------------------------------------------------------ */
+/*  Copy Button                                                        */
+/* ------------------------------------------------------------------ */
+const CopyButton = memo(({ text, label = 'Copy' }) => {
+    const [copied, setCopied] = useState(false);
+
+    const handleCopy = useCallback(async () => {
+        try {
+            await navigator.clipboard.writeText(text);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+        } catch { /* clipboard unavailable (insecure context) - fail silently */ }
+    }, [text]);
+
+    return (
+        <button
+            type="button"
+            onClick={handleCopy}
+            title="Copy notes"
+            className={`flex items-center gap-1 px-2 py-1 rounded-md text-[9px] font-bold uppercase tracking-widest transition-colors ${
+                copied
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-gray-500 dark:text-[#8b949e] hover:text-[#0d3542] dark:hover:text-[#58a6ff] hover:bg-black/[0.03] dark:hover:bg-white/[0.05]'
+            }`}
+        >
+            {copied ? <Check size={11} /> : <Copy size={11} />}
+            <span>{copied ? 'Copied' : label}</span>
+        </button>
+    );
+});
+
+/* ------------------------------------------------------------------ */
+/*  Notes / Description block - always legible, expandable             */
+/* ------------------------------------------------------------------ */
+const NotesBlock = memo(({ text, accent = 'border-l-amber-400', label = 'Request Notes', clamp = true }) => {
+    const [expanded, setExpanded] = useState(false);
+    const value = (text || '').trim();
+
+    if (!value) {
+        return (
+            <div className="mb-5 rounded-xl border border-dashed border-black/[0.08] dark:border-white/[0.08] px-3.5 py-3 flex items-center gap-2">
+                <MessageSquare size={13} className="text-gray-400 dark:text-[#8b949e]/40 shrink-0" />
+                <span className="text-[11px] font-medium text-gray-500 dark:text-[#8b949e]/60">
+                    No notes provided
+                </span>
+            </div>
+        );
+    }
+
+    const isLong = clamp && value.length > 160;
+
+    return (
+        <div className={`mb-5 rounded-xl border border-black/[0.06] dark:border-white/[0.07] border-l-2 ${accent} bg-black/[0.025] dark:bg-white/[0.035] overflow-hidden`}>
+            <div className="flex items-center justify-between gap-2 px-3.5 pt-2.5">
+                <span className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-widest text-gray-500 dark:text-[#8b949e]">
+                    <MessageSquare size={11} className="opacity-80" />
+                    {label}
+                </span>
+                <CopyButton text={value} />
+            </div>
+            {/* Padding lives on the wrapper, NOT on the clamped <p>: padding on a
+                line-clamped element makes Chromium bleed a sliced 4th line. */}
+            <div className="px-3.5 pt-1 pb-3">
+                <p
+                    className={`text-[13px] leading-relaxed whitespace-pre-wrap break-words text-gray-800 dark:text-[#e6edf3] ${
+                        isLong && !expanded ? 'line-clamp-3' : ''
+                    }`}
+                >
+                    {value}
+                </p>
+            </div>
+            {isLong && (
+                <button
+                    type="button"
+                    onClick={() => setExpanded((v) => !v)}
+                    className="w-full flex items-center justify-center gap-1 py-1.5 border-t border-black/[0.05] dark:border-white/[0.06] text-[9px] font-bold uppercase tracking-widest text-gray-500 dark:text-[#8b949e] hover:text-[#0d3542] dark:hover:text-[#58a6ff] hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors"
+                >
+                    <ChevronDown size={11} className={`transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`} />
+                    {expanded ? 'Show less' : 'Show full notes'}
+                </button>
+            )}
+        </div>
+    );
+});
+
+/* ------------------------------------------------------------------ */
 /*  Empty State                                                         */
 /* ------------------------------------------------------------------ */
-const EmptyState = memo(({ tab }) => (
+const EmptyState = memo(({ tab, onCreate }) => (
     <div className="flex flex-col items-center justify-center py-20 text-center">
         <div className="w-16 h-16 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] flex items-center justify-center mb-4">
-            <Filter size={24} className="text-gray-300 dark:text-[#8b949e]/30" />
+            <Filter size={24} className="text-gray-400 dark:text-[#8b949e]/40" />
         </div>
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 dark:text-[#8b949e]/40">
-            No {activeTabLabel(tab)} records
+        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-[#8b949e]">
+            No {activeTabLabel(tab)} appointments
         </p>
+        <p className="text-[11px] text-gray-500 dark:text-[#8b949e]/60 mt-2 max-w-[280px] leading-relaxed">
+            {tab === 'pending'
+                ? 'New booking requests will appear here as soon as a customer submits one.'
+                : `Nothing in the ${activeTabLabel(tab)} archive yet.`}
+        </p>
+        {onCreate && tab === 'pending' && (
+            <button
+                onClick={onCreate}
+                className="mt-5 flex items-center gap-2 h-9 px-4 bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black rounded-lg text-[10px] font-bold uppercase tracking-widest hover:opacity-90 active:scale-[0.97] transition-all"
+            >
+                <Plus size={14} />
+                New Appointment
+            </button>
+        )}
     </div>
 ));
 
-const activeTabLabel = (tab) => {
-    const labels = { pending: 'active', done: 'closed', cancelled: 'void' };
-    return labels[tab] || tab;
-};
+/* ------------------------------------------------------------------ */
+/*  Info Cell                                                           */
+/* ------------------------------------------------------------------ */
+const InfoCell = memo(({ icon, label, value, truncate, href }) => (
+    <div className="flex items-start gap-2.5 min-w-0">
+        <div className="w-6 h-6 rounded-md bg-black/[0.03] dark:bg-white/[0.04] flex items-center justify-center shrink-0 text-gray-500 dark:text-[#8b949e]/60 mt-0.5">
+            {icon}
+        </div>
+        <div className="min-w-0 flex-1">
+            <span className="text-[9px] font-bold text-gray-500 dark:text-[#8b949e]/60 uppercase tracking-widest block leading-none mb-1">
+                {label}
+            </span>
+            {value ? (
+                href ? (
+                    <a
+                        href={href}
+                        title={typeof value === 'string' ? value : undefined}
+                        className={`text-[12px] font-semibold text-gray-900 dark:text-[#e6edf3] leading-tight block hover:text-[#0d3542] dark:hover:text-[#58a6ff] transition-colors ${truncate ? 'truncate' : ''}`}
+                    >
+                        {value}
+                    </a>
+                ) : (
+                    <span className={`text-[12px] font-semibold text-gray-900 dark:text-[#e6edf3] leading-tight block ${truncate ? 'truncate' : ''}`} title={typeof value === 'string' ? value : undefined}>
+                        {value}
+                    </span>
+                )
+            ) : (
+                <span className="text-[12px] text-gray-400 dark:text-[#8b949e]/30">-</span>
+            )}
+        </div>
+    </div>
+));
 
 /* ------------------------------------------------------------------ */
-/*  Appointment Card (Pending — large card view)                       */
+/*  Appointment Card (Pending - large card view)                       */
 /* ------------------------------------------------------------------ */
 const AppointmentCard = memo(({ appointment, onUpdateStatus, closingId }) => {
     const status = STATUS_DATA[appointment.status] || STATUS_DATA.pending;
     const isClosing = closingId === appointment.id;
+    const relDay = relativeDayLabel(appointment.date);
 
     return (
         <motion.div
@@ -110,63 +320,62 @@ const AppointmentCard = memo(({ appointment, onUpdateStatus, closingId }) => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97 }}
             transition={{ duration: 0.25 }}
-            className="group bg-white dark:bg-[#161b22] border border-black/[0.06] dark:border-[#30363d] rounded-2xl overflow-hidden hover:border-[#0d3542]/15 dark:hover:border-[#58a6ff]/15 transition-all duration-300"
+            className="group bg-white dark:bg-[#161b22] border border-black/[0.06] dark:border-[#30363d] rounded-2xl overflow-hidden hover:border-[#0d3542]/20 dark:hover:border-[#58a6ff]/25 hover:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.15)] dark:hover:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)] transition-all duration-300 flex flex-col"
         >
             {/* Top accent bar */}
-            <div className={`h-1 ${status.bg}`} style={{ background: `linear-gradient(90deg, var(--tw-gradient-stops))` }}>
-                <div className={`h-full w-1/3 ${status.dot.replace('bg-', 'bg-')}`} style={{ opacity: 0.6 }} />
-            </div>
+            <div className={`h-1.5 w-full ${status.bar}`} />
 
-            <div className="p-5 sm:p-6">
+            <div className="p-5 sm:p-6 flex flex-col flex-1">
                 {/* Header */}
                 <div className="flex items-start gap-3 mb-5">
-                    <div className="w-11 h-11 rounded-xl bg-black/[0.03] dark:bg-white/[0.03] flex items-center justify-center shrink-0 border border-black/5 dark:border-white/5">
-                        <User size={18} className="text-gray-400 dark:text-[#8b949e]/40" />
+                    <div className="w-11 h-11 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] flex items-center justify-center shrink-0 border border-black/5 dark:border-white/5">
+                        <User size={18} className="text-gray-500 dark:text-[#8b949e]/60" />
                     </div>
                     <div className="flex-1 min-w-0">
-                        <h3 className="text-base font-bold text-gray-900 dark:text-[#c9d1d9] truncate leading-tight">
+                        <h3 className="text-base font-bold text-gray-900 dark:text-[#e6edf3] truncate leading-tight">
                             {appointment.name}
                         </h3>
-                        <div className="flex items-center gap-2 mt-1 flex-wrap">
-                            <span className="text-[9px] font-bold uppercase tracking-widest text-[#0d3542] dark:text-[#58a6ff] bg-[#0d3542]/5 dark:bg-[#58a6ff]/10 px-2 py-0.5 rounded">
-                                {appointment.service}
+                        <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                            <span className="text-[9px] font-bold uppercase tracking-widest text-[#0d3542] dark:text-[#58a6ff] bg-[#0d3542]/[0.08] dark:bg-[#58a6ff]/[0.12] px-2 py-0.5 rounded">
+                                {serviceLabel(appointment.service)}
                             </span>
-                            <span className="text-[9px] text-gray-400 dark:text-[#8b949e]/40 font-mono">
+                            <span className="text-[9px] text-gray-500 dark:text-[#8b949e]/60 font-mono">
                                 #{appointment.id}
                             </span>
                         </div>
                     </div>
-                    <div className={`w-2 h-2 rounded-full shrink-0 mt-1.5 ${status.dot}`} />
+                    <span className={`shrink-0 px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-widest border flex items-center gap-1.5 ${status.badge}`}>
+                        <span className={`w-1.5 h-1.5 rounded-full ${status.dot}`} />
+                        {status.label}
+                    </span>
                 </div>
 
                 {/* Info grid */}
-                <div className="grid grid-cols-2 gap-x-4 gap-y-3 mb-5">
-                    <InfoCell icon={<Calendar size={12} />} label="Date" value={new Date(appointment.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} />
+                <div className="grid grid-cols-2 gap-x-4 gap-y-3.5 mb-5">
+                    <InfoCell
+                        icon={<Calendar size={12} />}
+                        label={relDay ? `Date - ${relDay}` : 'Date'}
+                        value={formatApptDate(appointment.date)}
+                    />
                     <InfoCell icon={<Clock size={12} />} label="Time" value={formatTime(appointment.time)} />
-                    <InfoCell icon={<Phone size={12} />} label="Phone" value={appointment.phone} />
-                    <InfoCell icon={<Mail size={12} />} label="Email" value={appointment.email} truncate />
+                    <InfoCell icon={<Phone size={12} />} label="Phone" value={appointment.phone} href={appointment.phone ? `tel:${appointment.phone}` : null} />
+                    <InfoCell icon={<Mail size={12} />} label="Email" value={appointment.email} href={appointment.email ? `mailto:${appointment.email}` : null} truncate />
                 </div>
 
-                {/* Message */}
-                {appointment.message && (
-                    <div className="bg-black/[0.02] dark:bg-white/[0.02] rounded-xl p-3.5 border border-black/[0.04] dark:border-white/[0.04] mb-5">
-                        <p className="text-[12px] text-gray-600 dark:text-[#8b949e] leading-relaxed italic line-clamp-3">
-                            "{appointment.message}"
-                        </p>
-                    </div>
-                )}
+                {/* Notes / description */}
+                <NotesBlock text={appointment.message} accent={status.accent} />
 
                 {/* Reference images */}
                 {appointment.favorite_item_image_url?.length > 0 && (
                     <div className="mb-5">
-                        <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-2 block">
-                            Reference
+                        <span className="text-[9px] font-bold text-gray-500 dark:text-[#8b949e]/60 uppercase tracking-widest mb-2 block">
+                            Reference ({appointment.favorite_item_image_url.length})
                         </span>
                         <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
                             {appointment.favorite_item_image_url.map((item, idx) => {
                                 const imageUrl = typeof item === 'object' ? item.image : item;
                                 return (
-                                    <div key={idx} className="shrink-0 w-12 h-12 rounded-lg border border-black/5 dark:border-white/5 overflow-hidden">
+                                    <div key={idx} className="shrink-0 w-12 h-12 rounded-lg border border-black/5 dark:border-white/10 overflow-hidden">
                                         <OptimizedImage src={imageUrl} alt={`Ref ${idx}`} containerClassName="w-full h-full" className="w-full h-full object-cover" />
                                     </div>
                                 );
@@ -176,12 +385,13 @@ const AppointmentCard = memo(({ appointment, onUpdateStatus, closingId }) => {
                 )}
 
                 {/* Actions */}
-                <div className="flex items-center gap-2 pt-4 border-t border-black/[0.04] dark:border-white/[0.04]">
+                <div className="flex items-center gap-2 pt-4 mt-auto border-t border-black/[0.04] dark:border-white/[0.06]">
                     <button
                         onClick={() => onUpdateStatus(appointment.id, 'cancelled')}
-                        className="flex-1 px-3 py-2.5 text-[10px] font-bold uppercase tracking-widest text-gray-400 hover:text-rose-500 hover:bg-rose-500/5 rounded-lg transition-all"
+                        className="flex-1 px-3 py-2.5 text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-[#8b949e] hover:text-rose-500 hover:bg-rose-500/5 rounded-lg transition-all flex items-center justify-center gap-2"
                     >
-                        Void
+                        <X size={12} />
+                        <span>Void</span>
                     </button>
                     <button
                         onClick={() => onUpdateStatus(appointment.id, 'done')}
@@ -189,7 +399,7 @@ const AppointmentCard = memo(({ appointment, onUpdateStatus, closingId }) => {
                         className="flex-1 px-3 py-2.5 bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black rounded-lg text-[10px] font-bold uppercase tracking-widest hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 flex items-center justify-center gap-2"
                     >
                         {isClosing ? (
-                            <><Loader2 className="animate-spin" size={12} /> <span className="hidden sm:inline">Closing…</span></>
+                            <><Loader2 className="animate-spin" size={12} /> <span className="hidden sm:inline">Closing...</span></>
                         ) : (
                             <><Check size={12} /> <span className="hidden sm:inline">Close</span></>
                         )}
@@ -201,80 +411,118 @@ const AppointmentCard = memo(({ appointment, onUpdateStatus, closingId }) => {
 });
 
 /* ------------------------------------------------------------------ */
-/*  Info Cell                                                           */
-/* ------------------------------------------------------------------ */
-const InfoCell = memo(({ icon, label, value, truncate }) => (
-    <div className="flex items-start gap-2.5 min-w-0">
-        <div className="w-6 h-6 rounded-md bg-black/[0.03] dark:bg-white/[0.03] flex items-center justify-center shrink-0 text-gray-400 dark:text-[#8b949e]/40 mt-0.5">
-            {icon}
-        </div>
-        <div className="min-w-0 flex-1">
-            <span className="text-[9px] font-bold text-gray-400 dark:text-[#8b949e]/40 uppercase tracking-widest block leading-none mb-1">
-                {label}
-            </span>
-            <span className={`text-[12px] font-medium text-gray-900 dark:text-[#c9d1d9] leading-tight block ${truncate ? 'truncate' : ''}`}>
-                {value || <span className="text-gray-300 dark:text-[#8b949e]/20">—</span>}
-            </span>
-        </div>
-    </div>
-));
-
-/* ------------------------------------------------------------------ */
-/*  History / Void Row (compact list view)                              */
+/*  History / Void Row (compact list view, expandable to read notes)   */
 /* ------------------------------------------------------------------ */
 const AppointmentHistoryRow = memo(({ appointment }) => {
+    const [open, setOpen] = useState(false);
     const status = STATUS_DATA[appointment.status] || STATUS_DATA.pending;
+    const relDay = relativeDayLabel(appointment.date);
 
     return (
         <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="group flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3.5 border-b border-black/[0.04] dark:border-white/[0.04] hover:bg-black/[0.015] dark:hover:bg-white/[0.015] transition-colors"
+            className="border-b border-black/[0.04] dark:border-white/[0.06] last:border-b-0"
         >
-            {/* Avatar */}
-            <div className="w-9 h-9 rounded-lg bg-black/[0.03] dark:bg-white/[0.03] flex items-center justify-center shrink-0 border border-black/5 dark:border-white/5">
-                <User size={14} className="text-gray-400 dark:text-[#8b949e]/40" />
-            </div>
-
-            {/* Name + Service */}
-            <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                    <h4 className="text-[13px] font-bold text-gray-900 dark:text-[#c9d1d9] truncate">
-                        {appointment.name}
-                    </h4>
-                    <span className="hidden sm:inline text-[9px] font-bold uppercase tracking-widest text-[#0d3542] dark:text-[#58a6ff] bg-[#0d3542]/5 dark:bg-[#58a6ff]/10 px-1.5 py-0.5 rounded shrink-0">
-                        {appointment.service}
-                    </span>
+            <button
+                type="button"
+                onClick={() => setOpen((v) => !v)}
+                aria-expanded={open}
+                className="w-full group flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3.5 hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors text-left"
+            >
+                {/* Avatar */}
+                <div className="w-9 h-9 rounded-lg bg-black/[0.03] dark:bg-white/[0.04] flex items-center justify-center shrink-0 border border-black/5 dark:border-white/5">
+                    <User size={14} className="text-gray-500 dark:text-[#8b949e]/60" />
                 </div>
-                <div className="flex items-center gap-3 text-[10px] text-gray-400 dark:text-[#8b949e]/50 mt-0.5">
-                    <span className="flex items-center gap-1">
-                        <Calendar size={10} className="opacity-40" />
-                        {new Date(appointment.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                    </span>
-                    <span className="flex items-center gap-1">
-                        <Clock size={10} className="opacity-40" />
-                        {formatTime(appointment.time)}
-                    </span>
+
+                {/* Name + Service + date + notes preview */}
+                <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                        <h4 className="text-[13px] font-bold text-gray-900 dark:text-[#e6edf3] truncate">
+                            {appointment.name}
+                        </h4>
+                        <span className="hidden sm:inline text-[9px] font-bold uppercase tracking-widest text-[#0d3542] dark:text-[#58a6ff] bg-[#0d3542]/[0.08] dark:bg-[#58a6ff]/[0.12] px-1.5 py-0.5 rounded shrink-0">
+                            {serviceLabel(appointment.service)}
+                        </span>
+                    </div>
+                    <div className="flex items-center gap-3 text-[10px] text-gray-500 dark:text-[#8b949e]/70 mt-0.5">
+                        <span className="flex items-center gap-1">
+                            <Calendar size={10} className="opacity-50" />
+                            {formatApptDate(appointment.date, { month: 'short', day: 'numeric' })}
+                            {relDay && <span className="text-[#0d3542] dark:text-[#58a6ff] font-bold">- {relDay}</span>}
+                        </span>
+                        <span className="flex items-center gap-1">
+                            <Clock size={10} className="opacity-50" />
+                            {formatTime(appointment.time)}
+                        </span>
+                    </div>
+                    {/* Description preview - surfaced in the archive list too */}
+                    <div className="flex items-center gap-1.5 mt-1 min-w-0">
+                        <MessageSquare size={10} className="shrink-0 text-gray-400 dark:text-[#8b949e]/50" />
+                        <p className="text-[11px] text-gray-500 dark:text-[#8b949e] truncate" title={appointment.message || ''}>
+                            {appointment.message ? appointment.message : <span className="italic opacity-60">No notes</span>}
+                        </p>
+                    </div>
                 </div>
-            </div>
 
-            {/* Contact (desktop) */}
-            <div className="hidden md:block text-right min-w-[120px]">
-                {appointment.phone && (
-                    <p className="text-[10px] text-gray-500 dark:text-[#8b949e]/60 font-medium">{appointment.phone}</p>
+                {/* Contact (desktop) */}
+                <div className="hidden md:block text-right min-w-[120px]">
+                    {appointment.phone && (
+                        <p className="text-[10px] text-gray-600 dark:text-[#8b949e] font-medium">{appointment.phone}</p>
+                    )}
+                    {appointment.email && (
+                        <p className="text-[10px] text-gray-500 dark:text-[#8b949e]/60 truncate max-w-[140px]">{appointment.email}</p>
+                    )}
+                </div>
+
+                {/* Status badge */}
+                <div className={`px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-widest border shrink-0 ${status.badge}`}>
+                    {status.label}
+                </div>
+
+                {/* Expand chevron */}
+                <ChevronRight size={14} className={`shrink-0 text-gray-400 dark:text-[#8b949e]/40 transition-transform duration-200 ${open ? 'rotate-90' : 'group-hover:text-gray-400'}`} />
+            </button>
+
+            {/* Expanded detail */}
+            <AnimatePresence initial={false}>
+                {open && (
+                    <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="overflow-hidden bg-black/[0.015] dark:bg-white/[0.015]"
+                    >
+                        <div className="px-4 sm:px-5 py-4 pl-[3.75rem] sm:pl-[4.25rem]">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5 mb-4">
+                                <InfoCell icon={<Calendar size={12} />} label="Date" value={formatApptDate(appointment.date)} />
+                                <InfoCell icon={<Clock size={12} />} label="Time" value={formatTime(appointment.time)} />
+                                <InfoCell icon={<Phone size={12} />} label="Phone" value={appointment.phone} href={appointment.phone ? `tel:${appointment.phone}` : null} />
+                                <InfoCell icon={<Mail size={12} />} label="Email" value={appointment.email} href={appointment.email ? `mailto:${appointment.email}` : null} truncate />
+                            </div>
+                            <NotesBlock text={appointment.message} accent={status.accent} clamp={false} />
+                            {appointment.favorite_item_image_url?.length > 0 && (
+                                <div>
+                                    <span className="text-[9px] font-bold text-gray-500 dark:text-[#8b949e]/60 uppercase tracking-widest mb-2 block">
+                                        Reference ({appointment.favorite_item_image_url.length})
+                                    </span>
+                                    <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                                        {appointment.favorite_item_image_url.map((item, idx) => {
+                                            const imageUrl = typeof item === 'object' ? item.image : item;
+                                            return (
+                                                <div key={idx} className="shrink-0 w-14 h-14 rounded-lg border border-black/5 dark:border-white/10 overflow-hidden">
+                                                    <OptimizedImage src={imageUrl} alt={`Ref ${idx}`} containerClassName="w-full h-full" className="w-full h-full object-cover" />
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </motion.div>
                 )}
-                {appointment.email && (
-                    <p className="text-[10px] text-gray-400 dark:text-[#8b949e]/40 truncate max-w-[140px]">{appointment.email}</p>
-                )}
-            </div>
-
-            {/* Status badge */}
-            <div className={`px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-widest border shrink-0 ${status.color} ${status.bg} ${status.border}`}>
-                {status.label}
-            </div>
-
-            {/* Arrow */}
-            <ChevronRight size={14} className="text-gray-300 dark:text-[#8b949e]/20 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 hidden sm:block" />
+            </AnimatePresence>
         </motion.div>
     );
 });
@@ -285,8 +533,8 @@ const AppointmentHistoryRow = memo(({ appointment }) => {
 const LoadingState = () => (
     <div className="py-24 flex flex-col items-center justify-center gap-3">
         <LumaSpin size="lg" />
-        <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-400 dark:text-[#8b949e]/40">
-            Loading appointments…
+        <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-500 dark:text-[#8b949e]">
+            Loading appointments...
         </p>
     </div>
 );
@@ -296,15 +544,29 @@ const LoadingState = () => (
 /* ------------------------------------------------------------------ */
 const InputField = memo(({ label, type = 'text', icon, ...props }) => (
     <div className="flex flex-col gap-2">
-        <label className="text-[9px] font-bold text-gray-400 dark:text-[#8b949e]/50 uppercase tracking-widest flex items-center gap-1.5">
-            {icon && <span className="opacity-40">{icon}</span>}
+        <label className="text-[9px] font-bold text-gray-500 dark:text-[#8b949e] uppercase tracking-widest flex items-center gap-1.5">
+            {icon && <span className="opacity-60">{icon}</span>}
             {label}
         </label>
         <input
             type={type}
             {...props}
-            className="h-11 px-3.5 bg-black/[0.02] dark:bg-white/[0.02] text-[13px] font-medium text-gray-900 dark:text-[#c9d1d9] border border-black/[0.06] dark:border-white/[0.06] rounded-lg outline-none focus:border-[#0d3542]/40 dark:focus:border-[#58a6ff]/40 transition-colors placeholder:text-gray-300 dark:placeholder:text-[#8b949e]/20"
+            className="h-11 px-3.5 bg-black/[0.02] dark:bg-white/[0.03] text-[13px] font-medium text-gray-900 dark:text-[#e6edf3] border border-black/[0.08] dark:border-white/[0.1] rounded-lg outline-none focus:border-[#0d3542]/50 dark:focus:border-[#58a6ff]/50 transition-colors placeholder:text-gray-400 dark:placeholder:text-[#8b949e]/40"
         />
+    </div>
+));
+
+/* ------------------------------------------------------------------ */
+/*  Section Label (for modal)                                           */
+/* ------------------------------------------------------------------ */
+const SectionLabel = memo(({ icon, label }) => (
+    <div className="flex items-center gap-2">
+        <div className="h-px flex-1 bg-black/[0.08] dark:bg-white/[0.08]" />
+        <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-gray-500 dark:text-[#8b949e] flex items-center gap-1.5">
+            {icon}
+            {label}
+        </span>
+        <div className="h-px flex-1 bg-black/[0.08] dark:bg-white/[0.08]" />
     </div>
 ));
 
@@ -371,7 +633,7 @@ const AppointmentManager = () => {
     const handleClearHistory = useCallback(async () => {
         const ok = await confirm({
             title: 'Clear closed & void records?',
-            message: 'This action is IRREVERSIBLE — all cleared appointment history will be permanently deleted.',
+            message: 'This action is IRREVERSIBLE - all cleared appointment history will be permanently deleted.',
             confirmLabel: 'Clear history',
             cancelLabel: 'Keep records',
             danger: true,
@@ -385,13 +647,21 @@ const AppointmentManager = () => {
         }
     }, [clearClosedAppointments, confirm, toast]);
 
+    const selectTab = useCallback((tab) => {
+        setActiveTab(tab);
+        setVisibleCount(12);
+    }, []);
+
     /* ---- Filtered data ---- */
     const tabFilteredAppointments = useMemo(() => {
         return (appointments || []).filter(app => app.status === activeTab);
     }, [appointments, activeTab]);
 
     const visibleAppointments = useMemo(() => {
-        return tabFilteredAppointments.slice(0, visibleCount);
+        return tabFilteredAppointments.slice(0, visibleCount).map(app => ({
+            ...app,
+            favorite_item_image_url: parseImageUrls(app.favorite_item_image_url),
+        }));
     }, [tabFilteredAppointments, visibleCount]);
 
     const stats = useMemo(() => {
@@ -400,6 +670,7 @@ const AppointmentManager = () => {
             pending: apts.filter(a => a.status === 'pending').length,
             done: apts.filter(a => a.status === 'done').length,
             cancelled: apts.filter(a => a.status === 'cancelled').length,
+            total: apts.length,
         };
     }, [appointments]);
 
@@ -408,57 +679,27 @@ const AppointmentManager = () => {
     return (
         <div className="space-y-6 pb-16 max-w-[1100px] mx-auto px-4 sm:px-6 mt-4">
             {/* ---- Header ---- */}
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                 <div>
                     <h1 className="text-2xl sm:text-3xl font-serif text-gray-900 dark:text-[#c9d1d9] tracking-tight">
                         Appointments
                     </h1>
-                    <p className="text-[10px] text-gray-400 dark:text-[#8b949e]/50 font-bold uppercase tracking-[0.3em] mt-1">
-                        {appointmentsPagination.total} total entries
+                    <p className="text-[10px] text-gray-500 dark:text-[#8b949e] font-bold uppercase tracking-[0.3em] mt-1.5">
+                        {stats.pending} active - {appointmentsPagination.total} total entries
                     </p>
                 </div>
 
-                <div className="flex items-center gap-2 flex-wrap">
-                    <TabButton
-                        active={activeTab === 'pending'}
-                        onClick={() => { setActiveTab('pending'); setVisibleCount(12); }}
-                        label="Active"
-                        count={stats.pending}
-                        dot="bg-amber-400"
-                    />
-                    <TabButton
-                        active={activeTab === 'done'}
-                        onClick={() => { setActiveTab('done'); setVisibleCount(12); }}
-                        label="Closed"
-                        count={stats.done}
-                        dot="bg-emerald-400"
-                    />
-                    <TabButton
-                        active={activeTab === 'cancelled'}
-                        onClick={() => { setActiveTab('cancelled'); setVisibleCount(12); }}
-                        label="Void"
-                        count={stats.cancelled}
-                        dot="bg-rose-400"
-                    />
-                </div>
-            </div>
-
-            {/* ---- Action bar ---- */}
-            <div className="flex items-center justify-between">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-[#8b949e]/40">
-                    {tabFilteredAppointments.length} {activeTabLabel(activeTab)} record{tabFilteredAppointments.length !== 1 ? 's' : ''}
-                </p>
                 <div className="flex items-center gap-2">
                     <button
                         onClick={() => setIsAdding(true)}
                         className="flex items-center gap-2 h-9 px-4 bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black rounded-lg text-[10px] font-bold uppercase tracking-widest hover:opacity-90 active:scale-[0.97] transition-all"
                     >
                         <Plus size={14} />
-                        <span className="hidden sm:inline">New</span>
+                        <span>New</span>
                     </button>
                     <button
                         onClick={handleClearHistory}
-                        className="h-9 w-9 flex items-center justify-center rounded-lg bg-black/[0.03] dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.06] text-gray-400 hover:text-rose-500 hover:border-rose-500/20 transition-all active:scale-95"
+                        className="h-9 w-9 flex items-center justify-center rounded-lg bg-black/[0.03] dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.08] text-gray-500 dark:text-[#8b949e] hover:text-rose-500 hover:border-rose-500/30 transition-all active:scale-95"
                         title="Clear closed & void records"
                     >
                         <Trash2 size={15} />
@@ -466,65 +707,104 @@ const AppointmentManager = () => {
                 </div>
             </div>
 
+            {/* ---- Summary strip ---- */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <StatCard
+                    icon={<Calendar size={15} />}
+                    label="Active"
+                    value={stats.pending}
+                    tone={STATUS_DATA.pending.tone}
+                    active={activeTab === 'pending'}
+                    onClick={() => selectTab('pending')}
+                />
+                <StatCard
+                    icon={<Check size={15} />}
+                    label="Closed"
+                    value={stats.done}
+                    tone={STATUS_DATA.done.tone}
+                    active={activeTab === 'done'}
+                    onClick={() => selectTab('done')}
+                />
+                <StatCard
+                    icon={<X size={15} />}
+                    label="Void"
+                    value={stats.cancelled}
+                    tone={STATUS_DATA.cancelled.tone}
+                    active={activeTab === 'cancelled'}
+                    onClick={() => selectTab('cancelled')}
+                />
+                <StatCard
+                    icon={<History size={15} />}
+                    label="All entries"
+                    value={stats.total}
+                    tone="bg-[#0d3542]/10 text-[#0d3542] dark:bg-[#58a6ff]/10 dark:text-[#58a6ff]"
+                />
+            </div>
+
+            {/* ---- Tabs + count ---- */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                    <TabButton
+                        active={activeTab === 'pending'}
+                        onClick={() => selectTab('pending')}
+                        label="Active"
+                        count={stats.pending}
+                        dot="bg-amber-400"
+                    />
+                    <TabButton
+                        active={activeTab === 'done'}
+                        onClick={() => selectTab('done')}
+                        label="Closed"
+                        count={stats.done}
+                        dot="bg-emerald-400"
+                    />
+                    <TabButton
+                        active={activeTab === 'cancelled'}
+                        onClick={() => selectTab('cancelled')}
+                        label="Void"
+                        count={stats.cancelled}
+                        dot="bg-rose-400"
+                    />
+                </div>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-[#8b949e]/70">
+                    Showing {visibleAppointments.length} of {tabFilteredAppointments.length} {activeTabLabel(activeTab)} record{tabFilteredAppointments.length !== 1 ? 's' : ''}
+                </p>
+            </div>
+
             {/* ---- Content ---- */}
             {appointmentsLoading && (appointments || []).length === 0 ? (
                 <LoadingState />
             ) : tabFilteredAppointments.length === 0 ? (
-                <EmptyState tab={activeTab} />
+                <EmptyState tab={activeTab} onCreate={() => setIsAdding(true)} />
             ) : isPending ? (
                 /* ---- Pending: Card grid ---- */
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <AnimatePresence mode="popLayout">
-                        {visibleAppointments.map(app => {
-                            let imageUrls = [];
-                            try {
-                                if (typeof app.favorite_item_image_url === 'string') {
-                                    const parsed = JSON.parse(app.favorite_item_image_url);
-                                    imageUrls = Array.isArray(parsed) ? parsed : [];
-                                } else if (Array.isArray(app.favorite_item_image_url)) {
-                                    imageUrls = app.favorite_item_image_url;
-                                }
-                            } catch { /* ignore */ }
-                            return (
-                                <AppointmentCard
-                                    key={app.id}
-                                    appointment={{ ...app, favorite_item_image_url: imageUrls }}
-                                    onUpdateStatus={handleUpdateStatus}
-                                    closingId={closingId}
-                                />
-                            );
-                        })}
+                        {visibleAppointments.map(app => (
+                            <AppointmentCard
+                                key={app.id}
+                                appointment={app}
+                                onUpdateStatus={handleUpdateStatus}
+                                closingId={closingId}
+                            />
+                        ))}
                     </AnimatePresence>
                 </div>
             ) : (
-                /* ---- Done / Void: Compact list ---- */
+                /* ---- Done / Void: Compact expandable list ---- */
                 <div className="bg-white dark:bg-[#161b22] rounded-2xl border border-black/[0.06] dark:border-[#30363d] overflow-hidden">
                     {/* Table header (desktop) */}
-                    <div className="hidden md:flex items-center gap-4 px-5 py-2.5 text-[9px] font-bold uppercase tracking-widest text-gray-400 dark:text-[#8b949e]/50 border-b border-black/[0.04] dark:border-white/[0.04] bg-black/[0.01] dark:bg-white/[0.01]">
+                    <div className="hidden md:flex items-center gap-4 px-5 py-2.5 text-[9px] font-bold uppercase tracking-widest text-gray-500 dark:text-[#8b949e]/70 border-b border-black/[0.04] dark:border-white/[0.06] bg-black/[0.01] dark:bg-white/[0.02]">
                         <div className="w-9" />
-                        <div className="flex-1">Customer</div>
+                        <div className="flex-1">Customer & Request</div>
                         <div className="w-[140px] text-right">Contact</div>
                         <div className="w-[80px] text-center">Status</div>
                         <div className="w-4" />
                     </div>
                     <AnimatePresence mode="popLayout">
-                        {visibleAppointments.map(app => {
-                            let imageUrls = [];
-                            try {
-                                if (typeof app.favorite_item_image_url === 'string') {
-                                    const parsed = JSON.parse(app.favorite_item_image_url);
-                                    imageUrls = Array.isArray(parsed) ? parsed : [];
-                                } else if (Array.isArray(app.favorite_item_image_url)) {
-                                    imageUrls = app.favorite_item_image_url;
-                                }
-                            } catch { /* ignore */ }
-                            return (
-                                <AppointmentHistoryRow
-                                    key={app.id}
-                                    appointment={{ ...app, favorite_item_image_url: imageUrls }}
-                                />
-                            );
-                        })}
+                        {visibleAppointments.map(app => (
+                            <AppointmentHistoryRow key={app.id} appointment={app} />
+                        ))}
                     </AnimatePresence>
                 </div>
             )}
@@ -534,10 +814,10 @@ const AppointmentManager = () => {
                 <div className="flex justify-center pt-4">
                     <button
                         onClick={() => setVisibleCount(v => v + 12)}
-                        className="flex items-center gap-2 px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-[#8b949e] border border-black/[0.06] dark:border-white/[0.06] rounded-full hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-all"
+                        className="flex items-center gap-2 px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-[#8b949e] border border-black/[0.08] dark:border-white/[0.1] rounded-full hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-all"
                     >
                         <History size={14} className="text-[#0d3542] dark:text-[#58a6ff]" />
-                        Load more
+                        Load more ({tabFilteredAppointments.length - visibleCount} remaining)
                     </button>
                 </div>
             )}
@@ -553,12 +833,12 @@ const AppointmentManager = () => {
                             <InputField label="Email" type="email" name="email" value={formData.email} onChange={handleInputChange} placeholder="e.g. contact@bespoke.com" icon={<Mail size={12} />} />
                             <InputField label="Phone *" name="phone" value={formData.phone} onChange={handleInputChange} placeholder="e.g. +33 00 000 0000" required icon={<Phone size={12} />} />
                             <div className="flex flex-col gap-2">
-                                <label className="text-[9px] font-bold text-gray-400 dark:text-[#8b949e]/50 uppercase tracking-widest flex items-center gap-1.5">
-                                    <Sparkles size={11} className="opacity-40" />
+                                <label className="text-[9px] font-bold text-gray-500 dark:text-[#8b949e] uppercase tracking-widest flex items-center gap-1.5">
+                                    <Sparkles size={11} className="opacity-60" />
                                     Service *
                                 </label>
                                 <Select value={formData.service} onValueChange={(val) => setFormData(prev => ({ ...prev, service: val }))}>
-                                    <SelectTrigger className="h-11 bg-black/[0.02] dark:bg-white/[0.02] border border-black/[0.06] dark:border-white/[0.06] rounded-lg px-3.5 text-[12px] font-medium focus:ring-0 focus:border-[#0d3542]/40 dark:focus:border-[#58a6ff]/40">
+                                    <SelectTrigger className="h-11 bg-black/[0.02] dark:bg-white/[0.03] border border-black/[0.08] dark:border-white/[0.1] rounded-lg px-3.5 text-[12px] font-medium focus:ring-0 focus:border-[#0d3542]/50 dark:focus:border-[#58a6ff]/50">
                                         <SelectValue placeholder="Select Service" />
                                     </SelectTrigger>
                                     <SelectContent className="rounded-xl border-black/10 dark:border-white/10 bg-white/95 dark:bg-[#0d1117]/95 backdrop-blur-xl">
@@ -576,8 +856,8 @@ const AppointmentManager = () => {
                         <SectionLabel icon={<Calendar size={11} />} label="Scheduling" />
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
                             <div className="flex flex-col gap-2">
-                                <label className="text-[9px] font-bold text-gray-400 dark:text-[#8b949e]/50 uppercase tracking-widest flex items-center gap-1.5">
-                                    <Calendar size={11} className="opacity-40" />
+                                <label className="text-[9px] font-bold text-gray-500 dark:text-[#8b949e] uppercase tracking-widest flex items-center gap-1.5">
+                                    <Calendar size={11} className="opacity-60" />
                                     Date *
                                 </label>
                                 <DatePicker
@@ -585,38 +865,41 @@ const AppointmentManager = () => {
                                     name="date"
                                     value={formData.date}
                                     onChange={(e) => setFormData(prev => ({ ...prev, date: e.target.value }))}
-                                    inputClassName="h-11 bg-black/[0.02] dark:bg-white/[0.02] border border-black/[0.06] dark:border-white/[0.06] rounded-lg"
+                                    inputClassName="h-11 bg-black/[0.02] dark:bg-white/[0.03] border border-black/[0.08] dark:border-white/[0.1] rounded-lg"
                                 />
                             </div>
                             <div className="flex flex-col gap-2">
-                                <label className="text-[9px] font-bold text-gray-400 dark:text-[#8b949e]/50 uppercase tracking-widest flex items-center gap-1.5">
-                                    <Clock size={11} className="opacity-40" />
+                                <label className="text-[9px] font-bold text-gray-500 dark:text-[#8b949e] uppercase tracking-widest flex items-center gap-1.5">
+                                    <Clock size={11} className="opacity-60" />
                                     Time *
                                 </label>
                                 <TimePicker
                                     use12HourFormat
                                     value={formData.time ? parse(formData.time, 'HH:mm', new Date()) : new Date()}
                                     onChange={(date) => setFormData(prev => ({ ...prev, time: format(date, 'HH:mm') }))}
-                                    className="h-11 bg-black/[0.02] dark:bg-white/[0.02] border border-black/[0.06] dark:border-white/[0.06] rounded-lg"
+                                    className="h-11 bg-black/[0.02] dark:bg-white/[0.03] border border-black/[0.08] dark:border-white/[0.1] rounded-lg"
                                 />
                             </div>
                         </div>
                     </div>
 
-                    {/* Notes */}
+                    {/* Notes / description */}
                     <div className="flex flex-col gap-2">
-                        <label className="text-[9px] font-bold text-gray-400 dark:text-[#8b949e]/50 uppercase tracking-widest flex items-center gap-1.5">
-                            <MessageSquare size={11} className="opacity-40" />
-                            Notes
+                        <label className="text-[9px] font-bold text-gray-500 dark:text-[#8b949e] uppercase tracking-widest flex items-center gap-1.5">
+                            <MessageSquare size={11} className="opacity-60" />
+                            Request Notes
                         </label>
                         <textarea
                             name="message"
                             value={formData.message}
                             onChange={handleInputChange}
-                            rows={3}
-                            className="bg-black/[0.02] dark:bg-white/[0.02] p-3.5 text-[12px] font-medium text-gray-900 dark:text-[#c9d1d9] border border-black/[0.06] dark:border-white/[0.06] rounded-lg outline-none focus:border-[#0d3542]/40 dark:focus:border-[#58a6ff]/40 transition-colors resize-none placeholder:text-gray-300 dark:placeholder:text-[#8b949e]/20"
-                            placeholder="Any specific requirements…"
+                            rows={4}
+                            className="bg-black/[0.02] dark:bg-white/[0.03] p-3.5 text-[13px] font-medium text-gray-900 dark:text-[#e6edf3] border border-black/[0.08] dark:border-white/[0.1] rounded-lg outline-none focus:border-[#0d3542]/50 dark:focus:border-[#58a6ff]/50 transition-colors resize-none placeholder:text-gray-400 dark:placeholder:text-[#8b949e]/40 leading-relaxed"
+                            placeholder="What does the customer need? Any specific requirements..."
                         />
+                        <span className="text-[10px] text-gray-500 dark:text-[#8b949e]/60">
+                            This description shows on the appointment card so staff know the request before the visit.
+                        </span>
                     </div>
 
                     {/* Actions */}
@@ -624,7 +907,7 @@ const AppointmentManager = () => {
                         <button
                             type="button"
                             onClick={() => setIsAdding(false)}
-                            className="px-5 py-2.5 text-[10px] font-bold uppercase tracking-widest text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+                            className="px-5 py-2.5 text-[10px] font-bold uppercase tracking-widest text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
                         >
                             Cancel
                         </button>
@@ -642,19 +925,5 @@ const AppointmentManager = () => {
         </div>
     );
 };
-
-/* ------------------------------------------------------------------ */
-/*  Section Label (for modal)                                           */
-/* ------------------------------------------------------------------ */
-const SectionLabel = memo(({ icon, label }) => (
-    <div className="flex items-center gap-2">
-        <div className="h-px flex-1 bg-black/[0.06] dark:bg-white/[0.06]" />
-        <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-gray-400 dark:text-[#8b949e]/50 flex items-center gap-1.5">
-            {icon}
-            {label}
-        </span>
-        <div className="h-px flex-1 bg-black/[0.06] dark:bg-white/[0.06]" />
-    </div>
-));
 
 export default AppointmentManager;
