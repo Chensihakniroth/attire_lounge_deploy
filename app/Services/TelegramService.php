@@ -42,13 +42,53 @@ class TelegramService
                 'body' => $response->json(),
             ]);
 
-            return false;
+            // Telegram rejects the entire message when a formatting entity can't
+            // be parsed (stray markup from user input is a common cause). Retry as
+            // plain text so the notification is never silently lost.
+            return $this->sendAsPlainText($chatId, $message, $response->status());
         } catch (\Exception $e) {
             Log::error('TelegramService Exception:', [
                 'message' => $e->getMessage(),
             ]);
             return false;
         }
+    }
+
+    /**
+     * Strip formatting and resend, used when Telegram rejects the parse_mode.
+     */
+    protected function sendAsPlainText(string $chatId, string $message, int $status): bool
+    {
+        if ($status !== 400) {
+            return false;
+        }
+
+        $plain = trim(html_entity_decode(strip_tags($message), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+
+        if ($plain === '') {
+            return false;
+        }
+
+        try {
+            $retry = Http::post("{$this->baseUrl}/sendMessage", [
+                'chat_id' => $chatId,
+                'text' => mb_substr($plain, 0, 4000),
+            ]);
+
+            if ($retry->successful()) {
+                Log::warning('TelegramService: parse_mode rejected, delivered as plain text instead.');
+                return true;
+            }
+
+            Log::error('TelegramService fallback failed:', [
+                'status' => $retry->status(),
+                'body' => $retry->json(),
+            ]);
+        } catch (\Exception $e) {
+            Log::error('TelegramService fallback exception: ' . $e->getMessage());
+        }
+
+        return false;
     }
 
     /**
