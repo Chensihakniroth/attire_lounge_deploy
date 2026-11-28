@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\PosInvoice;
 use App\Models\PosRefund;
+use App\Models\Scopes\OutletScope;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -25,17 +26,31 @@ class SalesService
                 return $this->getPeriodReport($date, $endDate, $outlet);
             }
 
-            $invoices = PosInvoice::whereDate('date', $date)
+            // Filter the outlet EXPLICITLY and bypass the ambient OutletScope.
+            // This branch is also reached without a matching HTTP request
+            // context: the admin AI tools resolve the outlet from the prompt
+            // (BusinessDataTools::resolveOutlet), and console/queue jobs have no
+            // request at all. Relying on the X-Active-Outlet header there
+            // returned another outlet's invoices while the raw SQL below still
+            // used the requested outlet — producing a zeroed report that was
+            // then cached under the REQUESTED outlet's key and served by the
+            // daily-report page until TTL expiry.
+            $invoices = PosInvoice::withoutGlobalScope(OutletScope::class)
+                ->whereDate('date', $date)
                 ->where('status', 'completed')
-                ->with(['items', 'payments', 'customer'])
+                ->where('outlet', $outlet)
+                ->with($this->invoiceRelations())
                 ->orderByDesc('created_at')
                 ->get();
 
             $totalRevenue = $invoices->sum('grand_total');
 
-            $totalRefunds = PosRefund::whereHas('invoice', function ($q) use ($date, $outlet) {
-                $q->whereDate('date', $date)->where('outlet', $outlet);
-            })->sum('amount');
+            $totalRefunds = PosRefund::withoutGlobalScope(OutletScope::class)
+                ->whereHas('invoice', function ($q) use ($date, $outlet) {
+                    $q->withoutGlobalScope(OutletScope::class)
+                        ->whereDate('date', $date)
+                        ->where('outlet', $outlet);
+                })->sum('amount');
 
             $netRevenue = $totalRevenue - $totalRefunds;
 
@@ -91,6 +106,26 @@ class SalesService
     }
 
     /**
+     * Relations to eager-load on an invoice, with the ambient OutletScope removed.
+     *
+     * pos_invoice_items and pos_payments are outlet-scoped models too, so when the
+     * request's X-Active-Outlet header differs from $outlet (AI tools resolve the
+     * outlet from the prompt; console/queue jobs have no request at all) the
+     * children silently eager-load as empty — zeroing total_items and top_sellers
+     * while the parent invoice list looks correct.
+     */
+    private function invoiceRelations(): array
+    {
+        $unscoped = fn ($q) => $q->withoutGlobalScope(OutletScope::class);
+
+        return [
+            'items'    => $unscoped,
+            'payments' => $unscoped,
+            'customer',
+        ];
+    }
+
+    /**
      * Period report for an arbitrary [start, end] date range.
      * Shares the same aggregate helpers as weekly/monthly — no duplicated query logic.
      */
@@ -120,10 +155,11 @@ class SalesService
         [$totalItems, $topSellers, $categoryBreakdown, $lowestSellers] = $this->getItemsAggregates($startStr, $endStr, $outlet);
 
         // Full invoice list for the period
-        $invoices = PosInvoice::whereBetween('date', [$startStr, $endStr])
+        $invoices = PosInvoice::withoutGlobalScope(OutletScope::class)
+            ->whereBetween('date', [$startStr, $endStr])
             ->where('status', 'completed')
             ->where('outlet', $outlet)
-            ->with(['items', 'payments', 'customer'])
+            ->with($this->invoiceRelations())
             ->orderByDesc('created_at')
             ->get();
 
@@ -287,10 +323,11 @@ class SalesService
             [$totalItems, $topSellers, $categoryBreakdown, $lowestSellers] = $this->getItemsAggregates($startStr, $endStr, $outlet);
 
             // Invoice count & invoices list
-            $invoices = PosInvoice::whereBetween('date', [$startStr, $endStr])
+            $invoices = PosInvoice::withoutGlobalScope(OutletScope::class)
+                ->whereBetween('date', [$startStr, $endStr])
                 ->where('status', 'completed')
                 ->where('outlet', $outlet)
-                ->with(['items', 'payments', 'customer'])
+                ->with($this->invoiceRelations())
                 ->orderByDesc('created_at')
                 ->get();
 
