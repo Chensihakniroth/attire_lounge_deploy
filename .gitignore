@@ -29,5 +29,6 @@ env_railway
 .env.example
 /.agents/skills
 nul
-6331.Product List.20260330.xlsx
+*.tsbuildinfo
+6331.Product List.*.xlsx
 /bundles
