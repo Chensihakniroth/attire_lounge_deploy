@@ -13,10 +13,15 @@ return [
      |
      */
 
+    // Provider: OpenRouter (OpenAI-compatible). Change AI_API_BASE to switch
+    // providers — ModelCatalog discovers the model list from this base URL.
     'driver'            => env('AI_DRIVER', 'openai-compatible'),
-    'api_base'          => rtrim(env('AI_API_BASE', ''), '/'),
+    'api_base'          => rtrim(env('AI_API_BASE', 'https://openrouter.ai/api/v1'), '/'),
     'api_key'           => env('AI_API_KEY'),
-    'model'             => env('AI_MODEL', 'laguna-s-2.1-free'),
+    // Free-tier default. OpenRouter retires free models regularly, so this is a
+    // fallback only — ModelCatalog re-validates it against the live free lineup
+    // on every request and self-heals to a currently-served model.
+    'model'             => env('AI_MODEL', 'nvidia/nemotron-3.5-lightning:free'),
 
     'max_output_tokens' => (int) env('AI_MAX_OUTPUT_TOKENS', 4096),
     'temperature'       => (float) env('AI_TEMPERATURE', 0.2),

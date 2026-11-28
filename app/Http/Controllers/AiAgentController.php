@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\Agent\AgentService;
+use App\Services\Agent\ModelCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 
@@ -14,22 +15,16 @@ class AiAgentController extends Controller
 
     public function settings(Request $request)
     {
-        $base = config('agent.api_base') ?: 'https://opencode.ai/zen/v1';
-        $model = config('agent.model') ?: 'laguna-s-2.1-free';
+        $base = config('agent.api_base') ?: 'https://openrouter.ai/api/v1';
+        $configured = config('agent.model');
 
         return response()->json([
             'success' => true,
             'api_base' => $base,
-            'model' => $model,
-            'available_models' => [
-                'laguna-s-2.1-free',
-                'nemotron-3-ultra-free',
-                'nemotron-3.5-lightning-free',
-                'deepseek-v4-flash-free',
-                'muse-spark-1.2-contributor-free',
-                'mimo-v2.5-free',
-                'ling-3.0-flash-fin-free',
-            ],
+            // Resolve against the live lineup so a retired default self-heals
+            // instead of being reported back to the UI as usable.
+            'model' => ModelCatalog::resolve($configured),
+            'available_models' => ModelCatalog::selectable($configured),
         ]);
     }
 
@@ -40,7 +35,7 @@ class AiAgentController extends Controller
             'model' => ['required', 'string', 'min:3'],
         ]);
 
-        $apiBase = rtrim($data['api_base'] ?? config('agent.api_base') ?: 'https://opencode.ai/zen/v1', '/');
+        $apiBase = rtrim($data['api_base'] ?? config('agent.api_base') ?: 'https://openrouter.ai/api/v1', '/');
         $model = trim($data['model']);
 
         $this->writeEnvValue('AI_API_BASE', $apiBase);
@@ -57,6 +52,10 @@ class AiAgentController extends Controller
         config()->set('agent.model', $model);
 
         Artisan::call('config:clear');
+
+        // The provider lineup may have changed since the last fetch — drop the
+        // cached catalog so the next settings call re-discovers live models.
+        ModelCatalog::forget();
 
         return response()->json([
             'success' => true,
