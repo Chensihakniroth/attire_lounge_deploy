@@ -1,120 +1,153 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import axios from 'axios';
 import {
-    Search,
     Mic,
     ArrowUp,
-    Plus,
-    FileText,
-    TrendingUp,
-    Sparkles,
-    Calendar,
-    Receipt,
-    Users,
-    AlertTriangle,
-    Bot,
-    User,
     Trash2,
     Copy,
     Check,
-    Wrench,
-    RefreshCw,
-    BrainCircuit,
-    Layers,
-    X,
-    SlidersHorizontal,
-    ShoppingBag,
     RotateCcw,
-    ThumbsUp,
-    ThumbsDown,
-    PlusCircle,
+    X,
+    ChevronDown,
     Download,
-    ChevronUp,
-    Square
+    Square,
+    PlusCircle,
+    TrendingUp,
+    AlertTriangle,
+    Calendar,
+    ShoppingBag,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useToast } from '../../ui/toast';
 import { useAdmin } from './AdminContext';
 import { AIThinkingBlock } from '../../ui/ai-thinking-block';
 
-const WELCOME_SUGGESTIONS = [
+/**
+ * Design system for this surface (deliberately small):
+ *
+ * Palette  - neutral surfaces (background / card / muted) plus text. `primary`
+ *            is used for accents ONLY as text or a tint, because in dark mode
+ *            --primary is the gold #f5a81c and white-on-gold fails contrast.
+ *            Primary actions use `bg-foreground text-background` (neutral,
+ *            high contrast in both themes) rather than bg-primary.
+ * Radius   - containers/cards/bubbles = rounded-xl, interactive controls =
+ *            rounded-lg, inline chips = rounded-md. Nothing else.
+ * Motion   - message entry only (opacity plus a small rise), reduced-motion aware.
+ * Status   - emerald/amber/rose reserved for real data state, never decoration.
+ */
+
+const SUGGESTIONS = [
     {
-        title: "Today's Business Pulse",
-        desc: "Overview stats, revenue & orders today",
+        title: "Today's business pulse",
+        desc: 'Revenue, orders and refunds at a glance',
         prompt: "Show me today's overview stats, revenue, and order volume.",
         icon: TrendingUp,
-        color: "text-emerald-500 dark:text-emerald-400"
     },
     {
-        title: "Low Stock Watchlist",
-        desc: "Active products at or below min stock",
-        prompt: "List all active products that are low in stock or out of stock.",
+        title: 'Low stock watchlist',
+        desc: 'Active products at or below minimum stock',
+        prompt: 'List all active products that are low in stock or out of stock.',
         icon: AlertTriangle,
-        color: "text-amber-500 dark:text-amber-400"
     },
     {
-        title: "Pending Appointments",
-        desc: "Scheduled fittings & bespoke sessions",
-        prompt: "What appointments are scheduled or pending for today?",
+        title: 'Pending appointments',
+        desc: 'Scheduled fittings and bespoke sessions',
+        prompt: 'What appointments are scheduled or pending for today?',
         icon: Calendar,
-        color: "text-blue-500 dark:text-blue-400"
     },
     {
-        title: "Suit & Tuxedo Lookup",
-        desc: "Explore stock, sizes, variants & prices",
-        prompt: "Search for all suit, tuxedo, and blazer products in inventory.",
+        title: 'Suit and tuxedo lookup',
+        desc: 'Explore stock, sizes, variants and prices',
+        prompt: 'Search for all suit, tuxedo, and blazer products in inventory.',
         icon: ShoppingBag,
-        color: "text-purple-500 dark:text-purple-400"
     },
 ];
 
+function renderInline(text) {
+    if (!text) return '';
 
+    const parts = String(text).split(/(\*\*.*?\*\*|\*.*?\*|`.*?`)/g);
+
+    return parts.map((part, i) => {
+        if (part.startsWith('**') && part.endsWith('**')) {
+            return (
+                <strong key={i} className="font-semibold text-foreground">
+                    {part.slice(2, -2)}
+                </strong>
+            );
+        }
+        if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+            return (
+                <em key={i} className="italic text-foreground/90">
+                    {part.slice(1, -1)}
+                </em>
+            );
+        }
+        if (part.startsWith('`') && part.endsWith('`')) {
+            return (
+                <code
+                    key={i}
+                    className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[12.5px] text-foreground"
+                >
+                    {part.slice(1, -1)}
+                </code>
+            );
+        }
+        return part;
+    });
+}
 
 function renderTableCell(cell) {
     const trimmed = (cell || '').trim();
-    if (!trimmed) return <span className="text-muted-foreground/50">—</span>;
+
+    if (!trimmed) {
+        return <span className="text-muted-foreground/40">-</span>;
+    }
+
     const lower = trimmed.toLowerCase();
 
-    // Status Pills
-    if (lower === 'active' || lower === 'yes' || lower === 'completed' || lower === 'done' || lower === 'approved') {
+    // Semantic state only - these carry real meaning in the data.
+    const positive = ['active', 'yes', 'completed', 'done', 'approved'];
+    const caution = ['low stock', 'pending', 'processing'];
+    const negative = ['out of stock', 'cancelled', 'no', 'inactive', 'void', 'refunded'];
+
+    if (positive.includes(lower)) {
         return (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/20 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-600 dark:text-emerald-400">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            <span className="inline-flex rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[11.5px] font-medium text-emerald-700 dark:text-emerald-400">
                 {trimmed}
             </span>
         );
     }
-    if (lower === 'low stock' || lower === 'pending' || lower === 'processing' || lower.includes('low')) {
+    if (caution.includes(lower)) {
         return (
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/20 px-2 py-0.5 text-[10.5px] font-semibold text-amber-600 dark:text-amber-400">
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+            <span className="inline-flex rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[11.5px] font-medium text-amber-700 dark:text-amber-400">
                 {trimmed}
             </span>
         );
     }
-    if (lower === 'out of stock' || lower === 'cancelled' || lower === 'no' || lower === 'inactive' || lower === 'void' || lower === 'refunded') {
+    if (negative.includes(lower)) {
         return (
-            <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 dark:bg-rose-500/15 border border-rose-500/20 px-2 py-0.5 text-[10.5px] font-semibold text-rose-600 dark:text-rose-400">
-                <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+            <span className="inline-flex rounded-md bg-rose-500/10 px-1.5 py-0.5 text-[11.5px] font-medium text-rose-700 dark:text-rose-400">
                 {trimmed}
             </span>
         );
     }
 
-    // Price / Money
     if (/^\$\s*[\d,]+(\.\d{2})?$/.test(trimmed)) {
-        return <span className="font-mono font-semibold text-foreground dark:text-white">{trimmed}</span>;
+        return (
+            <span className="font-mono text-[12.5px] font-medium tabular-nums text-foreground">
+                {trimmed}
+            </span>
+        );
     }
 
-    // SKU / Product ID (e.g. #123, SKU-01, etc.)
     if (/^#\d+$/.test(trimmed)) {
-        return <span className="font-mono text-[11.5px] font-semibold text-muted-foreground dark:text-white/70">{trimmed}</span>;
+        return <span className="font-mono text-[12px] text-muted-foreground">{trimmed}</span>;
     }
 
     return renderInline(trimmed);
 }
 
-function MarkdownTable({ headers, rows, renderInline, renderTableCell, idKey }) {
+function MarkdownTable({ headers, rows, idKey }) {
     const [copied, setCopied] = useState(false);
 
     const generateCsv = () => {
@@ -130,22 +163,21 @@ function MarkdownTable({ headers, rows, renderInline, renderTableCell, idKey }) 
 
         const headerLine = headers.map(cleanCell).join(',');
         const rowLines = rows.map((r) => {
-            const cells = Array.isArray(r.cells) ? r.cells : (Array.isArray(r) ? r : [r]);
+            const cells = Array.isArray(r.cells) ? r.cells : Array.isArray(r) ? r : [r];
             return cells.map(cleanCell).join(',');
         });
+
         return [headerLine, ...rowLines].join('\n');
     };
 
     const handleCopyCsv = () => {
-        const csv = generateCsv();
-        navigator.clipboard.writeText(csv);
+        navigator.clipboard.writeText(generateCsv());
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
     };
 
     const handleDownloadCsv = () => {
-        const csv = generateCsv();
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const blob = new Blob([generateCsv()], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.setAttribute('href', url);
@@ -153,54 +185,73 @@ function MarkdownTable({ headers, rows, renderInline, renderTableCell, idKey }) 
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+        URL.revokeObjectURL(url);
     };
 
     return (
-        <div key={idKey} className="my-3.5 overflow-hidden rounded-2xl border border-border/80 dark:border-white/10 bg-card/70 dark:bg-[#161b22]/70 backdrop-blur-md shadow-sm group/table">
-            <div className="flex items-center justify-between px-3.5 py-2 border-b border-border/60 dark:border-white/5 bg-muted/40 dark:bg-white/[0.02]">
-                <div className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground dark:text-white/50">
-                    <span className="font-mono">{rows.length} {rows.length === 1 ? 'record' : 'records'}</span>
-                </div>
-                <div className="flex items-center gap-1.5 opacity-80 group-hover/table:opacity-100 transition-opacity">
+        <div key={idKey} className="group/table my-4 overflow-hidden rounded-xl border border-border">
+            <div className="flex items-center justify-between gap-3 border-b border-border bg-muted/40 px-3 py-1.5">
+                <span className="text-[11.5px] text-muted-foreground">
+                    {rows.length} {rows.length === 1 ? 'row' : 'rows'}
+                </span>
+
+                <div className="flex items-center gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover/table:opacity-100">
                     <button
                         type="button"
                         onClick={handleCopyCsv}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-background/80 dark:bg-white/5 hover:bg-muted dark:hover:bg-white/10 text-muted-foreground hover:text-foreground dark:text-white/60 dark:hover:text-white border border-border/50 dark:border-white/10 transition-colors shadow-xs active:scale-95"
-                        title="Copy as CSV"
+                        className="inline-flex h-7 items-center gap-1.5 rounded-lg px-2 text-[11.5px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
-                        {copied ? <Check size={11} className="text-emerald-500" /> : <Copy size={11} />}
-                        <span>{copied ? 'Copied CSV' : 'Copy CSV'}</span>
+                        {copied ? (
+                            <Check size={12} className="text-emerald-600 dark:text-emerald-400" />
+                        ) : (
+                            <Copy size={12} />
+                        )}
+                        <span>{copied ? 'Copied' : 'Copy'}</span>
                     </button>
                     <button
                         type="button"
                         onClick={handleDownloadCsv}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-background/80 dark:bg-white/5 hover:bg-muted dark:hover:bg-white/10 text-muted-foreground hover:text-foreground dark:text-white/60 dark:hover:text-white border border-border/50 dark:border-white/10 transition-colors shadow-xs active:scale-95"
-                        title="Download CSV file"
+                        className="inline-flex h-7 items-center gap-1.5 rounded-lg px-2 text-[11.5px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
-                        <Download size={11} />
-                        <span>Export CSV</span>
+                        <Download size={12} />
+                        <span>CSV</span>
                     </button>
                 </div>
             </div>
-            <div className="overflow-x-auto max-w-full">
-                <table className="w-full min-w-[620px] text-left text-xs sm:text-[13px] border-collapse">
-                    <thead className="border-b border-border/80 dark:border-white/10 bg-muted/60 dark:bg-white/[0.04] text-[11px] font-bold uppercase tracking-wider text-muted-foreground dark:text-white/60">
-                        <tr>
+
+            <div className="max-w-full overflow-x-auto">
+                <table className="w-full min-w-[560px] border-collapse text-left">
+                    <thead>
+                        <tr className="border-b border-border">
                             {headers.map((cell, cIdx) => (
-                                <th key={cIdx} className="px-4 py-3 font-semibold whitespace-nowrap">
-                                    {renderInline ? renderInline(cell) : cell}
+                                <th
+                                    key={cIdx}
+                                    className="whitespace-nowrap px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
+                                >
+                                    {renderInline(cell)}
                                 </th>
                             ))}
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-border/40 dark:divide-white/5 font-sans">
+                    <tbody>
                         {rows.map((row, rIdx) => {
-                            const cells = Array.isArray(row.cells) ? row.cells : (Array.isArray(row) ? row : [row]);
+                            const cells = Array.isArray(row.cells)
+                                ? row.cells
+                                : Array.isArray(row)
+                                  ? row
+                                  : [row];
+
                             return (
-                                <tr key={rIdx} className="hover:bg-muted/40 dark:hover:bg-white/[0.03] transition-colors even:bg-muted/20 dark:even:bg-white/[0.015]">
+                                <tr
+                                    key={rIdx}
+                                    className="border-b border-border/60 transition-colors last:border-0 hover:bg-muted/40"
+                                >
                                     {cells.map((cell, cIdx) => (
-                                        <td key={cIdx} className="px-4 py-2.5 text-foreground/90 dark:text-white/90">
-                                            {renderTableCell ? renderTableCell(cell) : cell}
+                                        <td
+                                            key={cIdx}
+                                            className="px-3 py-2.5 text-[13px] text-foreground/90"
+                                        >
+                                            {renderTableCell(cell)}
                                         </td>
                                     ))}
                                 </tr>
@@ -213,43 +264,81 @@ function MarkdownTable({ headers, rows, renderInline, renderTableCell, idKey }) 
     );
 }
 
-/**
- * Generate contextual follow-up prompt chips based on the last message content.
- */
 function getFollowUpChips(content) {
     const text = (content || '').toLowerCase();
     const chips = [];
-    if (text.includes('product') || text.includes('stock') || text.includes('inventory') || text.includes('item')) {
-        chips.push({ label: 'Check low stock items', prompt: 'List all products that are currently low in stock or out of stock.' });
-        chips.push({ label: 'Search suits & tuxedos', prompt: 'Search for all suit, tuxedo, and blazer products in inventory.' });
-    } else if (text.includes('sales') || text.includes('order') || text.includes('revenue') || text.includes('invoice')) {
-        chips.push({ label: "Today's sales breakdown", prompt: "Give me a detailed breakdown of today's orders, revenue, and refunds." });
-        chips.push({ label: 'Monthly sales target', prompt: 'Show current month sales target and actual performance.' });
+
+    if (
+        text.includes('product') ||
+        text.includes('stock') ||
+        text.includes('inventory') ||
+        text.includes('item')
+    ) {
+        chips.push({
+            label: 'Check low stock items',
+            prompt: 'List all products that are currently low in stock or out of stock.',
+        });
+        chips.push({
+            label: 'Search suits and tuxedos',
+            prompt: 'Search for all suit, tuxedo, and blazer products in inventory.',
+        });
+    } else if (
+        text.includes('sales') ||
+        text.includes('order') ||
+        text.includes('revenue') ||
+        text.includes('invoice')
+    ) {
+        chips.push({
+            label: "Today's sales breakdown",
+            prompt: "Give me a detailed breakdown of today's orders, revenue, and refunds.",
+        });
+        chips.push({
+            label: 'Monthly sales target',
+            prompt: 'Show current month sales target and actual performance.',
+        });
     } else if (text.includes('customer') || text.includes('client') || text.includes('profile')) {
         chips.push({ label: 'Recent customers', prompt: 'Search and list recently active customers.' });
-        chips.push({ label: 'Gift requests', prompt: 'List any pending or processing customer gift requests.' });
-    } else if (text.includes('appointment') || text.includes('fitting') || text.includes('bespoke')) {
-        chips.push({ label: 'Today’s appointments', prompt: 'What appointments are scheduled or pending for today?' });
+        chips.push({
+            label: 'Gift requests',
+            prompt: 'List any pending or processing customer gift requests.',
+        });
+    } else if (
+        text.includes('appointment') ||
+        text.includes('fitting') ||
+        text.includes('bespoke')
+    ) {
+        chips.push({
+            label: "Today's appointments",
+            prompt: 'What appointments are scheduled or pending for today?',
+        });
         chips.push({ label: 'Alteration orders', prompt: 'Show all tailoring and alteration orders.' });
     } else {
-        chips.push({ label: "Today's pulse", prompt: "Show me today's overview stats, revenue, and order volume." });
-        chips.push({ label: 'Low stock watchlist', prompt: 'List all active products that are low in stock or out of stock.' });
+        chips.push({
+            label: "Today's pulse",
+            prompt: "Show me today's overview stats, revenue, and order volume.",
+        });
+        chips.push({
+            label: 'Low stock watchlist',
+            prompt: 'List all active products that are low in stock or out of stock.',
+        });
     }
+
     return chips.slice(0, 2);
 }
 
-/**
- * Custom Markdown parser for tables, lists, bold text, inline code, and alert boxes.
- */
-function MarkdownRenderer({ content, isStreaming = false }) {
-    if (!content && !isStreaming) return null;
+function MarkdownRenderer({ content }) {
+    if (!content) return null;
 
-    // Strip leaked tool-call XML tags that some models emit in the content field
-    // e.g. <tool_calls:6124c78e>, <tool_call:xxx>, <arg_key:xxx>, <arg_value:xxx>
-    const sanitized = (content || '').replace(
-        /<\/?(?:tool_calls?|arg_key|arg_value)(?::[a-f0-9]+)?>[^<]*/gi,
-        ''
-    ).trim();
+    // Strip any tool-call markup a model may leak into the content field.
+    const sanitized = String(content)
+        .replace(/<function\s*[=:]\s*[A-Za-z0-9_.\-]+\s*>[\s\S]*?(?:<\/function>|$)/gi, '')
+        .replace(
+            /<\/?(?:tool_calls?|tool_call|function|parameter|arg_key|arg_value)(?::[a-f0-9]+)?(?:\s*[=:]\s*[^>\s]*)?>/gi,
+            ''
+        )
+        .trim();
+
+    if (!sanitized) return null;
 
     const lines = sanitized.split('\n');
     const elements = [];
@@ -260,6 +349,7 @@ function MarkdownRenderer({ content, isStreaming = false }) {
 
     const flushTable = (key) => {
         if (tableRows.length === 0) return;
+
         const headerRow = tableRows[0];
         const bodyRows = tableRows.slice(1).filter((r) => !r.isSeparator);
 
@@ -269,10 +359,9 @@ function MarkdownRenderer({ content, isStreaming = false }) {
                 idKey={`table-${key}`}
                 headers={headerRow.cells}
                 rows={bodyRows}
-                renderInline={renderInline}
-                renderTableCell={renderTableCell}
             />
         );
+
         tableRows = [];
         inTable = false;
     };
@@ -280,8 +369,9 @@ function MarkdownRenderer({ content, isStreaming = false }) {
     const flushList = (key) => {
         if (listItems.length === 0) return;
 
-        // Auto-convert structured pipe list items (e.g. "- #1 Item | SKU: 123 | stock: 0 | $22.00 | Cat: ...") into a table!
+        // Auto-convert structured pipe list items into a table.
         const pipeItems = listItems.filter((it) => (it.match(/\|/g) || []).length >= 2);
+
         if (pipeItems.length >= 2 && pipeItems.length >= listItems.length * 0.6) {
             const rows = listItems.map((item) => {
                 if ((item.match(/\|/g) || []).length < 2) return [item];
@@ -289,33 +379,43 @@ function MarkdownRenderer({ content, isStreaming = false }) {
             });
 
             const colCount = Math.max(...rows.map((r) => r.length));
-            const defaultHeaders = ['Item / Title', 'SKU / Code', 'Stock Level', 'Price', 'Category / Details', 'Status', 'Notes'];
-            const headerCells = defaultHeaders.slice(0, colCount);
+            const defaultHeaders = [
+                'Item',
+                'SKU',
+                'Stock',
+                'Price',
+                'Category',
+                'Status',
+                'Notes',
+            ];
 
             elements.push(
                 <MarkdownTable
                     key={`pipe-table-${key}`}
                     idKey={`pipe-table-${key}`}
-                    headers={headerCells}
+                    headers={defaultHeaders.slice(0, colCount)}
                     rows={rows}
-                    renderInline={renderInline}
-                    renderTableCell={renderTableCell}
                 />
             );
+
             listItems = [];
             inList = false;
             return;
         }
 
         elements.push(
-            <ul key={`list-${key}`} className="my-2.5 space-y-1.5 pl-5 text-[14px] sm:text-[15px] list-disc list-outside text-foreground/90 dark:text-white/90">
+            <ul
+                key={`list-${key}`}
+                className="my-3 list-disc space-y-1.5 pl-5 marker:text-muted-foreground/60"
+            >
                 {listItems.map((item, idx) => (
-                    <li key={idx} className="leading-relaxed">
+                    <li key={idx} className="pl-0.5 leading-7">
                         {renderInline(item)}
                     </li>
                 ))}
             </ul>
         );
+
         listItems = [];
         inList = false;
     };
@@ -324,16 +424,20 @@ function MarkdownRenderer({ content, isStreaming = false }) {
         const line = lines[i];
         const trimmed = line.trim();
 
-        // Check for table row (starts with | or contains multiple pipes)
-        const isTableLine = (trimmed.startsWith('|') && (trimmed.match(/\|/g) || []).length >= 1) ||
-                            (!trimmed.startsWith('- ') && !trimmed.startsWith('* ') && (trimmed.match(/\|/g) || []).length >= 2);
+        const isTableLine =
+            (trimmed.startsWith('|') && (trimmed.match(/\|/g) || []).length >= 1) ||
+            (!trimmed.startsWith('- ') &&
+                !trimmed.startsWith('* ') &&
+                (trimmed.match(/\|/g) || []).length >= 2);
 
         if (isTableLine) {
             if (inList) flushList(i);
             inTable = true;
+
             let rawCells = trimmed;
             if (rawCells.startsWith('|')) rawCells = rawCells.slice(1);
             if (rawCells.endsWith('|')) rawCells = rawCells.slice(0, -1);
+
             const cells = rawCells.split('|').map((c) => c.trim());
             const isSeparator = cells.length > 0 && cells.every((c) => /^[:\s-]+$/.test(c));
             tableRows.push({ cells, isSeparator });
@@ -352,15 +456,19 @@ function MarkdownRenderer({ content, isStreaming = false }) {
 
         if (trimmed.startsWith('### ')) {
             elements.push(
-                <h4 key={i} className="mt-4 mb-1.5 text-xs font-bold uppercase tracking-wider text-primary">
+                <h4 key={i} className="mb-1.5 mt-5 text-[13px] font-semibold text-foreground">
                     {renderInline(trimmed.slice(4))}
                 </h4>
             );
             continue;
         }
+
         if (trimmed.startsWith('## ')) {
             elements.push(
-                <h3 key={i} className="mt-5 mb-2 text-base font-bold text-foreground dark:text-white">
+                <h3
+                    key={i}
+                    className="mb-2 mt-6 text-[15px] font-semibold text-foreground first:mt-0"
+                >
                     {renderInline(trimmed.slice(3))}
                 </h3>
             );
@@ -368,21 +476,26 @@ function MarkdownRenderer({ content, isStreaming = false }) {
         }
 
         if (!trimmed) {
-            elements.push(<div key={i} className="h-2" />);
+            elements.push(<div key={i} className="h-2.5" />);
             continue;
         }
 
-        if (trimmed.startsWith('⚠️') || trimmed.startsWith('Note:')) {
+        if (trimmed.startsWith('⚠') || trimmed.startsWith('Note:')) {
+            const body = trimmed.replace(/^⚠️?\s*/, '').replace(/^Note:\s*/, '');
+
             elements.push(
-                <div key={i} className="my-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs sm:text-sm text-amber-600 dark:text-amber-200">
-                    {renderInline(trimmed)}
+                <div
+                    key={i}
+                    className="my-3 rounded-lg border border-amber-500/25 bg-amber-500/[0.07] px-3.5 py-2.5 text-[13.5px] text-amber-800 dark:text-amber-300"
+                >
+                    {renderInline(body)}
                 </div>
             );
             continue;
         }
 
         elements.push(
-            <p key={i} className="leading-relaxed text-[14px] sm:text-[15px] text-foreground/90 dark:text-white/90">
+            <p key={i} className="leading-7">
                 {renderInline(trimmed)}
             </p>
         );
@@ -391,49 +504,29 @@ function MarkdownRenderer({ content, isStreaming = false }) {
     if (inTable) flushTable(lines.length);
     if (inList) flushList(lines.length);
 
-    return (
-        <div className="space-y-1.5">
-            {elements}
-        </div>
-    );
-}
-
-function renderInline(text) {
-    if (!text) return '';
-    const parts = text.split(/(\*\*.*?\*\*|\*.*?\*|`.*?`)/g);
-
-    return parts.map((part, i) => {
-        if (part.startsWith('**') && part.endsWith('**')) {
-            return <strong key={i} className="font-semibold text-foreground dark:text-white">{part.slice(2, -2)}</strong>;
-        }
-        if (part.startsWith('*') && part.endsWith('*')) {
-            return <em key={i} className="italic text-foreground/90 dark:text-white/90">{part.slice(1, -1)}</em>;
-        }
-        if (part.startsWith('`') && part.endsWith('`')) {
-            return (
-                <code key={i} className="rounded bg-muted dark:bg-white/10 px-1.5 py-0.5 font-mono text-[12px] text-primary">
-                    {part.slice(1, -1)}
-                </code>
-            );
-        }
-        return part;
-    });
+    return <div className="space-y-1">{elements}</div>;
 }
 
 export default function AiAgentChat() {
     const { user, activeOutlet, OUTLET_CONFIG } = useAdmin() || {};
-    const outletInfo = OUTLET_CONFIG?.[activeOutlet] || { label: 'Attire Lounge', color: '#0d3542' };
-    const outletLogo = outletInfo.logo || 'https://bucket-production-4ca0.up.railway.app/product-assets/uploads/asset/ALO.png';
+    const outletInfo = OUTLET_CONFIG?.[activeOutlet] || { label: 'Attire Lounge' };
+    const outletLogo =
+        outletInfo.logo ||
+        'https://bucket-production-4ca0.up.railway.app/product-assets/uploads/asset/ALO.png';
 
-    const storageKey = `attire_ai_chat_${user?.id || 'admin'}_${activeOutlet || 'attire_lounge'}`;
-    const [modelSettings, setModelSettings] = useState({ api_base: 'https://opencode.ai/zen/v1', model: 'laguna-s-2.1-free', available_models: [] });
+    const chatKey = `attire_ai_chat_${user?.id || 'admin'}_${activeOutlet || 'attire_lounge'}`;
+
+    const [modelSettings, setModelSettings] = useState({
+        api_base: 'https://openrouter.ai/api/v1',
+        model: '',
+        available_models: [],
+    });
     const [modelPanelOpen, setModelPanelOpen] = useState(false);
     const [savingModel, setSavingModel] = useState(false);
 
     const [messages, setMessages] = useState(() => {
         try {
-            const key = `attire_ai_chat_${user?.id || 'admin'}_${activeOutlet || 'attire_lounge'}`;
-            const saved = localStorage.getItem(key);
+            const saved = localStorage.getItem(chatKey);
             if (saved) return JSON.parse(saved);
             const legacy = localStorage.getItem('attire_ai_chat_history');
             return legacy ? JSON.parse(legacy) : [];
@@ -451,32 +544,31 @@ export default function AiAgentChat() {
     const [liveTools, setLiveTools] = useState([]);
     const [language, setLanguage] = useState(() => {
         try {
-            return localStorage.getItem(`attire_ai_language_${user?.id || 'admin'}`) || localStorage.getItem('attire_ai_language') || 'en';
+            return (
+                localStorage.getItem(`attire_ai_language_${user?.id || 'admin'}`) ||
+                localStorage.getItem('attire_ai_language') ||
+                'en'
+            );
         } catch (e) {
             return 'en';
         }
     });
-    const [searchEnabled, setSearchEnabled] = useState(false);
-    const [deepResearchEnabled, setDeepResearchEnabled] = useState(false);
-    const [reasonEnabled, setReasonEnabled] = useState(true);
-    const [uploadedFiles, setUploadedFiles] = useState([]);
-    const [showUploadAnimation, setShowUploadAnimation] = useState(false);
     const [isListening, setIsListening] = useState(false);
     const [copiedIndex, setCopiedIndex] = useState(null);
     const [confirmClear, setConfirmClear] = useState(false);
     const [showScrollTop, setShowScrollTop] = useState(false);
-    const abortRef = useRef(null);
 
+    const abortRef = useRef(null);
     const { toast } = useToast();
     const listRef = useRef(null);
     const bottomRef = useRef(null);
     const textareaRef = useRef(null);
+    const reduceMotion = useReducedMotion();
 
-    // Sync chat history whenever user account or active outlet changes
+    // Re-sync history when the account or active outlet changes.
     useEffect(() => {
         try {
-            const key = `attire_ai_chat_${user?.id || 'admin'}_${activeOutlet || 'attire_lounge'}`;
-            const saved = localStorage.getItem(key);
+            const saved = localStorage.getItem(chatKey);
             setMessages(saved ? JSON.parse(saved) : []);
         } catch (e) {
             setMessages([]);
@@ -490,6 +582,14 @@ export default function AiAgentChat() {
         } catch (e) {}
     }, [language, user?.id]);
 
+    useEffect(() => {
+        try {
+            localStorage.setItem(chatKey, JSON.stringify(messages));
+        } catch (e) {
+            console.error('Failed to save chat history', e);
+        }
+    }, [messages, user?.id, activeOutlet]);
+
     const scrollToBottom = useCallback((behavior = 'smooth') => {
         if (bottomRef.current) {
             bottomRef.current.scrollIntoView({ behavior, block: 'end' });
@@ -498,18 +598,11 @@ export default function AiAgentChat() {
         }
     }, []);
 
-    useEffect(() => {
-        try {
-            const key = `attire_ai_chat_${user?.id || 'admin'}_${activeOutlet || 'attire_lounge'}`;
-            localStorage.setItem(key, JSON.stringify(messages));
-        } catch (e) {
-            console.error('Failed to save chat history', e);
-        }
-    }, [messages, user?.id, activeOutlet]);
-
     const loadAiSettings = useCallback(async () => {
         try {
-            const token = localStorage.getItem('admin_token') || sessionStorage.getItem('admin_token');
+            const token =
+                localStorage.getItem('admin_token') || sessionStorage.getItem('admin_token');
+
             const res = await fetch('/api/v1/admin/ai/settings', {
                 headers: {
                     'Content-Type': 'application/json',
@@ -518,11 +611,12 @@ export default function AiAgentChat() {
             });
 
             if (!res.ok) return;
+
             const data = await res.json();
             if (data?.success) {
                 setModelSettings({
-                    api_base: data.api_base || 'https://opencode.ai/zen/v1',
-                    model: data.model || 'laguna-s-2.1-free',
+                    api_base: data.api_base || 'https://openrouter.ai/api/v1',
+                    model: data.model || '',
                     available_models: data.available_models || [],
                 });
             }
@@ -535,26 +629,22 @@ export default function AiAgentChat() {
         loadAiSettings();
     }, [loadAiSettings]);
 
-    // Auto-scroll when messages stream or change
     useEffect(() => {
         if (listRef.current) {
             listRef.current.scrollTop = listRef.current.scrollHeight;
         }
     }, [messages]);
 
-    // Smooth scroll when thinking block expands
     useEffect(() => {
-        if (loading) {
-            scrollToBottom('smooth');
-            const t1 = setTimeout(() => scrollToBottom('smooth'), 80);
-            const t2 = setTimeout(() => scrollToBottom('smooth'), 220);
-            const t3 = setTimeout(() => scrollToBottom('smooth'), 450);
-            return () => {
-                clearTimeout(t1);
-                clearTimeout(t2);
-                clearTimeout(t3);
-            };
-        }
+        if (!loading) return;
+
+        scrollToBottom('smooth');
+        const timers = [
+            setTimeout(() => scrollToBottom('smooth'), 80),
+            setTimeout(() => scrollToBottom('smooth'), 220),
+        ];
+
+        return () => timers.forEach(clearTimeout);
     }, [loading, scrollToBottom]);
 
     useEffect(() => {
@@ -565,52 +655,43 @@ export default function AiAgentChat() {
         }
     }, [inputValue]);
 
-    // ── Keyboard shortcut: Ctrl/Cmd+K to focus input ──
     useEffect(() => {
-        const handleGlobalKeyDown = (e) => {
+        const onGlobalKeyDown = (e) => {
             if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
                 e.preventDefault();
                 textareaRef.current?.focus();
             }
         };
-        window.addEventListener('keydown', handleGlobalKeyDown);
-        return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+
+        window.addEventListener('keydown', onGlobalKeyDown);
+        return () => window.removeEventListener('keydown', onGlobalKeyDown);
     }, []);
 
-    // ── Scroll-to-top visibility ──
     useEffect(() => {
         const container = listRef.current;
         if (!container) return;
-        const handleScroll = () => {
-            setShowScrollTop(container.scrollTop > 400);
-        };
-        container.addEventListener('scroll', handleScroll, { passive: true });
-        return () => container.removeEventListener('scroll', handleScroll);
-    }, []);
 
-    const handleUploadFile = () => {
-        setShowUploadAnimation(true);
-        setTimeout(() => {
-            const docName = `Outlet_Context_${activeOutlet || 'Store'}.pdf`;
-            setUploadedFiles((prev) => [...prev, docName]);
-            setShowUploadAnimation(false);
-            toast.success(`Attached ${docName}`);
-        }, 1000);
-    };
+        const onScroll = () => setShowScrollTop(container.scrollTop > 480);
+
+        container.addEventListener('scroll', onScroll, { passive: true });
+        return () => container.removeEventListener('scroll', onScroll);
+    }, []);
 
     const handleVoiceInput = () => {
         if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-            toast.error('Voice dictation is not supported on this browser.');
+            toast.error('Voice dictation is not supported in this browser.');
             return;
         }
+
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         const recognition = new SpeechRecognition();
+
         recognition.continuous = false;
         recognition.interimResults = false;
 
         recognition.onstart = () => {
             setIsListening(true);
-            toast('Listening… speak now.', { icon: '🎙️' });
+            toast('Listening. Speak now.');
         };
 
         recognition.onresult = (event) => {
@@ -624,9 +705,7 @@ export default function AiAgentChat() {
             toast.error('Voice recognition stopped.');
         };
 
-        recognition.onend = () => {
-            setIsListening(false);
-        };
+        recognition.onend = () => setIsListening(false);
 
         recognition.start();
     };
@@ -635,29 +714,15 @@ export default function AiAgentChat() {
         const text = (typeof textToSend === 'string' ? textToSend : inputValue).trim();
         if (!text || loading) return;
 
-        let enrichedText = text;
-        if (deepResearchEnabled) {
-            enrichedText = `[Deep Analysis Mode] ${enrichedText}`;
-        }
-        if (uploadedFiles.length > 0) {
-            enrichedText += `\n(Attached context references: ${uploadedFiles.join(', ')})`;
-        }
-
         const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const next = [...messages, { role: 'user', content: enrichedText, timestamp: timeStr }];
+        const next = [...messages, { role: 'user', content: text, timestamp: timeStr }];
 
-        setPromptHistory((prev) => {
-            const filtered = prev.filter((p) => p !== text);
-            return [text, ...filtered].slice(0, 50);
-        });
+        setPromptHistory((prev) => [text, ...prev.filter((p) => p !== text)].slice(0, 50));
         setHistoryIndex(-1);
         setDraftInput('');
 
         setInputValue('');
-        setUploadedFiles([]);
-        if (textareaRef.current) {
-            textareaRef.current.style.height = 'auto';
-        }
+        if (textareaRef.current) textareaRef.current.style.height = 'auto';
 
         setThinkingText('Evaluating query and preparing database tools...');
         setLiveTools([]);
@@ -665,30 +730,27 @@ export default function AiAgentChat() {
         setLoading(true);
 
         if (abortRef.current) abortRef.current.abort();
+
         const controller = new AbortController();
         abortRef.current = controller;
 
         const token = localStorage.getItem('admin_token') || sessionStorage.getItem('admin_token');
-        const activeOutlet = localStorage.getItem('admin_outlet_slug') || 'attire_lounge';
+        const outlet = localStorage.getItem('admin_outlet_slug') || 'attire_lounge';
 
         try {
-            // Use native fetch with SSE streaming for real-time tool call tracking
             const response = await fetch('/api/v1/admin/ai/chat', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Accept': 'text/event-stream',
-                    'X-Active-Outlet': activeOutlet || 'attire_lounge',
-                    ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+                    Accept: 'text/event-stream',
+                    'X-Active-Outlet': outlet,
+                    ...(token ? { Authorization: `Bearer ${token}` } : {}),
                 },
                 body: JSON.stringify({
                     messages: next.map(({ role, content }) => ({ role, content })),
                     language,
-                    outlet: activeOutlet || 'attire_lounge',
+                    outlet,
                     stream: true,
-                    search_enabled: searchEnabled,
-                    deep_research: deepResearchEnabled,
-                    reasoning: reasonEnabled,
                 }),
                 signal: controller.signal,
             });
@@ -709,8 +771,9 @@ export default function AiAgentChat() {
                 if (done) break;
 
                 buffer += decoder.decode(value, { stream: true });
+
                 const lines = buffer.split('\n');
-                buffer = lines.pop(); // Keep the remaining unfinished line
+                buffer = lines.pop();
 
                 for (const line of lines) {
                     const trimmed = line.trim();
@@ -733,12 +796,14 @@ export default function AiAgentChat() {
                                     status: 'running',
                                     started_at: Date.now(),
                                     tool_call_id: eventData.tool_call_id,
-                                }
+                                },
                             ]);
                         } else if (eventData.type === 'tool_end') {
                             setLiveTools((prev) =>
                                 prev.map((t) =>
-                                    (t.tool_call_id === eventData.tool_call_id || t.name === eventData.name) && t.status === 'running'
+                                    (t.tool_call_id === eventData.tool_call_id ||
+                                        t.name === eventData.name) &&
+                                    t.status === 'running'
                                         ? {
                                               ...t,
                                               status: 'done',
@@ -752,35 +817,46 @@ export default function AiAgentChat() {
                             finalReply = eventData.reply || '';
                             finalToolCalls = eventData.tool_calls || [];
                         } else if (eventData.type === 'error') {
-                            throw new Error(eventData.message || 'An error occurred during AI processing.');
+                            throw new Error(
+                                eventData.message || 'An error occurred during AI processing.'
+                            );
                         }
                     } catch (err) {
-                        // Skip malformed individual SSE events
+                        // Skip malformed individual SSE events.
                     }
                 }
             }
 
-            // Append final assistant response
-            const assistantTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const assistantTime = new Date().toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit',
+            });
+
             setMessages((prev) => [
                 ...prev,
                 {
                     role: 'assistant',
-                    content: finalReply || 'I processed your request, but received an empty response.',
+                    content:
+                        finalReply || 'I processed your request but received an empty response.',
                     timestamp: assistantTime,
                     tool_calls: finalToolCalls,
                 },
             ]);
         } catch (error) {
             if (error.name === 'AbortError') return;
-            const errorMsg = error.message || 'Failed to communicate with AI Agent.';
+
+            const errorMsg = error.message || 'Failed to communicate with the AI agent.';
             toast.error(errorMsg);
+
             setMessages((prev) => [
                 ...prev,
                 {
                     role: 'assistant',
-                    content: `⚠️ **Request Error**: ${errorMsg}`,
-                    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    content: `**Request error.** ${errorMsg}`,
+                    timestamp: new Date().toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                    }),
                 },
             ]);
         } finally {
@@ -797,14 +873,15 @@ export default function AiAgentChat() {
             return;
         }
 
-        // Terminal-style prompt history navigation
         if (e.key === 'ArrowUp') {
-            const isAtStart = textareaRef.current?.selectionStart === 0 && textareaRef.current?.selectionEnd === 0;
+            const isAtStart =
+                textareaRef.current?.selectionStart === 0 &&
+                textareaRef.current?.selectionEnd === 0;
+
             if (isAtStart && promptHistory.length > 0) {
                 e.preventDefault();
-                if (historyIndex === -1) {
-                    setDraftInput(inputValue);
-                }
+                if (historyIndex === -1) setDraftInput(inputValue);
+
                 const nextIdx = Math.min(historyIndex + 1, promptHistory.length - 1);
                 setHistoryIndex(nextIdx);
                 setInputValue(promptHistory[nextIdx]);
@@ -812,13 +889,10 @@ export default function AiAgentChat() {
         } else if (e.key === 'ArrowDown') {
             if (historyIndex >= 0) {
                 e.preventDefault();
+
                 const nextIdx = historyIndex - 1;
                 setHistoryIndex(nextIdx);
-                if (nextIdx === -1) {
-                    setInputValue(draftInput);
-                } else {
-                    setInputValue(promptHistory[nextIdx]);
-                }
+                setInputValue(nextIdx === -1 ? draftInput : promptHistory[nextIdx]);
             }
         }
     };
@@ -828,7 +902,10 @@ export default function AiAgentChat() {
 
         try {
             setSavingModel(true);
-            const token = localStorage.getItem('admin_token') || sessionStorage.getItem('admin_token');
+
+            const token =
+                localStorage.getItem('admin_token') || sessionStorage.getItem('admin_token');
+
             const res = await fetch('/api/v1/admin/ai/settings', {
                 method: 'POST',
                 headers: {
@@ -847,7 +924,7 @@ export default function AiAgentChat() {
             }
 
             setModelPanelOpen(false);
-            toast.success(`AI model updated to ${data.model}`);
+            toast.success(`Model set to ${data.model}`);
         } catch (error) {
             toast.error(error.message || 'Could not update the AI model.');
         } finally {
@@ -861,19 +938,17 @@ export default function AiAgentChat() {
             setTimeout(() => setConfirmClear(false), 2500);
             return;
         }
+
         setMessages([]);
-        const key = `attire_ai_chat_${user?.id || 'admin'}_${activeOutlet || 'attire_lounge'}`;
-        localStorage.removeItem(key);
+        localStorage.removeItem(chatKey);
         localStorage.removeItem('attire_ai_chat_history');
         setConfirmClear(false);
-        toast.success('Started new chat.');
+        toast.success('Started a new chat.');
     };
 
     const handleRetry = (idx) => {
         const previousUserMsg = [...messages.slice(0, idx)].reverse().find((m) => m.role === 'user');
-        if (previousUserMsg) {
-            handleSendMessage(previousUserMsg.content);
-        }
+        if (previousUserMsg) handleSendMessage(previousUserMsg.content);
     };
 
     const copyMessage = (content, index) => {
@@ -893,18 +968,22 @@ export default function AiAgentChat() {
             toast.error('No messages to export.');
             return;
         }
+
         const lines = messages.map((m) => {
             const role = m.role === 'user' ? 'You' : `${outletInfo.label} AI`;
-            return `[${m.timestamp || '—'}] ${role}:\n${m.content}\n`;
+            return `[${m.timestamp || '-'}] ${role}:\n${m.content}\n`;
         });
+
         const blob = new Blob([lines.join('\n---\n\n')], { type: 'text/plain' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `${outletInfo.label.replace(/\s+/g, '_')}_AI_Chat_${new Date().toISOString().slice(0, 10)}.txt`;
+        a.download = `${outletInfo.label.replace(/\s+/g, '_')}_AI_Chat_${new Date()
+            .toISOString()
+            .slice(0, 10)}.txt`;
         a.click();
         URL.revokeObjectURL(url);
-        toast.success('Chat exported!');
+        toast.success('Chat exported.');
     };
 
     const stopGeneration = () => {
@@ -923,298 +1002,336 @@ export default function AiAgentChat() {
         return 'Good evening';
     };
 
+    const iconButton =
+        'inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30';
+
+    const modelShortName = (modelSettings.model || '').split('/').pop() || 'Model';
+
     return (
-        <div className="relative flex h-full w-full flex-col bg-background dark:bg-[#0d1117] text-foreground dark:text-white transition-colors duration-300 overflow-hidden">
-            {/* Top Bar (Clean & Theme-Aware) */}
-            <div className="flex items-center justify-between border-b border-border/60 dark:border-white/10 bg-background/90 dark:bg-[#0d1117]/90 px-6 py-3 backdrop-blur-md z-10">
-                <div className="flex items-center gap-3">
-                    <img src={outletLogo} alt={outletInfo.label} className="h-7 w-auto max-w-[36px] object-contain" />
-                    <div className="flex items-center gap-2">
-                        <h1 className="text-sm font-bold tracking-tight text-foreground dark:text-white">{outletInfo.label} AI</h1>
-                        {messages.length > 0 && (
-                            <span className="rounded-full bg-muted/70 dark:bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-muted-foreground dark:text-white/60">
-                                {messages.length} {messages.length === 1 ? 'msg' : 'msgs'}
-                            </span>
-                        )}
-                    </div>
+        <div className="relative flex h-full w-full flex-col overflow-hidden bg-background text-foreground">
+            {/* Header */}
+            <header className="z-10 flex shrink-0 items-center justify-between gap-3 border-b border-border bg-background px-4 py-2.5 sm:px-6">
+                <div className="flex min-w-0 items-center gap-2.5">
+                    <img
+                        src={outletLogo}
+                        alt=""
+                        className="h-6 w-auto max-w-[30px] shrink-0 object-contain"
+                    />
+                    <h1 className="font-display truncate text-[15px] font-semibold leading-tight">
+                        {outletInfo.label} AI
+                    </h1>
+                    {modelShortName && modelShortName !== 'Model' && (
+                        <span className="hidden truncate rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground sm:inline">
+                            {modelShortName}
+                        </span>
+                    )}
                 </div>
 
-                <div className="flex items-center gap-2">
-                    {/* Export Chat */}
-                    {messages.length > 0 && (
-                        <button
-                            type="button"
-                            onClick={exportChat}
-                            className="flex items-center gap-1.5 rounded-lg border border-border/60 dark:border-white/10 bg-muted/40 dark:bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-foreground/80 dark:text-white/70 transition hover:bg-muted dark:hover:bg-white/10 active:scale-95"
-                            title="Export conversation as text"
-                        >
-                            <Download size={13} />
-                            <span className="hidden sm:inline">Export</span>
-                        </button>
-                    )}
-
-                    <div className="relative">
-                        <button
-                            type="button"
-                            onClick={() => setModelPanelOpen((v) => !v)}
-                            className="flex items-center gap-1.5 rounded-lg border border-border/60 dark:border-white/10 bg-muted/40 dark:bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-foreground/80 dark:text-white/70 transition hover:bg-muted dark:hover:bg-white/10 active:scale-95"
-                            title="AI model settings"
-                        >
-                            <BrainCircuit size={13} />
-                            <span className="hidden sm:inline max-w-[140px] truncate">{modelSettings.model || 'Model'}</span>
-                            <span className="sm:hidden">Model</span>
-                            <span className="text-[10px] opacity-60">▾</span>
-                        </button>
-
-                        {modelPanelOpen && (
-                            <div className="absolute right-0 top-full z-30 mt-2 w-72 rounded-lg border border-border/60 dark:border-white/10 bg-background dark:bg-[#111827] p-2.5 shadow-lg">
-                                <div className="mb-2 flex items-center justify-between">
-                                    <div className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground dark:text-white/50">
-                                        AI model
-                                    </div>
-                                    <button onClick={() => setModelPanelOpen(false)} className="rounded-full p-1 text-muted-foreground hover:bg-muted dark:hover:bg-white/10">
-                                        <X size={12} />
-                                    </button>
-                                </div>
-
-                                <div className="space-y-2">
-                                    <label className="block text-[11px] font-semibold text-muted-foreground dark:text-white/60">
-                                        Provider URL
-                                        <input
-                                            value={modelSettings.api_base}
-                                            onChange={(e) => setModelSettings((prev) => ({ ...prev, api_base: e.target.value }))}
-                                            className="mt-1 w-full rounded-lg border border-border/60 dark:border-white/10 bg-muted/40 dark:bg-white/5 px-2.5 py-1.5 text-[12px] outline-none focus:ring-1 focus:ring-indigo-100 dark:focus:ring-indigo-500/20"
-                                        />
-                                    </label>
-
-                                    <label className="block text-[11px] font-semibold text-muted-foreground dark:text-white/60">
-                                        Model
-                                        <select
-                                            value={modelSettings.model}
-                                            onChange={(e) => setModelSettings((prev) => ({ ...prev, model: e.target.value }))}
-                                            className="mt-1 w-full rounded-lg border border-border/60 dark:border-white/10 bg-muted/40 dark:bg-white/5 px-2.5 py-1.5 text-[12px] outline-none focus:ring-1 focus:ring-indigo-100 dark:focus:ring-indigo-500/20"
-                                        >
-                                            {(modelSettings.available_models?.length ? modelSettings.available_models : [
-                                                'laguna-s-2.1-free',
-                                                'nemotron-3-ultra-free',
-                                                'nemotron-3.5-lightning-free',
-                                                'deepseek-v4-flash-free',
-                                                'muse-spark-1.2-contributor-free',
-                                                'mimo-v2.5-free',
-                                                'ling-3.0-flash-fin-free',
-                                            ]).map((option) => (
-                                                <option key={option} value={option}>{option}</option>
-                                            ))}
-                                        </select>
-                                    </label>
-
-                                    <button
-                                        type="button"
-                                        onClick={handleModelChange}
-                                        disabled={savingModel}
-                                        className="w-full rounded-lg bg-primary px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-white disabled:opacity-70"
-                                    >
-                                        {savingModel ? 'Saving...' : 'Save model'}
-                                    </button>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-
-                    {/* Language Toggle — compact single-click flip */}
+                <div className="flex shrink-0 items-center gap-0.5">
                     <button
                         type="button"
                         onClick={() => {
                             const next = language === 'en' ? 'km' : 'en';
                             setLanguage(next);
-                            toast.info(next === 'km' ? 'ភាសាខ្មែរ' : 'English');
+                            toast.info(next === 'km' ? 'Khmer' : 'English');
                         }}
-                        className="relative flex items-center gap-1 rounded-lg border border-border/60 dark:border-white/10 bg-muted/40 dark:bg-white/5 px-2 py-1 text-[11px] font-semibold tracking-wide text-foreground/80 dark:text-white/70 transition-all hover:bg-muted dark:hover:bg-white/10 active:scale-95"
+                        className="inline-flex h-8 items-center rounded-lg px-2 text-[11px] font-semibold tracking-wide text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
                         title={language === 'en' ? 'Switch to Khmer' : 'Switch to English'}
                     >
-                        <span className="text-sm leading-none">{language === 'en' ? '🇬🇧' : '🇰🇭'}</span>
-                        <span className="uppercase">{language === 'en' ? 'EN' : 'KH'}</span>
+                        {language === 'en' ? 'EN' : 'KH'}
                     </button>
+
+                    <div className="relative">
+                        <button
+                            type="button"
+                            onClick={() => setModelPanelOpen((v) => !v)}
+                            className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                            title="Model settings"
+                        >
+                            <span className="hidden max-w-[130px] truncate text-[11px] font-medium sm:inline">
+                                {modelShortName}
+                            </span>
+                            <ChevronDown size={13} />
+                        </button>
+
+                        <AnimatePresence>
+                            {modelPanelOpen && (
+                                <>
+                                    <div
+                                        className="fixed inset-0 z-20"
+                                        onClick={() => setModelPanelOpen(false)}
+                                    />
+                                    <motion.div
+                                        initial={reduceMotion ? false : { opacity: 0, y: -4 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
+                                        transition={{ duration: 0.14 }}
+                                        className="absolute right-0 top-full z-30 mt-1.5 w-[19rem] rounded-xl border border-border bg-popover p-3 shadow-lg"
+                                    >
+                                        <div className="mb-3 flex items-center justify-between">
+                                            <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                                Model
+                                            </span>
+                                            <button
+                                                type="button"
+                                                onClick={() => setModelPanelOpen(false)}
+                                                className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                            >
+                                                <X size={13} />
+                                            </button>
+                                        </div>
+
+                                        <div className="space-y-2.5">
+                                            <label className="block">
+                                                <span className="mb-1 block text-[11px] font-medium text-muted-foreground">
+                                                    Provider URL
+                                                </span>
+                                                <input
+                                                    value={modelSettings.api_base}
+                                                    onChange={(e) =>
+                                                        setModelSettings((prev) => ({
+                                                            ...prev,
+                                                            api_base: e.target.value,
+                                                        }))
+                                                    }
+                                                    className="w-full rounded-lg border border-input bg-background px-2.5 py-1.5 text-[12px] text-foreground outline-none transition focus:border-primary/40 focus:ring-2 focus:ring-primary/20"
+                                                />
+                                            </label>
+
+                                            <label className="block">
+                                                <span className="mb-1 block text-[11px] font-medium text-muted-foreground">
+                                                    Model
+                                                </span>
+                                                <select
+                                                    value={modelSettings.model}
+                                                    onChange={(e) =>
+                                                        setModelSettings((prev) => ({
+                                                            ...prev,
+                                                            model: e.target.value,
+                                                        }))
+                                                    }
+                                                    className="w-full rounded-lg border border-input bg-background px-2.5 py-1.5 text-[12px] text-foreground outline-none transition focus:border-primary/40 focus:ring-2 focus:ring-primary/20"
+                                                >
+                                                    {(modelSettings.available_models || []).map(
+                                                        (option) => (
+                                                            <option key={option} value={option}>
+                                                                {option}
+                                                            </option>
+                                                        )
+                                                    )}
+                                                </select>
+                                            </label>
+
+                                            <button
+                                                type="button"
+                                                onClick={handleModelChange}
+                                                disabled={savingModel}
+                                                className="w-full rounded-lg bg-foreground px-3 py-1.5 text-[12px] font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-50"
+                                            >
+                                                {savingModel ? 'Saving...' : 'Save'}
+                                            </button>
+                                        </div>
+                                    </motion.div>
+                                </>
+                            )}
+                        </AnimatePresence>
+                    </div>
+
+                    {messages.length > 0 && (
+                        <button
+                            type="button"
+                            onClick={exportChat}
+                            className={iconButton}
+                            title="Export conversation"
+                        >
+                            <Download size={15} />
+                        </button>
+                    )}
 
                     <button
                         type="button"
                         onClick={clearChat}
-                        className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition active:scale-95 ${
+                        className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${
                             confirmClear
-                                ? 'border-rose-500/50 bg-rose-500/15 text-rose-600 dark:text-rose-400 animate-pulse'
-                                : 'border-border/60 dark:border-white/10 bg-muted/40 dark:bg-white/5 text-foreground/80 dark:text-white/70 hover:bg-muted dark:hover:bg-white/10'
+                                ? 'text-rose-600 hover:bg-rose-500/10 dark:text-rose-400'
+                                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                         }`}
-                        title={confirmClear ? 'Click again to confirm clearing chat' : 'New Chat'}
+                        title={confirmClear ? 'Click again to confirm' : 'New chat'}
                     >
-                        {confirmClear ? (
-                            <>
-                                <Trash2 size={13} />
-                                <span>Clear?</span>
-                            </>
-                        ) : (
-                            <>
-                                <PlusCircle size={13} />
-                                <span>New</span>
-                            </>
-                        )}
+                        {confirmClear ? <Trash2 size={14} /> : <PlusCircle size={15} />}
+                        <span className="hidden sm:inline">{confirmClear ? 'Confirm' : 'New'}</span>
                     </button>
                 </div>
-            </div>
+            </header>
 
-            {/* Main Centered Chat Container (Wider: max-w-4xl lg:max-w-5xl) */}
-            <div
-                ref={listRef}
-                className="flex-1 overflow-y-auto overflow-x-hidden scroll-smooth"
-            >
-                <div className="mx-auto max-w-4xl lg:max-w-5xl w-full px-4 sm:px-8 py-6 min-h-full flex flex-col justify-start">
-                    {/* Empty State Hero */}
+            {/* Conversation */}
+            <div ref={listRef} className="flex-1 overflow-y-auto overflow-x-hidden">
+                <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col px-4 py-6 sm:px-6">
                     {messages.length === 0 ? (
-                        <div className="my-auto py-8 flex flex-col items-center text-center">
+                        <div className="my-auto flex flex-col items-center py-6 text-center">
                             <motion.div
-                                initial={{ opacity: 0, scale: 0.9 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                transition={{ duration: 0.3 }}
-                                className="flex flex-col items-center"
+                                initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                                className="flex w-full flex-col items-center"
                             >
-                                <img src={outletLogo} alt={outletInfo.label} className="h-16 w-auto max-w-[130px] object-contain drop-shadow-md mb-4" />
-                                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground dark:text-white mb-2">
-                                    {getGreeting()}{user?.name ? `, ${user.name.split(' ')[0]}` : ''}
+                                <img
+                                    src={outletLogo}
+                                    alt=""
+                                    className="mb-5 h-11 w-auto max-w-[90px] object-contain"
+                                />
+
+                                <h2 className="font-display text-[26px] font-semibold leading-tight tracking-tight sm:text-[28px]">
+                                    {getGreeting()}
+                                    {user?.name ? `, ${user.name.split(' ')[0]}` : ''}
                                 </h2>
-                                <p className="text-sm sm:text-base text-muted-foreground dark:text-white/60 max-w-md mb-8">
-                                    Ask anything about products, inventory, revenue, appointments, or clients at <span className="text-foreground dark:text-white font-semibold">{outletInfo.label}</span>.
+
+                                <p className="mt-2 max-w-sm text-[13.5px] leading-6 text-muted-foreground">
+                                    Ask about sales, inventory, customers, or appointments at{' '}
+                                    <span className="font-medium text-foreground">
+                                        {outletInfo.label}
+                                    </span>
+                                    .
                                 </p>
                             </motion.div>
 
-                            {/* Quick Suggestion Cards */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 w-full max-w-3xl text-left">
-                                {WELCOME_SUGGESTIONS.map((item, idx) => {
+                            <div className="mt-8 grid w-full max-w-xl grid-cols-1 gap-2 sm:grid-cols-2">
+                                {SUGGESTIONS.map((item, idx) => {
                                     const Icon = item.icon;
+
                                     return (
                                         <motion.button
-                                            key={idx}
-                                            initial={{ opacity: 0, y: 10 }}
+                                            key={item.title}
+                                            initial={reduceMotion ? false : { opacity: 0, y: 6 }}
                                             animate={{ opacity: 1, y: 0 }}
-                                            transition={{ delay: idx * 0.05 }}
+                                            transition={{
+                                                duration: 0.24,
+                                                delay: reduceMotion ? 0 : idx * 0.04,
+                                                ease: [0.16, 1, 0.3, 1],
+                                            }}
                                             type="button"
                                             onClick={() => {
                                                 setInputValue(item.prompt);
                                                 textareaRef.current?.focus();
                                             }}
-                                            className="group flex items-start gap-3.5 rounded-2xl border border-border/80 dark:border-white/10 bg-card/70 dark:bg-[#161b22]/70 p-4.5 transition-all hover:border-primary/50 dark:hover:border-white/25 hover:bg-card dark:hover:bg-[#161b22] hover:shadow-lg active:scale-[0.98]"
+                                            className="group flex items-start gap-3 rounded-xl border border-border bg-card p-3 text-left transition-colors hover:border-primary/30 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
                                         >
-                                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted dark:bg-white/5 text-foreground dark:text-white group-hover:text-primary transition-colors">
-                                                <Icon size={17} className={item.color} />
-                                            </div>
-                                            <div>
-                                                <h3 className="text-sm font-semibold text-foreground dark:text-white group-hover:text-primary transition-colors">
+                                            <Icon
+                                                size={15}
+                                                className="mt-0.5 shrink-0 text-muted-foreground transition-colors group-hover:text-primary"
+                                            />
+                                            <span className="min-w-0">
+                                                <span className="block text-[12.5px] font-medium text-foreground">
                                                     {item.title}
-                                                </h3>
-                                                <p className="text-xs text-muted-foreground dark:text-white/50 mt-0.5 leading-relaxed">
+                                                </span>
+                                                <span className="mt-0.5 block text-[11.5px] leading-5 text-muted-foreground">
                                                     {item.desc}
-                                                </p>
-                                            </div>
+                                                </span>
+                                            </span>
                                         </motion.button>
                                     );
                                 })}
                             </div>
                         </div>
                     ) : (
-                        /* Conversation Messages */
-                        <div className="space-y-4 pb-6">
+                        <div className="flex flex-col gap-7 pb-4">
                             {messages.map((m, idx) => {
                                 const isUser = m.role === 'user';
+                                const isLastAssistant =
+                                    !isUser && idx === messages.length - 1 && !loading;
+
                                 return (
                                     <motion.div
                                         key={idx}
-                                        initial={{ opacity: 0, y: 14, filter: 'blur(3px)' }}
-                                        animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                                        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                                        className={`flex flex-col ${isUser ? 'items-end' : 'items-start w-full'}`}
+                                        initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                                        className={`group flex flex-col ${
+                                            isUser ? 'items-end' : 'items-start'
+                                        }`}
                                     >
-                                        {/* User Message */}
                                         {isUser ? (
-                                            <div className="group flex flex-col items-end max-w-[85%] sm:max-w-[75%]">
-                                                <div className="rounded-3xl bg-muted/90 dark:bg-[#21262d] text-foreground dark:text-white px-5 py-3 text-[14.5px] leading-relaxed shadow-sm border border-border/60 dark:border-white/10">
-                                                    <p className="whitespace-pre-wrap">{m.content}</p>
+                                            <div className="flex max-w-[85%] flex-col items-end">
+                                                <div className="rounded-xl bg-muted px-3.5 py-2.5 text-[14px] leading-6 text-foreground">
+                                                    <p className="whitespace-pre-wrap break-words">
+                                                        {m.content}
+                                                    </p>
                                                 </div>
-                                                <div className="mt-1.5 flex items-center gap-2 px-2 text-[11px] text-muted-foreground dark:text-white/50">
-                                                    <span>{m.timestamp}</span>
+
+                                                <div className="mt-1.5 flex items-center gap-1 pr-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
                                                     <button
                                                         type="button"
                                                         onClick={() => copyMessage(m.content, idx)}
-                                                        className="opacity-0 group-hover:opacity-100 transition-opacity hover:text-foreground dark:hover:text-white"
+                                                        className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                                                         title="Copy"
                                                     >
-                                                        {copiedIndex === idx ? <Check size={12} className="text-emerald-500 dark:text-emerald-400" /> : <Copy size={12} />}
+                                                        {copiedIndex === idx ? (
+                                                            <Check
+                                                                size={12}
+                                                                className="text-emerald-600 dark:text-emerald-400"
+                                                            />
+                                                        ) : (
+                                                            <Copy size={12} />
+                                                        )}
                                                     </button>
                                                     <button
                                                         type="button"
                                                         onClick={() => deleteMessage(idx)}
-                                                        className="opacity-0 group-hover:opacity-100 transition-opacity hover:text-rose-500 dark:hover:text-rose-400"
-                                                        title="Delete message"
+                                                        className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-rose-600 dark:hover:text-rose-400"
+                                                        title="Delete"
                                                     >
                                                         <Trash2 size={12} />
                                                     </button>
                                                 </div>
                                             </div>
                                         ) : (
-                                            /* Assistant Message (Clean Full-Width without Logo) */
-                                            <div className="group flex flex-col items-start w-full">
-                                                <div className="w-full">
-                                                    {/* Assistant Markdown Content */}
-                                                    <div className="text-[14.5px] leading-relaxed text-foreground/95 dark:text-white/90">
-                                                        <MarkdownRenderer content={m.content} />
-                                                    </div>
+                                            <div className="w-full">
+                                                <div className="text-[14px] leading-7 text-foreground">
+                                                    <MarkdownRenderer content={m.content} />
+                                                </div>
 
-                                                    {/* Assistant Action Bar */}
-                                                    <div className="mt-3 flex items-center gap-1 text-muted-foreground dark:text-white/50 opacity-70 group-hover:opacity-100 transition-opacity">
-                                                        <span className="text-[11px] mr-2">{m.timestamp}</span>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => copyMessage(m.content, idx)}
-                                                            className="p-1.5 rounded-lg hover:bg-muted dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white transition-colors"
-                                                            title="Copy response"
-                                                        >
-                                                            {copiedIndex === idx ? <Check size={13} className="text-emerald-500 dark:text-emerald-400" /> : <Copy size={13} />}
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => handleRetry(idx)}
-                                                            className="p-1.5 rounded-lg hover:bg-muted dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white transition-colors"
-                                                            title="Retry"
-                                                        >
-                                                            <RotateCcw size={13} />
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => toast.success('Feedback recorded: Helpful!')}
-                                                            className="p-1.5 rounded-lg hover:bg-muted dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white transition-colors"
-                                                            title="Good response"
-                                                        >
-                                                            <ThumbsUp size={13} />
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => toast.success('Feedback recorded: Will improve.')}
-                                                            className="p-1.5 rounded-lg hover:bg-muted dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white transition-colors"
-                                                            title="Bad response"
-                                                        >
-                                                            <ThumbsDown size={13} />
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => deleteMessage(idx)}
-                                                            className="p-1.5 rounded-lg hover:bg-muted dark:hover:bg-white/10 hover:text-rose-500 dark:hover:text-rose-400 transition-colors"
-                                                            title="Delete message"
-                                                        >
-                                                            <Trash2 size={13} />
-                                                        </button>
-                                                    </div>
+                                                <div className="mt-1.5 flex items-center gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => copyMessage(m.content, idx)}
+                                                        className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                                        title="Copy"
+                                                    >
+                                                        {copiedIndex === idx ? (
+                                                            <Check
+                                                                size={13}
+                                                                className="text-emerald-600 dark:text-emerald-400"
+                                                            />
+                                                        ) : (
+                                                            <Copy size={13} />
+                                                        )}
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleRetry(idx)}
+                                                        className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                                        title="Retry"
+                                                    >
+                                                        <RotateCcw size={13} />
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => deleteMessage(idx)}
+                                                        className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-rose-600 dark:hover:text-rose-400"
+                                                        title="Delete"
+                                                    >
+                                                        <Trash2 size={13} />
+                                                    </button>
 
-                                                    {/* Dynamic Contextual Follow-up Prompt Chips */}
-                                                    {idx === messages.length - 1 && !loading && (
-                                                        <div className="mt-3 flex flex-wrap items-center gap-2">
-                                                            {getFollowUpChips(m.content).map((chip, cIdx) => (
+                                                    <span className="ml-1 text-[11px] text-muted-foreground/70">
+                                                        {m.timestamp}
+                                                    </span>
+                                                </div>
+
+                                                {isLastAssistant && (
+                                                    <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                                                        {getFollowUpChips(m.content).map(
+                                                            (chip, cIdx) => (
                                                                 <button
                                                                     key={cIdx}
                                                                     type="button"
@@ -1222,24 +1339,22 @@ export default function AiAgentChat() {
                                                                         setInputValue(chip.prompt);
                                                                         textareaRef.current?.focus();
                                                                     }}
-                                                                    className="inline-flex items-center gap-1.5 rounded-xl border border-border/70 dark:border-white/10 bg-card/60 dark:bg-white/[0.03] hover:bg-card dark:hover:bg-[#161b22] px-3 py-1.5 text-xs font-medium text-foreground/80 dark:text-white/80 hover:text-primary dark:hover:text-primary hover:border-primary/40 dark:hover:border-primary/40 transition-all shadow-xs active:scale-95"
+                                                                    className="inline-flex items-center rounded-md border border-border bg-card px-2.5 py-1 text-[11.5px] font-medium text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
                                                                 >
-                                                                    <Sparkles size={11} className="text-primary/70" />
-                                                                    <span>{chip.label}</span>
+                                                                    {chip.label}
                                                                 </button>
-                                                            ))}
-                                                        </div>
-                                                    )}
-                                                </div>
+                                                            )
+                                                        )}
+                                                    </div>
+                                                )}
                                             </div>
                                         )}
                                     </motion.div>
                                 );
                             })}
 
-                            {/* Reasoning / Thinking Indicator — directly below the latest message */}
                             {loading && (
-                                <div className="py-1 px-1">
+                                <div className="w-full">
                                     <AIThinkingBlock
                                         outletName={outletInfo.label}
                                         thinkingText={thinkingText}
@@ -1250,165 +1365,91 @@ export default function AiAgentChat() {
                         </div>
                     )}
 
-                    {/* Bottom Scroll Anchor */}
-                    <div ref={bottomRef} className="h-4 w-full shrink-0 pointer-events-none" />
+                    <div ref={bottomRef} className="h-px w-full shrink-0" />
                 </div>
             </div>
 
-            {/* Bottom Centered Floating Composer (Wider: max-w-4xl lg:max-w-5xl) */}
-            <div className="w-full bg-gradient-to-t from-background via-background/95 to-transparent dark:from-[#0d1117] dark:via-[#0d1117]/95 dark:to-transparent pt-4 pb-4 px-4">
-                <div className="mx-auto max-w-4xl lg:max-w-5xl w-full">
-                    {/* Attached file tags */}
-                    {uploadedFiles.length > 0 && (
-                        <div className="mb-2 flex flex-wrap gap-2 px-1">
-                            {uploadedFiles.map((file, fIdx) => (
-                                <div
-                                    key={fIdx}
-                                    className="flex items-center gap-1.5 rounded-xl border border-border dark:border-white/10 bg-card dark:bg-[#161b22] px-3 py-1 text-xs text-foreground dark:text-white shadow-sm"
-                                >
-                                    <FileText size={13} className="text-primary" />
-                                    <span>{file}</span>
-                                    <button
-                                        type="button"
-                                        onClick={() => setUploadedFiles((prev) => prev.filter((_, i) => i !== fIdx))}
-                                        className="ml-1 text-muted-foreground dark:text-white/50 hover:text-foreground dark:hover:text-white"
-                                    >
-                                        <X size={12} />
-                                    </button>
-                                </div>
-                            ))}
-                        </div>
-                    )}
-
-                    {/* Unified Floating Pill Box with clean seamless focus */}
-                    <div className="relative rounded-3xl border border-border/80 dark:border-white/10 bg-card/95 dark:bg-[#161b22]/95 shadow-2xl backdrop-blur-2xl focus-within:border-primary/50 dark:focus-within:border-white/30 focus-within:ring-1 focus-within:ring-primary/20 dark:focus-within:ring-white/20 transition-all overflow-hidden">
+            {/* Composer */}
+            <div className="shrink-0 bg-background px-4 pb-4 pt-1 sm:px-6">
+                <div className="mx-auto w-full max-w-3xl">
+                    <div className="rounded-xl border border-border bg-card transition-colors focus-within:border-primary/40">
                         <textarea
                             ref={textareaRef}
                             value={inputValue}
                             onChange={(e) => setInputValue(e.target.value)}
                             onKeyDown={onKeyDown}
                             rows={1}
-                            placeholder="Message Attire... (Press ⌘K / Ctrl+K to focus)"
-                            className="w-full max-h-44 resize-none bg-transparent !border-0 !border-none px-5 pt-4 pb-2 text-[15px] text-foreground dark:text-white placeholder-muted-foreground/50 dark:placeholder-white/30 !outline-none !ring-0 !shadow-none focus:!border-0 focus:!border-none focus:!ring-0 focus:!outline-none leading-relaxed"
+                            placeholder="Ask about sales, stock, or customers..."
+                            className="max-h-44 w-full resize-none border-0 bg-transparent px-3.5 pb-1 pt-3 text-[14px] leading-6 text-foreground outline-none placeholder:text-muted-foreground/70 focus:outline-none focus:ring-0"
                         />
 
-                        {/* Controls Toolbar */}
-                        <div className="flex items-center justify-between px-4 pb-3 pt-1">
-                            {/* Feature Pills */}
-                            <div className="flex flex-wrap items-center gap-1.5">
-                                <button
-                                    type="button"
-                                    onClick={handleUploadFile}
-                                    className="flex items-center gap-1 rounded-full p-2 text-muted-foreground dark:text-white/60 hover:bg-muted dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white transition-colors"
-                                    title="Attach Context Document"
-                                >
-                                    {showUploadAnimation ? (
-                                        <RefreshCw size={15} className="animate-spin text-primary" />
-                                    ) : (
-                                        <Plus size={16} />
-                                    )}
-                                </button>
-
-                                <button
-                                    type="button"
-                                    onClick={() => setSearchEnabled(!searchEnabled)}
-                                    className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                                        searchEnabled
-                                            ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30'
-                                            : 'bg-muted/70 dark:bg-white/5 text-muted-foreground dark:text-white/60 hover:bg-muted dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white'
-                                    }`}
-                                >
-                                    <Search size={12} />
-                                    <span>Search</span>
-                                </button>
-
-                                <button
-                                    type="button"
-                                    onClick={() => setDeepResearchEnabled(!deepResearchEnabled)}
-                                    className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                                        deepResearchEnabled
-                                            ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30'
-                                            : 'bg-muted/70 dark:bg-white/5 text-muted-foreground dark:text-white/60 hover:bg-muted dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white'
-                                    }`}
-                                >
-                                    <Layers size={12} />
-                                    <span>Deep Analysis</span>
-                                </button>
-
-                                <button
-                                    type="button"
-                                    onClick={() => setReasonEnabled(!reasonEnabled)}
-                                    className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                                        reasonEnabled
-                                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                                            : 'bg-muted/70 dark:bg-white/5 text-muted-foreground dark:text-white/60 hover:bg-muted dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white'
-                                    }`}
-                                >
-                                    <BrainCircuit size={12} />
-                                    <span>Reason</span>
-                                </button>
-                            </div>
-
-                            {/* Right: Mic & Send / Stop Button */}
-                            <div className="flex items-center gap-2">
+                        <div className="flex items-center justify-between gap-2 px-2 pb-2 pt-0.5">
+                            <div className="flex items-center gap-0.5">
                                 <button
                                     type="button"
                                     onClick={handleVoiceInput}
-                                    className={`p-2 rounded-full transition-colors ${
-                                        isListening
-                                            ? 'bg-rose-500/20 text-rose-500 dark:text-rose-400 animate-pulse'
-                                            : 'text-muted-foreground dark:text-white/60 hover:text-foreground dark:hover:text-white hover:bg-muted dark:hover:bg-white/10'
+                                    className={`${iconButton} ${
+                                        isListening ? 'text-rose-600 dark:text-rose-400' : ''
                                     }`}
-                                    title="Voice Input"
+                                    title={isListening ? 'Listening' : 'Voice input'}
                                 >
-                                    <Mic size={17} />
+                                    <Mic size={15} />
                                 </button>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                                <span className="hidden text-[10.5px] text-muted-foreground/60 sm:inline">
+                                    Enter to send
+                                </span>
 
                                 {loading ? (
                                     <button
                                         type="button"
                                         onClick={stopGeneration}
-                                        className="flex h-9 w-9 items-center justify-center rounded-full bg-foreground dark:bg-white text-background dark:text-black hover:scale-105 active:scale-95 transition-all shadow-md"
+                                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-foreground text-background transition-opacity hover:opacity-90 active:scale-95"
                                         title="Stop generating"
                                     >
-                                        <Square size={13} className="fill-current" />
+                                        <Square size={12} className="fill-current" />
                                     </button>
                                 ) : (
                                     <button
                                         type="button"
                                         onClick={() => handleSendMessage()}
                                         disabled={!inputValue.trim()}
-                                        className={`flex h-9 w-9 items-center justify-center rounded-full transition-all shadow-sm ${
+                                        className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition-all active:scale-95 ${
                                             inputValue.trim()
-                                                ? 'bg-primary text-primary-foreground hover:scale-105 active:scale-95'
-                                                : 'bg-muted dark:bg-white/10 text-muted-foreground/40 dark:text-white/20 cursor-not-allowed'
+                                                ? 'bg-foreground text-background hover:opacity-90'
+                                                : 'cursor-not-allowed bg-muted text-muted-foreground/40'
                                         }`}
-                                        title="Send Message"
+                                        title="Send"
                                     >
-                                        <ArrowUp size={17} />
+                                        <ArrowUp size={15} />
                                     </button>
                                 )}
                             </div>
                         </div>
                     </div>
 
-
+                    <p className="mt-2 text-center text-[10.5px] text-muted-foreground/70">
+                        The assistant reads live business data. Verify figures before acting on
+                        them.
+                    </p>
                 </div>
             </div>
 
-            {/* Floating Scroll to Top Button */}
+            {/* Scroll to top */}
             <AnimatePresence>
                 {showScrollTop && (
                     <motion.button
-                        initial={{ opacity: 0, scale: 0.8, y: 10 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.8, y: 10 }}
+                        initial={reduceMotion ? false : { opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={reduceMotion ? undefined : { opacity: 0, scale: 0.9 }}
                         type="button"
                         onClick={() => listRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
-                        className="fixed bottom-28 right-6 sm:right-10 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-border/80 dark:border-white/15 bg-card/90 dark:bg-[#161b22]/90 text-foreground dark:text-white shadow-lg backdrop-blur-md transition hover:bg-muted dark:hover:bg-white/10 active:scale-95"
+                        className="fixed bottom-32 right-6 z-20 flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground shadow-sm transition-colors hover:text-foreground sm:right-10"
                         title="Scroll to top"
                     >
-                        <ChevronUp size={16} />
+                        <ArrowUp size={15} />
                     </motion.button>
                 )}
             </AnimatePresence>
