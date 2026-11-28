@@ -6,6 +6,9 @@
 > other 21 nav pages (see §7) up to the new look, and as the review artifact for manual checking.
 >
 > **Status: DESIGN ONLY.** No code changes in this pass.
+>
+> **Note (2026-11-28):** `app-shell.tsx` was removed during the dead-code cleanup (it was never
+> wired into `AdminApp.tsx`). The `AppShell` row in §3 is retained for historical context only.
 
 ---
 
