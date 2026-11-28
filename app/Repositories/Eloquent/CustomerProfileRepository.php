@@ -3,10 +3,9 @@
 namespace App\Repositories\Eloquent;
 
 use App\Models\CustomerProfile;
-use App\Repositories\Interfaces\CustomerProfileRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
 
-class CustomerProfileRepository implements CustomerProfileRepositoryInterface
+class CustomerProfileRepository
 {
     /**
      * @var CustomerProfile

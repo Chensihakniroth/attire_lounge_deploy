@@ -91,7 +91,7 @@ class ImageHelper
             $image->scale(width: $maxWidth);
         }
 
-        // Convert to requested format ✨
+        // Convert to requested format
         if (strtolower($format) === 'jpg' || strtolower($format) === 'jpeg') {
             return $image->toJpeg($quality);
         }

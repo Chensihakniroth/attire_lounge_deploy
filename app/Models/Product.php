@@ -55,7 +55,7 @@ class Product extends Model
     {
         static::deleting(function ($product) {
             // When a product is deleted (or soft-deleted), we should consider 
-            // cleaning up the images in MinIO to keep our storage tidy! ✨
+            // cleaning up the images in MinIO to keep our storage tidy!
             $images = $product->getRawOriginal('images');
             if ($images) {
                 $urls = json_decode($images, true);
@@ -80,7 +80,7 @@ class Product extends Model
 
     /**
      * Get the images attribute dynamically from MinIO.
-     * Delegates logic to the Collection model to maintain SRP. ✨
+     * Delegates logic to the Collection model to maintain SRP.
      */
     public function getImagesAttribute($value)
     {
@@ -88,7 +88,7 @@ class Product extends Model
         if ($images) {
             $decoded = json_decode($images, true);
             if (is_array($decoded) && !empty($decoded)) {
-                // Ensure each URL is full and correct ✨
+                // Ensure each URL is full and correct
                 return array_map(function($url) {
                     if (str_starts_with($url, 'http')) {
                         return $url;

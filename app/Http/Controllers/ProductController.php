@@ -53,7 +53,7 @@ class ProductController extends Controller
         $images = $validated['images'];
         $results = [];
 
-        // Pre-calculate count once to ensure consistency in the loop ✨
+        // Pre-calculate count once to ensure consistency in the loop
         $existingCount = Product::where('name', $baseName)
             ->orWhere('name', 'like', $baseName . ' %')
             ->count();
@@ -212,7 +212,7 @@ class ProductController extends Controller
             'sort_order' => 'nullable|integer',
         ]);
 
-        // Provide defaults for missing required fields if necessary ✨
+        // Provide defaults for missing required fields if necessary
         if (!isset($validated['year'])) {
             $validated['year'] = date('Y');
         }
@@ -273,7 +273,7 @@ class ProductController extends Controller
             return response()->json(['success' => false, 'message' => 'Collection not found'], 404);
         }
 
-        // Safety check: Don't delete collections that have products! ✨
+        // Safety check: Don't delete collections that have products!
         if ($collection->products()->count() > 0) {
             return response()->json([
                 'success' => false, 
@@ -330,7 +330,7 @@ class ProductController extends Controller
             'images' => 'nullable|array',
         ]);
 
-        // If no slug is provided or it matches the name, let's check for Roman sequence ✨
+        // If no slug is provided or it matches the name, let's check for Roman sequence
         $baseName = $validated['name'];
         
         // Determine the next index in the sequence

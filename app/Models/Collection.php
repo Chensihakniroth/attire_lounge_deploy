@@ -70,7 +70,7 @@ class Collection extends Model
             return $this->image;
         }
 
-        // If it's a relative path from the bucket, use MinIO ✨
+        // If it's a relative path from the bucket, use MinIO
         return \Illuminate\Support\Facades\Storage::disk('minio')->url(ltrim($this->image, '/'));
     }
 

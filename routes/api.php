@@ -37,7 +37,7 @@ Route::prefix('v1')->group(function () {
         ->name('orders.webhook');
 
     // Public Product & Stock API (for Khron — separate API key, Nile-only)
-    Route::middleware(['product.api.key', 'throttle:60,1'])->group(function () {
+        Route::middleware(['api.key:services.api.key', 'throttle:60,1'])->group(function () {
         Route::get('/products/nile', [ProductApiController::class, 'index']);
         Route::get('/products/nile/categories', [ProductApiController::class, 'categories']);
         Route::get('/products/nile/{sku}', [ProductApiController::class, 'show']);

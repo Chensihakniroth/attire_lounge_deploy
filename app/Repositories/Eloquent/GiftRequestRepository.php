@@ -3,10 +3,9 @@
 namespace App\Repositories\Eloquent;
 
 use App\Models\GiftRequest;
-use App\Repositories\Interfaces\GiftRequestRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
 
-class GiftRequestRepository implements GiftRequestRepositoryInterface
+class GiftRequestRepository
 {
     /**
      * @var GiftRequest

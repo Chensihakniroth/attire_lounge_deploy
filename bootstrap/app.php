@@ -28,7 +28,6 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
             'api.key' => \App\Http\Middleware\VerifyApiKey::class,
-            'product.api.key' => \App\Http\Middleware\VerifyProductApiKey::class,
         ]);
 
         // Apply security headers to all responses

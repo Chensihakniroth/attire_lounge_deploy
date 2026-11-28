@@ -12,10 +12,10 @@ class VerifyApiKey
      * Handle an incoming request.
      * Validates the X-API-Key header against the configured key.
      */
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, string $configKey = 'services.webhook.api_key'): Response
     {
         $apiKey = $request->header('X-API-Key');
-        $validKey = config('services.webhook.api_key');
+        $validKey = config($configKey);
 
         if (!$validKey) {
             // If no key is configured, allow (for development)

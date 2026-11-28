@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Repositories\Interfaces\ProductRepositoryInterface;
+use App\Repositories\Eloquent\ProductRepository;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -15,11 +15,11 @@ use Illuminate\Support\Facades\Artisan;
 class ProductService
 {
     /**
-     * @var ProductRepositoryInterface
+     * @var ProductRepository
      */
     protected $productRepository;
 
-    public function __construct(ProductRepositoryInterface $productRepository)
+    public function __construct(ProductRepository $productRepository)
     {
         $this->productRepository = $productRepository;
     }
@@ -33,7 +33,7 @@ class ProductService
         if (!empty($dto->categorySlugs)) {
             $slugs = $dto->categorySlugs;
             
-            // Fetch all collections and categories in two efficient queries ✨
+            // Fetch all collections and categories in two efficient queries
             $collectionIds = ProductCollection::whereIn('slug', $slugs)->pluck('id')->toArray();
             $categoryIds = Category::whereIn('slug', $slugs)->pluck('id')->toArray();
 
@@ -48,7 +48,7 @@ class ProductService
         $tags = ['products'];
 
         // Use cache tags if supported by the driver (e.g., Redis). 
-        // This allows us to clear all product lists at once! (ﾉ´ヮ`)ﾉ*:･ﾟ✧
+        // This allows us to clear all product lists at once.
         $cache = Cache::supportsTags() ? Cache::tags($tags) : Cache::getFacadeRoot();
 
         return $cache->remember($cacheKey, 3600, function () use ($dto) {
@@ -132,7 +132,7 @@ class ProductService
         $product = $this->productRepository->findById($id);
         if ($product) {
             $this->clearProductCache($product);
-            // We use forceDelete to ensure the deleting event fires for permanent cleanup! ✨
+            // We use forceDelete to ensure the deleting event fires for permanent cleanup!
             return $product->forceDelete();
         }
         return false;
@@ -148,7 +148,7 @@ class ProductService
             Cache::tags(['products'])->flush();
         } else {
             // Fallback for drivers that don't support tagging (like file or database).
-            // We'll clear the entire cache to be safe, just as we did before. ✨
+            // We'll clear the entire cache to be safe, just as we did before.
             Cache::flush();
         }
 

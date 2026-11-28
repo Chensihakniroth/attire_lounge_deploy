@@ -3,17 +3,17 @@
 namespace App\Services;
 
 use App\Models\GiftRequest;
-use App\Repositories\Interfaces\GiftRequestRepositoryInterface;
+use App\Repositories\Eloquent\GiftRequestRepository;
 use Illuminate\Support\Facades\Log;
 
 class GiftRequestService
 {
     /**
-     * @var GiftRequestRepositoryInterface
+     * @var GiftRequestRepository
      */
     protected $giftRequestRepository;
 
-    public function __construct(GiftRequestRepositoryInterface $giftRequestRepository)
+    public function __construct(GiftRequestRepository $giftRequestRepository)
     {
         $this->giftRequestRepository = $giftRequestRepository;
     }

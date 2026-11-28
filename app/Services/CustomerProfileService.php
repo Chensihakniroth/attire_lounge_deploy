@@ -3,18 +3,18 @@
 namespace App\Services;
 
 use App\Models\CustomerProfile;
-use App\Repositories\Interfaces\CustomerProfileRepositoryInterface;
+use App\Repositories\Eloquent\CustomerProfileRepository;
 use Illuminate\Support\Facades\Log;
 use Exception;
 
 class CustomerProfileService
 {
     /**
-     * @var CustomerProfileRepositoryInterface
+     * @var CustomerProfileRepository
      */
     protected $customerProfileRepository;
 
-    public function __construct(CustomerProfileRepositoryInterface $customerProfileRepository)
+    public function __construct(CustomerProfileRepository $customerProfileRepository)
     {
         $this->customerProfileRepository = $customerProfileRepository;
     }

@@ -3,10 +3,9 @@
 namespace App\Repositories\Eloquent;
 
 use App\Models\Appointment;
-use App\Repositories\Interfaces\AppointmentRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
 
-class AppointmentRepository implements AppointmentRepositoryInterface
+class AppointmentRepository
 {
     /**
      * @var Appointment

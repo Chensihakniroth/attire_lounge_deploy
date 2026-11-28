@@ -3,7 +3,7 @@
 namespace App\Services;
 
 use App\Models\Appointment;
-use App\Repositories\Interfaces\AppointmentRepositoryInterface;
+use App\Repositories\Eloquent\AppointmentRepository;
 use Illuminate\Support\Facades\Log;
 use Exception;
 
@@ -12,14 +12,14 @@ use App\Events\AppointmentStatusUpdated;
 class AppointmentService
 {
     /**
-     * @var AppointmentRepositoryInterface
+     * @var AppointmentRepository
      */
     protected $appointmentRepository;
 
     /**
      * Inject the Repository Interface.
      */
-    public function __construct(AppointmentRepositoryInterface $appointmentRepository)
+    public function __construct(AppointmentRepository $appointmentRepository)
     {
         $this->appointmentRepository = $appointmentRepository;
     }
@@ -75,7 +75,7 @@ class AppointmentService
         $appointment = $this->appointmentRepository->updateStatus($appointment, $status);
         
         try {
-            // Broadcast the update for real-time magic! (ﾉ´ヮ`)ﾉ*:･ﾟ✧
+            // Broadcast the update for real-time listeners.
             broadcast(new AppointmentStatusUpdated($appointment));
         } catch (Exception $e) {
             Log::warning('AppointmentService: Broadcasting status update failed.', [

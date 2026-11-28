@@ -3,12 +3,11 @@
 namespace App\Repositories\Eloquent;
 
 use App\Models\Product;
-use App\Repositories\Interfaces\ProductRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use App\DTOs\ProductFilterDTO;
 
-class ProductRepository implements ProductRepositoryInterface
+class ProductRepository
 {
     /**
      * @var Product
@@ -26,7 +25,7 @@ class ProductRepository implements ProductRepositoryInterface
     public function getPaginated(ProductFilterDTO $dto): LengthAwarePaginator
     {
         $query = $this->model->query()
-            ->with(['category', 'collection']) // Eager load relationships ✨
+            ->with(['category', 'collection']) // Eager-load relationships.
             ->select([ // Only select necessary columns
                 'id', 'name', 'slug', 'description', 'meta_title', 'meta_description', 'price',
                 'images', 'category_id', 'collection_id', 'is_featured',
