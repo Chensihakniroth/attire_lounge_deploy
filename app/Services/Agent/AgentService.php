@@ -33,7 +33,10 @@ class AgentService
 
         $base  = config('agent.api_base');
         $key   = config('agent.api_key');
-        $model = config('agent.model');
+        // Resolve against the live provider lineup: if the saved model has been
+        // retired (or is blank), fall back to a currently-served model rather
+        // than hard-failing every request with "model not found".
+        $model = ModelCatalog::resolve(config('agent.model'));
 
         if (! $base || ! $key || ! $model) {
             $err = 'The AI assistant is not configured on the server. Ask your developer to set AI_API_BASE, AI_API_KEY and AI_MODEL.';
@@ -131,17 +134,33 @@ class AgentService
 
             $content   = $message['content'] ?? $message['reasoning_content'] ?? '';
             $toolCalls = $message['tool_calls'] ?? [];
+            $rawContent = is_string($content) ? $content : '';
+            $textToolMode = false;
 
-            // Some models leak tool invocations as raw XML in the content field
-            // (e.g. <tool_calls>, <tool_call:xxx>, <arg_key:xxx>, etc.)
-            // Strip them so they don't render as visible text in the chat UI.
+            // Many free/stealth models emit tool calls as literal text instead of
+            // populating the native tool_calls field, e.g.
+            //
+            //   <function=list_products>
+            //   <parameter=outlet>
+            //   caffeine
+            //   </parameter>
+            //   </function>
+            //
+            // Left alone, $toolCalls stays empty, the loop finalizes, and the raw
+            // markup is rendered to the admin as if it were the answer. Recover
+            // those calls so the agentic loop actually executes them.
+            if (! $forceFinalSynthesis && empty($toolCalls) && $rawContent !== '') {
+                $recovered = $this->parseTextToolCalls($rawContent);
+
+                if ($recovered !== []) {
+                    $toolCalls = $recovered;
+                    $textToolMode = true;
+                }
+            }
+
+            // Never let raw tool markup reach the UI.
             if (is_string($content)) {
-                $content = preg_replace(
-                    '/<\/?(?:tool_calls?|arg_key|arg_value)(?::[a-f0-9]+)?>[^<]*(?:<\/(?:tool_calls?|arg_key|arg_value)(?::[a-f0-9]+)?>)?/i',
-                    '',
-                    $content
-                );
-                $content = trim($content);
+                $content = $this->stripTextToolCalls($content);
             }
 
             // If we forced final synthesis or no tool calls were requested, finalize the response
@@ -175,12 +194,21 @@ class AgentService
                 $used[] = $tc['function']['name'] ?? 'unknown';
             }
 
-            // Re-emit the assistant turn WITH tool_calls so the model can reason.
-            $history[] = [
-                'role'       => 'assistant',
-                'content'    => $content === null ? '' : $content,
-                'tool_calls' => $toolCalls,
-            ];
+            if ($textToolMode) {
+                // The model wrote its call as prose; echo it back verbatim so the
+                // conversation keeps a shape it understands, instead of injecting
+                // native tool_calls / tool turns it never produced.
+                $history[] = ['role' => 'assistant', 'content' => $rawContent];
+            } else {
+                // Re-emit the assistant turn WITH tool_calls so the model can reason.
+                $history[] = [
+                    'role'       => 'assistant',
+                    'content'    => $content === null ? '' : $content,
+                    'tool_calls' => $toolCalls,
+                ];
+            }
+
+            $textToolResults = [];
 
             foreach ($toolCalls as $tc) {
                 $name    = $tc['function']['name'] ?? '';
@@ -211,12 +239,24 @@ class AgentService
                     ]);
                 }
 
-                $history[] = [
-                    'role'         => 'tool',
-                    'tool_call_id' => $tc['id'] ?? $name,
-                    'content'      => $result,
-                ];
+                if ($textToolMode) {
+                    $textToolResults[] = "### {$name}\n{$result}";
+                } else {
+                    $history[] = [
+                        'role'         => 'tool',
+                        'tool_call_id' => $tc['id'] ?? $name,
+                        'content'      => $result,
+                    ];
+                }
                 $totalCalls++;
+            }
+
+            if ($textToolMode && $textToolResults !== []) {
+                $history[] = [
+                    'role'    => 'user',
+                    'content' => "The tools above returned this authoritative data. Use ONLY it to answer the user's question, and do not emit any further tool markup:\n\n"
+                        . implode("\n\n---\n\n", $textToolResults),
+                ];
             }
 
             // Emit 'Finalizing' step immediately after all tools complete execution so timeline shows active synthesis while waiting for LLM
@@ -240,6 +280,130 @@ class AgentService
                 ];
             }
         }
+    }
+
+    /**
+     * Recover tool calls that a model emitted as literal text instead of using
+     * the native tool_calls field.
+     *
+     * Handles the two shapes seen in the wild:
+     *   <function=NAME><parameter=KEY>VALUE</parameter></function>
+     *   <function=NAME><arg_key>KEY</arg_key><arg_value>VALUE</arg_value></function>
+     *
+     * Returns OpenAI-shaped tool calls so the normal execution path can run
+     * them; an empty array means the content held no tool markup.
+     *
+     * @return list<array{id: string, type: string, function: array{name: string, arguments: string}}>
+     */
+    private function parseTextToolCalls(string $content): array
+    {
+        $pattern = '/<function\s*[=:]\s*([A-Za-z0-9_.\-]+)\s*>(.*?)(?:<\/function>|(?=<function\s*[=:])|$)/is';
+
+        if (! preg_match_all($pattern, $content, $blocks, PREG_SET_ORDER)) {
+            return [];
+        }
+
+        $calls = [];
+
+        foreach ($blocks as $index => $block) {
+            $name = trim($block[1] ?? '');
+
+            if ($name === '') {
+                continue;
+            }
+
+            $calls[] = [
+                'id'       => 'textcall_' . ($index + 1) . '_' . substr(md5($name . count($calls)), 0, 8),
+                'type'     => 'function',
+                'function' => [
+                    'name'      => $name,
+                    'arguments' => json_encode(
+                        $this->parseTextParams($block[2] ?? ''),
+                        JSON_UNESCAPED_UNICODE
+                    ),
+                ],
+            ];
+        }
+
+        return $calls;
+    }
+
+    /**
+     * Pull `<parameter=KEY>VALUE</parameter>` (and arg_key/arg_value pairs) out
+     * of a function block body.
+     *
+     * @return array<string, mixed>
+     */
+    private function parseTextParams(string $body): array
+    {
+        $args = [];
+
+        if (preg_match_all('/<parameter\s*[=:]\s*([A-Za-z0-9_.\-]+)\s*>(.*?)<\/parameter>/is', $body, $rows, PREG_SET_ORDER)) {
+            foreach ($rows as $row) {
+                $args[trim($row[1])] = $this->coerceTextValue($row[2]);
+            }
+        }
+
+        if (preg_match_all('/<arg_key\s*>(.*?)<\/arg_key>\s*<arg_value\s*>(.*?)<\/arg_value>/is', $body, $rows, PREG_SET_ORDER)) {
+            foreach ($rows as $row) {
+                $key = trim($row[1]);
+
+                if ($key !== '' && ! array_key_exists($key, $args)) {
+                    $args[$key] = $this->coerceTextValue($row[2]);
+                }
+            }
+        }
+
+        return $args;
+    }
+
+    /**
+     * Text tool arguments arrive as strings; fix the ones the validators reject.
+     * Laravel's `integer`/`numeric` rules already accept numeric strings, but
+     * `boolean` rejects "true"/"false", and models love to quote plain values.
+     */
+    private function coerceTextValue(string $value): mixed
+    {
+        $value = trim($value);
+
+        if (strlen($value) >= 2) {
+            $first = $value[0];
+            $last = $value[strlen($value) - 1];
+
+            if (($first === '"' && $last === '"') || ($first === "'" && $last === "'")) {
+                $value = trim(substr($value, 1, -1));
+            }
+        }
+
+        return match (strtolower($value)) {
+            'true'  => true,
+            'false' => false,
+            'null'  => null,
+            default => $value,
+        };
+    }
+
+    /**
+     * Remove tool-call markup from visible content so it never reaches the UI.
+     */
+    private function stripTextToolCalls(string $content): string
+    {
+        // Whole <function=...> ... </function> blocks first (the common leak).
+        $content = preg_replace(
+            '/<function\s*[=:]\s*[A-Za-z0-9_.\-]+\s*>.*?(?:<\/function>|$)/is',
+            '',
+            $content
+        );
+
+        // Then any orphaned markup, including the older
+        // <tool_call> / <arg_key> / <arg_value> variants.
+        $content = preg_replace(
+            '/<\/?(?:tool_calls?|tool_call|function|parameter|arg_key|arg_value)(?::[a-f0-9]+)?(?:\s*[=:]\s*[^>\s]*)?>/i',
+            '',
+            (string) $content
+        );
+
+        return trim((string) $content);
     }
 
     private function sanitizeMessages(array $messages): array
@@ -294,6 +458,8 @@ class AgentService
             . "You assist with and manage business data across all house domains: POS products & inventory, orders & invoice records (PosInvoice), "
             . "tailoring/alteration requests, customer profiles, scheduled fittings & appointments, gift requests, monthly revenue targets, and dashboard statistics. "
             . "You can query data for the current active outlet ('{$outlet}') by default, or for ANY sister outlet (e.g. caffeine, kravat, attire_lounge) if the user asks about it by passing the 'outlet' parameter to your tools. "
+            . "Invoke tools ONLY through the native function-calling interface, using the exact tool names from the provided schema — never invent or guess tool names. "
+            . "NEVER write tool invocations as text, JSON or XML in your reply (for example <function=...> or <parameter=...>). Such text is discarded and the call never runs. "
             . "You may ONLY use the tools provided — each tool performs a verified data operation. "
             . "CRITICAL TABLE FORMATTING: When presenting collections of items, inventory stock, transactions, appointments, or customers, ALWAYS present them in a pristine, beautifully structured Markdown table with clear column headers (e.g. | # | Product / Item Name | SKU | Price | Stock | Status |). Never produce messy or unformatted text. "
             . "You must NEVER modify source code, configuration files, database schema, the filesystem, routes, or deployments, and you must NEVER run shell/artisan commands. "
