@@ -1,5 +1,4 @@
 import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
-import { products } from '../data/products';
 import { FavoritesContextType } from '../types/context';
 
 const FavoritesContext = createContext<FavoritesContextType | undefined>(undefined);
