@@ -10,5 +10,5 @@ class NewsletterSubscription extends Model
 {
     use Auditable, ClearsAdminStats;
 
-    protected $fillable = ['phone_number'];
+    protected $fillable = ['email', 'phone_number'];
 }

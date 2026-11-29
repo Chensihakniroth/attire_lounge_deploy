@@ -13,6 +13,7 @@ import OptimizedImage from '../common/OptimizedImage.jsx';
 import SEO from '../common/SEO';
 import Navigation from '../layouts/Navigation.jsx';
 import minioBaseUrl from '../../config.js';
+import api from '../../api';
 
 interface Service {
   name: string;
@@ -543,6 +544,89 @@ const JournalSection = memo(forwardRef<HTMLElement, { tipsAndTricks: Tip[] }>(
 ));
 JournalSection.displayName = 'JournalSection';
 
+/** House letter signup. Follows the draft's `.newsletter` block. */
+const HouseLetterSection = memo(() => {
+  const [email, setEmail] = useState('');
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [message, setMessage] = useState('');
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!email) return;
+
+    setStatus('loading');
+    setMessage('');
+
+    try {
+      await api.subscribeNewsletter({ email });
+      setStatus('success');
+      setMessage('You are on the list. One note a month.');
+      setEmail('');
+    } catch (error: any) {
+      setStatus('error');
+      setMessage(error?.response?.data?.message ?? 'Could not subscribe just now. Please try again.');
+    }
+  };
+
+  return (
+    <section className="border-b border-white/10 bg-[#0d3542] py-[clamp(52px,5.5vw,84px)]">
+      <div className="mx-auto max-w-[1400px] px-6 md:px-10">
+        <div className="grid items-start gap-[34px] min-[821px]:grid-cols-2 min-[821px]:gap-[56px]">
+          <div>
+            <h2 className="font-serif text-[clamp(24px,2.6vw,34px)] leading-[1.22] text-[#FAF8F3]">
+              The house letter
+            </h2>
+            <p className="mt-[14px] max-w-[42ch] text-[14.5px] leading-[1.7] text-white/50">
+              One note a month: new cloth, atelier work, and the appointments opening up first.
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} noValidate>
+            <label
+              htmlFor="house-letter-email"
+              className="mb-[9px] block text-[10.5px] uppercase tracking-[0.16em] text-white/70"
+            >
+              Email address
+            </label>
+
+            <div className="flex border-b border-white/25 pb-[10px] transition-colors focus-within:border-[#f5a81c]">
+              <input
+                id="house-letter-email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="you@example.com"
+                className="min-w-0 flex-1 border-0 bg-transparent px-0 py-[6px] text-[15px] text-[#FAF8F3] placeholder:text-white/30 focus:outline-none"
+                required
+                disabled={status === 'loading'}
+              />
+              <button
+                type="submit"
+                disabled={status === 'loading'}
+                className="whitespace-nowrap py-[6px] pl-[22px] text-[10.5px] uppercase tracking-[0.18em] text-[#FAF8F3] transition-colors hover:text-[#f5a81c] disabled:opacity-50"
+              >
+                {status === 'loading' ? 'Sending' : 'Subscribe'}
+              </button>
+            </div>
+
+            {status === 'success' || status === 'error' ? (
+              <p className={`mt-[11px] text-[12px] ${status === 'error' ? 'text-red-300/80' : 'text-[#f5a81c]'}`}>
+                {message}
+              </p>
+            ) : (
+              <p className="mt-[11px] text-[12px] text-white/40">
+                No resale of your address. Unsubscribe in one click.
+              </p>
+            )}
+          </form>
+        </div>
+      </div>
+    </section>
+  );
+});
+HouseLetterSection.displayName = 'HouseLetterSection';
+
 const FooterSection = memo(forwardRef<HTMLElement>((_props, ref) => (
   <section ref={ref} className="bg-black">
     <Footer />
@@ -628,6 +712,7 @@ const HomePage: React.FC = () => {
         <ClubSection ref={(el) => { sectionsRef.current[5] = el; }} />
         <LookbookSection ref={(el) => { sectionsRef.current[6] = el; }} />
         <JournalSection ref={(el) => { sectionsRef.current[7] = el; }} tipsAndTricks={tipsAndTricks} />
+        <HouseLetterSection />
         <FooterSection ref={(el) => { sectionsRef.current[8] = el; }} />
       </main>
     </div>

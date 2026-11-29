@@ -38,15 +38,23 @@ class NewsletterSubscriptionController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'phone_number' => 'required|string|unique:newsletter_subscriptions,phone_number',
+            'email' => 'nullable|email|max:255|unique:newsletter_subscriptions,email',
+            'phone_number' => 'nullable|string|unique:newsletter_subscriptions,phone_number',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['message' => $validator->errors()->first()], 422);
         }
 
+        if (! $request->filled('email') && ! $request->filled('phone_number')) {
+            return response()->json(['message' => 'Enter an email address or a phone number.'], 422);
+        }
+
         try {
-            $subscriber = NewsletterSubscription::create(['phone_number' => $request->phone_number]);
+            $subscriber = NewsletterSubscription::create([
+                'email' => $request->filled('email') ? $request->email : null,
+                'phone_number' => $request->filled('phone_number') ? $request->phone_number : null,
+            ]);
 
             \Illuminate\Support\Facades\Log::info('Newsletter subscription created', [
                 'subscriber_id' => $subscriber->id,
