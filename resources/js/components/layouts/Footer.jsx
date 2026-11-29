@@ -1,46 +1,60 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  MapPin, Phone, Mail,
-  Instagram, Facebook, Send,
-  ArrowRight, Check, AlertTriangle
-} from 'lucide-react';
-import api from '../../api';
-import { isSafari } from '../../helpers/browserUtils.js';
 
-const COLLECTIONS = [
-  { name: 'Havana', path: '/products?collection=havana-collection' },
-  { name: 'Mocha Mousse', path: '/products?collection=mocha-mousse-25' },
-  { name: 'Groom', path: '/products?collection=groom-collection' },
-  { name: 'Office', path: '/products?collection=office-collection' },
+/* The draft's footer, followed literally: mark plus four link columns, then a
+   hairline legal bar. Column widths, type scale and spacing are the draft's. */
+
+const HOUSE = [
+  { name: 'Our story', path: '/about' },
+  { name: 'The atelier', path: '/about' },
+  { name: 'Journal', path: '/journal' },
+  { name: 'Careers', path: '/contact' },
+];
+
+const SHOP = [
+  { name: 'Tailoring', path: '/collections' },
+  { name: 'Shirting', path: '/collections' },
+  { name: 'Outerwear', path: '/collections' },
   { name: 'Accessories', path: '/products?collection=accessories' },
 ];
 
-const DISCOVER = [
-  { name: 'Attire Club', path: '/#membership' },
-  { name: 'Lookbook', path: '/lookbook' },
-  { name: 'Tips & Tricks', path: '/#tips-tricks' },
-  { name: 'Contact Us', path: '/contact' },
-  { name: 'Book Appointment', path: '/contact' },
+const SERVICES = [
+  { name: 'Styling', path: '/styling' },
+  { name: 'Alterations', path: '/styling' },
+  { name: 'Appointments', path: '/contact' },
+  { name: 'Gift cards', path: '/customize-gift' },
 ];
 
-const SOCIALS = [
-  { name: 'Instagram', icon: Instagram, url: 'https://instagram.com/attireloungeofficial' },
-  { name: 'Facebook', icon: Facebook, url: 'https://facebook.com/attireloungeofficial' },
-  { name: 'Telegram', icon: Send, url: 'https://t.me/attireloungeofficial' },
+const VISIT = [
+  { name: '10 E0, Street 03, Phnom Penh', href: 'https://maps.app.goo.gl/vZbPnCNMmmiKcR9g7' },
+  { name: 'WhatsApp', href: 'https://wa.me/85569256369' },
+  { name: 'Email us', href: 'mailto:attireloungekh@gmail.com' },
+  { name: 'Opening hours', path: '/contact' },
 ];
+
+const linkClass = 'text-[13.5px] transition-colors duration-200 hover:text-white';
+
+const FooterLinkList = ({ items }) => (
+  <ul className="space-y-[10px]">
+    {items.map((item) => (
+      <li key={item.name}>
+        {item.href ? (
+          <a href={item.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+            {item.name}
+          </a>
+        ) : (
+          <Link to={item.path} className={linkClass}>
+            {item.name}
+          </Link>
+        )}
+      </li>
+    ))}
+  </ul>
+);
 
 const Footer = () => {
-  const [phoneNumber, setPhoneNumber] = useState('');
-  const [subscribeStatus, setSubscribeStatus] = useState('idle'); // idle, loading, success, error
-  const [errorMessage, setErrorMessage] = useState('');
   const [adminClickCount, setAdminClickCount] = useState(0);
   const navigate = useNavigate();
-  const [isSafariBrowser, setIsSafariBrowser] = useState(false);
-
-  useEffect(() => {
-      setIsSafariBrowser(isSafari());
-  }, []);
 
   useEffect(() => {
     if (adminClickCount > 0) {
@@ -58,202 +72,59 @@ const Footer = () => {
     }
   };
 
-  const handleSubscribe = async (e) => {
-    e.preventDefault();
-    if (!phoneNumber) return;
-
-    setSubscribeStatus('loading');
-    setErrorMessage('');
-
-    try {
-      await api.subscribeNewsletter({ phone_number: phoneNumber });
-      setSubscribeStatus('success');
-      setTimeout(() => {
-        setSubscribeStatus('idle');
-        setPhoneNumber('');
-      }, 3000);
-      } catch (error) {
-      setSubscribeStatus('error');
-      if (error.response && error.response.data && error.response.data.message) {
-        setErrorMessage(error.response.data.message);
-      } else {
-        setErrorMessage('An unexpected error occurred. Please try again.');
-      }
-      setTimeout(() => {
-        setSubscribeStatus('idle');
-        setErrorMessage('');
-      }, 5000);
-    }
-  };
-
   const currentYear = new Date().getFullYear();
+  const columnHeading = 'mb-[16px] text-[10.5px] font-medium uppercase tracking-[0.18em] text-white';
 
   return (
-    <footer className="relative bg-[#0c0c0d] font-light text-white/65">
-      <div className="mx-auto max-w-[1400px] px-6 pb-8 pt-16 md:px-10 md:pt-24">
-        <div className="grid gap-x-8 gap-y-12 lg:grid-cols-12">
+    <footer className="bg-[#0c0c0d] pt-[clamp(56px,7vw,88px)] font-light text-white/[.66]">
+      <div className="mx-auto max-w-[1400px] px-6 md:px-10">
+        <div className="grid grid-cols-1 gap-x-[32px] gap-y-[40px] min-[561px]:grid-cols-2 min-[901px]:grid-cols-[1.5fr_repeat(4,1fr)]">
 
-          {/* Mark, tagline, contact, socials */}
-          <div className="lg:col-span-4">
-            <Link to="/" className="group inline-block">
-              <span className="block font-serif text-[19px] uppercase tracking-[0.3em] [text-indent:0.3em] text-[#FAF8F3] transition-colors duration-300 group-hover:text-[#f5a81c]">
-                Attire Lounge
-              </span>
-              <span className="mt-3 block h-px w-10 bg-[#f5a81c] transition-all duration-500 ease-out group-hover:w-24" />
+          {/* Mark */}
+          <div>
+            <Link
+              to="/"
+              className="block font-serif text-[19px] uppercase tracking-[0.3em] [text-indent:0.3em] text-white"
+            >
+              Attire Lounge
             </Link>
-
-            <p className="mt-6 max-w-[30ch] text-[13px] leading-[1.7] text-white/50">
+            <p className="mt-[16px] max-w-[30ch] text-[13px] leading-[1.7] text-white/50">
               A styling house in Phnom Penh. Tailoring, shirting and outerwear for men who dress deliberately.
             </p>
-
-            <div className="mt-8 space-y-3">
-              <a
-                href="https://maps.app.goo.gl/vZbPnCNMmmiKcR9g7"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-start gap-3 text-[13px] leading-[1.6] text-white/55 transition-colors hover:text-[#FAF8F3]"
-              >
-                <MapPin size={13} className="mt-1 shrink-0 text-[#f5a81c]/70" />
-                <span>
-                  10 E0, Street 03, Sangkat Chey Chumneah,<br />
-                  Khan Daun Penh, Phnom Penh
-                </span>
-              </a>
-              <a
-                href="tel:+855****6369"
-                className="flex items-center gap-3 text-[13px] text-white/55 transition-colors hover:text-[#FAF8F3]"
-              >
-                <Phone size={13} className="shrink-0 text-[#f5a81c]/70" />
-                (+855) 69-25-63-69
-              </a>
-              <a
-                href="mailto:attireloungekh@gmail.com"
-                className="flex items-center gap-3 text-[13px] text-white/55 transition-colors hover:text-[#FAF8F3]"
-              >
-                <Mail size={13} className="shrink-0 text-[#f5a81c]/70" />
-                attireloungekh@gmail.com
-              </a>
-            </div>
-
-            <div className="mt-8 flex items-center gap-3">
-              {SOCIALS.map((social) => (
-                <a
-                  key={social.name}
-                  href={social.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={social.name}
-                  className="flex h-9 w-9 items-center justify-center border border-white/12 text-white/55 transition-colors duration-300 hover:border-[#f5a81c] hover:text-[#f5a81c]"
-                >
-                  <social.icon size={14} />
-                </a>
-              ))}
-            </div>
           </div>
 
-          {/* Collections */}
-          <div className="lg:col-span-2">
-            <h3 className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#FAF8F3]">
-              Collections
-            </h3>
-            <ul className="mt-5 space-y-2.5">
-              {COLLECTIONS.map((item) => (
-                <li key={item.name}>
-                  <Link
-                    to={item.path}
-                    className="text-[13.5px] text-white/60 transition-colors duration-200 hover:text-[#FAF8F3]"
-                  >
-                    {item.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          <div>
+            <h3 className={columnHeading}>The house</h3>
+            <FooterLinkList items={HOUSE} />
           </div>
 
-          {/* Discover */}
-          <div className="lg:col-span-2">
-            <h3 className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#FAF8F3]">
-              Discover
-            </h3>
-            <ul className="mt-5 space-y-2.5">
-              {DISCOVER.map((item) => (
-                <li key={item.name}>
-                  <Link
-                    to={item.path}
-                    className="text-[13.5px] text-white/60 transition-colors duration-200 hover:text-[#FAF8F3]"
-                  >
-                    {item.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          <div>
+            <h3 className={columnHeading}>Shop</h3>
+            <FooterLinkList items={SHOP} />
           </div>
 
-          {/* Newsletter */}
-          <div className="lg:col-span-4">
-            <h3 className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#FAF8F3]">
-              The Gentleman's Digest
-            </h3>
-            <p className="mt-5 max-w-[34ch] text-[12.5px] leading-[1.7] text-white/50">
-              Join our Telegram VIP group for early access to new drops, styling guides and member&#8209;only privileges.
-            </p>
+          <div>
+            <h3 className={columnHeading}>Services</h3>
+            <FooterLinkList items={SERVICES} />
+          </div>
 
-            <form onSubmit={handleSubscribe} className="mt-6">
-              <div className="relative">
-                <input
-                  type="tel"
-                  value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value)}
-                  placeholder="Telegram phone number"
-                  aria-label="Telegram phone number"
-                  className="w-full border-b border-white/15 bg-transparent pb-3 pr-10 text-[13px] text-[#FAF8F3] transition-colors placeholder:text-white/30 focus:border-[#f5a81c] focus:outline-none"
-                  required
-                  disabled={subscribeStatus === 'loading'}
-                />
-                <button
-                  type="submit"
-                  aria-label="Subscribe to the digest"
-                  disabled={subscribeStatus === 'loading' || subscribeStatus === 'success'}
-                  className="absolute bottom-2 right-0 text-white/55 transition-colors hover:text-[#f5a81c] disabled:opacity-40"
-                >
-                  <ArrowRight size={15} />
-                </button>
-              </div>
-
-              <div className="mt-3 min-h-[16px] text-[11.5px]">
-                {subscribeStatus === 'loading' && <span className="text-white/45">Sending…</span>}
-                {subscribeStatus === 'success' && (
-                  <span className="inline-flex items-center gap-1.5 text-[#f5a81c]">
-                    <Check size={12} /> Joined the digest
-                  </span>
-                )}
-                {subscribeStatus === 'error' && (
-                  <span className="inline-flex items-center gap-1.5 text-red-300/80">
-                    <AlertTriangle size={12} /> {errorMessage}
-                  </span>
-                )}
-              </div>
-            </form>
+          <div>
+            <h3 className={columnHeading}>Visit</h3>
+            <FooterLinkList items={VISIT} />
           </div>
         </div>
 
         {/* Legal */}
-        <div className="mt-[clamp(48px,6vw,72px)] flex flex-wrap items-center justify-between gap-5 border-t border-white/10 py-6 text-[11.5px] text-white/58">
-          <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
-            <button
-              type="button"
-              onClick={handleAdminClick}
-              className="text-left transition-colors hover:text-white/85"
-            >
-              © {currentYear} Attire Lounge Official
-            </button>
-            <span>First gentlemen's styling house in Cambodia</span>
-          </div>
+        <div className="mt-[clamp(48px,6vw,72px)] flex flex-wrap justify-between gap-[20px] border-t border-white/10 pb-[30px] pt-[24px] text-[11.5px] text-white/[.58]">
+          <span className="cursor-pointer" onClick={handleAdminClick}>
+            Attire Lounge {currentYear}. All rights reserved.
+          </span>
 
-          <div className="flex items-center gap-6">
-            <Link to="/privacy" className="transition-colors hover:text-[#FAF8F3]">Privacy</Link>
-            <Link to="/terms" className="transition-colors hover:text-[#FAF8F3]">Terms</Link>
-            <Link to="/returns" className="transition-colors hover:text-[#FAF8F3]">Returns</Link>
+          <div className="flex flex-wrap gap-[22px]">
+            <Link to="/privacy" className="transition-colors hover:text-white">Privacy</Link>
+            <Link to="/terms" className="transition-colors hover:text-white">Terms</Link>
+            <Link to="/returns" className="transition-colors hover:text-white">Returns</Link>
+            <Link to="/returns" className="transition-colors hover:text-white">Shipping</Link>
           </div>
         </div>
       </div>
