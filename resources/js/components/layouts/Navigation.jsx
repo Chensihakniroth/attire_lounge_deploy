@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, Heart, ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -88,7 +89,7 @@ const Navigation = () => {
 
   if ((isLookbookFilterOpen && isMobile) || isAdminRoute) return null;
 
-  return (
+  const navContent = (
     <>
       <motion.nav
         ref={navRef}
@@ -96,7 +97,7 @@ const Navigation = () => {
         animate="visible"
         variants={navVariants}
         transition={navTransition}
-        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 ${isTransparentNav
+        className={`print:hidden fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 ${isTransparentNav
           ? 'border-b border-transparent bg-transparent'
           : 'border-b border-white/10 bg-[#0d3542]/95 backdrop-blur-xl'
           }`}
@@ -212,6 +213,11 @@ const Navigation = () => {
       </AnimatePresence>
     </>
   );
+
+  // The page-transition wrapper animates `filter`, which makes it the containing
+  // block for fixed children. Left in place the bar would be pinned to that
+  // wrapper and scroll away with the page. A portal keeps it on the viewport.
+  return typeof document === 'undefined' ? navContent : createPortal(navContent, document.body);
 };
 
 export default Navigation;
