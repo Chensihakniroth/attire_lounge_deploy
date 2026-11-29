@@ -216,10 +216,6 @@ const StatementSection = memo(forwardRef<HTMLElement>((_props, ref) => (
           <p className="max-w-[46ch] text-[15px] font-light leading-[1.75] text-[#E5E7EB]/70">
             From the precision of our Office line to the Groom collections, each piece is chosen to work across the week rather than for a single evening.
           </p>
-          <div className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
-            <TextLink to="/collections">The collections</TextLink>
-            <TextLink to="/lookbook">The lookbook</TextLink>
-          </div>
         </Reveal>
       </div>
     </div>
