@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 
 const SectionIndicator = ({ sections, activeSection, scrollToSection, isMenuOpen }) => {
-    if (isMenuOpen) return null;
-    
     const [isDragging, setIsDragging] = useState(false);
     const [dragStartY, setDragStartY] = useState(0);
     const [activeSectionStart, setActiveSectionStart] = useState(activeSection);
+
+    // Hooks must run before any early return, or opening the drawer changes the
+    // hook order. Hidden on the hero so that section stays clean.
+    const isHidden = isMenuOpen || activeSection === 0;
 
     const handleDragStart = (e) => {
         setIsDragging(true);
@@ -39,7 +41,10 @@ const SectionIndicator = ({ sections, activeSection, scrollToSection, isMenuOpen
     };
 
     return (
-        <div className="hidden md:flex fixed right-8 top-1/2 -translate-y-1/2 z-40 h-[25vh] flex-col items-center justify-center">
+        <div
+            className={`hidden md:flex fixed right-8 top-1/2 -translate-y-1/2 z-40 h-[25vh] flex-col items-center justify-center transition-opacity duration-300 ease-out ${isHidden ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
+            aria-hidden={isHidden}
+        >
             {/* Glass Track */}
             <div 
                 className="relative w-[1px] h-full bg-white/10 backdrop-blur-sm rounded-full overflow-visible border-0"
