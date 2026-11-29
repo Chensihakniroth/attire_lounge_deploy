@@ -5,23 +5,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useFavorites } from '../../context/FavoritesContext.jsx';
 
 /**
- * Navigation follows the drafted storefront bar: a three-column grid with the
- * primary links left, the wordmark centred and the actions right. The links
- * sit above the wordmark's optical centre so the bar reads as text rather than
- * a toolbar.
- *
- * Desktop shows five links inline. The menu button stays at every width
- * because /customize-gift and /membership are not reachable from the footer,
- * and dropping the button on desktop would strand them.
+ * Navigation follows the drafted storefront bar: wordmark centred, actions
+ * right, hairline in the solid state. The bar carries no inline links on
+ * purpose. Every destination lives in the drawer, so there is one place to
+ * look rather than two lists that can drift out of sync.
  */
-const NAV_LINKS = [
-  { name: 'Collections', path: '/collections' },
-  { name: 'Lookbook', path: '/lookbook' },
-  { name: 'The house', path: '/about' },
-  { name: 'Services', path: '/styling' },
-  { name: 'Journal', path: '/journal' },
-];
-
 const MENU_ITEMS = [
   { name: 'Home', path: '/' },
   { name: 'Collections', path: '/collections' },
@@ -39,7 +27,6 @@ const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
-  const [isWide, setIsWide] = useState(false);
   const [isLookbookFilterOpen, setIsLookbookFilterOpen] = useState(false);
   const { favorites } = useFavorites();
   const navRef = useRef(null);
@@ -55,13 +42,10 @@ const Navigation = () => {
   const isAdminRoute = location.pathname.startsWith('/admin');
 
   useEffect(() => {
-    const onResize = () => {
-      setIsMobile(window.innerWidth < 768);
-      setIsWide(window.innerWidth >= 1280);
-    };
-    onResize();
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
   useEffect(() => {
@@ -118,35 +102,7 @@ const Navigation = () => {
           }`}
       >
         <div className="mx-auto max-w-[1400px] px-6 md:px-10">
-          <div className="relative flex h-16 items-center justify-between md:h-[78px]">
-
-            {/* Primary links. The wordmark is centred absolutely, so the links can
-                come and go without shifting it. */}
-            <div className="flex items-center gap-6">
-              {isWide && (
-              <nav aria-label="Primary" className="flex items-center gap-6">
-              {NAV_LINKS.map((link) => {
-                const isActive = location.pathname === link.path;
-                return (
-                  <Link
-                    key={link.path}
-                    to={link.path}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`group relative py-1 text-[10.5px] uppercase tracking-[0.14em] transition-colors duration-300 ${isActive ? 'text-[#FAF8F3]' : 'text-[#FAF8F3]/70 hover:text-[#FAF8F3]'
-                      }`}
-                  >
-                    {link.name}
-                    <span
-                      aria-hidden="true"
-                      className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-[#f5a81c] transition-transform duration-300 ${isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
-                        }`}
-                    />
-                  </Link>
-                );
-              })}
-              </nav>
-              )}
-            </div>
+          <div className="relative flex h-16 items-center justify-end md:h-[78px]">
 
             {/* Wordmark */}
             <Link
