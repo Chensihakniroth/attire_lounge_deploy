@@ -1,16 +1,49 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Heart, ChevronRight, Home, Grid, Camera, Mail, Gift } from 'lucide-react';
+import { Menu, X, Heart, ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useFavorites } from '../../context/FavoritesContext.jsx';
+
+/**
+ * Navigation follows the drafted storefront bar: a three-column grid with the
+ * primary links left, the wordmark centred and the actions right. The links
+ * sit above the wordmark's optical centre so the bar reads as text rather than
+ * a toolbar.
+ *
+ * Desktop shows five links inline. The menu button stays at every width
+ * because /customize-gift and /membership are not reachable from the footer,
+ * and dropping the button on desktop would strand them.
+ */
+const NAV_LINKS = [
+  { name: 'Collections', path: '/collections' },
+  { name: 'Lookbook', path: '/lookbook' },
+  { name: 'The house', path: '/about' },
+  { name: 'Services', path: '/styling' },
+  { name: 'Journal', path: '/journal' },
+];
+
+const MENU_ITEMS = [
+  { name: 'Home', path: '/' },
+  { name: 'Collections', path: '/collections' },
+  { name: 'Lookbook', path: '/lookbook' },
+  { name: 'Journal', path: '/journal' },
+  { name: 'The house', path: '/about' },
+  { name: 'Services', path: '/styling' },
+  { name: 'Gifts', path: '/customize-gift' },
+  { name: 'Membership', path: '/membership' },
+  { name: 'Appointment', path: '/appointment' },
+  { name: 'Contact', path: '/contact' },
+];
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [isWide, setIsWide] = useState(false);
   const [isLookbookFilterOpen, setIsLookbookFilterOpen] = useState(false);
   const { favorites } = useFavorites();
   const navRef = useRef(null);
+  const location = useLocation();
 
   useEffect(() => {
     const handler = ({ detail }) => setIsLookbookFilterOpen(detail.isFilterOpen);
@@ -18,15 +51,17 @@ const Navigation = () => {
     return () => window.removeEventListener('lookbookFilterStateChange', handler);
   }, []);
 
-  const location = useLocation();
   const isHomePage = location.pathname === '/';
   const isAdminRoute = location.pathname.startsWith('/admin');
 
   useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
+    const onResize = () => {
+      setIsMobile(window.innerWidth < 768);
+      setIsWide(window.innerWidth >= 1280);
+    };
+    onResize();
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
   }, []);
 
   useEffect(() => {
@@ -35,14 +70,6 @@ const Navigation = () => {
     }, 50);
     return () => clearTimeout(timer);
   }, [isMenuOpen]);
-
-  const navItems = [
-    { name: 'Home', path: '/', icon: Home },
-    { name: 'Latest Collection', path: '/collections', icon: Grid },
-    { name: 'Lookbook', path: '/lookbook', icon: Camera },
-    { name: 'Customize Gift for Men', path: '/customize-gift', icon: Gift },
-    { name: 'Contact', path: '/contact', icon: Mail },
-  ];
 
   useEffect(() => {
     const onNativeScroll = () => setIsScrolled(window.scrollY >= 5);
@@ -56,29 +83,23 @@ const Navigation = () => {
     return () => document.removeEventListener('keydown', handleEscape);
   }, []);
 
-  const isVisible = true;
+  // Over the home hero the bar sits directly on the video. Everywhere else, and
+  // as soon as the page moves, it becomes a solid band with a hairline.
   const isTransparentNav = isHomePage && !isScrolled && !isMenuOpen;
-
-  const navBackgroundClass = isTransparentNav
-    ? 'bg-transparent border-transparent'
-    : 'bg-black/20 backdrop-blur-xl border-b border-white/5 shadow-2xl';
-
-  const navTextColor = 'text-white';
-  const navIconColor = 'text-white transition-colors duration-300 hover:text-attire-accent';
 
   const navVariants = { visible: { y: '0%', opacity: 1 }, hidden: { y: '-100%', opacity: 0 } };
   const navTransition = { duration: 0.2, ease: 'easeInOut' };
-  const sidebarVariants = { 
-    open: { x: 0, transition: { duration: 0.25, ease: [0.25, 0.46, 0.45, 0.94] } }, 
-    closed: { x: '-100%', transition: { duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] } } 
+  const sidebarVariants = {
+    open: { x: 0, transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] } },
+    closed: { x: '-100%', transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] } },
   };
-  const listVariants = { 
-    open: { transition: { staggerChildren: 0.04, delayChildren: 0.08 } }, 
-    closed: { transition: { staggerChildren: 0.02, staggerDirection: -1 } } 
+  const listVariants = {
+    open: { transition: { staggerChildren: 0.035, delayChildren: 0.06 } },
+    closed: { transition: { staggerChildren: 0.02, staggerDirection: -1 } },
   };
-  const itemVariants = { 
-    open: { y: 0, opacity: 1, transition: { duration: 0.2, ease: 'easeOut' } }, 
-    closed: { y: 10, opacity: 0, transition: { duration: 0.15, ease: 'easeIn' } } 
+  const itemVariants = {
+    open: { y: 0, opacity: 1, transition: { duration: 0.28, ease: 'easeOut' } },
+    closed: { y: 12, opacity: 0, transition: { duration: 0.16, ease: 'easeIn' } },
   };
 
   if ((isLookbookFilterOpen && isMobile) || isAdminRoute) return null;
@@ -87,29 +108,79 @@ const Navigation = () => {
     <>
       <motion.nav
         ref={navRef}
-        animate={isVisible ? 'visible' : 'hidden'}
         initial="visible"
+        animate="visible"
         variants={navVariants}
         transition={navTransition}
-        className={`fixed top-0 left-0 right-0 z-50 transition-[background-color,backdrop-filter,border-color,box-shadow] duration-500 ${navBackgroundClass}`}
+        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 ${isTransparentNav
+          ? 'border-b border-transparent bg-transparent'
+          : 'border-b border-white/10 bg-[#0d3542]/95 backdrop-blur-xl'
+          }`}
       >
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex items-center justify-between h-20 md:h-24">
-            <button onClick={() => setIsMenuOpen(true)} className="p-2 -ml-2 rounded-full hover:bg-white/10 transition-colors" aria-label="Open menu">
-              <Menu className={`w-6 h-6 ${navIconColor}`} />
-            </button>
+        <div className="mx-auto max-w-[1400px] px-6 md:px-10">
+          <div className="relative flex h-16 items-center justify-between md:h-[78px]">
 
-            <Link to="/" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 group">
-              <motion.div animate={{ opacity: isTransparentNav ? 0 : 1, y: isTransparentNav ? 10 : 0 }} initial={{ opacity: 0, y: 10 }} transition={{ duration: 0.4 }} className="flex flex-col items-center">
-                <span className={`font-serif text-lg md:text-xl font-medium tracking-[0.2em] uppercase ${navTextColor} group-hover:text-attire-accent transition-colors`}>Attire Lounge Official</span>
-              </motion.div>
+            {/* Primary links. The wordmark is centred absolutely, so the links can
+                come and go without shifting it. */}
+            <div className="flex items-center gap-6">
+              {isWide && (
+              <nav aria-label="Primary" className="flex items-center gap-6">
+              {NAV_LINKS.map((link) => {
+                const isActive = location.pathname === link.path;
+                return (
+                  <Link
+                    key={link.path}
+                    to={link.path}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`group relative py-1 text-[10.5px] uppercase tracking-[0.14em] transition-colors duration-300 ${isActive ? 'text-[#FAF8F3]' : 'text-[#FAF8F3]/70 hover:text-[#FAF8F3]'
+                      }`}
+                  >
+                    {link.name}
+                    <span
+                      aria-hidden="true"
+                      className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-[#f5a81c] transition-transform duration-300 ${isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+                        }`}
+                    />
+                  </Link>
+                );
+              })}
+              </nav>
+              )}
+            </div>
+
+            {/* Wordmark */}
+            <Link
+              to="/"
+              aria-label="Attire Lounge Official, home"
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 px-2"
+            >
+              <span className="whitespace-nowrap font-serif text-[13px] uppercase tracking-[0.26em] text-[#FAF8F3] transition-colors duration-300 hover:text-[#f5a81c] sm:text-[15px] sm:tracking-[0.3em] md:text-[17px]">
+                Attire Lounge
+              </span>
             </Link>
 
-            <div className="flex items-center space-x-1 md:space-x-4">
-              <Link to="/favorites" className="relative p-2 rounded-full hover:bg-white/10 transition-colors" aria-label="Favorites">
-                <Heart className={`w-5 h-5 ${navIconColor}`} />
-                {favorites.length > 0 && <span className="absolute top-1 right-1 block h-3 w-3 rounded-full bg-attire-accent border border-black shadow-sm" />}
+            {/* Actions */}
+            <div className="flex items-center justify-end gap-1 md:gap-2">
+              <Link
+                to="/favorites"
+                aria-label={favorites.length > 0 ? `Favorites, ${favorites.length} saved` : 'Favorites'}
+                className="group flex items-center gap-2 p-2 text-[#FAF8F3]/70 transition-colors duration-300 hover:text-[#FAF8F3]"
+              >
+                <Heart size={17} strokeWidth={1.6} className="transition-transform duration-300 group-hover:scale-110" />
+                {favorites.length > 0 && (
+                  <span className="min-w-[18px] rounded-full border border-white/25 px-1.5 text-center text-[9.5px] tabular-nums leading-[16px] text-[#FAF8F3]">
+                    {favorites.length}
+                  </span>
+                )}
               </Link>
+
+              <button
+                onClick={() => setIsMenuOpen(true)}
+                aria-label="Open menu"
+                className="-mr-2 rounded-md p-2 text-[#FAF8F3]/70 transition-colors duration-300 hover:bg-white/10 hover:text-[#FAF8F3] active:scale-95"
+              >
+                <Menu size={20} strokeWidth={1.6} />
+              </button>
             </div>
           </div>
         </div>
@@ -118,38 +189,66 @@ const Navigation = () => {
       <AnimatePresence>
         {isMenuOpen && (
           <>
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40" onClick={() => setIsMenuOpen(false)} />
-            <motion.div variants={sidebarVariants} initial="closed" animate="open" exit="closed" className="fixed top-0 left-0 bottom-0 w-full max-w-sm bg-attire-navy z-50 border-r border-white/10 shadow-2xl flex flex-col">
-              <div className="p-8 flex items-center justify-between">
-                <span className="font-serif text-xl text-white tracking-[0.2em] uppercase">Menu</span>
-                <button onClick={() => setIsMenuOpen(false)} className="p-2 rounded-full hover:bg-white/10 transition-colors text-white" aria-label="Close menu">
-                  <X className="w-6 h-6" />
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.24 }}
+              className="fixed inset-0 z-40 bg-black/65 backdrop-blur-sm"
+              onClick={() => setIsMenuOpen(false)}
+            />
+            <motion.div
+              variants={sidebarVariants}
+              initial="closed"
+              animate="open"
+              exit="closed"
+              className="fixed bottom-0 left-0 top-0 z-50 flex w-full max-w-[420px] flex-col bg-[#0d3542] shadow-2xl"
+            >
+              <div className="flex h-16 flex-shrink-0 items-center justify-between border-b border-white/10 px-6 md:h-[78px] md:px-8">
+                <span className="text-[10px] uppercase tracking-[0.3em] text-white/45">Menu</span>
+                <button
+                  onClick={() => setIsMenuOpen(false)}
+                  aria-label="Close menu"
+                  className="-mr-2 rounded-md p-2 text-white/60 transition-colors hover:bg-white/10 hover:text-white active:scale-95"
+                >
+                  <X size={18} />
                 </button>
               </div>
 
-              <div className="flex-1 overflow-y-auto px-6 py-4">
-                <motion.ul variants={listVariants} className="space-y-2">
-                  {navItems.map((item) => (
-                    <motion.li key={item.name} variants={itemVariants}>
-                      <Link to={item.path} onClick={() => setIsMenuOpen(false)} className="group flex items-center justify-between p-4 rounded-xl hover:bg-white/5 border border-transparent hover:border-white/5 transition-all duration-300">
-                        <div className="flex items-center gap-5">
-                          <div className="p-2 rounded-lg bg-white/5 text-white/50 group-hover:text-attire-accent group-hover:bg-attire-accent/10 transition-colors">
-                            <item.icon className="w-5 h-5" />
-                          </div>
-                          <span className="font-serif text-lg text-white/80 group-hover:text-white tracking-wide transition-colors">{item.name}</span>
-                        </div>
-                        <ChevronRight className="w-4 h-4 text-white/20 group-hover:text-white group-hover:translate-x-1 transition-all" />
+              <nav aria-label="Full menu" className="flex-1 overflow-y-auto px-6 md:px-8">
+                <motion.ul variants={listVariants}>
+                  {MENU_ITEMS.map((item) => (
+                    <motion.li key={item.path} variants={itemVariants} className="border-b border-white/[0.07]">
+                      <Link
+                        to={item.path}
+                        onClick={() => setIsMenuOpen(false)}
+                        className="group flex items-center justify-between py-3.5"
+                      >
+                        <span className="font-serif text-[21px] leading-none text-[#FAF8F3]/85 transition-colors duration-300 group-hover:text-[#f5a81c]">
+                          {item.name}
+                        </span>
+                        <ArrowRight
+                          size={14}
+                          className="text-white/15 transition-all duration-300 group-hover:translate-x-1 group-hover:text-[#f5a81c]"
+                        />
                       </Link>
                     </motion.li>
                   ))}
                 </motion.ul>
-              </div>
+              </nav>
 
-              <div className="p-8 border-t border-white/5">
-                <div className="flex flex-col gap-4 text-center">
-                  <p className="text-xs text-white/30 uppercase tracking-widest">Attire Lounge Official</p>
-                  <p className="text-[10px] text-white/20">&copy; {new Date().getFullYear()} All rights reserved.</p>
-                </div>
+              <div className="flex-shrink-0 border-t border-white/10 px-6 py-6 md:px-8">
+                <Link
+                  to="/contact"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="inline-flex items-center gap-2 border-b border-white/25 pb-1 text-[10.5px] uppercase tracking-[0.18em] text-[#FAF8F3]/80 transition-colors hover:border-[#f5a81c] hover:text-[#f5a81c]"
+                >
+                  Book an appointment
+                  <ArrowRight size={12} />
+                </Link>
+                <p className="mt-6 text-[10px] uppercase tracking-[0.22em] text-white/30">
+                  Phnom Penh
+                </p>
               </div>
             </motion.div>
           </>
