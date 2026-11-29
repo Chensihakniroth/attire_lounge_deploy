@@ -38,6 +38,8 @@ import {
     Zap,
     ChevronDown,
     ChevronRight,
+    PanelLeftClose,
+    PanelLeftOpen,
 } from 'lucide-react';
 import { LumaSpin } from '@/components/ui/luma-spin';
 import { useTheme } from './ThemeContext';
@@ -302,9 +304,24 @@ const OutletSwitcher = () => {
     );
 };
 
+const RAIL_STORAGE_KEY = 'al-admin-rail-collapsed';
+
 const AdminLayout = () => {
     const [isSidebarOpen, setSidebarOpen] = useState(false);
     const [isDesktop, setIsDesktop] = useState(typeof window !== 'undefined' && window.innerWidth >= 1024);
+    // The desktop rail collapses on demand. The choice is remembered so the
+    // operator does not have to re-collapse it on every page load.
+    const [isRailCollapsed, setRailCollapsed] = useState(
+        () => typeof window !== 'undefined' && window.localStorage.getItem(RAIL_STORAGE_KEY) === '1'
+    );
+
+    useEffect(() => {
+        try {
+            window.localStorage.setItem(RAIL_STORAGE_KEY, isRailCollapsed ? '1' : '0');
+        } catch {
+            // Storage can be blocked (private mode). The layout must still work.
+        }
+    }, [isRailCollapsed]);
 
     useEffect(() => {
         const handleResize = () => setIsDesktop(window.innerWidth >= 1024);
@@ -322,6 +339,8 @@ const AdminLayout = () => {
             isSidebarOpen={isSidebarOpen}
             setSidebarOpen={setSidebarOpen}
             isDesktop={isDesktop}
+            isRailCollapsed={isRailCollapsed}
+            setRailCollapsed={setRailCollapsed}
         />
     );
 };
@@ -330,6 +349,8 @@ const AdminLayoutContent = ({
     isSidebarOpen,
     setSidebarOpen,
     isDesktop,
+    isRailCollapsed,
+    setRailCollapsed,
 }) => {
     const { isEditing, setIsEditing, performanceMode, activeOutlet, OUTLET_CONFIG, userRoles } = useAdmin();
     const navigate = useNavigate();
@@ -405,11 +426,21 @@ const AdminLayoutContent = ({
                 </div>
             </ModernModal>
 
-            {/* Persistent rail from lg up */}
+            {/* Persistent rail from lg up. Collapses on demand. */}
             {!isEditing && (
-                <aside className="hidden w-[252px] flex-shrink-0 flex-col border-r border-white/[0.06] bg-[#0a222c] lg:flex">
-                    <SidebarBody />
-                </aside>
+                <motion.aside
+                    initial={false}
+                    animate={{ width: isRailCollapsed ? 0 : 252 }}
+                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    className={`hidden flex-shrink-0 overflow-hidden bg-[#0a222c] lg:block ${isRailCollapsed
+                        ? 'invisible pointer-events-none border-r-0 transition-[visibility] delay-200'
+                        : 'visible border-r border-white/[0.06] transition-[visibility] delay-0'
+                        }`}
+                >
+                    <div className="flex h-full w-[252px] flex-col">
+                        <SidebarBody />
+                    </div>
+                </motion.aside>
             )}
 
             {/* Drawer below lg */}
@@ -440,6 +471,16 @@ const AdminLayoutContent = ({
                 {!isEditing && (
                     <header className="z-20 flex h-16 flex-shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-attire-navy pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] max-sm:pl-[max(0.75rem,env(safe-area-inset-left))] max-sm:pr-[max(0.75rem,env(safe-area-inset-right))]">
                         <div className="flex min-w-0 items-center gap-3">
+                            <button
+                                onClick={() => setRailCollapsed((collapsed) => !collapsed)}
+                                aria-label={isRailCollapsed ? 'Show sidebar' : 'Hide sidebar'}
+                                aria-expanded={!isRailCollapsed}
+                                title={isRailCollapsed ? 'Show sidebar' : 'Hide sidebar'}
+                                className="hidden rounded-lg p-2 text-white/60 transition-all hover:bg-white/10 hover:text-white active:scale-95 lg:block"
+                            >
+                                {isRailCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+                            </button>
+
                             <button
                                 onClick={() => setSidebarOpen(true)}
                                 aria-label="Open menu"
