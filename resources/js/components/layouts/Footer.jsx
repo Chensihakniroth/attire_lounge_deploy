@@ -1,14 +1,34 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  MapPin, Phone, Mail, Clock,
-  Instagram, Facebook, MessageSquare, Send,
-  ArrowRight, Check, AlertTriangle, ChevronRight
+  MapPin, Phone, Mail,
+  Instagram, Facebook, Send,
+  ArrowRight, Check, AlertTriangle
 } from 'lucide-react';
-import { motion } from 'framer-motion';
 import api from '../../api';
-import minioBaseUrl from '../../config.js'; // Ensure correct import path
 import { isSafari } from '../../helpers/browserUtils.js';
+
+const COLLECTIONS = [
+  { name: 'Havana', path: '/products?collection=havana-collection' },
+  { name: 'Mocha Mousse', path: '/products?collection=mocha-mousse-25' },
+  { name: 'Groom', path: '/products?collection=groom-collection' },
+  { name: 'Office', path: '/products?collection=office-collection' },
+  { name: 'Accessories', path: '/products?collection=accessories' },
+];
+
+const DISCOVER = [
+  { name: 'Attire Club', path: '/#membership' },
+  { name: 'Lookbook', path: '/lookbook' },
+  { name: 'Tips & Tricks', path: '/#tips-tricks' },
+  { name: 'Contact Us', path: '/contact' },
+  { name: 'Book Appointment', path: '/contact' },
+];
+
+const SOCIALS = [
+  { name: 'Instagram', icon: Instagram, url: 'https://instagram.com/attireloungeofficial' },
+  { name: 'Facebook', icon: Facebook, url: 'https://facebook.com/attireloungeofficial' },
+  { name: 'Telegram', icon: Send, url: 'https://t.me/attireloungeofficial' },
+];
 
 const Footer = () => {
   const [phoneNumber, setPhoneNumber] = useState('');
@@ -69,184 +89,172 @@ const Footer = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="mt-auto bg-black text-white border-t border-white/5 relative overflow-hidden font-light">
-      {/* Main Footer Content */}
-      <div className="relative z-10 max-w-screen-2xl mx-auto px-6 pt-20 pb-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+    <footer className="relative bg-[#0c0c0d] font-light text-white/65">
+      <div className="mx-auto max-w-[1400px] px-6 pb-8 pt-16 md:px-10 md:pt-24">
+        <div className="grid gap-x-8 gap-y-12 lg:grid-cols-12">
 
-          {/* Company Brand & Contact - Spans 4 columns */}
-          <div className="lg:col-span-4 space-y-8">
-            <div className="space-y-4">
-              <Link to="/" className="inline-block group">
-                 <h2 className="text-2xl md:text-3xl font-serif tracking-[0.2em] text-white hover:text-attire-accent transition-colors duration-300 uppercase">
-                  Attire Lounge Official
-                </h2>
-                <div className="h-0.5 w-12 bg-attire-accent mt-2 group-hover:w-full transition-all duration-500 ease-out" />
-              </Link>
-              <p className="text-attire-silver/80 text-sm leading-relaxed max-w-md font-light">
-                Cambodia's first gentlemen's styling house. We don't just sell clothes; we craft identities through premium sartorial collections and expert styling.
-              </p>
-            </div>
+          {/* Mark, tagline, contact, socials */}
+          <div className="lg:col-span-4">
+            <Link to="/" className="group inline-block">
+              <span className="block font-serif text-[19px] uppercase tracking-[0.3em] [text-indent:0.3em] text-[#FAF8F3] transition-colors duration-300 group-hover:text-[#f5a81c]">
+                Attire Lounge
+              </span>
+              <span className="mt-3 block h-px w-10 bg-[#f5a81c] transition-all duration-500 ease-out group-hover:w-24" />
+            </Link>
 
-            {/* Contact Details */}
-            <div className="space-y-5">
-               <a 
-                 href="https://maps.app.goo.gl/vZbPnCNMmmiKcR9g7" 
-                 target="_blank" 
-                 rel="noopener noreferrer" 
-                 className="flex items-start gap-4 group"
-               >
-                <div className="p-2 bg-white/5 rounded-full group-hover:bg-attire-accent/20 transition-colors">
-                    <MapPin className="w-4 h-4 text-attire-accent" />
-                </div>
-                <p className="text-sm text-attire-silver leading-relaxed group-hover:text-white transition-colors">
+            <p className="mt-6 max-w-[30ch] text-[13px] leading-[1.7] text-white/50">
+              A styling house in Phnom Penh. Tailoring, shirting and outerwear for men who dress deliberately.
+            </p>
+
+            <div className="mt-8 space-y-3">
+              <a
+                href="https://maps.app.goo.gl/vZbPnCNMmmiKcR9g7"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-start gap-3 text-[13px] leading-[1.6] text-white/55 transition-colors hover:text-[#FAF8F3]"
+              >
+                <MapPin size={13} className="mt-1 shrink-0 text-[#f5a81c]/70" />
+                <span>
                   10 E0, Street 03, Sangkat Chey Chumneah,<br />
                   Khan Daun Penh, Phnom Penh
-                </p>
+                </span>
               </a>
-               <div className="flex items-center gap-4 group">
-                <div className="p-2 bg-white/5 rounded-full group-hover:bg-attire-accent/20 transition-colors">
-                    <Phone className="w-4 h-4 text-attire-accent" />
-                </div>
-                <a href="tel:+85569256369" className="text-sm text-attire-silver hover:text-white transition-colors">
-                  (+855) 69-25-63-69
-                </a>
-              </div>
-               <div className="flex items-center gap-4 group">
-                <div className="p-2 bg-white/5 rounded-full group-hover:bg-attire-accent/20 transition-colors">
-                    <Mail className="w-4 h-4 text-attire-accent" />
-                </div>
-                <a href="mailto:attireloungekh@gmail.com" className="text-sm text-attire-silver hover:text-white transition-colors">
-                  attireloungekh@gmail.com
-                </a>
-              </div>
-            </div>
-          </div>
-
-          {/* Links Section - Spans 4 columns (2+2 internal grid) */}
-          <div className="lg:col-span-5 grid grid-cols-2 gap-8 lg:px-8">
-            {/* Collections */}
-            <div>
-              <h3 className="text-xs font-bold uppercase tracking-[0.2em] mb-8 text-white/40">Collections</h3>
-              <ul className="space-y-4">
-                {[
-                  { name: 'Havana', path: '/products?collection=havana-collection' },
-                  { name: 'Mocha Mousse', path: '/products?collection=mocha-mousse-25' },
-                  { name: 'Groom', path: '/products?collection=groom-collection' },
-                  { name: 'Office', path: '/products?collection=office-collection' },
-                  { name: 'Accessories', path: '/products?collection=accessories' },
-                ].map((item) => (
-                  <li key={item.name}>
-                    <Link to={item.path} className="group flex items-center text-attire-silver hover:text-white transition-all text-sm">
-                      <ChevronRight className="w-3 h-3 text-attire-accent opacity-0 -ml-2 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300 mr-2" />
-                      <span className="group-hover:translate-x-1 transition-transform">{item.name}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <a
+                href="tel:+855****6369"
+                className="flex items-center gap-3 text-[13px] text-white/55 transition-colors hover:text-[#FAF8F3]"
+              >
+                <Phone size={13} className="shrink-0 text-[#f5a81c]/70" />
+                (+855) 69-25-63-69
+              </a>
+              <a
+                href="mailto:attireloungekh@gmail.com"
+                className="flex items-center gap-3 text-[13px] text-white/55 transition-colors hover:text-[#FAF8F3]"
+              >
+                <Mail size={13} className="shrink-0 text-[#f5a81c]/70" />
+                attireloungekh@gmail.com
+              </a>
             </div>
 
-            {/* Discover */}
-            <div>
-              <h3 className="text-xs font-bold uppercase tracking-[0.2em] mb-8 text-white/40">Discover</h3>
-              <ul className="space-y-4">
-                {[
-                  { name: 'Attire Club', path: '/#membership' },
-                  { name: 'Lookbook', path: '/lookbook' },
-                  { name: 'Tips & Tricks', path: '/#tips-tricks' }, // Assuming anchor exists or will exist
-                  { name: 'Contact Us', path: '/contact' },
-                  { name: 'Book Appointment', path: '/contact' },
-                ].map((item) => (
-                  <li key={item.name}>
-                    <Link to={item.path} className="group flex items-center text-attire-silver hover:text-white transition-all text-sm">
-                       <ChevronRight className="w-3 h-3 text-attire-accent opacity-0 -ml-2 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300 mr-2" />
-                      <span className="group-hover:translate-x-1 transition-transform">{item.name}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {/* Newsletter - Spans 3 columns */}
-          <div className="lg:col-span-3 space-y-8">
-            <div className="bg-white/5 rounded-2xl p-6 border border-white/10 backdrop-blur-sm">
-              <h3 className="text-lg font-serif text-white mb-2">The Gentleman's Digest</h3>
-              <p className="text-attire-silver/70 text-xs mb-6 leading-relaxed">
-                Join our exclusive Telegram VIP group for early access to new drops, styling guides, and member-only privileges.
-              </p>
-
-              <form onSubmit={handleSubscribe} className="space-y-3">
-                <div className="relative group">
-                   <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30 group-focus-within:text-attire-accent transition-colors" />
-                  <input
-                    type="tel"
-                    value={phoneNumber}
-                    onChange={(e) => setPhoneNumber(e.target.value)}
-                    placeholder="Telegram Phone Number"
-                    className="w-full bg-black/40 border border-white/10 rounded-lg pl-10 pr-4 py-3 text-sm text-white placeholder:text-white/20 focus:outline-none focus:border-attire-accent/50 focus:bg-black/60 transition-all"
-                    required
-                    disabled={subscribeStatus === 'loading'}
-                  />
-                </div>
-
-                <motion.button
-                  whileHover={{ scale: 1.01 }}
-                  whileTap={{ scale: 0.99 }}
-                  type="submit"
-                  className={`w-full py-3 rounded-lg font-medium text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 ${
-                    subscribeStatus === 'success' ? 'bg-green-500/20 text-green-400 border border-green-500/30' :
-                    subscribeStatus === 'error' ? 'bg-red-500/20 text-red-400 border border-red-500/30' :
-                    'bg-attire-navy hover:bg-attire-navy/90 text-white shadow-lg shadow-attire-navy/20'
-                  }`}
-                  disabled={subscribeStatus === 'loading' || subscribeStatus === 'success'}
+            <div className="mt-8 flex items-center gap-3">
+              {SOCIALS.map((social) => (
+                <a
+                  key={social.name}
+                  href={social.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={social.name}
+                  className="flex h-9 w-9 items-center justify-center border border-white/12 text-white/55 transition-colors duration-300 hover:border-[#f5a81c] hover:text-[#f5a81c]"
                 >
-                  {subscribeStatus === 'idle' && 'Subscribe'}
-                  {subscribeStatus === 'loading' && <span className="animate-pulse">Processing...</span>}
-                  {subscribeStatus === 'success' && <><Check className="w-4 h-4" /> Joined</>}
-                  {subscribeStatus === 'error' && <><AlertTriangle className="w-4 h-4" /> Failed</>}
-                </motion.button>
-              </form>
-               {errorMessage && <p className="text-red-400/80 text-[10px] mt-2 text-center">{errorMessage}</p>}
+                  <social.icon size={14} />
+                </a>
+              ))}
             </div>
+          </div>
 
-             {/* Socials */}
-             <div className="flex items-center gap-4 pt-2">
-                {[
-                  { icon: Instagram, url: 'https://instagram.com/attireloungeofficial' },
-                  { icon: Facebook, url: 'https://facebook.com/attireloungeofficial' },
-                  { icon: Send, url: 'https://t.me/attireloungeofficial' }, // Changed to Send (Telegram)
-                ].map((social, idx) => (
-                  <motion.a
-                    key={idx}
-                    href={social.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    whileHover={{ y: -3 }}
-                    className="w-10 h-10 flex items-center justify-center rounded-full border border-white/10 bg-white/5 hover:bg-attire-accent hover:border-attire-accent text-white/70 hover:text-white transition-all duration-300"
+          {/* Collections */}
+          <div className="lg:col-span-2">
+            <h3 className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#FAF8F3]">
+              Collections
+            </h3>
+            <ul className="mt-5 space-y-2.5">
+              {COLLECTIONS.map((item) => (
+                <li key={item.name}>
+                  <Link
+                    to={item.path}
+                    className="text-[13.5px] text-white/60 transition-colors duration-200 hover:text-[#FAF8F3]"
                   >
-                    <social.icon className="w-4 h-4" />
-                  </motion.a>
-                ))}
-            </div>
+                    {item.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Discover */}
+          <div className="lg:col-span-2">
+            <h3 className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#FAF8F3]">
+              Discover
+            </h3>
+            <ul className="mt-5 space-y-2.5">
+              {DISCOVER.map((item) => (
+                <li key={item.name}>
+                  <Link
+                    to={item.path}
+                    className="text-[13.5px] text-white/60 transition-colors duration-200 hover:text-[#FAF8F3]"
+                  >
+                    {item.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Newsletter */}
+          <div className="lg:col-span-4">
+            <h3 className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#FAF8F3]">
+              The Gentleman's Digest
+            </h3>
+            <p className="mt-5 max-w-[34ch] text-[12.5px] leading-[1.7] text-white/50">
+              Join our Telegram VIP group for early access to new drops, styling guides and member&#8209;only privileges.
+            </p>
+
+            <form onSubmit={handleSubscribe} className="mt-6">
+              <div className="relative">
+                <input
+                  type="tel"
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value)}
+                  placeholder="Telegram phone number"
+                  aria-label="Telegram phone number"
+                  className="w-full border-b border-white/15 bg-transparent pb-3 pr-10 text-[13px] text-[#FAF8F3] transition-colors placeholder:text-white/30 focus:border-[#f5a81c] focus:outline-none"
+                  required
+                  disabled={subscribeStatus === 'loading'}
+                />
+                <button
+                  type="submit"
+                  aria-label="Subscribe to the digest"
+                  disabled={subscribeStatus === 'loading' || subscribeStatus === 'success'}
+                  className="absolute bottom-2 right-0 text-white/55 transition-colors hover:text-[#f5a81c] disabled:opacity-40"
+                >
+                  <ArrowRight size={15} />
+                </button>
+              </div>
+
+              <div className="mt-3 min-h-[16px] text-[11.5px]">
+                {subscribeStatus === 'loading' && <span className="text-white/45">Sending…</span>}
+                {subscribeStatus === 'success' && (
+                  <span className="inline-flex items-center gap-1.5 text-[#f5a81c]">
+                    <Check size={12} /> Joined the digest
+                  </span>
+                )}
+                {subscribeStatus === 'error' && (
+                  <span className="inline-flex items-center gap-1.5 text-red-300/80">
+                    <AlertTriangle size={12} /> {errorMessage}
+                  </span>
+                )}
+              </div>
+            </form>
           </div>
         </div>
 
-        {/* Footer Bottom */}
-        <div className="mt-20 pt-8 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-6 text-xs text-attire-silver/50">
-           <div className="flex flex-col md:flex-row items-center gap-2 md:gap-8">
-               <span className="cursor-pointer hover:text-attire-silver transition-colors" onClick={handleAdminClick}>
-                   &copy; {currentYear} Attire Lounge Official.
-               </span>
-               <span className="hidden md:inline w-px h-3 bg-white/10" />
-               <span>First Gentlemen's Styling House in Cambodia.</span>
-           </div>
+        {/* Legal */}
+        <div className="mt-[clamp(48px,6vw,72px)] flex flex-wrap items-center justify-between gap-5 border-t border-white/10 py-6 text-[11.5px] text-white/58">
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
+            <button
+              type="button"
+              onClick={handleAdminClick}
+              className="text-left transition-colors hover:text-white/85"
+            >
+              © {currentYear} Attire Lounge Official
+            </button>
+            <span>First gentlemen's styling house in Cambodia</span>
+          </div>
 
-           <div className="flex items-center gap-6">
-               <Link to="/privacy" className="hover:text-white transition-colors">Privacy</Link>
-               <Link to="/terms" className="hover:text-white transition-colors">Terms</Link>
-               <Link to="/returns" className="hover:text-white transition-colors">Returns</Link>
-           </div>
+          <div className="flex items-center gap-6">
+            <Link to="/privacy" className="transition-colors hover:text-[#FAF8F3]">Privacy</Link>
+            <Link to="/terms" className="transition-colors hover:text-[#FAF8F3]">Terms</Link>
+            <Link to="/returns" className="transition-colors hover:text-[#FAF8F3]">Returns</Link>
+          </div>
         </div>
       </div>
     </footer>
