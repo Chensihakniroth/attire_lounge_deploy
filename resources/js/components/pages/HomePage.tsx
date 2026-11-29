@@ -504,32 +504,37 @@ const JournalSection = memo(forwardRef<HTMLElement, { tipsAndTricks: Tip[] }>(
               </Reveal>
             )}
 
-            <div className="grid gap-6 lg:col-span-5">
-              {rest.map((tip, i) => (
-                <Reveal key={tip.title} delay={0.06 * (i + 1)}>
-                  <a href={tip.link} target="_blank" rel="noreferrer" className="group grid grid-cols-[112px_1fr] items-center gap-5">
-                    <div className="relative h-[132px] w-full overflow-hidden bg-[#0a2a34]">
-                      <OptimizedImage
-                        src={tip.image}
-                        alt={tip.title}
-                        containerClassName="absolute inset-0 h-full w-full"
-                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
-                        style={{ objectPosition: 'center 20%' }}
-                        loading="lazy"
-                      />
-                    </div>
-                    <div>
-                      <h3 className="font-serif text-[16px] leading-snug text-[#FAF8F3] transition-colors group-hover:text-[#f5a81c]">
-                        {tip.title}
-                      </h3>
-                      <p className="mt-1.5 line-clamp-2 text-[12.5px] font-light leading-[1.55] text-[#E5E7EB]/50">
-                        {tip.description}
-                      </p>
-                    </div>
-                  </a>
-                </Reveal>
-              ))}
-            </div>
+            <div className="grid gap-6 lg:col-span-5 lg:grid-rows-2">
+                          {rest.map((tip, i) => (
+                            <Reveal key={tip.title} delay={0.06 * (i + 1)} className="h-full">
+                              <a
+                                href={tip.link}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="group grid h-full grid-cols-[minmax(0,0.8fr)_1fr] items-stretch gap-5"
+                              >
+                                <div className="relative min-h-[150px] w-full overflow-hidden bg-[#0a2a34]">
+                                  <OptimizedImage
+                                    src={tip.image}
+                                    alt={tip.title}
+                                    containerClassName="absolute inset-0 h-full w-full"
+                                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                                    style={{ objectPosition: 'center 20%' }}
+                                    loading="lazy"
+                                  />
+                                </div>
+                                <div className="flex flex-col justify-center">
+                                  <h3 className="font-serif text-[16px] leading-snug text-[#FAF8F3] transition-colors group-hover:text-[#f5a81c]">
+                                    {tip.title}
+                                  </h3>
+                                  <p className="mt-1.5 line-clamp-2 text-[12.5px] font-light leading-[1.55] text-[#E5E7EB]/50">
+                                    {tip.description}
+                                  </p>
+                                </div>
+                              </a>
+                            </Reveal>
+                          ))}
+                        </div>
           </div>
         </div>
       </section>
