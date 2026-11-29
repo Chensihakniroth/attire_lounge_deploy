@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attire Lounge - Admin layout draft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f5f2;
+    --surface:#ffffff;
+    --surface-2:#fbfaf8;
+    --line:#e3e0d9;
+    --line-strong:#d3cfc6;
+    --ink:#191817;
+    --ink-2:#4a4740;
+    --muted:#756f65;
+    --navy:#0a222c;
+    --navy-2:#0d2b37;
+    --bronze:#8b6b4d;
+    --chart:#1c4a5a;
+    --chart-soft:rgba(28,74,90,.18);
+    --ok-bg:#e6efe8; --ok-fg:#2a6742;
+    --warn-bg:#f7efe0; --warn-fg:#86591c;
+    --bad-bg:#f7e8e6; --bad-fg:#8b3a30;
+    --info-bg:#e8eef2; --info-fg:#2c5a73;
+    --r:10px;
+  }
+  @media (prefers-color-scheme: dark-off){
+    :root{
+      --bg:#0d0f11;
+      --surface:#16191c;
+      --surface-2:#1a1d21;
+      --line:#282c31;
+      --line-strong:#343941;
+      --ink:#ecebe7;
+      --ink-2:#c2bfb8;
+      --muted:#8f8b83;
+      --navy:#081a22;
+      --navy-2:#0b2029;
+      --bronze:#b18a62;
+      --chart:#7fb0c4;
+      --chart-soft:rgba(127,176,196,.16);
+      --ok-bg:#16301f; --ok-fg:#7fca9d;
+      --warn-bg:#2e2413; --warn-fg:#d8ab63;
+      --bad-bg:#2f1b18; --bad-fg:#e29b92;
+      --info-bg:#132630; --info-fg:#86bdd8;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif;
+    font-size:13.5px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  h1,h2,h3,p{margin:0}
+  ul{margin:0;padding:0;list-style:none}
+  button{font-family:inherit}
+  .i{width:16px;height:16px;stroke-width:1.6;flex:0 0 auto}
+  :focus-visible{outline:2px solid var(--bronze);outline-offset:2px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  .app{display:grid;grid-template-columns:252px 1fr;min-height:100vh}
+
+  /* ---------------- sidebar ---------------- */
+  .side{
+    background:var(--navy);color:#fff;display:flex;flex-direction:column;
+    border-right:1px solid rgba(255,255,255,.06);position:sticky;top:0;height:100vh;
+  }
+  .brand{display:flex;align-items:center;gap:10px;height:62px;padding:0 20px;border-bottom:1px solid rgba(255,255,255,.07)}
+  .brand-mark{
+    width:26px;height:26px;border:1px solid rgba(255,255,255,.4);
+    display:grid;place-items:center;font-size:10px;letter-spacing:.04em;font-weight:600;
+  }
+  .brand-name{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#fff}
+  .brand-sub{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.38);margin-top:2px}
+
+  .side-scroll{flex:1;overflow-y:auto;padding:16px 12px 8px}
+  .side-scroll::-webkit-scrollbar{width:8px}
+  .side-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px}
+  .grp{margin-bottom:18px}
+  .grp > h2{
+    font-size:9.5px;letter-spacing:.19em;text-transform:uppercase;font-weight:600;
+    color:rgba(255,255,255,.56);padding:0 10px;margin-bottom:7px;
+  }
+  .side-link{
+    display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:7px;
+    color:rgba(255,255,255,.68);font-size:13px;position:relative;
+    transition:background .18s,color .18s;
+  }
+  .side-link .i{opacity:.8}
+  .side-link:hover{background:rgba(255,255,255,.06);color:#fff}
+  .side-link[aria-current="page"]{background:rgba(255,255,255,.09);color:#fff;font-weight:500}
+  .side-link[aria-current="page"]::before{
+    content:"";position:absolute;left:-12px;top:7px;bottom:7px;width:2px;background:var(--bronze);
+  }
+  .side-link .tag{
+    margin-left:auto;font-size:10px;font-variant-numeric:tabular-nums;
+    background:rgba(255,255,255,.14);color:#fff;padding:1px 6px;border-radius:20px;
+  }
+  .side-foot{border-top:1px solid rgba(255,255,255,.07);padding:12px}
+  .who{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px}
+  .avatar{
+    width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.12);
+    display:grid;place-items:center;font-size:10.5px;font-weight:600;color:#fff;flex:0 0 auto;
+  }
+  .who-name{font-size:12.5px;color:#fff;line-height:1.3}
+  .who-role{font-size:10px;color:rgba(255,255,255,.45);letter-spacing:.06em;text-transform:uppercase}
+  .signout{
+    display:flex;align-items:center;gap:11px;width:100%;background:none;border:0;
+    padding:9px 10px;border-radius:7px;color:rgba(255,255,255,.55);
+    font-size:12.5px;cursor:pointer;transition:background .18s,color .18s;margin-top:2px;
+  }
+  .signout:hover{background:rgba(255,255,255,.06);color:#fff}
+
+  /* ---------------- main column ---------------- */
+  .main{display:flex;flex-direction:column;min-width:0}
+  .topbar{
+    height:62px;display:flex;align-items:center;gap:16px;padding:0 24px;
+    background:var(--surface);border-bottom:1px solid var(--line);
+    position:sticky;top:0;z-index:20;
+  }
+  .tb-left{display:flex;align-items:center;gap:12px;min-width:0}
+  .crumb{font-size:12px;color:var(--muted);white-space:nowrap}
+  .crumb b{color:var(--ink);font-weight:500}
+  .crumb .i{width:13px;height:13px;vertical-align:-2px;color:var(--line-strong);margin:0 6px}
+
+  .search{
+    flex:1;max-width:380px;margin-left:auto;display:flex;align-items:center;gap:9px;
+    border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:0 11px;height:34px;color:var(--muted);transition:border-color .18s;
+  }
+  .search:focus-within{border-color:var(--bronze)}
+  .search input{
+    flex:1;min-width:0;border:0;background:none;outline:none;color:var(--ink);
+    font-family:inherit;font-size:12.5px;height:100%;
+  }
+  .search input::placeholder{color:var(--muted)}
+  .search kbd{
+    font-family:inherit;font-size:10px;color:var(--muted);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;background:var(--surface);
+  }
+
+  .outlet{
+    display:flex;align-items:center;gap:8px;height:34px;padding:0 11px;
+    border:1px solid var(--line);border-radius:8px;background:var(--surface-2);
+    font-size:12.5px;color:var(--ink-2);cursor:pointer;white-space:nowrap;
+    transition:border-color .18s;
+  }
+  .outlet:hover{border-color:var(--line-strong)}
+  .outlet .i{width:13px;height:13px;color:var(--muted)}
+  .tb-icon{
+    width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);
+    background:var(--surface-2);border-radius:8px;color:var(--ink-2);cursor:pointer;
+    position:relative;transition:border-color .18s,color .18s;
+  }
+  .tb-icon:hover{border-color:var(--line-strong);color:var(--ink)}
+  .tb-icon .ping{
+    position:absolute;top:7px;right:8px;width:5px;height:5px;border-radius:50%;
+    background:var(--bronze);box-shadow:0 0 0 2px var(--surface-2);
+  }
+  .tb-ai{
+    display:flex;align-items:center;gap:8px;height:34px;padding:0 13px;border-radius:8px;
+    border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);
+    font-size:12.5px;cursor:pointer;white-space:nowrap;transition:border-color .18s,color .18s;
+  }
+  .tb-ai:hover{border-color:var(--bronze);color:var(--ink)}
+  .tb-ai .i{width:14px;height:14px;color:var(--bronze)}
+
+  /* ---------------- canvas ---------------- */
+  .canvas{padding:24px;display:flex;flex-direction:column;gap:22px}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .page-head h1{font-size:22px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+  .page-head .sub{font-size:12.5px;color:var(--muted);margin-top:5px}
+
+  .seg{display:flex;gap:2px;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:3px}
+  .seg button{
+    border:0;background:none;border-radius:6px;padding:7px 14px;cursor:pointer;
+    font-size:12px;color:var(--muted);transition:background .16s,color .16s;
+  }
+  .seg button[aria-selected="true"]{background:var(--surface);color:var(--ink);font-weight:500;box-shadow:0 1px 1px rgba(0,0,0,.05)}
+  .seg button:hover{color:var(--ink)}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 15px;border-radius:8px;
+    font-size:12.5px;font-weight:500;cursor:pointer;border:1px solid transparent;
+    transition:background .18s,border-color .18s,color .18s;white-space:nowrap;
+  }
+  .btn-primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .btn-primary:hover{background:var(--navy-2);border-color:var(--navy-2)}
+  .btn-primary:active{transform:translateY(1px)}
+  .btn-ghost{background:var(--surface);color:var(--ink-2);border-color:var(--line)}
+  .btn-ghost:hover{border-color:var(--line-strong);color:var(--ink)}
+  .btn .i{width:14px;height:14px}
+
+  /* KPIs */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .kpi{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+    padding:16px 18px;display:flex;flex-direction:column;gap:10px;
+  }
+  .kpi-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .kpi-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500}
+  .kpi-top .i{width:14px;height:14px;color:var(--muted);opacity:.75}
+  .kpi-value{font-size:25px;font-weight:600;letter-spacing:-.015em;font-variant-numeric:tabular-nums;line-height:1.1}
+  .kpi-delta{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted)}
+  .kpi-delta .i{width:12px;height:12px}
+  .up{color:var(--ok-fg)}
+  .down{color:var(--bad-fg)}
+
+  /* panels */
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .panel-head{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:14px 18px;border-bottom:1px solid var(--line);
+  }
+  .panel-head h2{font-size:13px;font-weight:600;letter-spacing:-.005em}
+  .panel-head .hint{font-size:11.5px;color:var(--muted)}
+  .panel-head a{font-size:11.5px;color:var(--bronze);font-weight:500}
+  .panel-head a:hover{text-decoration:underline}
+
+  .grid-2{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;align-items:start}
+
+  /* chart */
+  .chart{padding:16px 18px 6px}
+  .plot{position:relative}
+  .plot svg{display:block;width:100%;height:168px;overflow:visible}
+  .yl{
+    position:absolute;left:0;transform:translateY(-50%);font-size:10.5px;line-height:1;
+    color:var(--ink-2);opacity:.85;background:var(--surface);padding:3px 7px 3px 0;
+    font-variant-numeric:tabular-nums;
+  }
+  .axis{display:flex;justify-content:space-between;padding:8px 18px 16px;font-size:10.5px;color:var(--muted)}
+  .legend{display:flex;gap:18px;padding:0 18px 16px;font-size:11.5px;color:var(--muted)}
+  .legend span{display:flex;align-items:center;gap:7px}
+  .swatch{width:9px;height:9px;border-radius:2px;background:var(--navy)}
+  .swatch.alt{background:var(--bronze);opacity:.55}
+
+  /* table */
+  table{width:100%;border-collapse:collapse}
+  thead th{
+    text-align:left;font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--muted);font-weight:500;padding:11px 18px;background:var(--surface-2);
+    border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  tbody td{padding:12px 18px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink-2);vertical-align:middle}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:var(--surface-2)}
+  .num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  th.num{text-align:right}
+  .strong{color:var(--ink);font-weight:500}
+  .mono{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:500;
+    padding:3px 8px;border-radius:5px;white-space:nowrap;
+  }
+  .chip.ok{background:var(--ok-bg);color:var(--ok-fg)}
+  .chip.warn{background:var(--warn-bg);color:var(--warn-fg)}
+  .chip.bad{background:var(--bad-bg);color:var(--bad-fg)}
+  .chip.info{background:var(--info-bg);color:var(--info-fg)}
+
+  /* attention list */
+  .attn li{display:flex;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);align-items:flex-start}
+  .attn li:last-child{border-bottom:0}
+  .dot{width:7px;height:7px;border-radius:50%;margin-top:6px;flex:0 0 auto}
+  .dot.warn{background:var(--warn-fg)}
+  .dot.bad{background:var(--bad-fg)}
+  .dot.info{background:var(--info-fg)}
+  .attn .t{font-size:12.5px;color:var(--ink);font-weight:500;line-height:1.4}
+  .attn .m{font-size:11.5px;color:var(--muted);margin-top:2px}
+
+  /* products view */
+  .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--surface)}
+  .fchip{
+    height:30px;padding:0 12px;border-radius:7px;border:1px solid var(--line);
+    background:var(--surface-2);font-size:12px;color:var(--ink-2);cursor:pointer;
+    transition:border-color .16s,color .16s,background .16s;
+  }
+  .fchip:hover{border-color:var(--line-strong);color:var(--ink)}
+  .fchip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+  .toolbar .spacer{flex:1}
+  .toolbar .search{max-width:260px;margin:0;height:30px}
+
+  .thumb{width:34px;height:34px;border-radius:6px;flex:0 0 auto;background:linear-gradient(150deg,var(--surface-2),var(--line))}
+  .cell-prod{display:flex;align-items:center;gap:11px}
+  .cell-prod .n{font-size:12.5px;color:var(--ink);font-weight:500;line-height:1.35}
+  .cell-prod .s{font-size:10.5px;color:var(--muted);letter-spacing:.04em}
+  .row-act{width:28px;height:28px;display:grid;place-items:center;border:1px solid transparent;border-radius:6px;background:none;color:var(--muted);cursor:pointer}
+  .row-act:hover{border-color:var(--line);color:var(--ink);background:var(--surface-2)}
+  .checkbox{width:14px;height:14px;accent-color:var(--navy)}
+
+  .tfoot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 18px;font-size:11.5px;color:var(--muted)}
+  .pager{display:flex;gap:5px;align-items:center}
+  .pager button{
+    min-width:28px;height:28px;border:1px solid var(--line);background:var(--surface);
+    border-radius:6px;color:var(--ink-2);cursor:pointer;font-size:11.5px;display:grid;place-items:center;
+  }
+  .pager button[aria-current="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+  .pager button:hover:not([aria-current="true"]){border-color:var(--line-strong)}
+
+  .view[hidden]{display:none}
+
+  @media(max-width:1180px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .grid-2{grid-template-columns:1fr}
+  }
+  @media(max-width:980px){
+    .app{grid-template-columns:1fr}
+    .side{display:none}
+    .search{max-width:none}
+    .crumb{display:none}
+  }
+  @media(max-width:760px){
+    .topbar{flex-wrap:wrap;height:auto;padding:10px 16px;gap:10px}
+    .search{flex:1 1 100%;max-width:none;margin:0;order:-1}
+  }
+  @media(max-width:640px){
+    .canvas{padding:16px}
+    .kpis{grid-template-columns:1fr}
+    .tb-ai span{display:none}
+  }
+  .tscroll{overflow-x:auto}
+  @media(max-width:760px){ .tscroll table{min-width:0} .hide-sm{display:none} }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-mark">AL</div>
+      <div>
+        <div class="brand-name">Attire Lounge</div>
+        <div class="brand-sub">Operations</div>
+      </div>
+    </div>
+
+    <div class="side-scroll">
+      <div class="grp">
+        <h2>Today</h2>
+        <a class="side-link" href="#" aria-current="page"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1" /> <rect width="7" height="5" x="14" y="3" rx="1" /> <rect width="7" height="9" x="14" y="12" rx="1" /> <rect width="7" height="5" x="3" y="16" rx="1" /></svg>Dashboard</a>
+        <a class="side-link" href="#"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7h6v6" /> <path d="m22 7-8.5 8.5-5-5L2 17" /></svg>Daily report</a>
+      </div>
+
+      <div class="grp">
+        <h2>Sell</h2>
+        <a class="side-link" href="#"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" /> <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" /> <path d="M12 17.5v-11" /></svg>Orders<span class="tag">4</span></a>
+        <a class="side-link" href="#"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5" /> <path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244" /> <path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05" /></svg>Point of sale</a>
+        <a class="side-link" href="#"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg>Sales history</a>
+        <a class="side-link" href="#"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" /> <path d="M13 5v2" /> <path d="M13 17v2" /> <path d="M13 11v2" /></svg>Promocodes</a>
+      </div>
+
+      <div class="grp">
+        <h2>Catalogue</h2>
+        <a class="side-link" href="#"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z" /></svg>Products</a>
+        <a class="side-link" href="#"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /> <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></svg>Collections</a>
+        <a class="side-link" href="#"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /> <path d="M12 22V12" /> <polyline points="3.29 7 12 12 20.71 7" /> <path d="m7.5 4.27 9 5.15" /></svg>Inventory<span class="tag">3</span></a>
+        <a class="side-link" href="#"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z" /> <path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z" /> <path d="M16 17h4" /> <path d="M4 13h4" /></svg>Shoe manager</a>
+        <a class="side-link" href="#"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v2" /> <path d="M14 2v2" /> <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" /> <path d="M6 2v2" /></svg>Drink manager</a>
+      </div>
+
+      <div class="grp">
+        <h2>Clients</h2>
+        <a class="side-link" href="#"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></svg>Clients</a>
+        <a class="side-link" href="#"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /></svg>Appointments</a>
+        <a class="side-link" href="#"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3" /> <path d="M8.12 8.12 12 12" /> <path d="M20 4 8.12 15.88" /> <circle cx="6" cy="18" r="3" /> <path d="M14.8 14.8 20 20" /></svg>Alterations</a>
+        <a class="side-link" href="#"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /></svg>Newsletter</a>
+        <a class="side-link" href="#"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1" /> <path d="M12 8v13" /> <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" /> <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" /></svg>Gifts</a>
+      </div>
+
+      <div class="grp">
+        <h2>Storefront</h2>
+        <a class="side-link" href="#"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></svg>Nile sync</a>
+        <a class="side-link" href="#"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></svg>SEO manager</a>
+      </div>
+
+      <div class="grp">
+        <h2>System</h2>
+        <a class="side-link" href="#"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" /></svg>Users</a>
+        <a class="side-link" href="#"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" /></svg>Audit log</a>
+        <a class="side-link" href="#"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></svg>Your profile</a>
+      </div>
+    </div>
+
+    <div class="side-foot">
+      <div class="who">
+        <div class="avatar">SM</div>
+        <div>
+          <div class="who-name">Sokha Meas</div>
+          <div class="who-role">Owner</div>
+        </div>
+      </div>
+      <button class="signout"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 17 5-5-5-5" /> <path d="M21 12H9" /> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></svg>Sign out</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="tb-left">
+        <span class="crumb"><b>Attire Lounge</b><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>Operations</span>
+      </div>
+
+      <label class="search">
+        <span class="sr">Search</span>
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></svg>
+        <input type="search" placeholder="Search orders, products, clients">
+        <kbd>⌘K</kbd>
+      </label>
+
+      <button class="outlet">Attire Lounge <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+      <button class="tb-ai"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></svg><span>Assistant</span></button>
+      <button class="tb-icon" aria-label="Notifications"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></svg><span class="ping"></span></button>
+    </header>
+
+    <div class="canvas">
+
+      <div class="page-head">
+        <div>
+          <h1 id="view-title">Dashboard</h1>
+          <p class="sub" id="view-sub">Tuesday 29 November, all outlets</p>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <div class="seg" role="tablist" aria-label="View">
+            <button role="tab" aria-selected="true" data-view="dash">Dashboard</button>
+            <button role="tab" aria-selected="false" data-view="products">Products</button>
+          </div>
+          <button class="btn btn-primary"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="M12 5v14" /></svg>New sale</button>
+        </div>
+      </div>
+
+      <!-- ============ DASHBOARD ============ -->
+      <div class="view" id="view-dash">
+
+        <div class="kpis">
+          <div class="kpi">
+            <div class="kpi-top"><span class="kpi-label">Revenue today</span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg></div>
+            <div class="kpi-value">$4,186</div>
+            <div class="kpi-delta up"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /></svg>8.2% <span style="color:var(--muted)">vs yesterday</span></div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-top"><span class="kpi-label">Orders</span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" /> <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" /> <path d="M12 17.5v-11" /></svg></div>
+            <div class="kpi-value">37</div>
+            <div class="kpi-delta up"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /></svg>4 <span style="color:var(--muted)">vs yesterday</span></div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-top"><span class="kpi-label">Average basket</span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10a4 4 0 0 1-8 0" /> <path d="M3.103 6.034h17.794" /> <path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z" /></svg></div>
+            <div class="kpi-value">$113.14</div>
+            <div class="kpi-delta down"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14" /> <path d="m19 12-7 7-7-7" /></svg>2.7% <span style="color:var(--muted)">vs yesterday</span></div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-top"><span class="kpi-label">Appointments</span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /></svg></div>
+            <div class="kpi-value">6</div>
+            <div class="kpi-delta"><span style="color:var(--muted)">Next at 14:30</span></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Revenue, last 14 days</h2>
+              <span class="hint">All outlets</span>
+            </div>
+            <div class="chart">
+              <div class="plot">
+              <svg viewBox="0 0 600 170" preserveAspectRatio="none" role="img" aria-label="Revenue trend over the last 14 days">
+                <defs>
+                  <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="var(--chart)" stop-opacity=".22"/>
+                    <stop offset="100%" stop-color="var(--chart)" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <line x1="0" y1="40" x2="600" y2="40" stroke="var(--line)" stroke-width="1"/>
+                <line x1="0" y1="90" x2="600" y2="90" stroke="var(--line)" stroke-width="1"/>
+                <line x1="0" y1="140" x2="600" y2="140" stroke="var(--line)" stroke-width="1"/>
+                <path d="M0,118 L46,106 L92,112 L138,92 L185,98 L231,84 L277,90 L323,74 L369,80 L415,66 L462,72 L508,58 L554,50 L600,44 L600,170 L0,170 Z" fill="url(#fill)"/>
+                <path d="M0,140 L46,132 L92,138 L138,126 L185,130 L231,120 L277,126 L323,116 L369,120 L415,110 L462,114 L508,104 L554,108 L600,100" fill="none" stroke="var(--bronze)" stroke-width="1.6" stroke-dasharray="4 4" stroke-opacity=".85" stroke-linejoin="round" stroke-linecap="round"/>
+                <path d="M0,118 L46,106 L92,112 L138,92 L185,98 L231,84 L277,90 L323,74 L369,80 L415,66 L462,72 L508,58 L554,50 L600,44" fill="none" stroke="var(--chart)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+                <circle cx="600" cy="44" r="3.5" fill="var(--chart)"/>
+                <circle cx="600" cy="44" r="7" fill="none" stroke="var(--chart)" stroke-opacity=".3" stroke-width="2"/>
+              </svg>
+              <span class="yl" style="top:23.5%">$6,000</span>
+              <span class="yl" style="top:52.9%">$3,000</span>
+              <span class="yl" style="top:82.4%">$0</span>
+              </div>
+            </div>
+            <div class="axis"><span>16 Nov</span><span>20 Nov</span><span>24 Nov</span><span>29 Nov</span></div>
+            <div class="legend">
+              <span><i class="swatch"></i>Attire Lounge</span>
+              <span><i class="swatch alt"></i>All other outlets</span>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Needs attention</h2>
+              <a href="#">Review</a>
+            </div>
+            <ul class="attn">
+              <li><span class="dot bad"></span><div><div class="t">3 SKUs below reorder point</div><div class="m">Navy wool 38R, stone trouser 32, merino navy M</div></div></li>
+              <li><span class="dot warn"></span><div><div class="t">2 alterations due today</div><div class="m">Order 4821, order 4826</div></div></li>
+              <li><span class="dot warn"></span><div><div class="t">1 refund awaiting approval</div><div class="m">Order 4813, $240.00</div></div></li>
+              <li><span class="dot info"></span><div><div class="t">Nile price sync ran 32 min ago</div><div class="m">1,284 SKUs checked, 12 prices updated</div></div></li>
+            </ul>
+          </section>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Recent sales</h2>
+            <a href="#">View all orders</a>
+          </div>
+          <div class="tscroll"><table>
+            <thead>
+              <tr>
+                <th>Order</th><th>Client</th><th class="hide-sm">Outlet</th><th class="num">Amount</th><th>Status</th><th class="hide-sm">Cashier</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="strong mono">#4829</td><td>Dara Chhun</td><td class="hide-sm">Attire Lounge</td>
+                <td class="num mono">$486.00</td><td><span class="chip ok">Paid</span></td><td class="hide-sm">Vibol</td>
+              </tr>
+              <tr>
+                <td class="strong mono">#4828</td><td>Sokheng Ly</td><td class="hide-sm">Nile</td>
+                <td class="num mono">$120.00</td><td><span class="chip ok">Paid</span></td><td class="hide-sm">Online</td>
+              </tr>
+              <tr>
+                <td class="strong mono">#4827</td><td>Marcus Feld</td><td class="hide-sm">Attire Lounge</td>
+                <td class="num mono">$1,240.00</td><td><span class="chip warn">Pending</span></td><td class="hide-sm">Vibol</td>
+              </tr>
+              <tr>
+                <td class="strong mono">#4826</td><td>Nita Prak</td><td class="hide-sm">Caffeine</td>
+                <td class="num mono">$18.50</td><td><span class="chip ok">Paid</span></td><td class="hide-sm">Srey</td>
+              </tr>
+              <tr>
+                <td class="strong mono">#4825</td><td>Anselm Vong</td><td class="hide-sm">Attire Lounge</td>
+                <td class="num mono">$62.00</td><td><span class="chip bad">Refunded</span></td><td class="hide-sm">Vibol</td>
+              </tr>
+            </tbody>
+          </table></div>
+        </section>
+      </div>
+
+      <!-- ============ PRODUCTS ============ -->
+      <div class="view" id="view-products" hidden>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Products</h2>
+            <span class="hint">248 items across 4 outlets</span>
+          </div>
+
+          <div class="toolbar">
+            <label class="search">
+              <span class="sr">Filter products</span>
+              <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></svg>
+              <input type="search" placeholder="Filter by name or SKU">
+            </label>
+            <button class="fchip" aria-pressed="true">All</button>
+            <button class="fchip" aria-pressed="false">Low stock</button>
+            <button class="fchip" aria-pressed="false">Published</button>
+            <button class="fchip" aria-pressed="false">Draft</button>
+            <span class="spacer"></span>
+            <button class="btn btn-ghost"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z" /></svg>Filter</button>
+            <button class="btn btn-primary"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="M12 5v14" /></svg>Add product</button>
+          </div>
+
+          <div class="tscroll"><table>
+            <thead>
+              <tr>
+                <th style="width:40px"><input class="checkbox" type="checkbox" aria-label="Select all"></th>
+                <th>Product</th><th class="hide-sm">Outlet</th><th class="num">Price</th><th class="num">Stock</th><th>Status</th><th style="width:52px"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><input class="checkbox" type="checkbox" aria-label="Select Kampot Wool Blazer"></td>
+                <td><div class="cell-prod"><div class="thumb"></div><div><div class="n">Kampot Wool Blazer</div><div class="s">AL-BLZ-014</div></div></div></td>
+                <td class="hide-sm">Attire Lounge</td><td class="num mono">$420.00</td>
+                <td class="num mono">7</td><td><span class="chip ok">Published</span></td>
+                <td><button class="row-act" aria-label="More actions"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" /></svg></button></td>
+              </tr>
+              <tr>
+                <td><input class="checkbox" type="checkbox" aria-label="Select Corduroy Field Coat"></td>
+                <td><div class="cell-prod"><div class="thumb"></div><div><div class="n">Corduroy Field Coat</div><div class="s">AL-OUT-032</div></div></div></td>
+                <td class="hide-sm">Attire Lounge</td><td class="num mono">$365.00</td>
+                <td class="num mono">2</td><td><span class="chip warn">Low stock</span></td>
+                <td><button class="row-act" aria-label="More actions"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" /></svg></button></td>
+              </tr>
+              <tr>
+                <td><input class="checkbox" type="checkbox" aria-label="Select Merino Roll Neck"></td>
+                <td><div class="cell-prod"><div class="thumb"></div><div><div class="n">Merino Roll Neck</div><div class="s">AL-KNT-008</div></div></div></td>
+                <td class="hide-sm">Attire Lounge</td><td class="num mono">$145.00</td>
+                <td class="num mono">24</td><td><span class="chip ok">Published</span></td>
+                <td><button class="row-act" aria-label="More actions"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" /></svg></button></td>
+              </tr>
+              <tr>
+                <td><input class="checkbox" type="checkbox" aria-label="Select Pleated Stone Trouser"></td>
+                <td><div class="cell-prod"><div class="thumb"></div><div><div class="n">Pleated Stone Trouser</div><div class="s">AL-TRS-021</div></div></div></td>
+                <td class="hide-sm">Attire Lounge</td><td class="num mono">$185.00</td>
+                <td class="num mono">0</td><td><span class="chip bad">Out of stock</span></td>
+                <td><button class="row-act" aria-label="More actions"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" /></svg></button></td>
+              </tr>
+              <tr>
+                <td><input class="checkbox" type="checkbox" aria-label="Select Signature Espresso Blend"></td>
+                <td><div class="cell-prod"><div class="thumb"></div><div><div class="n">Signature Espresso Blend</div><div class="s">CF-BEA-002</div></div></div></td>
+                <td class="hide-sm">Caffeine</td><td class="num mono">$14.50</td>
+                <td class="num mono">61</td><td><span class="chip ok">Published</span></td>
+                <td><button class="row-act" aria-label="More actions"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" /></svg></button></td>
+              </tr>
+              <tr>
+                <td><input class="checkbox" type="checkbox" aria-label="Select Suede Derby"></td>
+                <td><div class="cell-prod"><div class="thumb"></div><div><div class="n">Suede Derby, Tan</div><div class="s">NL-SHO-117</div></div></div></td>
+                <td class="hide-sm">Nile</td><td class="num mono">$210.00</td>
+                <td class="num mono">9</td><td><span class="chip info">Draft</span></td>
+                <td><button class="row-act" aria-label="More actions"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" /></svg></button></td>
+              </tr>
+            </tbody>
+          </table></div>
+
+          <div class="tfoot">
+            <span>Showing 1 to 6 of 248</span>
+            <div class="pager">
+              <button aria-label="Previous page"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
+              <button aria-current="true">1</button>
+              <button>2</button>
+              <button>3</button>
+              <button aria-label="Next page"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  (function(){
+    var titles = {dash:['Dashboard','Tuesday 29 November, all outlets'], products:['Products','Catalogue across all outlets']};
+    var segbtns = document.querySelectorAll('.seg button');
+    segbtns.forEach(function(b){
+      b.addEventListener('click', function(){
+        var v = b.dataset.view;
+        segbtns.forEach(function(x){ x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+        document.getElementById('view-dash').hidden = v !== 'dash';
+        document.getElementById('view-products').hidden = v !== 'products';
+        document.getElementById('view-title').textContent = titles[v][0];
+        document.getElementById('view-sub').textContent = titles[v][1];
+        window.scrollTo({top:0, behavior:'smooth'});
+      });
+    });
+    document.querySelectorAll('.fchip').forEach(function(c){
+      c.addEventListener('click', function(){
+        document.querySelectorAll('.fchip').forEach(function(x){ x.setAttribute('aria-pressed','false'); });
+        c.setAttribute('aria-pressed','true');
+      });
+    });
+  })();
+</script>
+</body>
+</html>
