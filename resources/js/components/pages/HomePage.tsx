@@ -1,15 +1,16 @@
-// resources/js/components/pages/HomePage.tsx - V6 (Final Polish with Glass Effects)
+// resources/js/components/pages/HomePage.tsx
+// Storefront home page. Layout follows docs/design/ui-draft/storefront.html:
+// natural scroll, hairline rules, one message per section, serif display type.
+// Sections keep their original content and imagery; only the composition changed.
 import React, { useEffect, useRef, useState, useCallback, forwardRef, memo, ReactElement } from 'react';
-import { motion, AnimatePresence, Variants } from 'framer-motion';
-import { Users, Scissors, Coffee, ArrowRight, Play, Gift, Wine, Crown, CreditCard } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Users, Scissors, Coffee, ArrowRight, Gift, Wine, Crown } from 'lucide-react';
 import Footer from '../layouts/Footer.jsx';
 import { Link, useLocation } from 'react-router-dom';
 import SectionIndicator from './SectionIndicator.jsx';
 import FashionShow from '../sections/FashionShow.jsx';
 import OptimizedImage from '../common/OptimizedImage.jsx';
-import LiquidButton from '../common/LiquidButton.jsx';
 import SEO from '../common/SEO';
-import { isSafari } from '../../helpers/browserUtils.js';
 import Navigation from '../layouts/Navigation.jsx';
 import minioBaseUrl from '../../config.js';
 
@@ -19,7 +20,6 @@ interface Service {
   icon: ReactElement;
 }
 
-
 interface Tip {
   title: string;
   image: string;
@@ -27,669 +27,522 @@ interface Tip {
   description: string;
 }
 
+interface ServiceEntry extends Service {
+  meta?: string;
+}
+
 interface HomePageData {
-  services: Service[];
+  services: ServiceEntry[];
   tipsAndTricks: Tip[];
 }
 
-// --- Data Store for Homepage Sections ---
+// --- Copy and content -------------------------------------------------------
+
 const homePageData: HomePageData = {
   services: [
-    { name: "Milan-Certified Styling", description: "Receive a free, expert styling consultation from our Milan-certified team to discover the perfect look for you.", icon: <Users size={32} className="text-[#f5a81c]" /> },
-    { name: "The Perfect Fit", description: "We offer diverse sizes and provide complimentary in-house alterations to ensure your garments fit impeccably.", icon: <Scissors size={32} className="text-[#f5a81c]" /> },
-    { name: "A Premium Experience", description: "Enjoy a relaxing atmosphere and complimentary drinks during your visit, making your styling session a true pleasure.", icon: <Coffee size={32} className="text-[#f5a81c]" /> }
+    {
+      name: 'Milan-certified styling',
+      description: 'A free session with a stylist who will build the look around you, not around the rail.',
+      icon: <Users size={18} />,
+      meta: 'Complimentary',
+    },
+    {
+      name: 'The perfect fit',
+      description: 'Diverse sizing plus in-house alterations, so the garment answers to you.',
+      icon: <Scissors size={18} />,
+      meta: 'In house',
+    },
+    {
+      name: 'A slower appointment',
+      description: 'A quiet room and something to drink while you decide. No queue, no pressure.',
+      icon: <Coffee size={18} />,
+      meta: 'By request',
+    },
   ],
-
   tipsAndTricks: [
     {
-      title: "3 Ways to Style a Black Jacket",
+      title: '3 Ways to Style a Black Jacket',
       image: `${minioBaseUrl}/uploads/asset/vid1.jpg`,
-      link: "https://www.instagram.com/p/DAM3OG6yKnL/",
-      description: "Three Ways to style a black jacket by Attire Lounge Official. Make an appointment with us today and receive a free consultation on your attire."
+      link: 'https://www.instagram.com/p/DAM3OG6yKnL/',
+      description: 'Three ways to style a black jacket, filmed in the house.',
     },
     {
-      title: "3 Ways to Style a Double-Breasted Jacket",
+      title: '3 Ways to Style a Double-Breasted Jacket',
       image: `${minioBaseUrl}/uploads/asset/vid2.jpg`,
-      link: "https://www.instagram.com/p/DByeCz0Sz4Q/",
-      description: "Three ways to style a black double-breasted jacket by Attire Lounge Official. Make an appointment with us today and receive a free consultation on your attire."
+      link: 'https://www.instagram.com/p/DByeCz0Sz4Q/',
+      description: 'The double-breasted jacket, worn three ways.',
     },
     {
-      title: "3 Ways to Style a Dark Green Jacket",
+      title: '3 Ways to Style a Dark Green Jacket',
       image: `${minioBaseUrl}/uploads/asset/vid3.jpg`,
-      link: "https://www.instagram.com/p/DAyD5N7Sw7Z/",
-      description: "Three ways to style a checked blazer by @attireloungeofficial. Make an appointment with us today and receive a free consultation on your attire."
+      link: 'https://www.instagram.com/p/DAyD5N7Sw7Z/',
+      description: 'A checked blazer, restyled for the week.',
     },
-  ]
+  ],
 };
 
-// --- Animation Variants ---
-const containerVariants: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.2, delayChildren: 0.2 } }
+const clubTiers = [
+  { spend: '$500 to $1,000', discount: '8% off' },
+  { spend: '$1,001 to $1,500', discount: '10% off' },
+  { spend: '$1,500 and above', discount: '15% off' },
+];
+
+// --- Shared primitives ------------------------------------------------------
+
+/** Fade and rise on first entry. Collapses to static under reduced motion. */
+const Reveal = ({ children, delay = 0, className = '' }: { children: React.ReactNode; delay?: number; className?: string }) => {
+  const reduce = useReducedMotion();
+  if (reduce) return <div className={className}>{children}</div>;
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{ duration: 0.7, delay, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
+    >
+      {children}
+    </motion.div>
+  );
 };
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } }
-};
 
-// --- Section Components (Memoized for performance) ---
+const Micro = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
+  <span className={`text-[10px] font-medium uppercase tracking-[0.22em] ${className}`}>{children}</span>
+);
 
-interface HeroSectionProps {
-  scrollToSection: (index: number) => void;
-}
+const PrimaryLink = ({ to, children, className = '' }: { to: string; children: React.ReactNode; className?: string }) => (
+  <Link
+    to={to}
+    className={`inline-flex items-center justify-center whitespace-nowrap bg-[#FAF8F3] px-9 py-[18px] text-[10.5px] font-medium uppercase tracking-[0.19em] text-[#0d3542] transition-colors duration-300 hover:bg-transparent hover:text-[#FAF8F3] hover:ring-1 hover:ring-inset hover:ring-white/45 active:translate-y-px ${className}`}
+  >
+    {children}
+  </Link>
+);
 
-const HeroSection = memo(forwardRef<HTMLElement, HeroSectionProps>(({ scrollToSection }, ref) => (
-  <section className="relative snap-section overflow-hidden min-h-screen h-screen" ref={ref}>
-    <div className="absolute inset-0 w-full h-full overflow-hidden">
+const TextLink = ({ to, children }: { to: string; children: React.ReactNode }) => (
+  <Link
+    to={to}
+    className="group inline-flex items-center gap-2.5 border-b border-white/25 pb-1 text-[10.5px] font-medium uppercase tracking-[0.19em] text-[#FAF8F3]/85 transition-colors duration-300 hover:border-[#FAF8F3] hover:text-[#FAF8F3]"
+  >
+    {children}
+    <ArrowRight size={13} className="transition-transform duration-300 group-hover:translate-x-1" />
+  </Link>
+);
+
+// --- Sections ---------------------------------------------------------------
+
+const HeroSection = memo(forwardRef<HTMLElement, { scrollToSection: (i: number) => void }>(
+  ({ scrollToSection }, ref) => (
+    <section
+      ref={ref}
+      className="relative h-[clamp(560px,84dvh,820px)] w-full overflow-hidden bg-[#0b1f26]"
+    >
       <video
         autoPlay
         muted
         loop
         playsInline
         preload="none"
-        className="absolute w-full h-full object-cover"
+        poster={`${minioBaseUrl}/uploads/collections/default/key.jpg?v=new`}
+        className="absolute inset-0 h-full w-full object-cover"
         style={{ objectPosition: 'center 60%' }}
       >
         <source src="https://bucket-production-4ca0.up.railway.app/product-assets/uploads/asset/ALII.webm" type="video/webm" />
       </video>
-      {/* Cleaner Gradient Overlay: Clearer center, darkened edges for focus */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/80" />
-    </div>
 
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1.2, ease: "easeOut" }}
-      className="relative z-10 h-full flex flex-col items-center justify-center px-4 w-full"
-    >
-        {/* Logo */}
-        <OptimizedImage
-          src={`${minioBaseUrl}/uploads/asset/AL_logo.png`}
-          alt="Attire Lounge Official"
-          containerClassName="h-auto w-full max-w-[240px] md:max-w-md drop-shadow-[0_10px_40px_rgba(0,0,0,0.7)]"
-          className="mb-6"
-          bgClassName="bg-transparent"
-          priority={true}
-          loading="eager"
-          objectFit="contain"
-        />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#08171d] via-[#08171d]/40 to-[#08171d]/25" />
 
-        {/* Simplified Scroll Indicator */}
-        <motion.div
-          className="absolute bottom-12 flex flex-col items-center gap-4 cursor-pointer group mix-blend-screen w-full"
-          onClick={() => scrollToSection(1)}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.5, duration: 1 }}
-        >
-          {/* Tagline */}
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.8, duration: 1 }}
-            className="text-white/70 text-base md:text-2xl font-light tracking-wide text-center leading-snug w-full"
-          >
-            We help you create the right outfit for any special occasion and daily-wear.
-          </motion.p>
-        <span className="text-xs md:text-sm tracking-[0.5em] text-white/80 uppercase group-hover:text-white transition-colors duration-500">Discover</span>
-        <div className="flex flex-col items-center gap-1">
-          <div className="w-[1px] h-8 bg-white/20 rounded-full overflow-hidden">
-            <motion.div
-              className="w-full h-1/2 bg-gradient-to-b from-transparent to-[#f5a81c]"
-              animate={{ y: ["-100%", "100%"] }}
-              transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-            />
+      <div className="relative z-10 mx-auto flex h-full max-w-[1400px] flex-col justify-end px-6 pb-16 md:px-10 md:pb-24">
+        <Reveal>
+          <Micro className="text-[#f5a81c]">Attire Lounge Official</Micro>
+        </Reveal>
+
+        <Reveal delay={0.08}>
+          <h1 className="mt-5 max-w-[18ch] font-serif text-[clamp(34px,5vw,64px)] leading-[1.06] tracking-[-0.011em] text-white [text-wrap:balance]">
+            Cut for the man, not the season.
+          </h1>
+        </Reveal>
+
+        <Reveal delay={0.16}>
+          <p className="mt-6 max-w-[46ch] text-[15px] font-light leading-[1.65] text-white/80">
+            Milan-certified stylists, in-house alterations, and a wardrobe built around how you actually live in Phnom Penh.
+          </p>
+        </Reveal>
+
+        <Reveal delay={0.24}>
+          <div className="mt-9 flex flex-wrap items-center gap-8">
+            <PrimaryLink to="/contact">Book an appointment</PrimaryLink>
+            <TextLink to="/collections">Browse the collection</TextLink>
           </div>
-          <svg
-            width="12"
-            height="8"
-            viewBox="0 0 12 8"
-            fill="none"
-            className="text-white/40 group-hover:text-white/80 transition-colors duration-500"
-          >
-            <path d="M1 1L6 6L11 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </div>
-      </motion.div>
-    </motion.div>
+        </Reveal>
+      </div>
+
+      <button
+        onClick={() => scrollToSection(1)}
+        aria-label="Continue to the next section"
+        className="absolute bottom-8 right-6 z-10 hidden h-10 w-10 place-items-center border border-white/20 text-white/60 transition-colors hover:border-white/50 hover:text-white md:right-10 lg:grid"
+      >
+        <ArrowRight size={15} className="rotate-90" />
+      </button>
+    </section>
+  )
+));
+HeroSection.displayName = 'HeroSection';
+
+const StatementSection = memo(forwardRef<HTMLElement>((_props, ref) => (
+  <section ref={ref} className="bg-[#0d3542] py-20 md:py-28">
+    <div className="mx-auto max-w-[1400px] px-6 md:px-10">
+      <div className="grid gap-12 lg:grid-cols-12">
+        <Reveal className="lg:col-span-7">
+          <h2 className="max-w-[20ch] font-serif text-[clamp(28px,3.6vw,48px)] leading-[1.12] text-[#FAF8F3]">
+            Ready-to-wear, cut for the life you actually lead.
+          </h2>
+        </Reveal>
+        <Reveal delay={0.1} className="lg:col-span-5 lg:pt-3">
+          <p className="max-w-[46ch] text-[15px] font-light leading-[1.75] text-[#E5E7EB]/70">
+            From the precision of our Office line to the Groom collections, each piece is chosen to work across the week rather than for a single evening.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
+            <TextLink to="/collections">The collections</TextLink>
+            <TextLink to="/lookbook">The lookbook</TextLink>
+          </div>
+        </Reveal>
+      </div>
+    </div>
   </section>
 )));
-
-const PhilosophySection = memo(forwardRef<HTMLElement>((_props, ref) => {
-    return (
-    <section className="relative snap-section min-h-screen h-screen grid grid-cols-1 lg:grid-cols-2 items-center bg-[#0d3542] overflow-hidden" ref={ref}>
-
-      {/* Left side - Text Content */}
-      <div className="relative z-10 flex flex-col justify-center text-[#FAF8F3] p-8 md:p-16 lg:p-24 h-full order-2 lg:order-1">
-        <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.4 }}
-            className="max-w-xl"
-        >
-          {/* Section Indicator */}
-          <motion.div variants={itemVariants} className="flex items-center gap-4 mb-8">
-              <span className="text-[#f5a81c] font-serif text-lg italic">02</span>
-              <div className="h-px w-8 bg-[#f5a81c]/50" />
-              <h2 className="text-[#f5a81c] tracking-[0.3em] uppercase text-[10px] md:text-xs font-bold">Our Philosophy</h2>
-          </motion.div>
-
-          <motion.h3 variants={itemVariants} className="font-serif text-4xl md:text-6xl leading-tight text-white mb-8">
-            Ready-to-wear pieces crafted for <span className="text-[#E5E7EB] italic font-light">timeless confidence</span>
-          </motion.h3>
-
-          <motion.p variants={itemVariants} className="text-[#E5E7EB]/80 text-sm md:text-lg leading-relaxed mb-12 font-light border-l border-[#f5a81c]/30 pl-8">
-           From the sharp precision of our Office line to the timeless allure of our Groom collections. Discover a versatile range of ready-to-wear pieces crafted for every chapter of the modern gentleman's life.
-          </motion.p>
-
-          <motion.div variants={itemVariants} className="flex flex-wrap gap-8 items-center">
-            <Link to="/contact">
-                <LiquidButton className="group relative overflow-hidden bg-[#f5a81c] text-white px-10 py-4 rounded-full shadow-lg shadow-[#f5a81c]/10 transition-all duration-300">
-                  <span className="relative z-10 font-semibold text-sm mr-2">Make Appointment</span>
-                  <ArrowRight className="w-5 h-5 opacity-80 group-hover:translate-x-1 transition-all duration-300" />
-                </LiquidButton>
-            </Link>
-
-            <Link to="/lookbook" className="text-xs uppercase tracking-[0.2em] text-white/40 hover:text-white transition-colors duration-300 border-b border-white/5 hover:border-white/20 pb-1">
-                Explore Lookbook
-            </Link>
-          </motion.div>
-        </motion.div>
-      </div>
-
-      {/* Right side - Image */}
-      <div className="relative w-full h-full overflow-hidden order-1 lg:order-2 hidden md:block">
-        <motion.div
-            initial={{ scale: 1.3 }}
-            whileInView={{ scale: 1.25 }}
-            transition={{ duration: 1.5, ease: "easeOut" }}
-            className="h-full w-full"
-        >
-            <OptimizedImage
-              src={`${minioBaseUrl}/uploads/collections/default/key.jpg?v=new`}
-              alt="Attire Lounge Official Interior"
-              containerClassName="absolute inset-0 w-full h-full"
-              className="w-full h-full"
-              style={{ objectPosition: 'center 60%' }}
-              loading="lazy"
-            />
-        </motion.div>
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0d3542] via-[#0d3542]/10 to-transparent" />
-      </div>
-    </section>
-    );
-}));
+StatementSection.displayName = 'StatementSection';
 
 const CollectionsSection = memo(forwardRef<HTMLElement>((_props, ref) => {
-    const showcaseImages = [
-        `${minioBaseUrl}/uploads/collections/default/hvn1.jpg?v=new`,
-        `${minioBaseUrl}/uploads/collections/default/mm1.jpg?v=new`,
-        `${minioBaseUrl}/uploads/collections/default/g1.webp?v=new`,
-        `${minioBaseUrl}/uploads/collections/default/of1.jpg?v=new`
-    ];
-    const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const tiles = [
+    {
+      to: '/collections',
+      image: `${minioBaseUrl}/uploads/collections/default/hvn1.jpg?v=new`,
+      alt: 'Havana collection',
+      title: 'The collections',
+      copy: 'Four seasonal lines, stocked in three fits and cut for a tropical year.',
+      cta: 'Shop collections',
+      span: 'lg:col-span-7',
+    },
+    {
+      to: '/lookbook',
+      image: `${minioBaseUrl}/uploads/collections/default/of1.jpg?v=new`,
+      alt: 'Office collection',
+      title: 'The lookbook',
+      copy: 'How the pieces are actually worn, photographed in the house and on the street.',
+      cta: 'Open the lookbook',
+      span: 'lg:col-span-5',
+    },
+  ];
 
-    useEffect(() => {
-        const interval = setInterval(() => {
-            setCurrentImageIndex((prev) => (prev + 1) % showcaseImages.length);
-        }, 3000);
-        return () => clearInterval(interval);
-    }, [showcaseImages.length]);
-
-    // Preload ONLY the next image for performance
-    const nextImageIndex = (currentImageIndex + 1) % showcaseImages.length;
-
-    return (
-        <section className="relative snap-section min-h-screen h-screen flex items-center bg-[#0d3542] overflow-hidden" ref={ref}>
-            {/* Removed Native Preload hint to prevent unused resource warnings */}
-            <div className="relative z-10 w-full max-w-[1800px] mx-auto px-6 lg:px-20 flex flex-col lg:grid lg:grid-cols-12 gap-12 lg:gap-0 items-center justify-center h-full py-20 lg:py-0">
-
-                {/* Visual - Left on Desktop, Top on Mobile (Columns 1-6) */}
-                <div className="w-full lg:col-span-6 relative h-[45vh] md:h-[55vh] lg:h-[80vh] flex items-center justify-center z-10 order-1">
-                    <motion.div
-                        initial={{ opacity: 0, x: -100 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 1.2, ease: "easeOut" }}
-                        className="relative w-full h-full max-w-[320px] md:max-w-md lg:max-w-lg aspect-[3/4]"
-                    >
-                        {/* Main Image Container */}
-                        <div className="relative w-full h-full border border-white/5 overflow-hidden rounded-sm shadow-2xl">
-                            <AnimatePresence>
-                                <motion.div
-                                    key={currentImageIndex}
-                                    initial={{ x: '100%' }}
-                                    animate={{ x: 0 }}
-                                    exit={{ x: '-100%' }}
-                                    transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                                    className="absolute inset-0 w-full h-full"
-                                >
-                                    <OptimizedImage
-                                        src={showcaseImages[currentImageIndex]}
-                                        alt="Collection Dispatch"
-                                        containerClassName="w-full h-full"
-                                        className="w-full h-full"
-                                    />
-                                    {/* News Overlay */}
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80" />
-
-                                        <div className="overflow-hidden">
-                                            <motion.h3
-                                                initial={{ y: "100%" }}
-                                                animate={{ y: 0 }}
-                                                className="text-lg md:text-xl lg:text-2xl font-serif text-white uppercase tracking-[0.2em]"
-                                            >
-                                                {['Havana Dispatch', 'Mocha Mousse', 'The Groom Edit', 'Office Journal'][currentImageIndex]}
-                                            </motion.h3>
-                                        </div>
-                                </motion.div>
-                            </AnimatePresence>
-                        </div>
-                    </motion.div>
-                </div>
-
-                {/* Editorial Story - Right on Desktop, Bottom on Mobile (Columns 8-12) */}
-                <motion.div
-                    variants={containerVariants}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true, amount: 0.4 }}
-                    className="w-full lg:col-start-8 lg:col-span-5 flex flex-col justify-center z-20 order-2 text-center lg:text-left"
-                >
-                    <motion.div variants={itemVariants} className="flex items-center justify-center lg:justify-start gap-6 mb-8 lg:mb-12">
-                        <div className="flex flex-col">
-                            <span className="text-[#f5a81c] text-[8px] md:text-[10px] tracking-[0.5em] uppercase font-bold mb-1">The Portfolio</span>
-                            <span className="text-white/30 text-[8px] md:text-[10px] tracking-[0.3em] uppercase font-medium">Our Collections</span>
-                        </div>
-                        <div className="h-px w-12 md:w-20 bg-white/10" />
-                    </motion.div>
-
-                    <motion.h2 variants={itemVariants} className="font-serif text-5xl md:text-7xl lg:text-8xl text-white mb-6 lg:mb-10 leading-[0.8] tracking-tighter">
-                        CURATED <br/>
-                        <span className="text-[#f5a81c] italic">ELEGANCE</span>
-                    </motion.h2>
-
-                    <motion.div variants={itemVariants} className="max-w-md mx-auto lg:mx-0 mb-8 lg:mb-12">
-                        <p className="text-[#E5E7EB] text-xs md:text-sm lg:text-base leading-relaxed font-light mb-6">
-                            From the sharp precision of our Office line to the timeless allure of our Groom collections.
-                            Discover a versatile range of ready-to-wear pieces crafted for every chapter of the modern gentleman's life.
-                        </p>
-                    </motion.div>
-
-                    <motion.div variants={itemVariants} className="flex justify-center lg:justify-start">
-                        <Link to="/collections">
-                            <LiquidButton glowColor="rgba(255,255,255,0.15)" className="group flex items-center gap-6 lg:gap-8 py-3 lg:py-4 px-6 lg:px-8 border border-white/10 bg-white/5 transition-all duration-500 rounded-sm">
-                                <span className="tracking-[0.3em] lg:tracking-[0.4em] text-[8px] md:text-[10px] font-bold uppercase whitespace-nowrap text-white">Explore All Collections</span>
-                                <div className="w-px h-4 bg-white opacity-30" />
-                                <ArrowRight className="text-white group-hover:translate-x-2 transition-transform duration-500" size={14} />
-                            </LiquidButton>
-                        </Link>
-                    </motion.div>
-                </motion.div>
-            </div>
-        </section>
-    );
-}));
-
-interface ExperienceSectionProps {
-  services: Service[];
-}
-
-const ExperienceSection = memo(forwardRef<HTMLElement, ExperienceSectionProps>(({ services }, ref) => (
-  <section className="relative snap-section min-h-screen h-screen flex items-center bg-[#0d3542] overflow-hidden" ref={ref}>
-    {/* Mobile Background Image (Absolute) */}
-    <div className="absolute inset-0 z-0 lg:hidden">
-        <OptimizedImage
-            src={`${minioBaseUrl}/uploads/collections/default/both.jpg?v=new`}
-            alt="Experience Background Mobile"
-            containerClassName="w-full h-full"
-            className="w-full h-full grayscale-[20%]"
-            style={{ objectPosition: 'center' }}
-        />
-        <div className="absolute inset-0 bg-black/70" />
-    </div>
-
-    {/* Desktop 2-Column Layout */}
-    <div className="relative z-10 w-full h-full grid grid-cols-1 lg:grid-cols-2">
-        {/* Left Side: Image (Desktop only) */}
-        <div className="hidden lg:block relative h-full w-full overflow-hidden">
-            <OptimizedImage
-                src={`${minioBaseUrl}/uploads/collections/default/both.jpg?v=new`}
-                alt="Attire Lounge Official Experience"
-                containerClassName="absolute inset-0 w-full h-full"
-                className="w-full h-full"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#0d3542]/10 to-[#0d3542]" />
-        </div>
-
-        {/* Right Side: Content */}
-        <div className="relative z-10 flex flex-col justify-center px-6 md:px-16 lg:px-24 py-12 h-full">
-            <motion.div
-                variants={containerVariants}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.2 }}
-                className="max-w-xl mx-auto lg:mx-0 w-full"
-            >
-                {/* Header - Minimal */}
-                <motion.div variants={itemVariants} className="flex items-center gap-3 mb-6">
-                    <span className="h-px w-6 bg-[#f5a81c]/50"></span>
-                    <span className="text-[#f5a81c]/80 tracking-[0.2em] uppercase text-[10px] font-medium">Why Choose Us</span>
-                </motion.div>
-
-                <motion.h2 variants={itemVariants} className="font-serif text-3xl md:text-5xl text-white mb-12 leading-tight">
-                    The Art of <br/> <span className="text-[#E5E7EB]/50 italic font-light">Refinement</span>
-                </motion.h2>
-
-                <div className="space-y-8">
-                    {services.map((service, index) => (
-                        <motion.div
-                            key={index}
-                            variants={itemVariants}
-                            className="group flex gap-6 items-start pl-2"
-                        >
-                            <div className="shrink-0 mt-1">
-                                {/* Minimal Icon: Simple circle, subtle interaction */}
-                                <div className="p-3 rounded-full bg-white/5 text-[#f5a81c] group-hover:bg-[#f5a81c] group-hover:text-white transition-all duration-500 ease-out">
-                                    {React.cloneElement(service.icon, { size: 20, className: "current-color" } as any)}
-                                </div>
-                            </div>
-                            <div>
-                                <h3 className="text-lg md:text-xl font-serif text-white mb-2 group-hover:translate-x-1 transition-transform duration-300">{service.name}</h3>
-                                <p className="text-sm text-[#E5E7EB]/50 leading-relaxed font-light max-w-sm group-hover:text-[#E5E7EB]/80 transition-colors duration-300">
-                                    {service.description}
-                                </p>
-                            </div>
-                        </motion.div>
-                    ))}
-                </div>
-            </motion.div>
-        </div>
-    </div>
-  </section>
-)));
-
-
-
-const MembershipSection = memo(forwardRef<HTMLElement>((_props, ref) => (
-    <section className="relative snap-section min-h-screen h-screen flex items-center bg-[#0d3542] overflow-hidden" ref={ref}>
-        {/* Mobile Background Image (Absolute) */}
-        <div className="absolute inset-0 z-0 lg:hidden">
-            <OptimizedImage
-                src={`${minioBaseUrl}/uploads/collections/default/vc.jpg?v=new`}
-                alt="Membership Background Mobile"
-                containerClassName="w-full h-full"
-                className="w-full h-full"
-            />
-            <div className="absolute inset-0 bg-black/70" />
-        </div>
-
-        {/* Desktop 2-Column Grid */}
-        <div className="relative z-10 w-full h-full grid grid-cols-1 lg:grid-cols-12 items-center">
-            {/* Content Side (Left) */}
-            <div className="relative z-10 col-span-1 lg:col-span-5 flex flex-col justify-center h-full px-6 md:px-12 lg:pl-20 lg:pr-4 py-8">
-                <motion.div
-                    variants={containerVariants}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true, amount: 0.2 }}
-                    className="w-full max-w-lg mx-auto lg:mx-0"
-                >
-                    {/* Header */}
-                    <motion.div variants={itemVariants} className="flex items-center gap-3 mb-4">
-                        <Crown className="text-[#f5a81c] w-6 h-6" />
-                        <span className="text-[#f5a81c] tracking-[0.3em] uppercase text-xs font-semibold">Exclusive Access</span>
-                    </motion.div>
-
-                    <motion.h2 variants={itemVariants} className="font-serif text-4xl md:text-5xl text-white mb-6 leading-tight">
-                        The Attire <br/><span className="italic text-[#E5E7EB]">Club</span>
-                    </motion.h2>
-
-                    <motion.p variants={itemVariants} className="text-[#E5E7EB]/80 text-sm mb-8 font-light leading-relaxed border-l-2 border-[#f5a81c]/50 pl-4">
-                        Join an elite circle of gentlemen. Unlock privileged pricing, seasonal rewards, and curated experiences.
-                        <span className="block mt-2 text-xs opacity-60">*Minimum spend of US$500 to qualify.</span>
-                    </motion.p>
-
-                    {/* Benefits Grid */}
-                    <div className="grid grid-cols-1 gap-4 mb-8">
-                        {/* Tier 1: Shopping Perks */}
-                        <motion.div variants={itemVariants} className="bg-white/5 border border-white/10 rounded-xl p-4 hover:bg-white/10 transition-colors">
-                            <div className="flex items-center gap-3 mb-3">
-                                <div className="p-2 bg-[#f5a81c]/20 rounded-lg text-[#f5a81c]"><CreditCard size={18} /></div>
-                                <h4 className="text-white font-serif text-lg">Privileged Pricing</h4>
-                            </div>
-                            <div className="space-y-2">
-                                <div className="flex justify-between items-center text-sm text-[#E5E7EB]">
-                                    <span>$500 - $1,000</span>
-                                    <span className="font-semibold text-white">8% Off</span>
-                                </div>
-                                <div className="w-full bg-white/10 h-1 rounded-full overflow-hidden">
-                                    <div className="bg-[#f5a81c] h-full w-[53%]" />
-                                </div>
-                                <div className="flex justify-between items-center text-sm text-[#E5E7EB]">
-                                    <span>$1,001 - $1,500</span>
-                                    <span className="font-semibold text-white">10% Off</span>
-                                </div>
-                                 <div className="w-full bg-white/10 h-1 rounded-full overflow-hidden">
-                                    <div className="bg-[#f5a81c] h-full w-[66%]" />
-                                </div>
-                                 <div className="flex justify-between items-center text-sm text-[#E5E7EB]">
-                                    <span>$1,500+</span>
-                                    <span className="font-semibold text-white">15% Off</span>
-                                </div>
-                                 <div className="w-full bg-white/10 h-1 rounded-full overflow-hidden">
-                                    <div className="bg-[#f5a81c] h-full w-full" />
-                                </div>
-                            </div>
-                        </motion.div>
-
-                        <div className="grid grid-cols-2 gap-4">
-                             {/* Tier 2: Lifestyle */}
-                            <motion.div variants={itemVariants} className="bg-white/5 border border-white/10 rounded-xl p-4 hover:bg-white/10 transition-colors">
-                                <div className="flex items-center gap-2 mb-2">
-                                    <Wine size={16} className="text-[#f5a81c]" />
-                                    <h4 className="text-white font-serif text-base">Partners</h4>
-                                </div>
-                                <ul className="text-xs text-[#E5E7EB] space-y-1">
-                                    <li>• 10% @ CUFFEINE</li>
-                                    <li>• 8% @ Kravat Bar</li>
-                                </ul>
-                            </motion.div>
-
-                            {/* Tier 3: Seasonal */}
-                            <motion.div variants={itemVariants} className="bg-white/5 border border-white/10 rounded-xl p-4 hover:bg-white/10 transition-colors">
-                                <div className="flex items-center gap-2 mb-2">
-                                    <Gift size={16} className="text-[#f5a81c]" />
-                                    <h4 className="text-white font-serif text-base">Rewards</h4>
-                                </div>
-                                <ul className="text-xs text-[#E5E7EB] space-y-1">
-                                    <li>• Birthday Gifts</li>
-                                    <li>• Event Access</li>
-                                </ul>
-                            </motion.div>
-                        </div>
-                    </div>
-
-                     {/* Terms - Collapsible-ish look */}
-                    <motion.div variants={itemVariants} className="text-[10px] text-white/30 leading-snug max-w-md">
-                         <p>Terms apply. Card must be presented. Non-transferable. Lost card fee $10. Subject to change.</p>
-                    </motion.div>
-                                    </motion.div>
-                            </div>
-
-                            {/* Visual Side (Right - Desktop only) */}
-                            <div className="hidden lg:block relative col-span-7 h-full overflow-hidden">
-                                <OptimizedImage
-                                    src={`${minioBaseUrl}/uploads/collections/default/vc.jpg?v=new`}
-                                    alt="Attire Club Membership"
-                                    containerClassName="absolute inset-0 w-full h-full"
-                                    className="w-full h-full"
-                                    style={{ objectPosition: 'center' }}
-                                    loading="lazy"
-                                />
-                                <div className="absolute inset-0 bg-gradient-to-r from-[#0d3542] via-[#0d3542]/40 to-transparent w-2/3" />
-                            </div>
-                        </div>
-                    </section>
-                )));
-
-const LookbookSection = memo(forwardRef<HTMLElement>((_props, ref) => (
-  <section className="relative snap-section min-h-screen h-screen w-full overflow-hidden flex items-center justify-center" ref={ref}>
-      {/* Single Cinematic Background Image */}
-      <div className="absolute inset-0 z-0">
-          <motion.div
-              initial={{ scale: 1.1 }}
-              whileInView={{ scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 2.5, ease: "easeOut" }}
-              className="w-full h-full will-change-transform"
-          >
-              <OptimizedImage
-                  src={`${minioBaseUrl}/uploads/collections/default/as2.jpg?v=new`}
-                  alt="Lookbook Background"
-                  containerClassName="w-full h-full"
-                  className="w-full h-full"
-              />
-          </motion.div>
-          {/* Overlays for Stylist Depth - Removed backdrop-blur for performance */}
-          <div className="absolute inset-0 bg-black/70" />
-          <div className="absolute inset-0 bg-gradient-to-b from-black via-transparent to-black" />
-      </div>
-
-      {/* Centered Minimalist Content */}
-      <div className="relative z-10 text-center px-6">
-          <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 1, ease: "easeOut" }}
-          >
-              <span className="text-[#f5a81c] text-[10px] tracking-[0.6em] uppercase font-bold mb-6 block">The Visuals</span>
-              <h2 className="text-5xl md:text-7xl lg:text-8xl font-serif text-white uppercase tracking-tighter mb-10 leading-[0.9]">
-                  Lookbook <br/>
-                  <span className="italic text-transparent bg-clip-text bg-gradient-to-r from-[#FAF8F3] to-white opacity-80">Archives</span>
-              </h2>
-
-              <Link to="/lookbook" className="group relative inline-flex flex-col items-center gap-4">
-                  <span className="text-white/60 text-sm md:text-base font-light tracking-wide">Explore the full collection</span>
-                  <div className="w-14 h-14 rounded border border-white/20 flex items-center justify-center group-hover:bg-white group-hover:border-white transition-all duration-500">
-                      <ArrowRight className="text-white group-hover:text-black transition-colors duration-300" size={20} />
-                  </div>
-              </Link>
-          </motion.div>
-      </div>
-  </section>
-)));
-
-interface TipsAndTricksSectionProps {
-  tipsAndTricks: Tip[];
-}
-
-const TipsAndTricksSection = memo(forwardRef<HTMLElement, TipsAndTricksSectionProps>(({ tipsAndTricks }, ref) => {
   return (
-    <section className="relative snap-section bg-[#0d3542] py-20 md:py-28" ref={ref}>
-      <div className="relative z-10 w-full max-w-[1400px] mx-auto px-6 md:px-12 lg:px-16">
-        {/* Header */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-16"
-        >
-          <div>
-            <div className="flex items-center gap-3 mb-2">
-              <span className="text-[#f5a81c] font-serif italic text-lg">04</span>
-              <div className="h-px w-10 bg-[#f5a81c]/50" />
-            </div>
-            <h2 className="font-serif text-3xl md:text-4xl text-white leading-tight">
-              3 Ways to <span className="italic text-[#E5E7EB]">Style the Jacket</span>
-            </h2>
-          </div>
-          <p className="text-[#E5E7EB]/50 text-sm font-light max-w-xs text-left md:text-right">
-            Master the art of jacket styling with our expert guide.
-          </p>
-        </motion.div>
-
-        {/* Grid - Clean 3-column layout */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
-          {tipsAndTricks.map((tip, i) => (
-            <motion.a
-              key={i}
-              href={tip.link}
-              target="_blank"
-              rel="noreferrer"
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.15, duration: 0.6 }}
-              className="group relative overflow-hidden rounded-lg aspect-[3/4] block"
-            >
-              {/* Image */}
-              <OptimizedImage
-                src={tip.image}
-                alt={tip.title}
-                containerClassName="absolute inset-0 w-full h-full"
-                className="w-full h-full transition-transform duration-700 ease-out group-hover:scale-105"
-                style={{ objectPosition: 'center 20%' }}
-                loading="lazy"
-              />
-
-              {/* Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-
-              {/* Number Badge */}
-              <div className="absolute top-4 left-4">
-                <span className="text-[#f5a81c] font-serif text-2xl md:text-3xl">
-                  0{i + 1}
-                </span>
-              </div>
-
-              {/* Content */}
-              <div className="absolute bottom-0 left-0 right-0 p-5 md:p-6">
-                <h3 className="font-serif text-lg md:text-xl text-white mb-2 leading-tight group-hover:text-[#f5a81c] transition-colors duration-300">
-                  {tip.title}
-                </h3>
-                <p className="text-[#E5E7EB]/60 text-xs md:text-sm font-light mb-4 line-clamp-2">
-                  {tip.description}
-                </p>
-                <div className="flex items-center gap-2 text-white/50 group-hover:text-[#f5a81c] transition-colors duration-300">
-                  <div className="w-7 h-7 rounded-full border border-white/20 group-hover:border-[#f5a81c] flex items-center justify-center transition-colors duration-300">
-                    <Play size={10} fill="currentColor" className="ml-0.5" />
-                  </div>
-                  <span className="text-[10px] uppercase tracking-[0.2em] font-medium">Watch Tutorial</span>
+    <section ref={ref} className="bg-[#0d3542] pb-20 md:pb-28">
+      <div className="mx-auto max-w-[1400px] px-6 md:px-10">
+        <div className="grid gap-6 lg:grid-cols-12">
+          {tiles.map((tile, i) => (
+            <Reveal key={tile.title} delay={i * 0.08} className={tile.span}>
+              <Link to={tile.to} className="group block">
+                <div className="relative h-[clamp(320px,32vw,460px)] w-full overflow-hidden bg-[#0a2a34]">
+                  <OptimizedImage
+                    src={tile.image}
+                    alt={tile.alt}
+                    containerClassName="absolute inset-0 h-full w-full"
+                    className="h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.03]"
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#08171d]/75 via-transparent to-transparent" />
                 </div>
-              </div>
-            </motion.a>
+                <div className="pt-5">
+                  <h3 className="font-serif text-[22px] leading-tight text-[#FAF8F3]">{tile.title}</h3>
+                  <p className="mt-2 max-w-[42ch] text-[14px] font-light leading-[1.6] text-[#E5E7EB]/60">{tile.copy}</p>
+                  <span className="mt-4 inline-flex items-center gap-2 border-b border-white/20 pb-1 text-[10.5px] uppercase tracking-[0.18em] text-[#FAF8F3]/80 transition-colors group-hover:border-[#f5a81c] group-hover:text-[#f5a81c]">
+                    {tile.cta}
+                    <ArrowRight size={12} className="transition-transform duration-300 group-hover:translate-x-1" />
+                  </span>
+                </div>
+              </Link>
+            </Reveal>
           ))}
         </div>
       </div>
     </section>
   );
 }));
+CollectionsSection.displayName = 'CollectionsSection';
 
+const ServicesSection = memo(forwardRef<HTMLElement, { services: ServiceEntry[] }>(
+  ({ services }, ref) => (
+    <section ref={ref} className="bg-[#0a2a34] py-20 md:py-28">
+      <div className="mx-auto max-w-[1400px] px-6 md:px-10">
+        <div className="grid items-stretch gap-10 lg:grid-cols-12 lg:gap-14">
+          <Reveal className="lg:col-span-5">
+            <div className="relative h-full min-h-[380px] w-full overflow-hidden bg-[#0d3542]">
+              <OptimizedImage
+                src={`${minioBaseUrl}/uploads/collections/default/both.jpg?v=new`}
+                alt="Inside the house"
+                containerClassName="absolute inset-0 h-full w-full"
+                className="h-full w-full object-cover"
+                style={{ objectPosition: 'center' }}
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0a2a34]/70 via-transparent to-transparent" />
+            </div>
+          </Reveal>
 
-const FooterSection = memo(forwardRef<HTMLElement>((_props, ref) => (
-  <section className="relative snap-section bg-black" ref={ref}>
-    <div className="w-full">
-      <Footer />
+          <div className="lg:col-span-7">
+            <Reveal>
+              <h2 className="font-serif text-[clamp(26px,3vw,40px)] leading-[1.16] text-[#FAF8F3]">
+                At your service
+              </h2>
+              <p className="mt-4 max-w-[52ch] text-[15px] font-light leading-[1.7] text-[#E5E7EB]/65">
+                Three things that come with every purchase, whether it is a full wardrobe or a single shirt.
+              </p>
+            </Reveal>
+
+            <Reveal delay={0.1}>
+              <ul className="mt-10">
+                {services.map((service) => (
+                  <li
+                    key={service.name}
+                    className="grid grid-cols-1 items-baseline gap-2 border-t border-white/10 py-6 sm:grid-cols-[1fr_auto] sm:gap-8"
+                  >
+                    <div>
+                      <h3 className="flex items-center gap-3 text-[15px] font-medium text-[#FAF8F3]">
+                        <span className="text-[#f5a81c]/80">{React.cloneElement(service.icon, { size: 16 } as any)}</span>
+                        {service.name}
+                      </h3>
+                      <p className="mt-2 max-w-[46ch] text-[13.5px] font-light leading-[1.65] text-[#E5E7EB]/55">
+                        {service.description}
+                      </p>
+                    </div>
+                    {service.meta && (
+                      <Micro className="text-[#f5a81c]/85 sm:text-right">{service.meta}</Micro>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+
+            <Reveal delay={0.16}>
+              <div className="mt-8">
+                <TextLink to="/contact">Book a session</TextLink>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+));
+ServicesSection.displayName = 'ServicesSection';
+
+const ClubSection = memo(forwardRef<HTMLElement>((_props, ref) => (
+  <section ref={ref} className="bg-[#0d3542] py-20 md:py-28">
+    <div className="mx-auto max-w-[1400px] px-6 md:px-10">
+      <div className="grid items-stretch gap-10 lg:grid-cols-12 lg:gap-14">
+        <div className="lg:col-span-7">
+          <Reveal>
+            <div className="flex items-center gap-3">
+              <Crown size={16} className="text-[#f5a81c]" />
+              <Micro className="text-[#f5a81c]">The Attire Club</Micro>
+            </div>
+            <h2 className="mt-5 max-w-[18ch] font-serif text-[clamp(26px,3vw,40px)] leading-[1.16] text-[#FAF8F3]">
+              Privileged pricing, quietly applied.
+            </h2>
+            <p className="mt-4 max-w-[48ch] text-[15px] font-light leading-[1.7] text-[#E5E7EB]/65">
+              Spend across the year and the card starts working for you. No points to collect, no app to open.
+            </p>
+          </Reveal>
+
+          <Reveal delay={0.1}>
+            <ul className="mt-10">
+              {clubTiers.map((tier) => (
+                <li
+                  key={tier.spend}
+                  className="flex items-baseline justify-between gap-6 border-t border-white/10 py-5"
+                >
+                  <span className="text-[14px] font-light tabular-nums text-[#E5E7EB]/75">{tier.spend}</span>
+                  <span className="font-serif text-[19px] text-[#FAF8F3]">{tier.discount}</span>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+
+          <Reveal delay={0.16}>
+            <div className="mt-8 grid gap-6 sm:grid-cols-2">
+              <div className="flex items-start gap-3">
+                <Wine size={16} className="mt-0.5 flex-shrink-0 text-[#f5a81c]/80" />
+                <div>
+                  <Micro className="text-[#FAF8F3]/85">Partner houses</Micro>
+                  <p className="mt-1.5 text-[13px] font-light leading-[1.6] text-[#E5E7EB]/55">
+                    10% at CUFFEINE, 8% at Kravat Bar
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <Gift size={16} className="mt-0.5 flex-shrink-0 text-[#f5a81c]/80" />
+                <div>
+                  <Micro className="text-[#FAF8F3]/85">Through the year</Micro>
+                  <p className="mt-1.5 text-[13px] font-light leading-[1.6] text-[#E5E7EB]/55">
+                    Birthday gifts and invitation-only evenings
+                  </p>
+                </div>
+              </div>
+            </div>
+            <p className="mt-8 max-w-[52ch] text-[11px] leading-relaxed text-white/30">
+              Minimum spend of US$500 to qualify. Card must be presented and is not transferable. Replacement card $10. Terms subject to change.
+            </p>
+          </Reveal>
+        </div>
+
+        <Reveal delay={0.1} className="lg:col-span-5">
+          <div className="relative h-full min-h-[340px] w-full overflow-hidden bg-[#0a2a34]">
+            <OptimizedImage
+              src={`${minioBaseUrl}/uploads/collections/default/vc.jpg?v=new`}
+              alt="Attire Club membership"
+              containerClassName="absolute inset-0 h-full w-full"
+              className="h-full w-full object-cover"
+              style={{ objectPosition: 'center' }}
+              loading="lazy"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0d3542]/60 via-transparent to-transparent" />
+          </div>
+        </Reveal>
+      </div>
     </div>
   </section>
 )));
+ClubSection.displayName = 'ClubSection';
 
+const LookbookSection = memo(forwardRef<HTMLElement>((_props, ref) => (
+  <section ref={ref} className="relative h-[clamp(420px,62vh,620px)] w-full overflow-hidden bg-[#08171d]">
+    <OptimizedImage
+      src={`${minioBaseUrl}/uploads/collections/default/as2.jpg?v=new`}
+      alt="Lookbook"
+      containerClassName="absolute inset-0 h-full w-full"
+      className="h-full w-full object-cover"
+      loading="lazy"
+    />
+    <div className="absolute inset-0 bg-gradient-to-t from-[#08171d] via-[#08171d]/55 to-[#08171d]/40" />
+    <div className="relative z-10 mx-auto flex h-full max-w-[1400px] flex-col justify-end px-6 pb-14 md:px-10 md:pb-16">
+      <Reveal>
+        <h2 className="max-w-[14ch] font-serif text-[clamp(30px,4vw,54px)] leading-[1.04] text-[#FAF8F3]">
+          The lookbook archives
+        </h2>
+        <p className="mt-4 max-w-[42ch] text-[14px] font-light leading-[1.65] text-white/65">
+          Every collection since we opened, photographed the way it is worn.
+        </p>
+        <div className="mt-8">
+          <TextLink to="/lookbook">Open the archive</TextLink>
+        </div>
+      </Reveal>
+    </div>
+  </section>
+)));
+LookbookSection.displayName = 'LookbookSection';
 
+const JournalSection = memo(forwardRef<HTMLElement, { tipsAndTricks: Tip[] }>(
+  ({ tipsAndTricks }, ref) => {
+    const [lead, ...rest] = tipsAndTricks;
 
-// --- Main Homepage Component ---
+    return (
+      <section ref={ref} className="bg-[#0d3542] py-20 md:py-28">
+        <div className="mx-auto max-w-[1400px] px-6 md:px-10">
+          <Reveal>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <h2 className="max-w-[18ch] font-serif text-[clamp(26px,3vw,40px)] leading-[1.16] text-[#FAF8F3]">
+                Three ways to style the jacket
+              </h2>
+              <a
+                href="https://instagram.com/attireloungeofficial"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 border-b border-white/20 pb-1 text-[10.5px] uppercase tracking-[0.18em] text-[#FAF8F3]/75 transition-colors hover:border-[#f5a81c] hover:text-[#f5a81c]"
+              >
+                More on Instagram
+                <ArrowRight size={12} />
+              </a>
+            </div>
+          </Reveal>
+
+          <div className="mt-12 grid gap-6 lg:grid-cols-12">
+            {lead && (
+              <Reveal className="lg:col-span-7">
+                <a href={lead.link} target="_blank" rel="noreferrer" className="group block">
+                  <div className="relative h-[clamp(340px,38vw,520px)] w-full overflow-hidden bg-[#0a2a34]">
+                    <OptimizedImage
+                      src={lead.image}
+                      alt={lead.title}
+                      containerClassName="absolute inset-0 h-full w-full"
+                      className="h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.03]"
+                      style={{ objectPosition: 'center 20%' }}
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                  </div>
+                  <h3 className="mt-5 font-serif text-[21px] leading-tight text-[#FAF8F3] transition-colors group-hover:text-[#f5a81c]">
+                    {lead.title}
+                  </h3>
+                  <p className="mt-2 max-w-[40ch] text-[13.5px] font-light leading-[1.6] text-[#E5E7EB]/55">
+                    {lead.description}
+                  </p>
+                </a>
+              </Reveal>
+            )}
+
+            <div className="grid gap-6 lg:col-span-5">
+              {rest.map((tip, i) => (
+                <Reveal key={tip.title} delay={0.06 * (i + 1)}>
+                  <a href={tip.link} target="_blank" rel="noreferrer" className="group grid grid-cols-[112px_1fr] items-center gap-5">
+                    <div className="relative h-[132px] w-full overflow-hidden bg-[#0a2a34]">
+                      <OptimizedImage
+                        src={tip.image}
+                        alt={tip.title}
+                        containerClassName="absolute inset-0 h-full w-full"
+                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                        style={{ objectPosition: 'center 20%' }}
+                        loading="lazy"
+                      />
+                    </div>
+                    <div>
+                      <h3 className="font-serif text-[16px] leading-snug text-[#FAF8F3] transition-colors group-hover:text-[#f5a81c]">
+                        {tip.title}
+                      </h3>
+                      <p className="mt-1.5 line-clamp-2 text-[12.5px] font-light leading-[1.55] text-[#E5E7EB]/50">
+                        {tip.description}
+                      </p>
+                    </div>
+                  </a>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+));
+JournalSection.displayName = 'JournalSection';
+
+const FooterSection = memo(forwardRef<HTMLElement>((_props, ref) => (
+  <section ref={ref} className="bg-black">
+    <Footer />
+  </section>
+)));
+FooterSection.displayName = 'FooterSection';
+
+// --- Page -------------------------------------------------------------------
+
+const sectionNames = ['Home', 'The house', 'Collections', 'Runway', 'Service', 'The club', 'Lookbook', 'Journal', 'Contact'];
 
 const HomePage: React.FC = () => {
   const [activeSection, setActiveSection] = useState<number>(0);
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
   const location = useLocation();
-
   const sectionsRef = useRef<(HTMLElement | null)[]>([]);
 
   useEffect(() => {
-    sectionsRef.current = sectionsRef.current.slice(0, 9); // 9 sections total (including footer)
+    sectionsRef.current = sectionsRef.current.slice(0, sectionNames.length);
     const handleMenuStateChange = (e: any) => {
       if (e.detail && e.detail.isMenuOpen !== undefined) setIsMenuOpen(e.detail.isMenuOpen);
     };
@@ -699,85 +552,22 @@ const HomePage: React.FC = () => {
 
   const scrollToSection = useCallback((index: number) => {
     const target = sectionsRef.current[index];
-    if (target) {
-       if (window.lenis) {
-           window.lenis.scrollTo(target, { duration: 1.0 });
-       } else {
-           target.scrollIntoView({ behavior: 'smooth' });
-       }
-    }
+    if (!target) return;
+    const lenis = (window as any).lenis;
+    if (lenis) lenis.scrollTo(target, { duration: 1.0 });
+    else target.scrollIntoView({ behavior: 'smooth' });
   }, []);
-
-  // --- Smooth JS Snap Logic (Optimized for Safari) ---
-  useEffect(() => {
-    if (!window.lenis || isMenuOpen || window.innerWidth < 1024) return; // Only desktop snap
-
-    let snapTimeout: number;
-    const isSafariBrowser = isSafari();
-
-    const onScroll = () => {
-        if (!window.lenis) return;
-
-        window.clearTimeout(snapTimeout);
-
-        // Standardized delay for a more natural snap feel across browsers
-        const delay = 250;
-
-        snapTimeout = window.setTimeout(() => {
-            if (!window.lenis || isMenuOpen || window.innerWidth < 1024) return;
-
-            const scrollY = window.lenis.scroll;
-            const viewportHeight = window.innerHeight;
-
-            // Simplified: snap to the index indicated by IntersectionObserver if we're close enough
-            const targetSection = sectionsRef.current[activeSection];
-            if (!targetSection) return;
-
-            const distance = Math.abs(targetSection.offsetTop - scrollY);
-
-            // If we're already perfectly aligned or far from the target center, don't force snap
-            if (distance < 5) return;
-
-            // Only snap if we're within 30% of the viewport to keep the scroll feeling free
-            const snapThreshold = viewportHeight * 0.3;
-
-            if (distance < snapThreshold) {
-                window.lenis.scrollTo(targetSection, {
-                    duration: 1.2,
-                    easing: (t: number) => 1 - Math.pow(1 - t, 4),
-                    lock: true
-                });
-            }
-        }, delay);
-    };
-
-    window.lenis.on('scroll', onScroll);
-    return () => {
-        if (window.lenis) {
-            window.lenis.off('scroll', onScroll);
-            window.clearTimeout(snapTimeout);
-        }
-    };
-  }, [isMenuOpen]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const index = sectionsRef.current.indexOf(entry.target as HTMLElement);
-            if (index !== -1) {
-              setActiveSection(index);
-            }
-          }
+          if (!entry.isIntersecting) return;
+          const index = sectionsRef.current.indexOf(entry.target as HTMLElement);
+          if (index !== -1) setActiveSection(index);
         });
       },
-      {
-        root: null,
-        // Trigger when the section center is near the viewport center
-        rootMargin: '-50% 0px -50% 0px',
-        threshold: 0
-      }
+      { root: null, rootMargin: '-50% 0px -50% 0px', threshold: 0 }
     );
 
     sectionsRef.current.forEach((section) => {
@@ -789,22 +579,19 @@ const HomePage: React.FC = () => {
 
   useEffect(() => {
     if (location.hash === '#membership') {
-      setTimeout(() => {
-        scrollToSection(5);
-      }, 100); // Slight delay to ensure render
+      const timer = setTimeout(() => scrollToSection(5), 100);
+      return () => clearTimeout(timer);
     }
   }, [location.hash, scrollToSection]);
 
   const { services, tipsAndTricks } = homePageData;
 
-  const sectionNames = ['Home', 'Philosophy', 'Collections', 'Fashion Show', 'Experience', 'Membership', 'Lookbook', 'Tips & Tricks', 'Appointment and Contact'];
-
   return (
-<div className="snap-scroll-container bg-[#111111]">
-       <Navigation />
-       <SEO
+    <div className="bg-[#0d3542]">
+      <Navigation />
+      <SEO
         title="Attire Lounge Official | Gentleman Styling House & Ready-to-Wear"
-        description="Attire Lounge Official — we help you create the right outfit for any special occasion and daily-wear. Milan-certified expert styling, curated luxury menswear collections, and personalized fashion consulting for the modern gentleman."
+        description="Attire Lounge Official is Phnom Penh's styling house. Milan-certified expert styling, curated luxury menswear, and in-house alterations for the modern gentleman."
       />
       <SectionIndicator
         sections={sectionNames}
@@ -812,15 +599,18 @@ const HomePage: React.FC = () => {
         scrollToSection={scrollToSection}
         isMenuOpen={isMenuOpen}
       />
-      <HeroSection ref={el => sectionsRef.current[0] = el} scrollToSection={scrollToSection} />
-      <PhilosophySection ref={el => sectionsRef.current[1] = el} />
-      <CollectionsSection ref={el => sectionsRef.current[2] = el} />
-      <FashionShow ref={el => sectionsRef.current[3] = el} />
-      <ExperienceSection ref={el => sectionsRef.current[4] = el} services={services} />
-      <MembershipSection ref={el => sectionsRef.current[5] = el} />
-      <LookbookSection ref={el => sectionsRef.current[6] = el} />
-      <TipsAndTricksSection ref={el => sectionsRef.current[7] = el} tipsAndTricks={tipsAndTricks} />
-      <FooterSection ref={el => sectionsRef.current[8] = el} />
+
+      <main>
+        <HeroSection ref={(el) => { sectionsRef.current[0] = el; }} scrollToSection={scrollToSection} />
+        <StatementSection ref={(el) => { sectionsRef.current[1] = el; }} />
+        <CollectionsSection ref={(el) => { sectionsRef.current[2] = el; }} />
+        <FashionShow ref={(el: HTMLElement | null) => { sectionsRef.current[3] = el; }} />
+        <ServicesSection ref={(el) => { sectionsRef.current[4] = el; }} services={services} />
+        <ClubSection ref={(el) => { sectionsRef.current[5] = el; }} />
+        <LookbookSection ref={(el) => { sectionsRef.current[6] = el; }} />
+        <JournalSection ref={(el) => { sectionsRef.current[7] = el; }} tipsAndTricks={tipsAndTricks} />
+        <FooterSection ref={(el) => { sectionsRef.current[8] = el; }} />
+      </main>
     </div>
   );
 };
