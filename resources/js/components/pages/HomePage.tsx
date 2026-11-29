@@ -110,15 +110,6 @@ const Micro = ({ children, className = '' }: { children: React.ReactNode; classN
   <span className={`text-[10px] font-medium uppercase tracking-[0.22em] ${className}`}>{children}</span>
 );
 
-const PrimaryLink = ({ to, children, className = '' }: { to: string; children: React.ReactNode; className?: string }) => (
-  <Link
-    to={to}
-    className={`inline-flex items-center justify-center whitespace-nowrap bg-[#FAF8F3] px-9 py-[18px] text-[10.5px] font-medium uppercase tracking-[0.19em] text-[#0d3542] transition-colors duration-300 hover:bg-transparent hover:text-[#FAF8F3] hover:ring-1 hover:ring-inset hover:ring-white/45 active:translate-y-px ${className}`}
-  >
-    {children}
-  </Link>
-);
-
 const TextLink = ({ to, children }: { to: string; children: React.ReactNode }) => (
   <Link
     to={to}
@@ -133,57 +124,80 @@ const TextLink = ({ to, children }: { to: string; children: React.ReactNode }) =
 
 const HeroSection = memo(forwardRef<HTMLElement, { scrollToSection: (i: number) => void }>(
   ({ scrollToSection }, ref) => (
-    <section
-      ref={ref}
-      className="relative h-[clamp(560px,84dvh,820px)] w-full overflow-hidden bg-[#0b1f26]"
-    >
-      <video
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="none"
-        poster={`${minioBaseUrl}/uploads/collections/default/key.jpg?v=new`}
-        className="absolute inset-0 h-full w-full object-cover"
-        style={{ objectPosition: 'center 60%' }}
-      >
-        <source src="https://bucket-production-4ca0.up.railway.app/product-assets/uploads/asset/ALII.webm" type="video/webm" />
-      </video>
-
-      <div className="absolute inset-0 bg-gradient-to-t from-[#08171d] via-[#08171d]/40 to-[#08171d]/25" />
-
-      <div className="relative z-10 mx-auto flex h-full max-w-[1400px] flex-col justify-end px-6 pb-16 md:px-10 md:pb-24">
-        <Reveal>
-          <Micro className="text-[#f5a81c]">Attire Lounge Official</Micro>
-        </Reveal>
-
-        <Reveal delay={0.08}>
-          <h1 className="mt-5 max-w-[18ch] font-serif text-[clamp(34px,5vw,64px)] leading-[1.06] tracking-[-0.011em] text-white [text-wrap:balance]">
-            Cut for the man, not the season.
-          </h1>
-        </Reveal>
-
-        <Reveal delay={0.16}>
-          <p className="mt-6 max-w-[46ch] text-[15px] font-light leading-[1.65] text-white/80">
-            Milan-certified stylists, in-house alterations, and a wardrobe built around how you actually live in Phnom Penh.
-          </p>
-        </Reveal>
-
-        <Reveal delay={0.24}>
-          <div className="mt-9 flex flex-wrap items-center gap-8">
-            <PrimaryLink to="/contact">Book an appointment</PrimaryLink>
-            <TextLink to="/collections">Browse the collection</TextLink>
-          </div>
-        </Reveal>
+    <section className="relative snap-section overflow-hidden min-h-screen h-screen" ref={ref}>
+      <div className="absolute inset-0 w-full h-full overflow-hidden">
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="none"
+          className="absolute w-full h-full object-cover"
+          style={{ objectPosition: 'center 60%' }}
+        >
+          <source src="https://bucket-production-4ca0.up.railway.app/product-assets/uploads/asset/ALII.webm" type="video/webm" />
+        </video>
+        {/* Cleaner gradient overlay: clearer centre, darkened edges for focus */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/80" />
       </div>
 
-      <button
-        onClick={() => scrollToSection(1)}
-        aria-label="Continue to the next section"
-        className="absolute bottom-8 right-6 z-10 hidden h-10 w-10 place-items-center border border-white/20 text-white/60 transition-colors hover:border-white/50 hover:text-white md:right-10 lg:grid"
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 1.2, ease: 'easeOut' }}
+        className="relative z-10 h-full flex flex-col items-center justify-center px-4 w-full"
       >
-        <ArrowRight size={15} className="rotate-90" />
-      </button>
+        {/* Logo */}
+        <OptimizedImage
+          src={`${minioBaseUrl}/uploads/asset/AL_logo.png`}
+          alt="Attire Lounge Official"
+          containerClassName="h-auto w-full max-w-[240px] md:max-w-md drop-shadow-[0_10px_40px_rgba(0,0,0,0.7)]"
+          className="mb-6"
+          bgClassName="bg-transparent"
+          priority={true}
+          loading="eager"
+          objectFit="contain"
+        />
+
+        {/* Scroll indicator */}
+        <motion.div
+          className="absolute bottom-12 flex flex-col items-center gap-4 cursor-pointer group mix-blend-screen w-full"
+          onClick={() => scrollToSection(1)}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.5, duration: 1 }}
+        >
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.8, duration: 1 }}
+            className="text-white/70 text-base md:text-2xl font-light tracking-wide text-center leading-snug w-full"
+          >
+            We help you create the right outfit for any special occasion and daily-wear.
+          </motion.p>
+          <span className="text-xs md:text-sm tracking-[0.5em] text-white/80 uppercase group-hover:text-white transition-colors duration-500">
+            Discover
+          </span>
+          <div className="flex flex-col items-center gap-1">
+            <div className="w-[1px] h-8 bg-white/20 rounded-full overflow-hidden">
+              <motion.div
+                className="w-full h-1/2 bg-gradient-to-b from-transparent to-[#f5a81c]"
+                animate={{ y: ['-100%', '100%'] }}
+                transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
+              />
+            </div>
+            <svg
+              width="12"
+              height="8"
+              viewBox="0 0 12 8"
+              fill="none"
+              className="text-white/40 group-hover:text-white/80 transition-colors duration-500"
+            >
+              <path d="M1 1L6 6L11 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+        </motion.div>
+      </motion.div>
     </section>
   )
 ));
