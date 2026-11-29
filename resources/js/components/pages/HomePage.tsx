@@ -481,60 +481,64 @@ const JournalSection = memo(forwardRef<HTMLElement, { tipsAndTricks: Tip[] }>(
 
           <div className="mt-12 grid gap-6 lg:grid-cols-12">
             {lead && (
-              <Reveal className="lg:col-span-7">
-                <a href={lead.link} target="_blank" rel="noreferrer" className="group block">
-                  <div className="relative h-[clamp(340px,38vw,520px)] w-full overflow-hidden bg-[#0a2a34]">
-                    <OptimizedImage
-                      src={lead.image}
-                      alt={lead.title}
-                      containerClassName="absolute inset-0 h-full w-full"
-                      className="h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.03]"
-                      style={{ objectPosition: 'center 20%' }}
-                      loading="lazy"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+              <Reveal className="lg:col-span-6">
+                <a
+                  href={lead.link}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group relative block h-[clamp(340px,38vw,520px)] w-full overflow-hidden bg-[#0a2a34]"
+                >
+                  <OptimizedImage
+                    src={lead.image}
+                    alt={lead.title}
+                    containerClassName="absolute inset-0 h-full w-full"
+                    className="h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.03]"
+                    style={{ objectPosition: 'center 20%' }}
+                    loading="lazy"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 flex flex-col items-end p-6 text-right md:p-8">
+                    <h3 className="max-w-[26ch] font-serif text-[21px] leading-tight text-[#FAF8F3] transition-colors group-hover:text-[#f5a81c]">
+                      {lead.title}
+                    </h3>
+                    <p className="mt-2 max-w-[38ch] text-[13px] font-light leading-[1.55] text-[#E5E7EB]/70">
+                      {lead.description}
+                    </p>
                   </div>
-                  <h3 className="mt-5 font-serif text-[21px] leading-tight text-[#FAF8F3] transition-colors group-hover:text-[#f5a81c]">
-                    {lead.title}
-                  </h3>
-                  <p className="mt-2 max-w-[40ch] text-[13.5px] font-light leading-[1.6] text-[#E5E7EB]/55">
-                    {lead.description}
-                  </p>
                 </a>
               </Reveal>
             )}
 
-            <div className="grid gap-6 lg:col-span-5 lg:grid-rows-2">
-                          {rest.map((tip, i) => (
-                            <Reveal key={tip.title} delay={0.06 * (i + 1)} className="h-full">
-                              <a
-                                href={tip.link}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="group grid h-full grid-cols-[minmax(0,0.8fr)_1fr] items-stretch gap-5"
-                              >
-                                <div className="relative min-h-[150px] w-full overflow-hidden bg-[#0a2a34]">
-                                  <OptimizedImage
-                                    src={tip.image}
-                                    alt={tip.title}
-                                    containerClassName="absolute inset-0 h-full w-full"
-                                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
-                                    style={{ objectPosition: 'center 20%' }}
-                                    loading="lazy"
-                                  />
-                                </div>
-                                <div className="flex flex-col justify-center">
-                                  <h3 className="font-serif text-[16px] leading-snug text-[#FAF8F3] transition-colors group-hover:text-[#f5a81c]">
-                                    {tip.title}
-                                  </h3>
-                                  <p className="mt-1.5 line-clamp-2 text-[12.5px] font-light leading-[1.55] text-[#E5E7EB]/50">
-                                    {tip.description}
-                                  </p>
-                                </div>
-                              </a>
-                            </Reveal>
-                          ))}
-                        </div>
+            <div className="grid gap-6 sm:grid-cols-2 lg:col-span-6">
+              {rest.map((tip, i) => (
+                <Reveal key={tip.title} delay={0.06 * (i + 1)}>
+                  <a
+                    href={tip.link}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group relative block h-[clamp(340px,38vw,520px)] w-full overflow-hidden bg-[#0a2a34]"
+                  >
+                    <OptimizedImage
+                      src={tip.image}
+                      alt={tip.title}
+                      containerClassName="absolute inset-0 h-full w-full"
+                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                      style={{ objectPosition: 'center 20%' }}
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 flex flex-col items-end p-5 text-right">
+                      <h3 className="max-w-[22ch] font-serif text-[17px] leading-snug text-[#FAF8F3] transition-colors group-hover:text-[#f5a81c]">
+                        {tip.title}
+                      </h3>
+                      <p className="mt-1.5 line-clamp-2 max-w-[28ch] text-[12px] font-light leading-[1.5] text-[#E5E7EB]/70">
+                        {tip.description}
+                      </p>
+                    </div>
+                  </a>
+                </Reveal>
+              ))}
+            </div>
           </div>
         </div>
       </section>
