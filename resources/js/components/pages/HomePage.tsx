@@ -544,29 +544,47 @@ const JournalSection = memo(forwardRef<HTMLElement, { tipsAndTricks: Tip[] }>(
 ));
 JournalSection.displayName = 'JournalSection';
 
-/** House letter signup. Follows the draft's `.newsletter` block. */
+/** House letter signup. Follows the draft's `.newsletter` block, plus a phone field. */
 const HouseLetterSection = memo(() => {
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [message, setMessage] = useState('');
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!email) return;
+
+    const trimmedEmail = email.trim();
+    const trimmedPhone = phone.trim();
+
+    // Either contact is enough to store, but neither means nothing to save.
+    if (!trimmedEmail && !trimmedPhone) {
+      setStatus('error');
+      setMessage('Enter an email address or a phone number.');
+      return;
+    }
 
     setStatus('loading');
     setMessage('');
 
     try {
-      await api.subscribeNewsletter({ email });
+      await api.subscribeNewsletter({
+        ...(trimmedEmail ? { email: trimmedEmail } : {}),
+        ...(trimmedPhone ? { phone_number: trimmedPhone } : {}),
+      });
       setStatus('success');
       setMessage('You are on the list. One note a month.');
       setEmail('');
+      setPhone('');
     } catch (error: any) {
       setStatus('error');
       setMessage(error?.response?.data?.message ?? 'Could not subscribe just now. Please try again.');
     }
   };
+
+  const fieldClass =
+    'house-letter-field w-full border-0 bg-transparent px-0 py-[6px] text-[15px] text-[#FAF8F3] placeholder:text-white/30 focus:outline-none focus:ring-0';
+  const labelClass = 'mb-[9px] block text-[10.5px] uppercase tracking-[0.16em] text-white/70';
 
   return (
     <section className="border-b border-white/10 bg-[#0d3542] py-[clamp(52px,5.5vw,84px)]">
@@ -582,43 +600,61 @@ const HouseLetterSection = memo(() => {
           </div>
 
           <form onSubmit={handleSubmit} noValidate>
-            <label
-              htmlFor="house-letter-email"
-              className="mb-[9px] block text-[10.5px] uppercase tracking-[0.16em] text-white/70"
-            >
-              Email address
-            </label>
+            <div>
+              <label htmlFor="house-letter-email" className={labelClass}>
+                Email address
+              </label>
+              <div className="border-b border-white/25 pb-[10px]">
+                <input
+                  id="house-letter-email"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="you@example.com"
+                  className={fieldClass}
+                  disabled={status === 'loading'}
+                />
+              </div>
+            </div>
 
-            <div className="flex border-b border-white/25 pb-[10px] transition-colors focus-within:border-[#f5a81c]">
-              <input
-                id="house-letter-email"
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="you@example.com"
-                className="min-w-0 flex-1 border-0 bg-transparent px-0 py-[6px] text-[15px] text-[#FAF8F3] placeholder:text-white/30 focus:outline-none"
-                required
-                disabled={status === 'loading'}
-              />
+            <div className="mt-[22px]">
+              <label htmlFor="house-letter-phone" className={labelClass}>
+                Phone number
+              </label>
+              <div className="border-b border-white/25 pb-[10px]">
+                <input
+                  id="house-letter-phone"
+                  type="tel"
+                  autoComplete="tel"
+                  value={phone}
+                  onChange={(event) => setPhone(event.target.value)}
+                  placeholder="+855 12 345 678"
+                  className={fieldClass}
+                  disabled={status === 'loading'}
+                />
+              </div>
+            </div>
+
+            <div className="mt-[20px] flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+              {status === 'success' || status === 'error' ? (
+                <p className={`text-[12px] ${status === 'error' ? 'text-red-300/80' : 'text-[#f5a81c]'}`}>
+                  {message}
+                </p>
+              ) : (
+                <p className="text-[12px] text-white/40">
+                  No resale of your details. Unsubscribe in one click.
+                </p>
+              )}
+
               <button
                 type="submit"
                 disabled={status === 'loading'}
-                className="whitespace-nowrap py-[6px] pl-[22px] text-[10.5px] uppercase tracking-[0.18em] text-[#FAF8F3] transition-colors hover:text-[#f5a81c] disabled:opacity-50"
+                className="text-[10.5px] uppercase tracking-[0.18em] text-[#FAF8F3] transition-colors hover:text-[#f5a81c] disabled:opacity-50"
               >
                 {status === 'loading' ? 'Sending' : 'Subscribe'}
               </button>
             </div>
-
-            {status === 'success' || status === 'error' ? (
-              <p className={`mt-[11px] text-[12px] ${status === 'error' ? 'text-red-300/80' : 'text-[#f5a81c]'}`}>
-                {message}
-              </p>
-            ) : (
-              <p className="mt-[11px] text-[12px] text-white/40">
-                No resale of your address. Unsubscribe in one click.
-              </p>
-            )}
           </form>
         </div>
       </div>

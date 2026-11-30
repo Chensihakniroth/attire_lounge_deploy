@@ -949,6 +949,15 @@ html.dark :focus-visible {
     outline: none;
 }
 
+/* The house letter carries its affordance in the underline and the caret, so
+   the global amber ring reads as a browser default there. Opt those fields out
+   of it. outline-style:none wins over the dark-mode outline-color above. */
+.house-letter-field:focus,
+.house-letter-field:focus-visible {
+    outline: none;
+    box-shadow: none;
+}
+
 /* ============ THERMAL RECEIPT PRINTING ============ */
 @media screen {
     .print-only {
