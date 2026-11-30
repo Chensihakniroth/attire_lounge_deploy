@@ -29,7 +29,7 @@
             .loader-line-container {
                 width: 120px;
                 height: 2px;
-                background: rgba(212, 175, 55, 0.1);
+                background: rgba(245, 168, 28, 0.12);
                 border-radius: 4px;
                 position: relative;
                 overflow: hidden;
@@ -39,7 +39,7 @@
                 left: -100%;
                 width: 100%;
                 height: 100%;
-                background: #d4af37;
+                background: #f5a81c;
                 animation: loading-bar 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
             }
             @keyframes loading-bar {
@@ -53,7 +53,7 @@
             }
         </style>
     </head>
-    <body class="bg-gray-50 dark:bg-[#050505]">
+    <body class="bg-background">
         <div id="admin-app">
             <div class="initial-loader">
                 <div class="loader-line-container">

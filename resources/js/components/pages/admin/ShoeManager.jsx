@@ -54,26 +54,26 @@ const ProductRow = React.memo(({
                 key={p.id} id={`row-${p.id}`}
                 onClick={(e) => { e.stopPropagation(); onFocus(isFocused ? null : p.id); }}
                 onDoubleClick={(e) => { e.stopPropagation(); onEdit(p); }}
-                className={`group cursor-pointer border-b border-black/15 dark:border-[#30363d] ${isSelected ? 'bg-[#0d3542]/5 dark:bg-[#58a6ff]/5' : 'hover:bg-black/[0.01] dark:hover:bg-white/[0.02]'} ${isFocused ? 'bg-black/[0.03] dark:bg-white/[0.04]' : ''}`}
+                className={`group cursor-pointer border-b border-black/15 dark:border-border ${isSelected ? 'bg-primary/5' : 'hover:bg-black/[0.01] dark:hover:bg-white/[0.02]'} ${isFocused ? 'bg-black/[0.03] dark:bg-white/[0.04]' : ''}`}
             >
                 <td className="px-4 py-3 text-center relative">
-                    {isFocused && <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#0d3542] dark:bg-[#58a6ff]" />}
+                    {isFocused && <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary" />}
                     <button
                         onClick={(e) => { e.stopPropagation(); onToggleSelect(p.id); }}
-                        className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all mx-auto ${isSelected ? 'bg-[#0d3542] dark:bg-[#58a6ff] border-[#0d3542] dark:border-[#58a6ff]' : 'border-black/25 dark:border-[#30363d] group-hover:border-[#0d3542]/40 dark:group-hover:border-[#58a6ff]/40'}`}
+                        className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all mx-auto ${isSelected ? 'bg-primary border-primary' : 'border-black/25 dark:border-border group-hover:border-primary/40'}`}
                     >
                         {isSelected && <Check size={12} className="text-white dark:text-black" />}
                     </button>
                 </td>
-                <td className="px-4 py-3 text-center border-l-2 border-black/15 dark:border-[#30363d]">
+                <td className="px-4 py-3 text-center border-l-2 border-black/15 dark:border-border">
                     <div className="flex items-center justify-center gap-2">
                         <div className={`w-2 h-2 rounded-full ring-2 ${!p.is_active ? 'bg-gray-500 ring-gray-500/30' : p.stock_qty > 0 || p.is_service ? 'bg-emerald-500 ring-emerald-500/30' : 'bg-red-500 ring-red-500/30'}`} />
                     </div>
                 </td>
-                <td className="px-5 py-3 font-mono font-black tracking-tighter text-[#0d3542] dark:text-[#58a6ff] uppercase text-[12px] border-l-2 border-black/15 dark:border-[#30363d] text-center">{p.sku || '—'}</td>
-                <td className="px-6 py-3 border-l-2 border-black/15 dark:border-[#30363d] overflow-hidden">
+                <td className="px-5 py-3 font-mono font-black tracking-tighter text-primary uppercase text-[12px] border-l-2 border-black/15 dark:border-border text-center">{p.sku || '—'}</td>
+                <td className="px-6 py-3 border-l-2 border-black/15 dark:border-border overflow-hidden">
                     <div className="flex items-center gap-2 leading-tight truncate">
-                        <span className="font-black text-gray-900 dark:text-[#c9d1d9] uppercase tracking-wider group-hover:text-[#0d3542] dark:group-hover:text-[#58a6ff] transition-colors text-[14px] truncate">{p.name}</span>
+                        <span className="font-black text-gray-900 dark:text-foreground uppercase tracking-wider group-hover:text-primary transition-colors text-[14px] truncate">{p.name}</span>
                         {Array.isArray(p.parsed_attributes) && p.parsed_attributes.length > 0 ? (
                             p.parsed_attributes.map((attr, idx) => {
                                 const isSize = attr.key?.toUpperCase() === 'SIZE';
@@ -89,18 +89,18 @@ const ProductRow = React.memo(({
                                 );
                             })
                         ) : p.variant ? (
-                            <span className="inline-flex items-center px-2 py-0.5 bg-black/5 dark:bg-white/5 text-gray-400 dark:text-[#8b949e]/40 text-[9px] font-black uppercase tracking-widest rounded border border-black/5 dark:border-white/5">
+                            <span className="inline-flex items-center px-2 py-0.5 bg-black/5 dark:bg-white/5 text-gray-400 dark:text-muted-foreground/40 text-[9px] font-black uppercase tracking-widest rounded border border-black/5 dark:border-white/5">
                                 {p.variant}
                             </span>
                         ) : null}
                     </div>
                 </td>
-                <td className="px-5 py-3 border-l-2 border-black/15 dark:border-[#30363d] text-center">
+                <td className="px-5 py-3 border-l-2 border-black/15 dark:border-border text-center">
                     <span className={`inline-block max-w-[100px] truncate px-2 py-0.5 ${colorScheme.bg} text-[9px] font-black ${colorScheme.text} rounded-md uppercase tracking-[0.2em] border ${colorScheme.border} whitespace-nowrap`} title={p.category}>
                         {p.category}
                     </span>
                 </td>
-                <td className={`px-6 py-3 text-right font-mono font-black relative text-[20px] border-l-2 border-black/15 dark:border-[#30363d] ${p.stock_qty <= (p.min_stock || 5) ? 'text-red-500' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                <td className={`px-6 py-3 text-right font-mono font-black relative text-[20px] border-l-2 border-black/15 dark:border-border ${p.stock_qty <= (p.min_stock || 5) ? 'text-red-500' : 'text-emerald-600 dark:text-emerald-400'}`}>
                     {isFocused && quickEditField === 'stock' ? (
                         <QuickEditCell value={p.stock_qty} onSave={(val) => onUpdateField(p.id, { stock_qty: val })} onClose={() => onQuickEdit(null)} />
                     ) : (
@@ -110,7 +110,7 @@ const ProductRow = React.memo(({
                         </div>
                     )}
                 </td>
-                <td className="px-8 py-3 text-center font-mono font-black text-gray-900 dark:text-[#c9d1d9] text-[16px] relative border-l-2 border-black/15 dark:border-[#30363d]">
+                <td className="px-8 py-3 text-center font-mono font-black text-gray-900 dark:text-foreground text-[16px] relative border-l-2 border-black/15 dark:border-border">
                     {isFocused && quickEditField === 'price' ? (
                         <QuickEditCell value={p.price} prefix="$" onSave={(val) => onUpdateField(p.id, { price: val })} onClose={() => onQuickEdit(null)} />
                     ) : formatPrice(p.price)}
@@ -1114,22 +1114,22 @@ const ProductsPage = () => {
                         <div className="flex items-center justify-between px-1">
                             <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Primary (e.g. SIZE)</label>
                             <div className="flex gap-2">
-                                <button type="button" onClick={() => applyMatrixPreset('primaryValues', matrixPresets.colors)} className="text-[9px] font-black text-[#0d3542] dark:text-[#58a6ff] hover:underline uppercase tracking-tighter">Colors</button>
+                                <button type="button" onClick={() => applyMatrixPreset('primaryValues', matrixPresets.colors)} className="text-[9px] font-black text-primary hover:underline uppercase tracking-tighter">Colors</button>
                                 <span className="text-gray-300">|</span>
-                                <button type="button" onClick={() => applyMatrixPreset('primaryValues', matrixPresets.sizes)} className="text-[9px] font-black text-[#0d3542] dark:text-[#58a6ff] hover:underline uppercase tracking-tighter">Sizes</button>
+                                <button type="button" onClick={() => applyMatrixPreset('primaryValues', matrixPresets.sizes)} className="text-[9px] font-black text-primary hover:underline uppercase tracking-tighter">Sizes</button>
                             </div>
                         </div>
                         <input
                             value={matrixConfig.primaryKey}
                             onChange={e => setMatrixConfig(prev => ({...prev, primaryKey: e.target.value.toUpperCase()}))}
-                            className="w-full bg-black/5 dark:bg-white/5 p-5 text-[13px] font-black outline-none border border-black/15 dark:border-white/10 focus:border-[#0d3542] dark:focus:border-[#58a6ff] rounded-2xl transition-all"
+                            className="w-full bg-black/5 dark:bg-white/5 p-5 text-[13px] font-black outline-none border border-black/15 dark:border-white/10 focus:border-primary rounded-2xl transition-all"
                             placeholder="ATTRIBUTE NAME"
                         />
                         <textarea
                             placeholder="Enter values separated by commas..."
                             value={matrixConfig.primaryValues}
                             onChange={e => setMatrixConfig(prev => ({...prev, primaryValues: e.target.value}))}
-                            className="w-full bg-black/5 dark:bg-white/5 p-5 text-[13px] font-bold outline-none border border-black/15 dark:border-white/10 focus:border-[#0d3542] dark:focus:border-[#58a6ff] rounded-2xl min-h-24 attire-scrollbar uppercase"
+                            className="w-full bg-black/5 dark:bg-white/5 p-5 text-[13px] font-bold outline-none border border-black/15 dark:border-white/10 focus:border-primary rounded-2xl min-h-24 attire-scrollbar uppercase"
                         />
                     </div>
 
@@ -1138,30 +1138,30 @@ const ProductsPage = () => {
                         <div className="flex items-center justify-between px-1">
                             <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Secondary — Optional (e.g. COLOR)</label>
                             <div className="flex gap-2">
-                                <button type="button" onClick={() => applyMatrixPreset('secondaryValues', matrixPresets.sizes)} className="text-[9px] font-black text-[#0d3542] dark:text-[#58a6ff] hover:underline uppercase tracking-tighter">Sizes</button>
+                                <button type="button" onClick={() => applyMatrixPreset('secondaryValues', matrixPresets.sizes)} className="text-[9px] font-black text-primary hover:underline uppercase tracking-tighter">Sizes</button>
                                 <span className="text-gray-300">|</span>
-                                <button type="button" onClick={() => applyMatrixPreset('secondaryValues', matrixPresets.numbers)} className="text-[9px] font-black text-[#0d3542] dark:text-[#58a6ff] hover:underline uppercase tracking-tighter">Numbers</button>
+                                <button type="button" onClick={() => applyMatrixPreset('secondaryValues', matrixPresets.numbers)} className="text-[9px] font-black text-primary hover:underline uppercase tracking-tighter">Numbers</button>
                             </div>
                         </div>
                         <input
                             value={matrixConfig.secondaryKey}
                             onChange={e => setMatrixConfig(prev => ({...prev, secondaryKey: e.target.value.toUpperCase()}))}
-                            className="w-full bg-black/5 dark:bg-white/5 p-5 text-[13px] font-black outline-none border border-black/15 dark:border-white/10 focus:border-[#0d3542] dark:focus:border-[#58a6ff] rounded-2xl transition-all"
+                            className="w-full bg-black/5 dark:bg-white/5 p-5 text-[13px] font-black outline-none border border-black/15 dark:border-white/10 focus:border-primary rounded-2xl transition-all"
                             placeholder="ATTRIBUTE NAME"
                         />
                         <textarea
                             placeholder="Leave empty for single-attribute grid..."
                             value={matrixConfig.secondaryValues}
                             onChange={e => setMatrixConfig(prev => ({...prev, secondaryValues: e.target.value}))}
-                            className="w-full bg-black/5 dark:bg-white/5 p-5 text-[13px] font-bold outline-none border border-black/15 dark:border-white/10 focus:border-[#0d3542] dark:focus:border-[#58a6ff] rounded-2xl min-h-24 attire-scrollbar uppercase"
+                            className="w-full bg-black/5 dark:bg-white/5 p-5 text-[13px] font-bold outline-none border border-black/15 dark:border-white/10 focus:border-primary rounded-2xl min-h-24 attire-scrollbar uppercase"
                         />
                     </div>
                 </div>
 
                 {/* SKU Template Preview */}
-                <div className="p-6 bg-[#0d3542]/5 dark:bg-[#58a6ff]/5 rounded-3xl border border-[#0d3542]/10 dark:border-[#58a6ff]/10">
+                <div className="p-6 bg-primary/5 rounded-3xl border border-primary/10">
                     <div className="flex items-center justify-between mb-4">
-                        <span className="text-[10px] font-black text-[#0d3542] dark:text-[#58a6ff] uppercase tracking-[0.2em]">SKU Template Preview</span>
+                        <span className="text-[10px] font-black text-primary uppercase tracking-[0.2em]">SKU Template Preview</span>
                         {totalToCreate > 0 && (
                             <div className="flex items-center gap-2">
                                 <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 px-3 py-1">
@@ -1171,7 +1171,7 @@ const ProductsPage = () => {
                         )}
                     </div>
                     <p className="font-mono text-[12px] text-gray-500 dark:text-white/40">
-                        {formData.name || 'PRODUCT'} {is2D ? `- [${matrixConfig.primaryKey}] - [${matrixConfig.secondaryKey}]` : is1D ? `- [${matrixConfig.primaryKey}]` : '- [VALUE1] - [VALUE2]'} → <span className="text-[#0d3542] dark:text-[#58a6ff] font-bold">
+                        {formData.name || 'PRODUCT'} {is2D ? `- [${matrixConfig.primaryKey}] - [${matrixConfig.secondaryKey}]` : is1D ? `- [${matrixConfig.primaryKey}]` : '- [VALUE1] - [VALUE2]'} → <span className="text-primary font-bold">
                             {(formData.sku || (formData.name || 'PROD').substring(0, 5)).toUpperCase()}-{pVals[0] || 'VAL1'}{is2D ? `-${sVals[0] || 'VAL2'}` : ''}
                         </span>
                     </p>
@@ -1181,11 +1181,11 @@ const ProductsPage = () => {
                 {is2D ? (
                     <div className="space-y-6 animate-in zoom-in-95 duration-500">
                         <div className="flex items-center gap-4">
-                            <div className="h-1 w-10 bg-[#0d3542] dark:bg-[#58a6ff] rounded-full" />
-                            <h3 className="text-xs font-black uppercase tracking-[0.4em] text-[#0d3542] dark:bg-[#58a6ff]">Stock Grid</h3>
+                            <div className="h-1 w-10 bg-primary rounded-full" />
+                            <h3 className="text-xs font-black uppercase tracking-[0.4em] text-primary dark:bg-primary">Stock Grid</h3>
                         </div>
 
-                        <div className="overflow-x-auto border-2 border-black/15 dark:border-white/5 rounded-[2rem] bg-white dark:bg-[#0d1117] shadow-xl">
+                        <div className="overflow-x-auto border-2 border-black/15 dark:border-white/5 rounded-[2rem] bg-white dark:bg-background shadow-xl">
                             <table className="w-full border-collapse">
                                 <thead>
                                     <tr>
@@ -1193,7 +1193,7 @@ const ProductsPage = () => {
                                             {matrixConfig.primaryKey} \ {matrixConfig.secondaryKey}
                                         </th>
                                         {sVals.map(s => (
-                                            <th key={s} className="p-6 border-b-2 border-black/15 dark:border-white/10 text-[11px] font-black uppercase tracking-[0.1em] text-[#0d3542] dark:text-[#58a6ff] min-w-28">
+                                            <th key={s} className="p-6 border-b-2 border-black/15 dark:border-white/10 text-[11px] font-black uppercase tracking-[0.1em] text-primary min-w-28">
                                                 {s}
                                             </th>
                                         ))}
@@ -1202,7 +1202,7 @@ const ProductsPage = () => {
                                 <tbody>
                                     {pVals.map((p, rIdx) => (
                                         <tr key={p} className="group">
-                                            <td className="p-6 border-r-2 border-black/15 dark:border-white/10 text-[11px] font-black uppercase tracking-wider text-[#0d3542] dark:text-[#58a6ff] bg-black/[0.01] dark:bg-white/[0.01] group-hover:bg-black/[0.03] dark:group-hover:bg-white/[0.03] transition-colors sticky left-0 z-10">
+                                            <td className="p-6 border-r-2 border-black/15 dark:border-white/10 text-[11px] font-black uppercase tracking-wider text-primary bg-black/[0.01] dark:bg-white/[0.01] group-hover:bg-black/[0.03] dark:group-hover:bg-white/[0.03] transition-colors sticky left-0 z-10">
                                                 {p}
                                             </td>
                                             {sVals.map((s, cIdx) => (
@@ -1213,7 +1213,7 @@ const ProductsPage = () => {
                                                         value={matrixData[`${p}-${s}`] || ''}
                                                         onChange={e => updateMatrixQty(p, s, e.target.value)}
                                                         onKeyDown={e => handleGridKeyDown(e, rIdx, cIdx)}
-                                                        className="w-full bg-black/5 dark:bg-white/5 border-2 border-transparent p-4 text-center font-mono font-black text-lg rounded-xl focus:border-[#0d3542] dark:focus:border-[#58a6ff] focus:bg-white dark:focus:bg-[#161b22] outline-none transition-all placeholder:text-gray-300 dark:placeholder:text-white/5 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                                        className="w-full bg-black/5 dark:bg-white/5 border-2 border-transparent p-4 text-center font-mono font-black text-lg rounded-xl focus:border-primary focus:bg-white dark:focus:bg-card outline-none transition-all placeholder:text-gray-300 dark:placeholder:text-white/5 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                                         placeholder="0"
                                                     />
                                                 </td>
@@ -1236,19 +1236,19 @@ const ProductsPage = () => {
                     /* The Matrix Grid — 1D (single attribute, flat list) */
                     <div className="space-y-6 animate-in zoom-in-95 duration-500">
                         <div className="flex items-center gap-4">
-                            <div className="h-1 w-10 bg-[#0d3542] dark:bg-[#58a6ff] rounded-full" />
-                            <h3 className="text-xs font-black uppercase tracking-[0.4em] text-[#0d3542] dark:text-[#58a6ff]">Stock List</h3>
+                            <div className="h-1 w-10 bg-primary rounded-full" />
+                            <h3 className="text-xs font-black uppercase tracking-[0.4em] text-primary">Stock List</h3>
                             <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest ml-2">Single attribute mode</span>
                         </div>
 
-                        <div className="overflow-x-auto border-2 border-black/15 dark:border-white/5 rounded-[2rem] bg-white dark:bg-[#0d1117] shadow-xl">
+                        <div className="overflow-x-auto border-2 border-black/15 dark:border-white/5 rounded-[2rem] bg-white dark:bg-background shadow-xl">
                             <table className="w-full border-collapse">
                                 <thead>
                                     <tr>
                                         <th className="p-6 border-b-2 border-r-2 border-black/15 dark:border-white/10 text-[9px] font-black uppercase tracking-[0.2em] text-gray-400 bg-black/[0.02] dark:bg-white/[0.02] sticky left-0 z-10 min-w-40">
                                             {matrixConfig.primaryKey}
                                         </th>
-                                        <th className="p-6 border-b-2 border-black/15 dark:border-white/10 text-[11px] font-black uppercase tracking-[0.1em] text-[#0d3542] dark:text-[#58a6ff] min-w-36">
+                                        <th className="p-6 border-b-2 border-black/15 dark:border-white/10 text-[11px] font-black uppercase tracking-[0.1em] text-primary min-w-36">
                                             QTY
                                         </th>
                                     </tr>
@@ -1256,7 +1256,7 @@ const ProductsPage = () => {
                                 <tbody>
                                     {pVals.map((p, rIdx) => (
                                         <tr key={p} className="group">
-                                            <td className="p-6 border-r-2 border-black/15 dark:border-white/10 text-[11px] font-black uppercase tracking-wider text-[#0d3542] dark:text-[#58a6ff] bg-black/[0.01] dark:bg-white/[0.01] group-hover:bg-black/[0.03] dark:group-hover:bg-white/[0.03] transition-colors sticky left-0 z-10">
+                                            <td className="p-6 border-r-2 border-black/15 dark:border-white/10 text-[11px] font-black uppercase tracking-wider text-primary bg-black/[0.01] dark:bg-white/[0.01] group-hover:bg-black/[0.03] dark:group-hover:bg-white/[0.03] transition-colors sticky left-0 z-10">
                                                 {p}
                                             </td>
                                             <td className="p-2 border-b border-black/15 dark:border-white/5 group-hover:bg-black/[0.01] dark:group-hover:bg-white/[0.01] transition-colors">
@@ -1266,7 +1266,7 @@ const ProductsPage = () => {
                                                     value={matrixData[`${p}-QTY`] || ''}
                                                     onChange={e => updateMatrixQty(p, 'QTY', e.target.value)}
                                                     onKeyDown={e => handleGridKeyDown(e, rIdx, 0)}
-                                                    className="w-full bg-black/5 dark:bg-white/5 border-2 border-transparent p-4 text-center font-mono font-black text-lg rounded-xl focus:border-[#0d3542] dark:focus:border-[#58a6ff] focus:bg-white dark:focus:bg-[#161b22] outline-none transition-all placeholder:text-gray-300 dark:placeholder:text-white/5 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                                    className="w-full bg-black/5 dark:bg-white/5 border-2 border-transparent p-4 text-center font-mono font-black text-lg rounded-xl focus:border-primary focus:bg-white dark:focus:bg-card outline-none transition-all placeholder:text-gray-300 dark:placeholder:text-white/5 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                                     placeholder="0"
                                                 />
                                             </td>
@@ -1295,15 +1295,15 @@ const ProductsPage = () => {
     };
 
     return (
-        <div className="flex flex-row w-full h-full bg-background dark:bg-[#111111] font-sans selection:bg-[#0d3542]/20 relative text-gray-900 dark:text-white transition-colors duration-300">
+        <div className="flex flex-row w-full h-full bg-background font-sans selection:bg-primary/20 relative text-gray-900 dark:text-white transition-colors duration-300">
 
             {/* --- Persistent Sidebar Filter Hub --- */}
-            <div className="w-[280px] shrink-0 flex flex-col p-0 border-r-2 border-black/15 dark:border-[#30363d] bg-[#fdfdfc] dark:bg-[#0d1117] transition-colors sticky top-0 h-screen z-50 overflow-hidden">
-                <div className="p-5 border-b-2 border-black/15 dark:border-[#30363d] bg-[#fdfdfc] dark:bg-[#0d1117]">
+            <div className="w-[280px] shrink-0 flex flex-col p-0 border-r-2 border-black/15 dark:border-border bg-background transition-colors sticky top-0 h-screen z-50 overflow-hidden">
+                <div className="p-5 border-b-2 border-black/15 dark:border-border bg-background">
                     <div className="space-y-3">
                         <Button
                             onClick={handleAddClick}
-                            className="w-full bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black hover:opacity-90 text-[10px] font-black uppercase tracking-[0.2em] h-11 shadow-none rounded-xl"
+                            className="w-full bg-primary text-white dark:text-black hover:opacity-90 text-[10px] font-black uppercase tracking-[0.2em] h-11 shadow-none rounded-xl"
                         >
                             <Plus size={14} className="mr-2" /> Add Shoe
                         </Button>
@@ -1318,14 +1318,14 @@ const ProductsPage = () => {
                             <Button
                                 onClick={handleExport}
                                 variant="outline"
-                                className="flex-1 h-10 border border-black/15 dark:border-[#30363d] text-[9px] font-black uppercase tracking-widest text-gray-400 dark:text-[#8b949e] hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition-all"
+                                className="flex-1 h-10 border border-black/15 dark:border-border text-[9px] font-black uppercase tracking-widest text-gray-400 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition-all"
                             >
                                 <Download size={12} className="mr-1.5" /> Export
                             </Button>
                             <Button
                                 onClick={() => fileInputRef.current?.click()}
                                 variant="outline"
-                                className="flex-1 h-10 border border-black/15 dark:border-[#30363d] text-[9px] font-black uppercase tracking-widest text-gray-400 dark:text-[#8b949e] hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition-all"
+                                className="flex-1 h-10 border border-black/15 dark:border-border text-[9px] font-black uppercase tracking-widest text-gray-400 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition-all"
                             >
                                 <Upload size={12} className="mr-1.5" /> Import
                             </Button>
@@ -1341,7 +1341,7 @@ const ProductsPage = () => {
                                     type="text"
                                     value={localFilters.code}
                                     onChange={e => setLocalFilters({...localFilters, code: e.target.value.toUpperCase()})}
-                                    className="w-full bg-white dark:bg-[#161b22] border-2 border-black/15 dark:border-[#30363d] focus:border-[#0d3542] dark:focus:border-[#58a6ff] pl-10 pr-4 py-3 text-[12px] font-bold tracking-widest outline-none transition-all uppercase text-gray-900 dark:text-white placeholder:text-gray-300 dark:placeholder:text-[#8b949e]/10 rounded-xl"
+                                    className="w-full bg-white dark:bg-card border-2 border-black/15 dark:border-border focus:border-primary pl-10 pr-4 py-3 text-[12px] font-bold tracking-widest outline-none transition-all uppercase text-gray-900 dark:text-white placeholder:text-gray-300 dark:placeholder:text-muted-foreground/10 rounded-xl"
                                     placeholder="CODE..."
                                 />
                                 <Hash size={12} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -1352,7 +1352,7 @@ const ProductsPage = () => {
                                     type="text"
                                     value={localFilters.nameBarcode}
                                     onChange={e => setLocalFilters({...localFilters, nameBarcode: e.target.value})}
-                                    className="w-full bg-white dark:bg-[#161b22] border-2 border-black/15 dark:border-[#30363d] focus:border-[#0d3542] dark:focus:border-[#58a6ff] pl-10 pr-4 py-3 text-[12px] font-bold outline-none transition-all uppercase text-gray-900 dark:text-white placeholder:text-gray-300 dark:placeholder:text-[#8b949e]/10 rounded-xl"
+                                    className="w-full bg-white dark:bg-card border-2 border-black/15 dark:border-border focus:border-primary pl-10 pr-4 py-3 text-[12px] font-bold outline-none transition-all uppercase text-gray-900 dark:text-white placeholder:text-gray-300 dark:placeholder:text-muted-foreground/10 rounded-xl"
                                     placeholder="NAME..."
                                 />
                                 <Tag size={12} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -1362,7 +1362,7 @@ const ProductsPage = () => {
                                     type="text"
                                     value={localFilters.attribute}
                                     onChange={e => setLocalFilters({...localFilters, attribute: e.target.value.toUpperCase()})}
-                                    className="w-full bg-white dark:bg-[#161b22] border-2 border-black/15 dark:border-[#30363d] focus:border-[#0d3542] dark:focus:border-[#58a6ff] pl-10 pr-4 py-3 text-[12px] font-bold outline-none transition-all uppercase text-gray-900 dark:text-white placeholder:text-gray-300 dark:placeholder:text-[#8b949e]/10 rounded-xl"
+                                    className="w-full bg-white dark:bg-card border-2 border-black/15 dark:border-border focus:border-primary pl-10 pr-4 py-3 text-[12px] font-bold outline-none transition-all uppercase text-gray-900 dark:text-white placeholder:text-gray-300 dark:placeholder:text-muted-foreground/10 rounded-xl"
                                     placeholder="ATTR..."
                                 />
                                 <Layers size={12} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -1398,7 +1398,7 @@ const ProductsPage = () => {
             </div>
 
             {/* --- Content Area --- */}
-            <div className="flex-1 flex flex-col overflow-hidden bg-background dark:bg-[#111111] transition-colors duration-300">
+            <div className="flex-1 flex flex-col overflow-hidden bg-background transition-colors duration-300">
                 <AnimatePresence mode="wait">
                     {view === 'list' ? (
                         <motion.div
@@ -1410,13 +1410,13 @@ const ProductsPage = () => {
                             className="flex-1 flex flex-col overflow-hidden"
                         >
 
-                            <div className="grid grid-cols-3 gap-4 p-6 border-b border-black/20 dark:border-white/5 bg-background dark:bg-[#111] transition-colors duration-300">
+                            <div className="grid grid-cols-3 gap-4 p-6 border-b border-black/20 dark:border-white/5 bg-background transition-colors duration-300">
                                 <div className="flex items-center gap-4 px-4 py-3 rounded-2xl bg-emerald-500/5 border border-emerald-500/10">
                                     <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center">
                                         <DollarSign size={20} className="text-emerald-500" />
                                     </div>
                                     <div>
-                                        <p className="text-2xl font-mono font-black text-[#0d3542] dark:text-white">{formatPrice(metrics.totalValue)}</p>
+                                        <p className="text-2xl font-mono font-black text-primary dark:text-white">{formatPrice(metrics.totalValue)}</p>
                                         <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Stock Value</p>
                                     </div>
                                 </div>
@@ -1440,44 +1440,44 @@ const ProductsPage = () => {
                                 </div>
                             </div>
 
-                             <div className={`flex-1 overflow-auto attire-scrollbar relative min-h-0 bg-background dark:bg-[#0f0f0f] border-t border-black/20 dark:border-white/5`}>
+                             <div className={`flex-1 overflow-auto attire-scrollbar relative min-h-0 bg-background border-t border-black/20 dark:border-white/5`}>
                                         {(isLoading && !productsData) && (
                                             <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/50 dark:bg-black/80">
                                                 <LumaSpin size="lg" />
                                             </div>
                                         )}
                                         <table className="w-full text-left border-separate border-spacing-0 min-w-200 bg-transparent">
-                                            <thead className="sticky top-0 z-40 bg-[#fdfdfc] dark:bg-[#0d1117]">
-                                                <tr className="bg-black/2 dark:bg-[#161b22] text-gray-400 dark:text-[#8b949e]/40 uppercase text-[10px] tracking-[0.3em] font-black transition-colors border-b-2 border-black/15 dark:border-[#30363d]">
+                                            <thead className="sticky top-0 z-40 bg-background">
+                                                <tr className="bg-black/2 dark:bg-card text-gray-400 dark:text-muted-foreground/40 uppercase text-[10px] tracking-[0.3em] font-black transition-colors border-b-2 border-black/15 dark:border-border">
                                                     <th className="px-4 py-4 w-14 text-center">
                                                         <button
                                                             onClick={handleSelectAll}
-                                                            className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all mx-auto ${selectedIds.size === products.length && products.length > 0 ? 'bg-[#0d3542] dark:bg-[#58a6ff] border-[#0d3542] dark:border-[#58a6ff]' : 'border-black/25 dark:border-[#30363d]'}`}
+                                                            className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all mx-auto ${selectedIds.size === products.length && products.length > 0 ? 'bg-primary border-primary' : 'border-black/25 dark:border-border'}`}
                                                         >
                                                             {selectedIds.size === products.length && products.length > 0 && <Check size={12} className="text-white dark:text-black" />}
                                                         </button>
                                                     </th>
-                                                    <th className="px-4 py-4 w-28 border-l-2 border-black/15 dark:border-[#30363d] text-center">Status</th>
-                                                    <th className="px-5 py-4 w-36 border-l-2 border-black/15 dark:border-[#30363d] text-center">SKU</th>
-                                                    <th className="px-6 py-4 border-l-2 border-black/15 dark:border-[#30363d]">Shoe Name</th>
-                                                    <th className="px-5 py-4 w-32 border-l-2 border-black/15 dark:border-[#30363d]">Category</th>
-                                                    <th className="px-6 py-4 w-28 border-l-2 border-black/15 dark:border-[#30363d] text-right">In Stock</th>
-                                                    <th className="px-8 py-4 w-36 border-l-2 border-black/15 dark:border-[#30363d] text-center">Price</th>
+                                                    <th className="px-4 py-4 w-28 border-l-2 border-black/15 dark:border-border text-center">Status</th>
+                                                    <th className="px-5 py-4 w-36 border-l-2 border-black/15 dark:border-border text-center">SKU</th>
+                                                    <th className="px-6 py-4 border-l-2 border-black/15 dark:border-border">Shoe Name</th>
+                                                    <th className="px-5 py-4 w-32 border-l-2 border-black/15 dark:border-border">Category</th>
+                                                    <th className="px-6 py-4 w-28 border-l-2 border-black/15 dark:border-border text-right">In Stock</th>
+                                                    <th className="px-8 py-4 w-36 border-l-2 border-black/15 dark:border-border text-center">Price</th>
                                                 </tr>
                                             </thead>
-                                            <tbody className="divide-y-2 divide-black/5 dark:divide-[#30363d]/30">
+                                            <tbody className="divide-y-2 divide-black/5 dark:divide-border/30">
                                                 {isError ? (
                                                     <tr><td colSpan="7" className="py-32 text-center px-8">
                                                         <div className="text-rose-500 font-black uppercase tracking-widest mb-2">Error Loading Shoes</div>
                                                         <div className="text-gray-400 text-xs font-mono">{error?.message || 'Please login to access admin features'}</div>
                                                     </td></tr>
                                                 ) : products.length === 0 ? (
-                                                    <tr><td colSpan="7" className="py-32 text-center opacity-30 italic uppercase tracking-[0.4em] font-black text-gray-400 dark:text-[#8b949e] transition-colors">No shoes found</td></tr>
+                                                    <tr><td colSpan="7" className="py-32 text-center opacity-30 italic uppercase tracking-[0.4em] font-black text-gray-400 dark:text-muted-foreground transition-colors">No shoes found</td></tr>
                                                 ) : (
                                                     <React.Fragment>
                                                         {paginatedGroups.map((group) => (
                                                             <React.Fragment key={group.name}>
-                                                                <tr className="bg-[#0d3542]/5 dark:bg-[#58a6ff]/5 border-b-2 border-[#0d3542]/20 dark:border-[#58a6ff]/20">
+                                                                <tr className="bg-primary/5 border-b-2 border-primary/20">
                                                                     <td colSpan="7" className="px-6 py-4">
                                                                         <div className="flex items-center justify-between gap-3">
                                                                             <div className="flex items-center gap-3">
@@ -1493,25 +1493,25 @@ const ProductsPage = () => {
                                                                                             return next;
                                                                                         });
                                                                                     }}
-                                                                                    className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all ${group.items.every(p => selectedIds.has(p.id)) ? 'bg-[#0d3542] dark:bg-[#58a6ff] border-[#0d3542] dark:border-[#58a6ff]' : 'border-black/25 dark:border-[#30363d]'}`}
+                                                                                    className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all ${group.items.every(p => selectedIds.has(p.id)) ? 'bg-primary border-primary' : 'border-black/25 dark:border-border'}`}
                                                                                 >
                                                                                     {group.items.every(p => selectedIds.has(p.id)) && <Check size={12} className="text-white dark:text-black" />}
                                                                                 </button>
-                                                                                <div className="h-1 w-8 bg-[#0d3542] dark:bg-[#58a6ff] rounded-full" />
-                                                                                <span className="text-[12px] font-black uppercase tracking-[0.3em] text-[#0d3542] dark:text-[#58a6ff]">{group.name}</span>
+                                                                                <div className="h-1 w-8 bg-primary rounded-full" />
+                                                                                <span className="text-[12px] font-black uppercase tracking-[0.3em] text-primary">{group.name}</span>
                                                                                 <span className="px-2 py-0.5 bg-black/10 dark:bg-white/10 text-[9px] font-black text-gray-500 dark:text-white/40 uppercase tracking-widest rounded">{group.items.length} variants</span>
                                                                             </div>
                                                                             <div className="flex items-center gap-2">
                                                                                 <button
                                                                                     onClick={() => handlePrintLabels(group.items)}
-                                                                                    className="flex items-center gap-2 px-3 py-1.5 bg-black/5 dark:bg-white/5 text-gray-500 dark:text-white/40 hover:text-[#0d3542] dark:hover:text-[#58a6ff] text-[9px] font-black uppercase tracking-widest rounded-lg hover:bg-[#0d3542]/10 dark:hover:bg-[#58a6ff]/10 transition-all border border-black/10 dark:border-white/10"
+                                                                                    className="flex items-center gap-2 px-3 py-1.5 bg-black/5 dark:bg-white/5 text-gray-500 dark:text-white/40 hover:text-primary text-[9px] font-black uppercase tracking-widest rounded-lg hover:bg-primary/10 transition-all border border-black/10 dark:border-white/10"
                                                                                     title="Print barcode labels for this group"
                                                                                 >
                                                                                     <Printer size={12} /> Print Labels
                                                                                 </button>
                                                                                 <button
                                                                                     onClick={() => handleAddSimilar(group)}
-                                                                                    className="flex items-center gap-2 px-3 py-1.5 bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black text-[9px] font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-all"
+                                                                                    className="flex items-center gap-2 px-3 py-1.5 bg-primary text-white dark:text-black text-[9px] font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-all"
                                                                                 >
                                                                                     <Plus size={12} /> Add Similar
                                                                                 </button>
@@ -1540,23 +1540,23 @@ const ProductsPage = () => {
                                                         ))}
                                                         {totalGroupPages > 1 && (
                                                             <tr>
-                                                                <td colSpan="7" className="py-6 px-6 relative border-t-2 border-black/5 dark:border-[#30363d]">
+                                                                <td colSpan="7" className="py-6 px-6 relative border-t-2 border-black/5 dark:border-border">
                                                                     <div className="flex items-center justify-between">
-                                                                        <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-[#8b949e]/50 tabular-nums">
+                                                                        <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-muted-foreground/50 tabular-nums">
                                                                             {((currentGroupPage - 1) * itemsPerGroupPage) + 1}–{Math.min(currentGroupPage * itemsPerGroupPage, groupedProducts.length)} of {groupedProducts.length}
                                                                         </p>
                                                                         <div className="flex items-center gap-1">
                                                                             <button
                                                                                 onClick={() => setCurrentGroupPage(p => Math.max(1, p - 1))}
                                                                                 disabled={currentGroupPage === 1}
-                                                                                className="p-2 rounded-lg text-gray-400 dark:text-[#8b949e] hover:bg-black/5 dark:hover:bg-[#1c2128] hover:text-gray-900 dark:hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-all"
+                                                                                className="p-2 rounded-lg text-gray-400 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-card hover:text-gray-900 dark:hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-all"
                                                                             >
                                                                                 <ChevronLeft size={16} />
                                                                             </button>
                                                                             {groupPageRange[0] > 1 && (
                                                                                 <>
-                                                                                    <button onClick={() => setCurrentGroupPage(1)} className="w-8 h-8 rounded-lg text-[10px] font-bold text-gray-500 dark:text-[#8b949e] hover:bg-black/5 dark:hover:bg-[#1c2128] transition-all">1</button>
-                                                                                    {groupPageRange[0] > 2 && <span className="text-[10px] text-gray-300 dark:text-[#8b949e]/30 px-0.5">…</span>}
+                                                                                    <button onClick={() => setCurrentGroupPage(1)} className="w-8 h-8 rounded-lg text-[10px] font-bold text-gray-500 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-card transition-all">1</button>
+                                                                                    {groupPageRange[0] > 2 && <span className="text-[10px] text-gray-300 dark:text-muted-foreground/30 px-0.5">…</span>}
                                                                                 </>
                                                                             )}
                                                                             {groupPageRange.map(p => (
@@ -1565,8 +1565,8 @@ const ProductsPage = () => {
                                                                                     onClick={() => setCurrentGroupPage(p)}
                                                                                     className={`w-8 h-8 rounded-lg text-[10px] font-bold transition-all ${
                                                                                         p === currentGroupPage
-                                                                                            ? 'bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black'
-                                                                                            : 'text-gray-500 dark:text-[#8b949e] hover:bg-black/5 dark:hover:bg-[#1c2128]'
+                                                                                            ? 'bg-primary text-white dark:text-black'
+                                                                                            : 'text-gray-500 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-card'
                                                                                     }`}
                                                                                 >
                                                                                     {p}
@@ -1574,14 +1574,14 @@ const ProductsPage = () => {
                                                                             ))}
                                                                             {groupPageRange[groupPageRange.length - 1] < totalGroupPages && (
                                                                                 <>
-                                                                                    {groupPageRange[groupPageRange.length - 1] < totalGroupPages - 1 && <span className="text-[10px] text-gray-300 dark:text-[#8b949e]/30 px-0.5">…</span>}
-                                                                                    <button onClick={() => setCurrentGroupPage(totalGroupPages)} className="w-8 h-8 rounded-lg text-[10px] font-bold text-gray-500 dark:text-[#8b949e] hover:bg-black/5 dark:hover:bg-[#1c2128] transition-all">{totalGroupPages}</button>
+                                                                                    {groupPageRange[groupPageRange.length - 1] < totalGroupPages - 1 && <span className="text-[10px] text-gray-300 dark:text-muted-foreground/30 px-0.5">…</span>}
+                                                                                    <button onClick={() => setCurrentGroupPage(totalGroupPages)} className="w-8 h-8 rounded-lg text-[10px] font-bold text-gray-500 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-card transition-all">{totalGroupPages}</button>
                                                                                 </>
                                                                             )}
                                                                             <button
                                                                                 onClick={() => setCurrentGroupPage(p => Math.min(totalGroupPages, p + 1))}
                                                                                 disabled={currentGroupPage === totalGroupPages}
-                                                                                className="p-2 rounded-lg text-gray-400 dark:text-[#8b949e] hover:bg-black/5 dark:hover:bg-[#1c2128] hover:text-gray-900 dark:hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-all"
+                                                                                className="p-2 rounded-lg text-gray-400 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-card hover:text-gray-900 dark:hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-all"
                                                                             >
                                                                                 <ChevronRight size={16} />
                                                                             </button>
@@ -1598,18 +1598,18 @@ const ProductsPage = () => {
                                     </div>
                         </motion.div>
                     ) : (
-                        <motion.div key="form" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="flex-1 flex flex-col overflow-hidden bg-[#fcfcfa] dark:bg-[#0f0f0f]">
+                        <motion.div key="form" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="flex-1 flex flex-col overflow-hidden bg-background">
                             {/* --- Form Header --- */}
-                            <div className="h-24 shrink-0 border-b border-black/15 dark:border-white/5 flex items-center justify-between px-12 bg-white dark:bg-[#111]">
+                            <div className="h-24 shrink-0 border-b border-black/15 dark:border-white/5 flex items-center justify-between px-12 bg-white dark:bg-secondary">
                                 <div className="flex items-center gap-6">
                                     <button
                                         onClick={() => window.history.back()}
-                                        className="h-12 w-12 rounded-2xl bg-black/5 dark:bg-white/5 flex items-center justify-center text-gray-500 hover:text-[#0d3542] dark:hover:text-[#58a6ff] transition-all hover:bg-[#0d3542]/10 dark:hover:bg-[#58a6ff]/10"
+                                        className="h-12 w-12 rounded-2xl bg-black/5 dark:bg-white/5 flex items-center justify-center text-gray-500 hover:text-primary transition-all hover:bg-primary/10"
                                     >
                                         <ChevronLeft size={20} />
                                     </button>
                                     <div>
-                                        <h2 className="text-xl font-black text-[#0d3542] dark:text-[#58a6ff] tracking-[0.4em] uppercase">{editingProduct ? 'Edit Shoe' : 'Add New Shoe'}</h2>
+                                        <h2 className="text-xl font-black text-primary tracking-[0.4em] uppercase">{editingProduct ? 'Edit Shoe' : 'Add New Shoe'}</h2>
                                         <p className="text-[10px] font-bold text-gray-400 dark:text-white/30 uppercase tracking-widest mt-1">Shoe Settings</p>
                                     </div>
                                 </div>
@@ -1626,7 +1626,7 @@ const ProductsPage = () => {
                                             DELETE
                                         </Button>
                                     )}
-                                    <Button onClick={handleSubmit} disabled={isSaving} className="h-12 px-10 bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black text-[11px] font-black uppercase tracking-[0.2em] shadow-lg ring-1 ring-inset ring-white/10 dark:ring-black/10 hover:opacity-90 transition-all rounded-xl">
+                                    <Button onClick={handleSubmit} disabled={isSaving} className="h-12 px-10 bg-primary text-white dark:text-black text-[11px] font-black uppercase tracking-[0.2em] shadow-lg ring-1 ring-inset ring-white/10 dark:ring-black/10 hover:opacity-90 transition-all rounded-xl">
                                         {isSaving ? <Loader2 className="animate-spin mr-2" size={16} /> : <Save size={14} className="mr-2" />}
                                         SAVE SHOE
                                     </Button>
@@ -1634,7 +1634,7 @@ const ProductsPage = () => {
                             </div>
 
                             {/* --- 2-Panel Form Layout --- */}
-                            <div className="flex-1 flex overflow-hidden bg-[#fdfdfc] dark:bg-[#0d1117]">
+                            <div className="flex-1 flex overflow-hidden bg-background">
                                 {/* Main Content Area (Left) */}
                                 <div className="flex-[2.5] overflow-y-auto p-8 attire-scrollbar space-y-6">
                                     <div className="grid xl:grid-cols-2 gap-6">
@@ -1649,7 +1649,7 @@ const ProductsPage = () => {
                                                 <Field label="Shoe Price" hint="Base shoe price">
                                                     <div className="relative">
                                                         <input type="number" value={formData.price} onChange={e => setFormData({...formData, price: e.target.value})} className={`${inputBase} pl-10 text-lg font-mono tracking-tight`} />
-                                                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#0d3542] dark:text-[#58a6ff] font-black text-lg">$</span>
+                                                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-primary font-black text-lg">$</span>
                                                     </div>
                                                 </Field>
                                                 <Field label="Stock Quantity" hint={formData.is_service ? 'Service items do not track stock' : 'Units in stock'}>
@@ -1663,11 +1663,11 @@ const ProductsPage = () => {
 
                                         <Section title="Name Preview" icon={Eye}>
                                             <div className="p-6 bg-black/3 dark:bg-white/3 rounded-xl border border-dashed border-black/25 dark:border-white/10 h-full min-h-32 flex flex-col justify-center text-center space-y-2">
-                                                <div className="text-[10px] font-black text-[#0d3542]/50 dark:text-[#58a6ff]/50 uppercase tracking-widest mb-2">Generated Display Name</div>
+                                                <div className="text-[10px] font-black text-primary/50 uppercase tracking-widest mb-2">Generated Display Name</div>
                                                 <div className="text-xl font-mono font-black text-gray-900 dark:text-white uppercase leading-snug">
                                                     {formData.name || 'PRODUCT NAME'}
                                                     <br/>
-                                                    <span className="text-[#0d3542] dark:text-[#58a6ff] text-base mt-1">{(formData.attributes || []).filter(a => a.value).map(a => `-${a.value.toUpperCase()}`).join(' ')}</span>
+                                                    <span className="text-primary text-base mt-1">{(formData.attributes || []).filter(a => a.value).map(a => `-${a.value.toUpperCase()}`).join(' ')}</span>
                                                 </div>
                                             </div>
                                         </Section>
@@ -1717,21 +1717,21 @@ const ProductsPage = () => {
                                 </div>
 
                                 {/* Sidebar Config Area (Right) */}
-                                <div className="w-[340px] shrink-0 border-l border-black/5 dark:border-[#30363d]/50 bg-white/30 dark:bg-[#161b22]/30 overflow-y-auto attire-scrollbar p-6 space-y-6">
+                                <div className="w-[340px] shrink-0 border-l border-black/5 dark:border-border/50 bg-white/30 dark:bg-card/30 overflow-y-auto attire-scrollbar p-6 space-y-6">
                                     <Section title="Status & Visibility" icon={Eye}>
                                         <div className="space-y-3">
-                                            <div className="p-4 bg-white dark:bg-[#161b22] border border-black/5 dark:border-[#30363d] rounded-xl shadow-sm">
+                                            <div className="p-4 bg-white dark:bg-card border border-black/5 dark:border-border rounded-xl shadow-sm">
                                                 <label className="flex items-center gap-3 cursor-pointer">
-                                                    <input type="checkbox" checked={formData.is_active} onChange={e => setFormData(f => ({ ...f, is_active: e.target.checked }))} className="w-4 h-4 text-[#0d3542] dark:text-[#58a6ff] bg-white border-gray-300 rounded focus:ring-[#0d3542] dark:focus:ring-[#58a6ff]" />
+                                                    <input type="checkbox" checked={formData.is_active} onChange={e => setFormData(f => ({ ...f, is_active: e.target.checked }))} className="w-4 h-4 text-primary bg-white border-gray-300 rounded focus:ring-primary" />
                                                     <div>
                                                         <span className="text-xs font-bold uppercase tracking-widest text-gray-900 dark:text-white">Active Product</span>
                                                         <p className="text-[10px] font-medium text-gray-500 uppercase tracking-widest mt-0.5">Uncheck to archive</p>
                                                     </div>
                                                 </label>
                                             </div>
-                                            <div className="p-4 bg-white dark:bg-[#161b22] border border-black/5 dark:border-[#30363d] rounded-xl shadow-sm">
+                                            <div className="p-4 bg-white dark:bg-card border border-black/5 dark:border-border rounded-xl shadow-sm">
                                                 <label className="flex items-center gap-3 cursor-pointer">
-                                                    <input type="checkbox" checked={formData.is_service} onChange={e => setFormData(f => ({ ...f, is_service: e.target.checked, stock_qty: e.target.checked ? '' : f.stock_qty }))} className="w-4 h-4 text-[#0d3542] dark:text-[#58a6ff] bg-white border-gray-300 rounded focus:ring-[#0d3542] dark:focus:ring-[#58a6ff]" />
+                                                    <input type="checkbox" checked={formData.is_service} onChange={e => setFormData(f => ({ ...f, is_service: e.target.checked, stock_qty: e.target.checked ? '' : f.stock_qty }))} className="w-4 h-4 text-primary bg-white border-gray-300 rounded focus:ring-primary" />
                                                     <div>
                                                         <span className="text-xs font-bold uppercase tracking-widest text-gray-900 dark:text-white">Service Item</span>
                                                         <p className="text-[10px] font-medium text-gray-500 uppercase tracking-widest mt-0.5">Does not track stock</p>
@@ -1757,7 +1757,7 @@ const ProductsPage = () => {
                                                 onClick={() => document.getElementById('product-image-input')?.click()}
                                                 disabled={uploading}
                                                 variant="outline"
-                                                className="w-full h-10 border border-black/15 dark:border-[#30363d] text-[9px] font-black uppercase tracking-widest text-gray-400 dark:text-[#8b949e] hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition-all"
+                                                className="w-full h-10 border border-black/15 dark:border-border text-[9px] font-black uppercase tracking-widest text-gray-400 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition-all"
                                             >
                                                 {uploading ? <Loader2 className="animate-spin mr-2" size={14} /> : <Upload size={14} className="mr-2" />}
                                                 {formData.image_path ? 'CHANGE IMAGE' : 'UPLOAD IMAGE'}
@@ -1786,10 +1786,10 @@ const ProductsPage = () => {
                                                                 }
                                                             }}
                                                             autoFocus
-                                                            className="flex-1 min-w-0 bg-white dark:bg-[#0d1117] border border-black/5 dark:border-[#30363d] focus:border-[#0d3542] dark:focus:border-[#58a6ff] px-4 py-3 text-[13px] font-black uppercase outline-none transition-all text-gray-900 dark:text-white rounded-xl"
+                                                            className="flex-1 min-w-0 bg-white dark:bg-background border border-black/5 dark:border-border focus:border-primary px-4 py-3 text-[13px] font-black uppercase outline-none transition-all text-gray-900 dark:text-white rounded-xl"
                                                             placeholder="ENTER GROUP NAME..."
                                                         />
-                                                        <button onClick={() => { if (newGroupName.trim()) { setFormData({...formData, category: newGroupName.trim()}); setIsCreatingGroup(false); setNewGroupName(''); } }} className="px-3 py-3 bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black rounded-xl hover:opacity-90 transition-all"><Check size={16} /></button>
+                                                        <button onClick={() => { if (newGroupName.trim()) { setFormData({...formData, category: newGroupName.trim()}); setIsCreatingGroup(false); setNewGroupName(''); } }} className="px-3 py-3 bg-primary text-white dark:text-black rounded-xl hover:opacity-90 transition-all"><Check size={16} /></button>
                                                         <button onClick={() => { setIsCreatingGroup(false); setNewGroupName(''); }} className="px-3 py-3 bg-black/5 dark:bg-white/5 text-gray-500 hover:bg-red-500/10 hover:text-red-500 rounded-xl transition-all"><X size={16} /></button>
                                                     </div>
                                                 ) : (
@@ -1820,18 +1820,18 @@ const ProductsPage = () => {
             <AnimatePresence>
                 {selectedIds.size > 0 && view === 'list' && (
                     <motion.div initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 50, opacity: 0 }} className="fixed bottom-6 left-1/2 -translate-x-1/2 z-80">
-                        <div className="bg-[#fdfdfc] dark:bg-[#111] rounded-xl px-6 h-14 flex items-center gap-6 shadow-xl border border-[#0d3542]/20 dark:border-[#58a6ff]/20 ring-1 ring-inset ring-white/10 dark:ring-black/10 transition-all duration-300">
+                        <div className="bg-secondary rounded-xl px-6 h-14 flex items-center gap-6 shadow-xl border border-primary/20 ring-1 ring-inset ring-white/10 dark:ring-black/10 transition-all duration-300">
                             <div className="flex items-center gap-3 pr-6 border-r border-black/10 dark:border-white/10">
-                                <div className="bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black text-[10px] font-black h-6 w-6 rounded-md flex items-center justify-center shadow-lg">{selectedIds.size}</div>
-                                <span className="text-[#0d3542] dark:text-[#58a6ff] text-[10px] font-black uppercase tracking-[0.2em] whitespace-nowrap">Selected</span>
+                                <div className="bg-primary text-white dark:text-black text-[10px] font-black h-6 w-6 rounded-md flex items-center justify-center shadow-lg">{selectedIds.size}</div>
+                                <span className="text-primary text-[10px] font-black uppercase tracking-[0.2em] whitespace-nowrap">Selected</span>
                             </div>
                             <div className="flex items-center gap-6">
-                                <button onClick={handleBulkEditClick} className="flex items-center gap-2 text-gray-500 dark:text-white/40 hover:text-[#0d3542] dark:hover:text-[#58a6ff] transition-colors group">
+                                <button onClick={handleBulkEditClick} className="flex items-center gap-2 text-gray-500 dark:text-white/40 hover:text-primary transition-colors group">
                                     <Command size={12} className="group-hover:scale-110 transition-transform" />
                                     <span className="text-[9px] font-black uppercase tracking-[0.2em]">Bulk Edit</span>
                                 </button>
                                 <div className="w-px h-4 bg-black/10 dark:bg-white/10" />
-                                <button onClick={() => handlePrintLabels(selectedProducts)} className="flex items-center gap-2 text-gray-500 dark:text-white/40 hover:text-[#0d3542] dark:hover:text-[#58a6ff] transition-colors group">
+                                <button onClick={() => handlePrintLabels(selectedProducts)} className="flex items-center gap-2 text-gray-500 dark:text-white/40 hover:text-primary transition-colors group">
                                     <Printer size={12} className="group-hover:scale-110 transition-transform" />
                                     <span className="text-[9px] font-black uppercase tracking-[0.2em]">Print Labels</span>
                                 </button>
@@ -1848,7 +1848,7 @@ const ProductsPage = () => {
                                     <span className="text-[9px] font-black uppercase tracking-[0.2em]">Delete</span>
                                 </button>
                                 <div className="w-px h-4 bg-black/10 dark:bg-white/10" />
-                                <button onClick={() => setSelectedProductsMap(new Map())} className="text-gray-400 dark:text-white/20 hover:text-[#0d3542] dark:hover:text-[#58a6ff] text-[9px] font-black uppercase tracking-[0.2em]">Clear</button>
+                                <button onClick={() => setSelectedProductsMap(new Map())} className="text-gray-400 dark:text-white/20 hover:text-primary text-[9px] font-black uppercase tracking-[0.2em]">Clear</button>
                             </div>
                         </div>
                     </motion.div>

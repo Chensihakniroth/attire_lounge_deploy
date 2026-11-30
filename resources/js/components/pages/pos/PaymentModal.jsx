@@ -204,34 +204,34 @@ const PaymentModal = ({ onClose }) => {
         <ModernModal isOpen={true} onClose={onClose} maxWidth={success ? "max-w-md" : "max-w-4xl"} showCloseButton={!success}>
              {success ? (
                 <div className="text-center space-y-6 p-10">
-                    <div className="w-24 h-24 bg-[#0d3542] dark:bg-[#f5a81c] rounded-full flex items-center justify-center mx-auto shadow-none border border-black/5 dark:border-white/5 relative">
+                    <div className="w-24 h-24 bg-primary rounded-full flex items-center justify-center mx-auto shadow-none border border-black/5 dark:border-white/5 relative">
                         <Check size={48} className="text-white dark:text-black" />
                         <motion.div 
                             animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.1, 0.3] }}
                             transition={{ repeat: Infinity, duration: 2 }}
-                            className="absolute inset-0 bg-[#0d3542] dark:bg-[#f5a81c] rounded-full -z-10"
+                            className="absolute inset-0 bg-primary rounded-full -z-10"
                         />
                     </div>
                     <div className="space-y-2">
-                        <h2 className="text-2xl font-serif uppercase tracking-[0.3em] text-gray-900 dark:text-[#c9d1d9]">
+                        <h2 className="text-2xl font-serif uppercase tracking-[0.3em] text-gray-900 dark:text-foreground">
                             {activeTab.isRefundMode ? 'Refund Processed' : 'Sale Successful'}
                         </h2>
-                        <p className="text-[10px] text-[#0d3542] dark:text-[#f5a81c] font-bold uppercase tracking-widest">
+                        <p className="text-[10px] text-primary font-bold uppercase tracking-widest">
                             {activeTab.isRefundMode ? `Invoice ${activeTab.originalInvoice?.invoice_number} Updated` : `Invoice ${createdInvoice?.invoice_number}`}
                         </p>
                     </div>
-                    <p className="text-[12px] text-gray-500 dark:text-[#8b949e]/60 uppercase tracking-widest leading-relaxed">
+                    <p className="text-[12px] text-gray-500 dark:text-muted-foreground/60 uppercase tracking-widest leading-relaxed">
                         {activeTab.isRefundMode 
                             ? 'The refund ledger has been finalized. Inventory records and financial logs have been updated accordingly.'
                             : 'The transaction has been processed. The inventory has been updated and the sale recorded.'}
                     </p>
                     
                     {activeTab.customer?.is_vip && (
-                        <div className="p-4 bg-[#0d3542]/10 dark:bg-[#f5a81c]/10 border border-[#0d3542]/30 dark:border-[#f5a81c]/30 rounded-2xl flex items-center gap-4 text-left">
-                            <Sparkles className="text-[#0d3542] dark:text-[#f5a81c]" size={24} />
+                        <div className="p-4 bg-primary/10 border border-primary/30 rounded-2xl flex items-center gap-4 text-left">
+                            <Sparkles className="text-primary" size={24} />
                             <div>
-                                <p className="text-[10px] font-bold uppercase tracking-widest text-[#0d3542] dark:text-[#f5a81c]">VIP Customer</p>
-                                <p className="text-[9px] text-gray-500 dark:text-[#8b949e] uppercase tracking-widest">This customer holds Platinum VIP status</p>
+                                <p className="text-[10px] font-bold uppercase tracking-widest text-primary">VIP Customer</p>
+                                <p className="text-[9px] text-gray-500 dark:text-muted-foreground uppercase tracking-widest">This customer holds Platinum VIP status</p>
                             </div>
                         </div>
                     )}
@@ -247,7 +247,7 @@ const PaymentModal = ({ onClose }) => {
                                     total: totals.finalTotal
                                 } : null
                             )}
-                            className="px-8 py-3 bg-white text-[#0d3542] dark:bg-[#161b22] dark:text-[#f5a81c] border border-black/10 dark:border-[#30363d] text-[10px] font-bold uppercase tracking-widest rounded-xl hover:scale-105 transition-all active:scale-95"
+                            className="px-8 py-3 bg-white text-primary dark:bg-card dark:text-primary border border-black/10 dark:border-border text-[10px] font-bold uppercase tracking-widest rounded-xl hover:scale-105 transition-all active:scale-95"
                         >
                             Reprint Receipt
                         </button>
@@ -256,7 +256,7 @@ const PaymentModal = ({ onClose }) => {
                                 closeTab(activeTabIndex);
                                 onClose();
                             }}
-                            className="px-8 py-3 bg-black dark:bg-[#0d3542] text-white dark:text-white text-[10px] font-bold uppercase tracking-widest rounded-xl hover:scale-105 transition-all active:scale-95 border border-black/10 dark:border-[#30363d]"
+                            className="px-8 py-3 bg-black dark:bg-primary text-white dark:text-white text-[10px] font-bold uppercase tracking-widest rounded-xl hover:scale-105 transition-all active:scale-95 border border-black/10 dark:border-border"
                         >
                             Close Terminal
                         </button>
@@ -267,12 +267,12 @@ const PaymentModal = ({ onClose }) => {
              ) : (
                 <div className="flex flex-col md:flex-row max-h-[90vh]">
                     {/* Left: Summary & Payment Input */}
-                    <div className="flex-1 p-8 border-r border-black/5 dark:border-[#30363d] flex flex-col">
+                    <div className="flex-1 p-8 border-r border-black/5 dark:border-border flex flex-col">
                         <div className="flex items-center gap-3 mb-8">
-                             <div className={`p-2.5 rounded-2xl border ${activeTab.isRefundMode ? 'bg-red-500/10 text-red-500 border-red-500/20' : 'bg-[#0d3542]/10 dark:bg-[#f5a81c]/10 text-[#0d3542] dark:text-[#f5a81c] border border-[#0d3542]/20 dark:border-[#30363d]'}`}>
+                             <div className={`p-2.5 rounded-2xl border ${activeTab.isRefundMode ? 'bg-red-500/10 text-red-500 border-red-500/20' : 'bg-primary/10 text-primary border border-border/20'}`}>
                                 {activeTab.isRefundMode ? <Undo2 size={20} /> : <Wallet size={20} />}
                             </div>
-                            <h2 className="text-[14px] font-bold uppercase tracking-[0.3em] text-gray-900 dark:text-[#c9d1d9]">
+                            <h2 className="text-[14px] font-bold uppercase tracking-[0.3em] text-gray-900 dark:text-foreground">
                                 {activeTab.isRefundMode ? 'Refund Processing' : 'Payment Method'}
                             </h2>
                         </div>
@@ -298,8 +298,8 @@ const PaymentModal = ({ onClose }) => {
                                             onClick={() => setCurrentMethod(method.name)}
                                              className={`flex flex-col items-center justify-center gap-3 p-5 rounded-2xl border transition-all ${
                                                 currentMethod === method.name 
-                                                    ? 'bg-[#0d3542] border-[#0d3542] text-white dark:bg-[#f5a81c] dark:border-[#f5a81c] dark:text-black shadow-none scale-105 z-10' 
-                                                    : 'bg-black/[0.02] dark:bg-[#161b22] border-black/5 dark:border-[#30363d] text-gray-400 dark:text-[#8b949e]/40 hover:border-[#0d3542]/30 dark:hover:border-[#f5a81c]/30'
+                                                    ? 'bg-primary border-primary text-white dark:bg-primary dark:border-primary dark:text-black shadow-none scale-105 z-10' 
+                                                    : 'bg-black/[0.02] dark:bg-card border-black/5 dark:border-border text-gray-400 dark:text-muted-foreground/40 hover:border-primary/30'
                                             }`}
                                         >
                                             {method.icon}
@@ -320,17 +320,17 @@ const PaymentModal = ({ onClose }) => {
                                             </div>
                                         ) : (
                                             <div className="relative group">
-                                                <span className="absolute left-6 top-1/2 -translate-y-1/2 text-2xl font-bold text-gray-400 dark:text-[#8b949e]/20 group-focus-within:text-[#0d3542] dark:group-focus-within:text-[#f5a81c] transition-colors">$</span>
+                                                <span className="absolute left-6 top-1/2 -translate-y-1/2 text-2xl font-bold text-gray-400 dark:text-muted-foreground/20 group-focus-within:text-primary transition-colors">$</span>
                                                 <input
                                                     type="number"
                                                     placeholder="0.00"
-                                                    className="w-full bg-black/[0.02] dark:bg-[#161b22] border border-black/10 dark:border-[#30363d] rounded-[1.5rem] py-6 pl-14 pr-32 text-3xl font-bold tracking-tighter text-gray-900 dark:text-[#c9d1d9] outline-none focus:border-[#0d3542]/50 dark:focus:border-[#f5a81c]/50 focus:bg-[#fdfdfc] dark:focus:bg-[#0d1117] transition-all"
+                                                    className="w-full bg-black/[0.02] dark:bg-card border border-black/10 dark:border-border rounded-[1.5rem] py-6 pl-14 pr-32 text-3xl font-bold tracking-tighter text-gray-900 dark:text-foreground outline-none focus:border-primary/50 focus:bg-background transition-all"
                                                     value={amountInput}
                                                     onChange={(e) => setAmountInput(e.target.value)}
                                                 />
                                                 <button
                                                     onClick={addPayment}
-                                                    className="absolute right-4 top-1/2 -translate-y-1/2 px-6 py-3 bg-[#0d3542] dark:bg-[#f5a81c] text-white dark:text-black text-[9px] font-bold uppercase tracking-widest rounded-xl hover:scale-105 transition-all shadow-none border border-black/5 dark:border-white/5"
+                                                    className="absolute right-4 top-1/2 -translate-y-1/2 px-6 py-3 bg-primary text-white dark:text-black text-[9px] font-bold uppercase tracking-widest rounded-xl hover:scale-105 transition-all shadow-none border border-black/5 dark:border-white/5"
                                                 >
                                                     Add Payment
                                                 </button>
@@ -350,14 +350,14 @@ const PaymentModal = ({ onClose }) => {
                     </div>
 
                     {/* Right: Checkout Summary */}
-                    <div className="w-full md:w-[350px] p-8 bg-black/[0.02] dark:bg-[#0d1117]/50 flex flex-col border-l border-black/5 dark:border-[#30363d]">
+                    <div className="w-full md:w-[350px] p-8 bg-black/[0.02] dark:bg-background/50 flex flex-col border-l border-black/5 dark:border-border">
                         <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500 mb-8">Checkout Summary</h3>
                         
                         <div className="space-y-4 flex-1">
                             <div className="space-y-2">
-                                <div className="flex justify-between items-center text-[10px] uppercase tracking-widest text-gray-400 dark:text-[#8b949e]/40">
+                                <div className="flex justify-between items-center text-[10px] uppercase tracking-widest text-gray-400 dark:text-muted-foreground/40">
                                     <span>Product Subtotal</span>
-                                    <span className="font-bold text-gray-900 dark:text-[#c9d1d9]">${totals.productSubtotal.toLocaleString()}</span>
+                                    <span className="font-bold text-gray-900 dark:text-foreground">${totals.productSubtotal.toLocaleString()}</span>
                                 </div>
                                 {totals.manualDiscountAmount > 0 && (
                                     <div className="flex justify-between items-center text-[10px] uppercase tracking-widest text-attire-accent">
@@ -366,25 +366,25 @@ const PaymentModal = ({ onClose }) => {
                                     </div>
                                 )}
                                 {totals.serviceSubtotal > 0 && (
-                                    <div className="flex justify-between items-center text-[10px] uppercase tracking-widest text-[#f5a81c]">
+                                    <div className="flex justify-between items-center text-[10px] uppercase tracking-widest text-primary">
                                         <span>Service Add-ons</span>
                                         <span className="font-bold">+${totals.serviceSubtotal.toLocaleString()}</span>
                                     </div>
                                 )}
                             </div>
                             
-                            <div className="h-px bg-black/5 dark:bg-[#30363d]" />
+                            <div className="h-px bg-black/5 dark:bg-border" />
 
-                            <div className="flex justify-between items-center text-[10px] uppercase tracking-widest text-gray-400 dark:text-[#8b949e]/40">
-                                <span className={`font-black ${activeTab.isRefundMode ? 'text-red-500' : 'text-[#f5a81c]'}`}>
+                            <div className="flex justify-between items-center text-[10px] uppercase tracking-widest text-gray-400 dark:text-muted-foreground/40">
+                                <span className={`font-black ${activeTab.isRefundMode ? 'text-red-500' : 'text-primary'}`}>
                                     {activeTab.isRefundMode ? 'Amount to Refund' : 'Total Payable'}
                                 </span>
-                                <span className={`font-black text-[16px] tracking-tighter ${activeTab.isRefundMode ? 'text-red-500' : 'text-gray-900 dark:text-[#c9d1d9]'}`}>
+                                <span className={`font-black text-[16px] tracking-tighter ${activeTab.isRefundMode ? 'text-red-500' : 'text-gray-900 dark:text-foreground'}`}>
                                     ${totals.finalTotal.toLocaleString()}
                                 </span>
                             </div>
                             
-                            <div className="h-px bg-black/5 dark:bg-[#30363d]" />
+                            <div className="h-px bg-black/5 dark:bg-border" />
                             
                             <div className="space-y-3">
                                 <span className="text-[9px] font-bold uppercase tracking-widest text-gray-500">Payments Applied</span>
@@ -400,11 +400,11 @@ const PaymentModal = ({ onClose }) => {
                                                     animate={{ opacity: 1, x: 0 }}
                                                     exit={{ opacity: 0, x: 10 }}
                                                     key={idx} 
-                                                    className="flex items-center justify-between p-3 bg-white dark:bg-[#161b22] rounded-xl border border-black/5 dark:border-[#30363d] group"
+                                                    className="flex items-center justify-between p-3 bg-white dark:bg-card rounded-xl border border-black/5 dark:border-border group"
                                                 >
                                                     <div className="flex items-center gap-2">
-                                                        <span className="text-[9px] font-bold uppercase text-[#f5a81c]">{p.method}</span>
-                                                        <span className="text-[11px] font-bold text-gray-900 dark:text-[#c9d1d9]">${p.amount.toLocaleString()}</span>
+                                                        <span className="text-[9px] font-bold uppercase text-primary">{p.method}</span>
+                                                        <span className="text-[11px] font-bold text-gray-900 dark:text-foreground">${p.amount.toLocaleString()}</span>
                                                     </div>
                                                     <button onClick={() => removePayment(idx)} className="p-1.5 opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-500 transition-all">
                                                         <X size={12} />
@@ -417,10 +417,10 @@ const PaymentModal = ({ onClose }) => {
                             </div>
                         </div>
 
-                        <div className="pt-8 border-t border-black/5 dark:border-[#30363d] space-y-6">
+                        <div className="pt-8 border-t border-black/5 dark:border-border space-y-6">
                             <div className="space-y-1 text-right">
-                                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400 dark:text-[#8b949e]/40">Remaining Balance</p>
-                                <p className={`text-3xl font-bold tracking-tighter ${isFullyPaid ? 'text-green-500' : 'text-gray-900 dark:text-[#c9d1d9]'}`}>
+                                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400 dark:text-muted-foreground/40">Remaining Balance</p>
+                                <p className={`text-3xl font-bold tracking-tighter ${isFullyPaid ? 'text-green-500' : 'text-gray-900 dark:text-foreground'}`}>
                                     ${remaining.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                 </p>
                                 {noPaymentRequired ? (
@@ -437,8 +437,8 @@ const PaymentModal = ({ onClose }) => {
                                     (isFullyPaid || activeTab.isRefundMode) && !loading 
                                         ? (activeTab.isRefundMode 
                                             ? 'bg-red-600 text-white shadow-lg shadow-red-600/20 hover:bg-red-700' 
-                                            : 'bg-gradient-to-r from-[#f5a81c] to-[#d48c0a] text-[#0d1117] shadow-2xl shadow-[#f5a81c]/40') 
-                                        : 'bg-gray-200 dark:bg-[#161b22] text-gray-400 dark:text-[#8b949e]/40 cursor-not-allowed border border-transparent dark:border-[#30363d]'
+                                            : 'bg-gradient-to-r from-primary to-primary text-background shadow-2xl shadow-primary/40') 
+                                        : 'bg-gray-200 dark:bg-card text-gray-400 dark:text-muted-foreground/40 cursor-not-allowed border border-transparent dark:border-border'
                                 }`}
                             >
                                 {loading ? <Loader2 className="animate-spin" size={20} /> : (

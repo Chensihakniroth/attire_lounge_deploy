@@ -39,9 +39,9 @@ const ProductPickerModal = ({ isOpen, onClose, onSelect, existingIds }) => {
     return (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
             <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
-            <div className="relative bg-white dark:bg-[#161b22] border border-black/10 dark:border-[#30363d] rounded-2xl p-5 max-w-lg w-full shadow-2xl max-h-[80vh] flex flex-col">
+            <div className="relative bg-white dark:bg-card border border-black/10 dark:border-border rounded-2xl p-5 max-w-lg w-full shadow-2xl max-h-[80vh] flex flex-col">
                 <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-sm font-bold text-gray-900 dark:text-[#c9d1d9]">Add Product</h3>
+                    <h3 className="text-sm font-bold text-gray-900 dark:text-foreground">Add Product</h3>
                     <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 text-gray-400">
                         <X size={16} />
                     </button>
@@ -53,7 +53,7 @@ const ProductPickerModal = ({ isOpen, onClose, onSelect, existingIds }) => {
                         placeholder="Search products..."
                         value={search}
                         onChange={e => setSearch(e.target.value)}
-                        className="w-full h-9 bg-black/[0.02] dark:bg-white/[0.02] border border-black/[0.06] dark:border-white/[0.06] rounded-lg pl-9 pr-3 text-[12px] text-gray-900 dark:text-[#c9d1d9] outline-none focus:border-[#0d3542]/40 dark:focus:border-[#58a6ff]/40"
+                        className="w-full h-9 bg-black/[0.02] dark:bg-white/[0.02] border border-black/[0.06] dark:border-white/[0.06] rounded-lg pl-9 pr-3 text-[12px] text-gray-900 dark:text-foreground outline-none focus:border-primary/40"
                     />
                 </div>
                 <div className="flex-1 overflow-y-auto space-y-1.5 min-h-0">
@@ -68,17 +68,17 @@ const ProductPickerModal = ({ isOpen, onClose, onSelect, existingIds }) => {
                                 onClick={() => onSelect(product)}
                                 className="w-full flex items-center gap-3 p-2.5 rounded-lg hover:bg-black/[0.03] dark:hover:bg-white/[0.03] transition-colors text-left"
                             >
-                                <div className="w-10 h-10 rounded-lg overflow-hidden border border-black/5 dark:border-[#30363d] shrink-0 bg-black/5 dark:bg-white/5">
+                                <div className="w-10 h-10 rounded-lg overflow-hidden border border-black/5 dark:border-border shrink-0 bg-black/5 dark:bg-white/5">
                                     {product.images?.[0] ? (
                                         <OptimizedImage src={product.images[0]} alt={product.name} containerClassName="w-full h-full" className="w-full h-full object-cover" />
                                     ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-gray-300 dark:text-[#8b949e]/30">
+                                        <div className="w-full h-full flex items-center justify-center text-gray-300 dark:text-muted-foreground/30">
                                             <Gift size={14} />
                                         </div>
                                     )}
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                    <p className="text-[12px] font-medium text-gray-900 dark:text-[#c9d1d9] truncate">{product.name}</p>
+                                    <p className="text-[12px] font-medium text-gray-900 dark:text-foreground truncate">{product.name}</p>
                                     <p className="text-[10px] text-gray-400 font-mono">${product.price}</p>
                                 </div>
                                 <Plus size={14} className="text-gray-400 shrink-0" />
@@ -139,19 +139,19 @@ const GiftRequestCard = React.forwardRef(({ request, onUpdate, onDelete, onRefre
         <>
             <div
                 ref={ref}
-                className="group p-5 rounded-xl bg-white dark:bg-[#161b22] border border-black/[0.06] dark:border-[#30363d] transition-all hover:border-[#0d3542]/15 dark:hover:border-[#58a6ff]/15"
+                className="group p-5 rounded-xl bg-white dark:bg-card border border-black/[0.06] dark:border-border transition-all hover:border-primary/15"
             >
                 {/* Header */}
                 <div className="flex justify-between items-start pb-3 mb-4 border-b border-black/[0.04] dark:border-white/[0.04]">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-lg bg-black/[0.03] dark:bg-white/[0.03] flex items-center justify-center border border-black/[0.04] dark:border-white/[0.04]">
-                            <Gift size={16} className="text-gray-400 dark:text-[#8b949e]/40" />
+                            <Gift size={16} className="text-gray-400 dark:text-muted-foreground/40" />
                         </div>
                         <div>
-                            <h3 className="text-[14px] font-bold text-gray-900 dark:text-[#c9d1d9]">
+                            <h3 className="text-[14px] font-bold text-gray-900 dark:text-foreground">
                                 {request.recipient_title}. {request.recipient_name}
                             </h3>
-                            <p className="text-[10px] text-gray-400 dark:text-[#8b949e]/50 mt-0.5">
+                            <p className="text-[10px] text-gray-400 dark:text-muted-foreground/50 mt-0.5">
                                 {new Date(request.created_at).toLocaleDateString()}
                             </p>
                         </div>
@@ -164,26 +164,26 @@ const GiftRequestCard = React.forwardRef(({ request, onUpdate, onDelete, onRefre
                 {/* Sender & Recipient */}
                 <div className="grid grid-cols-2 gap-3 mb-4">
                     <div className="bg-black/[0.02] dark:bg-white/[0.02] p-3 rounded-lg border border-black/[0.04] dark:border-white/[0.04]">
-                        <p className="text-[9px] font-bold text-gray-400 dark:text-[#8b949e]/40 uppercase tracking-widest mb-1.5">Sender</p>
-                        <p className="text-[12px] font-bold text-gray-900 dark:text-[#c9d1d9]">{request.name}</p>
-                        <p className="text-[10px] text-gray-500 dark:text-[#8b949e] mt-0.5">{request.phone}</p>
+                        <p className="text-[9px] font-bold text-gray-400 dark:text-muted-foreground/40 uppercase tracking-widest mb-1.5">Sender</p>
+                        <p className="text-[12px] font-bold text-gray-900 dark:text-foreground">{request.name}</p>
+                        <p className="text-[10px] text-gray-500 dark:text-muted-foreground mt-0.5">{request.phone}</p>
                     </div>
                     <div className="bg-black/[0.02] dark:bg-white/[0.02] p-3 rounded-lg border border-black/[0.04] dark:border-white/[0.04]">
-                        <p className="text-[9px] font-bold text-gray-400 dark:text-[#8b949e]/40 uppercase tracking-widest mb-1.5">Recipient</p>
-                        <p className="text-[12px] font-bold text-gray-900 dark:text-[#c9d1d9]">{request.recipient_title}. {request.recipient_name}</p>
-                        {request.recipient_phone && <p className="text-[10px] text-gray-500 dark:text-[#8b949e] mt-0.5">{request.recipient_phone}</p>}
+                        <p className="text-[9px] font-bold text-gray-400 dark:text-muted-foreground/40 uppercase tracking-widest mb-1.5">Recipient</p>
+                        <p className="text-[12px] font-bold text-gray-900 dark:text-foreground">{request.recipient_title}. {request.recipient_name}</p>
+                        {request.recipient_phone && <p className="text-[10px] text-gray-500 dark:text-muted-foreground mt-0.5">{request.recipient_phone}</p>}
                     </div>
                 </div>
 
                 {/* Selected Items */}
                 <div className="mb-4">
                     <div className="flex items-center justify-between mb-2">
-                        <p className="text-[9px] font-bold text-gray-400 dark:text-[#8b949e]/40 uppercase tracking-widest">
+                        <p className="text-[9px] font-bold text-gray-400 dark:text-muted-foreground/40 uppercase tracking-widest">
                             Selected Items ({selectedItems.length})
                         </p>
                         <button
                             onClick={() => setShowPicker(true)}
-                            className="h-7 px-3 text-[9px] font-bold uppercase tracking-widest text-white dark:text-black bg-[#0d3542] dark:bg-[#58a6ff] rounded-lg hover:opacity-90 transition-all flex items-center gap-1.5 active:scale-95"
+                            className="h-7 px-3 text-[9px] font-bold uppercase tracking-widest text-white dark:text-black bg-primary rounded-lg hover:opacity-90 transition-all flex items-center gap-1.5 active:scale-95"
                         >
                             <Plus size={11} /> Add Product
                         </button>
@@ -192,16 +192,16 @@ const GiftRequestCard = React.forwardRef(({ request, onUpdate, onDelete, onRefre
                         <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
                             {selectedItems.map((item, index) => (
                                 <div key={index} className="flex-shrink-0 text-center relative group/item">
-                                    <div className="w-14 h-14 rounded-lg overflow-hidden border border-black/[0.06] dark:border-[#30363d] mx-auto">
+                                    <div className="w-14 h-14 rounded-lg overflow-hidden border border-black/[0.06] dark:border-border mx-auto">
                                         {item.image ? (
                                             <OptimizedImage src={item.image} alt={item.name} containerClassName="w-full h-full" className="w-full h-full object-cover" />
                                         ) : (
-                                            <div className="w-full h-full flex items-center justify-center bg-black/[0.02] dark:bg-white/[0.02] text-gray-300 dark:text-[#8b949e]/20">
+                                            <div className="w-full h-full flex items-center justify-center bg-black/[0.02] dark:bg-white/[0.02] text-gray-300 dark:text-muted-foreground/20">
                                                 <Gift size={12} />
                                             </div>
                                         )}
                                     </div>
-                                    <p className="text-[9px] mt-1.5 text-gray-500 dark:text-[#8b949e] truncate max-w-[60px]">{item.name}</p>
+                                    <p className="text-[9px] mt-1.5 text-gray-500 dark:text-muted-foreground truncate max-w-[60px]">{item.name}</p>
                                     <button
                                         onClick={() => handleRemoveItem(item.id)}
                                         className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 text-white flex items-center justify-center opacity-0 group-hover/item:opacity-100 transition-opacity"
@@ -214,7 +214,7 @@ const GiftRequestCard = React.forwardRef(({ request, onUpdate, onDelete, onRefre
                     ) : (
                         <button
                             onClick={() => setShowPicker(true)}
-                            className="w-full py-3 border border-dashed border-black/[0.08] dark:border-white/[0.08] rounded-lg text-[10px] font-bold text-gray-400 dark:text-[#8b949e]/30 hover:border-[#0d3542]/30 dark:hover:border-[#58a6ff]/30 hover:text-[#0d3542] dark:hover:text-[#58a6ff] transition-all flex items-center justify-center gap-1.5 uppercase tracking-widest"
+                            className="w-full py-3 border border-dashed border-black/[0.08] dark:border-white/[0.08] rounded-lg text-[10px] font-bold text-gray-400 dark:text-muted-foreground/30 hover:border-primary/30 hover:text-primary transition-all flex items-center justify-center gap-1.5 uppercase tracking-widest"
                         >
                             <Plus size={12} /> Add Product
                         </button>
@@ -224,8 +224,8 @@ const GiftRequestCard = React.forwardRef(({ request, onUpdate, onDelete, onRefre
                 {/* Preferences */}
                 {request.preferences && (
                     <div className="mb-4 p-3 bg-black/[0.02] dark:bg-white/[0.02] rounded-lg border border-black/[0.04] dark:border-white/[0.04]">
-                        <p className="text-[9px] font-bold text-gray-400 dark:text-[#8b949e]/40 uppercase tracking-widest mb-1">Notes</p>
-                        <p className="text-[11px] text-gray-600 dark:text-[#8b949e] leading-relaxed">{request.preferences}</p>
+                        <p className="text-[9px] font-bold text-gray-400 dark:text-muted-foreground/40 uppercase tracking-widest mb-1">Notes</p>
+                        <p className="text-[11px] text-gray-600 dark:text-muted-foreground leading-relaxed">{request.preferences}</p>
                     </div>
                 )}
 
@@ -253,7 +253,7 @@ const GiftRequestCard = React.forwardRef(({ request, onUpdate, onDelete, onRefre
                     )}
                     <button
                         onClick={() => onDelete(request.id)}
-                        className="h-8 px-2 text-gray-400 dark:text-[#8b949e] hover:text-rose-500 hover:bg-rose-500/5 rounded-lg transition-all flex items-center"
+                        className="h-8 px-2 text-gray-400 dark:text-muted-foreground hover:text-rose-500 hover:bg-rose-500/5 rounded-lg transition-all flex items-center"
                         title="Delete"
                     >
                         <Trash2 size={13} />
@@ -278,7 +278,7 @@ const GiftRequestCard = React.forwardRef(({ request, onUpdate, onDelete, onRefre
 const LoadingState = () => (
     <div className="py-24 flex flex-col items-center justify-center gap-3">
         <LumaSpin size="lg" />
-        <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-400 dark:text-[#8b949e]/40">
+        <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-400 dark:text-muted-foreground/40">
             Loading gift requests…
         </p>
     </div>
@@ -357,10 +357,10 @@ const CustomizeGiftManager = () => {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl sm:text-3xl font-serif text-gray-900 dark:text-[#c9d1d9] tracking-tight">
+                    <h1 className="text-2xl sm:text-3xl font-serif text-gray-900 dark:text-foreground tracking-tight">
                         Gift Management
                     </h1>
-                    <p className="text-[10px] text-gray-400 dark:text-[#8b949e]/50 font-bold uppercase tracking-[0.3em] mt-1">
+                    <p className="text-[10px] text-gray-400 dark:text-muted-foreground/50 font-bold uppercase tracking-[0.3em] mt-1">
                         {giftRequestsPagination.total} total requests
                     </p>
                 </div>
@@ -370,9 +370,9 @@ const CustomizeGiftManager = () => {
             {giftRequestsLoading && giftRequests.length === 0 ? (
                 <LoadingState />
             ) : giftRequests.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-20 bg-white dark:bg-[#161b22] rounded-xl border border-black/[0.06] dark:border-[#30363d]">
-                    <Gift size={32} className="text-gray-300 dark:text-[#8b949e]/30 mb-3" />
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 dark:text-[#8b949e]/40">No gift requests found</p>
+                <div className="flex flex-col items-center justify-center py-20 bg-white dark:bg-card rounded-xl border border-black/[0.06] dark:border-border">
+                    <Gift size={32} className="text-gray-300 dark:text-muted-foreground/30 mb-3" />
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 dark:text-muted-foreground/40">No gift requests found</p>
                 </div>
             ) : (
                 <div className="space-y-6">
@@ -392,10 +392,10 @@ const CustomizeGiftManager = () => {
                         <div className="flex justify-center pt-4">
                             <button
                                 onClick={handleLoadMore}
-                                className="flex items-center gap-2 px-6 py-3 bg-white dark:bg-[#161b22] border border-black/[0.06] dark:border-[#30363d] rounded-lg hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-all"
+                                className="flex items-center gap-2 px-6 py-3 bg-white dark:bg-card border border-black/[0.06] dark:border-border rounded-lg hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-all"
                             >
-                                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-[#8b949e]">Load More</span>
-                                <ChevronDown size={14} className="text-[#0d3542] dark:text-[#58a6ff]" />
+                                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-muted-foreground">Load More</span>
+                                <ChevronDown size={14} className="text-primary" />
                             </button>
                         </div>
                     )}

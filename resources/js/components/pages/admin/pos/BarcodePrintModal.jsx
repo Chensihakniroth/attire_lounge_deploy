@@ -389,15 +389,15 @@ const BarcodePrintModal = ({ products, onClose, formatPrice }) => {
                 animate={{ scale: 1, opacity: 1, y: 0 }}
                 exit={{ scale: 0.95, opacity: 0, y: 20 }}
                 transition={{ duration: 0.3, ease: 'easeOut' }}
-                className="relative bg-white dark:bg-[#111] rounded-3xl shadow-2xl border border-black/10 dark:border-white/10 w-[94vw] max-w-7xl max-h-[88vh] flex flex-col overflow-hidden"
+                className="relative bg-white dark:bg-secondary rounded-3xl shadow-2xl border border-black/10 dark:border-white/10 w-[94vw] max-w-7xl max-h-[88vh] flex flex-col overflow-hidden"
             >
-                <div className="px-8 py-6 border-b border-black/10 dark:border-white/10 flex items-center justify-between bg-[#fdfdfc] dark:bg-[#0d1117] shrink-0">
+                <div className="px-8 py-6 border-b border-black/10 dark:border-white/10 flex items-center justify-between bg-background shrink-0">
                     <div className="flex items-center gap-4">
-                        <div className="h-10 w-10 rounded-xl bg-[#0d3542]/10 dark:bg-[#58a6ff]/10 flex items-center justify-center">
-                            <Printer size={20} className="text-[#0d3542] dark:text-[#58a6ff]" />
+                        <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                            <Printer size={20} className="text-primary" />
                         </div>
                         <div>
-                            <h2 className="text-lg font-black text-[#0d3542] dark:text-[#58a6ff] uppercase tracking-[0.3em]">Barcode Labels</h2>
+                            <h2 className="text-lg font-black text-primary uppercase tracking-[0.3em]">Barcode Labels</h2>
                             <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-0.5">{expanded.length} label{expanded.length > 1 ? 's' : ''} · {LABEL_W} × {LABEL_H} mm — {LABEL_UP}-up</p>
                         </div>
                     </div>
@@ -407,19 +407,19 @@ const BarcodePrintModal = ({ products, onClose, formatPrice }) => {
                             <input
                                 type="number" min={1} max={99} defaultValue={1}
                                 onChange={(e) => setAll(parseInt(e.target.value || '1', 10) || 1)}
-                                className="w-10 h-7 text-center bg-white dark:bg-[#0d1117] rounded-md text-[11px] font-black text-[#0d3542] dark:text-[#58a6ff] outline-none border border-black/10 dark:border-white/10"
+                                className="w-10 h-7 text-center bg-white dark:bg-background rounded-md text-[11px] font-black text-primary outline-none border border-black/10 dark:border-white/10"
                             />
                         </div>
                         <button
                             type="button"
                             onClick={() => setShowSettings(v => !v)}
-                            className="h-11 px-3 rounded-xl bg-black/5 dark:bg-white/5 flex items-center justify-center text-gray-500 hover:text-[#0d3542] dark:hover:text-[#58a6ff] transition-all"
+                            className="h-11 px-3 rounded-xl bg-black/5 dark:bg-white/5 flex items-center justify-center text-gray-500 hover:text-primary transition-all"
                             aria-label="Toggle label layout settings"
                             title="Label layout settings"
                         >
                             <SlidersHorizontal size={16} />
                         </button>
-                        <Button onClick={handlePrint} className="h-11 px-8 bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black text-[10px] font-black uppercase tracking-[0.2em] rounded-xl hover:opacity-90 transition-all">
+                        <Button onClick={handlePrint} className="h-11 px-8 bg-primary text-white dark:text-black text-[10px] font-black uppercase tracking-[0.2em] rounded-xl hover:opacity-90 transition-all">
                             <Printer size={14} className="mr-2" /> Print All
                         </Button>
                         <button onClick={onClose} className="h-11 w-11 rounded-xl bg-black/5 dark:bg-white/5 flex items-center justify-center text-gray-400 hover:text-gray-900 dark:hover:text-white transition-all">
@@ -433,35 +433,35 @@ const BarcodePrintModal = ({ products, onClose, formatPrice }) => {
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                             <label className="text-[9px] font-black uppercase tracking-[0.2em] text-gray-500">
                                 Width (mm)
-                                <input type="number" min="10" step="1" value={layout.label.widthMm} onChange={(e) => handleLayoutFieldChange('label', 'widthMm', e.target.value)} className="mt-2 w-full h-9 rounded-lg border border-black/10 bg-white dark:bg-[#0d1117] px-2 text-[11px] font-bold text-gray-800 dark:text-white outline-none focus:border-[#0d3542] dark:focus:border-[#58a6ff]" />
+                                <input type="number" min="10" step="1" value={layout.label.widthMm} onChange={(e) => handleLayoutFieldChange('label', 'widthMm', e.target.value)} className="mt-2 w-full h-9 rounded-lg border border-black/10 bg-white dark:bg-background px-2 text-[11px] font-bold text-gray-800 dark:text-white outline-none focus:border-primary" />
                             </label>
                             <label className="text-[9px] font-black uppercase tracking-[0.2em] text-gray-500">
                                 Height (mm)
-                                <input type="number" min="10" step="1" value={layout.label.heightMm} onChange={(e) => handleLayoutFieldChange('label', 'heightMm', e.target.value)} className="mt-2 w-full h-9 rounded-lg border border-black/10 bg-white dark:bg-[#0d1117] px-2 text-[11px] font-bold text-gray-800 dark:text-white outline-none focus:border-[#0d3542] dark:focus:border-[#58a6ff]" />
+                                <input type="number" min="10" step="1" value={layout.label.heightMm} onChange={(e) => handleLayoutFieldChange('label', 'heightMm', e.target.value)} className="mt-2 w-full h-9 rounded-lg border border-black/10 bg-white dark:bg-background px-2 text-[11px] font-bold text-gray-800 dark:text-white outline-none focus:border-primary" />
                             </label>
                             <label className="text-[9px] font-black uppercase tracking-[0.2em] text-gray-500">
                                 Per row
-                                <input type="number" min="1" max="4" step="1" value={layout.label.labelsPerRow} onChange={(e) => handleLayoutFieldChange('label', 'labelsPerRow', e.target.value)} className="mt-2 w-full h-9 rounded-lg border border-black/10 bg-white dark:bg-[#0d1117] px-2 text-[11px] font-bold text-gray-800 dark:text-white outline-none focus:border-[#0d3542] dark:focus:border-[#58a6ff]" />
+                                <input type="number" min="1" max="4" step="1" value={layout.label.labelsPerRow} onChange={(e) => handleLayoutFieldChange('label', 'labelsPerRow', e.target.value)} className="mt-2 w-full h-9 rounded-lg border border-black/10 bg-white dark:bg-background px-2 text-[11px] font-bold text-gray-800 dark:text-white outline-none focus:border-primary" />
                             </label>
                             <label className="text-[9px] font-black uppercase tracking-[0.2em] text-gray-500">
                                 Gutter (mm)
-                                <input type="number" min="0" step="1" value={layout.label.gutterMm} onChange={(e) => handleLayoutFieldChange('label', 'gutterMm', e.target.value)} className="mt-2 w-full h-9 rounded-lg border border-black/10 bg-white dark:bg-[#0d1117] px-2 text-[11px] font-bold text-gray-800 dark:text-white outline-none focus:border-[#0d3542] dark:focus:border-[#58a6ff]" />
+                                <input type="number" min="0" step="1" value={layout.label.gutterMm} onChange={(e) => handleLayoutFieldChange('label', 'gutterMm', e.target.value)} className="mt-2 w-full h-9 rounded-lg border border-black/10 bg-white dark:bg-background px-2 text-[11px] font-bold text-gray-800 dark:text-white outline-none focus:border-primary" />
                             </label>
                         </div>
                         <div className="mt-4 flex items-center justify-end gap-3">
                             <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400">Sheet size: {SHEET_W} mm</span>
-                            <Button onClick={saveLayout} className="h-9 px-4 bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black text-[9px] font-black uppercase tracking-[0.2em] rounded-lg hover:opacity-90 transition-all">
+                            <Button onClick={saveLayout} className="h-9 px-4 bg-primary text-white dark:text-black text-[9px] font-black uppercase tracking-[0.2em] rounded-lg hover:opacity-90 transition-all">
                                 Save Layout
                             </Button>
                         </div>
                     </div>
                 )}
 
-                <div className="flex-1 overflow-y-auto p-10 bg-gray-50 dark:bg-[#0a0a0a] attire-scrollbar">
+                <div className="flex-1 overflow-y-auto p-10 bg-gray-50 dark:bg-background attire-scrollbar">
                     <div className="mb-4 flex items-center gap-2 px-1">
                         <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Print tip:</span>
                         <span className="text-[9px] font-bold text-gray-500 dark:text-white/40 uppercase tracking-widest">
-                            In the print dialog set <span className="text-[#0d3542] dark:text-[#58a6ff]">Margins: None</span> · <span className="text-[#0d3542] dark:text-[#58a6ff]">Scale: 100%</span> (Actual size) · use <span className="text-[#0d3542] dark:text-[#58a6ff]">- / +</span> on a label for copies.
+                            In the print dialog set <span className="text-primary">Margins: None</span> · <span className="text-primary">Scale: 100%</span> (Actual size) · use <span className="text-primary">- / +</span> on a label for copies.
                         </span>
                     </div>
                     <div
@@ -516,7 +516,7 @@ const BarcodePrintModal = ({ products, onClose, formatPrice }) => {
                                         type="button"
                                         aria-label={`Enlarge label ${t.name}`}
                                         onClick={() => setEnlargedIdx(k)}
-                                        className="absolute top-1 right-1 w-5 h-5 rounded-md bg-black/5 hover:bg-[#0d3542] hover:text-white text-gray-500 flex items-center justify-center transition-colors opacity-0 group-hover:opacity-100"
+                                        className="absolute top-1 right-1 w-5 h-5 rounded-md bg-black/5 hover:bg-primary hover:text-white text-gray-500 flex items-center justify-center transition-colors opacity-0 group-hover:opacity-100"
                                         title="Enlarge to inspect"
                                     >
                                         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
@@ -595,9 +595,9 @@ const BarcodePrintModal = ({ products, onClose, formatPrice }) => {
                                     <Copy size={13} className="shrink-0 text-gray-400" aria-hidden="true" />
                                     <span className="sr-only">Copies</span>
                                     <div className="flex items-center gap-1 shrink-0">
-                                        <button type="button" aria-label={`Decrease copies for ${t.name}`} onClick={() => bump(k, -1)} className="h-6 w-6 flex items-center justify-center text-gray-500 hover:text-[#0d3542] rounded-md hover:bg-white"><Minus size={12} /></button>
+                                        <button type="button" aria-label={`Decrease copies for ${t.name}`} onClick={() => bump(k, -1)} className="h-6 w-6 flex items-center justify-center text-gray-500 hover:text-primary rounded-md hover:bg-white"><Minus size={12} /></button>
                                         <span className="text-[11px] font-black text-gray-700 w-5 text-center tabular-nums">{copies[k] ?? 1}</span>
-                                        <button type="button" aria-label={`Increase copies for ${t.name}`} onClick={() => bump(k, 1)} className="h-6 w-6 flex items-center justify-center text-gray-500 hover:text-[#0d3542] rounded-md hover:bg-white"><Plus size={12} /></button>
+                                        <button type="button" aria-label={`Increase copies for ${t.name}`} onClick={() => bump(k, 1)} className="h-6 w-6 flex items-center justify-center text-gray-500 hover:text-primary rounded-md hover:bg-white"><Plus size={12} /></button>
                                     </div>
                                 </div>
                                 </div>

@@ -56,16 +56,16 @@ function Calendar({
         day: cn(
           buttonClassNames,
           "font-medium text-gray-700 dark:text-white/80",
-          "data-today:font-bold data-today:text-[#0d3542] dark:data-today:text-white",
-          "data-today:after:absolute data-today:after:bottom-1 data-today:after:size-0.5 data-today:after:rounded-full data-today:after:bg-[#0d3542] dark:data-today:after:bg-white",
-          "data-selected:bg-[#0d3542] data-selected:text-white dark:data-selected:bg-white dark:data-selected:text-black data-selected:font-bold data-selected:shadow-sm",
+          "data-today:font-bold data-today:text-primary dark:data-today:text-white",
+          "data-today:after:absolute data-today:after:bottom-1 data-today:after:size-0.5 data-today:after:rounded-full data-today:after:bg-primary dark:data-today:after:bg-white",
+          "data-selected:bg-primary data-selected:text-white dark:data-selected:bg-white dark:data-selected:text-black data-selected:font-bold data-selected:shadow-sm",
           "data-disabled:opacity-25",
           "data-outside:text-gray-300 dark:data-outside:text-white/10 data-outside:opacity-40"
         ),
         day_button: "size-full border-0 bg-transparent p-0 cursor-pointer",
         range_start: "data-selected:rounded-l-lg",
         range_end: "data-selected:rounded-r-lg",
-        range_middle: "data-selected:bg-[#0d3542]/10 dark:data-selected:bg-white/10 data-selected:text-inherit",
+        range_middle: "data-selected:bg-primary/10 dark:data-selected:bg-white/10 data-selected:text-inherit",
         ...classNames,
       }}
       components={{

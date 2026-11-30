@@ -4,9 +4,9 @@ import { Sparkles, ShieldCheck } from 'lucide-react';
 
 const SpendProgressBar = ({ currentSpend, isVip }) => {
     if (isVip) return (
-        <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#0d3542]/8 dark:bg-[#f5a81c]/8 border border-[#0d3542]/15 dark:border-[#f5a81c]/15">
-            <ShieldCheck size={14} className="text-[#0d3542] dark:text-[#f5a81c] shrink-0" />
-            <span className="text-[9px] font-black uppercase tracking-[0.2em] text-[#0d3542] dark:text-[#f5a81c]">
+        <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-primary/8 border border-primary/15">
+            <ShieldCheck size={14} className="text-primary shrink-0" />
+            <span className="text-[9px] font-black uppercase tracking-[0.2em] text-primary">
                 Platinum VIP · Status Active
             </span>
         </div>
@@ -28,10 +28,10 @@ const SpendProgressBar = ({ currentSpend, isVip }) => {
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                     <Sparkles size={11} className="text-attire-accent" />
-                    <span className="text-[9px] font-black uppercase tracking-[0.2em] text-gray-400 dark:text-[#8b949e]/60">VIP Progress</span>
+                    <span className="text-[9px] font-black uppercase tracking-[0.2em] text-gray-400 dark:text-muted-foreground/60">VIP Progress</span>
                 </div>
                 <span className="text-[10px] font-mono font-bold text-gray-900 dark:text-white">
-                    ${currentSpend.toLocaleString()} <span className="text-gray-300 dark:text-[#8b949e]/30">/ $1,500</span>
+                    ${currentSpend.toLocaleString()} <span className="text-gray-300 dark:text-muted-foreground/30">/ $1,500</span>
                 </span>
             </div>
 
@@ -41,7 +41,7 @@ const SpendProgressBar = ({ currentSpend, isVip }) => {
                     initial={{ width: 0 }}
                     animate={{ width: `${percentage}%` }}
                     transition={{ duration: 0.8, ease: 'easeOut' }}
-                    className="absolute inset-y-0 left-0 bg-attire-accent dark:bg-[#f5a81c] rounded-full"
+                    className="absolute inset-y-0 left-0 bg-attire-accent dark:bg-primary rounded-full"
                 />
                 {/* Tier markers */}
                 {tiers.map((tier, i) => (
@@ -49,8 +49,8 @@ const SpendProgressBar = ({ currentSpend, isVip }) => {
                         key={i}
                         className={`absolute top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full border-2 transition-colors duration-300 ${
                             currentSpend >= tier.threshold
-                                ? 'bg-attire-accent dark:bg-[#f5a81c] border-attire-accent dark:border-[#f5a81c]'
-                                : 'bg-white dark:bg-[#0d1117] border-gray-300 dark:border-[#30363d]'
+                                ? 'bg-attire-accent dark:bg-primary border-attire-accent dark:border-primary'
+                                : 'bg-white dark:bg-background border-gray-300 dark:border-border'
                         }`}
                         style={{ left: `${(tier.threshold / maxThreshold) * 100}%`, transform: 'translate(-50%, -50%)' }}
                     />
@@ -64,8 +64,8 @@ const SpendProgressBar = ({ currentSpend, isVip }) => {
                         key={i}
                         className={`absolute text-[7px] font-black uppercase tracking-wider transition-colors duration-300 ${
                             currentSpend >= tier.threshold
-                                ? 'text-attire-accent dark:text-[#f5a81c]'
-                                : 'text-gray-300 dark:text-[#8b949e]/25'
+                                ? 'text-attire-accent dark:text-primary'
+                                : 'text-gray-300 dark:text-muted-foreground/25'
                         }`}
                         style={{ left: `${(tier.threshold / maxThreshold) * 100}%`, transform: 'translateX(-50%)' }}
                     >
@@ -76,7 +76,7 @@ const SpendProgressBar = ({ currentSpend, isVip }) => {
 
             {/* Next tier hint */}
             {nextTier && currentSpend > 0 && (
-                <p className="text-[8px] font-bold text-gray-400 dark:text-[#8b949e]/40 uppercase tracking-widest text-center">
+                <p className="text-[8px] font-bold text-gray-400 dark:text-muted-foreground/40 uppercase tracking-widest text-center">
                     ${(nextTier.threshold - currentSpend).toLocaleString()} to {nextTier.label} tier
                 </p>
             )}

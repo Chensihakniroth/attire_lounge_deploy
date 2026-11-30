@@ -18,14 +18,14 @@ const CustomDropdown = ({ selected, options, onChange, icon: Icon = RefreshCw, c
             <button
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className="w-full bg-black/5 dark:bg-[#0d1117] border border-black/5 dark:border-[#30363d] rounded-xl py-3.5 px-4 text-gray-900 dark:text-[#c9d1d9] text-sm text-left focus:border-[#0d3542] dark:focus:border-[#58a6ff] outline-none transition-all cursor-pointer flex items-center justify-between group"
+                className="w-full bg-black/5 dark:bg-background border border-black/5 dark:border-border rounded-xl py-3.5 px-4 text-gray-900 dark:text-foreground text-sm text-left focus:border-primary outline-none transition-all cursor-pointer flex items-center justify-between group"
             >
                 <div className="flex items-center gap-2.5">
-                    <Icon className="text-gray-400 dark:text-[#8b949e]/40 group-hover:text-[#0d3542] dark:group-hover:text-[#58a6ff] transition-colors" size={16} />
+                    <Icon className="text-gray-400 dark:text-muted-foreground/40 group-hover:text-primary transition-colors" size={16} />
                     <span className="truncate">{displayName}</span>
                 </div>
                 <div className={`transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}>
-                    <ChevronDown size={14} className="text-gray-300 dark:text-[#8b949e]/20" />
+                    <ChevronDown size={14} className="text-gray-300 dark:text-muted-foreground/20" />
                 </div>
             </button>
 
@@ -38,7 +38,7 @@ const CustomDropdown = ({ selected, options, onChange, icon: Icon = RefreshCw, c
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: 8, scale: 0.96 }}
                             transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
-                            className="absolute top-full left-0 right-0 mt-1.5 z-[70] bg-white dark:bg-[#161b22] border border-black/5 dark:border-[#30363d] rounded-xl overflow-hidden"
+                            className="absolute top-full left-0 right-0 mt-1.5 z-[70] bg-white dark:bg-card border border-black/5 dark:border-border rounded-xl overflow-hidden"
                         >
                             <div className="max-h-60 overflow-y-auto p-1.5 attire-scrollbar">
                                 {options.map((opt, idx) => (
@@ -46,7 +46,7 @@ const CustomDropdown = ({ selected, options, onChange, icon: Icon = RefreshCw, c
                                         key={opt.id || opt.slug || opt.name}
                                         type="button"
                                         onClick={() => { onChange(opt.id || opt.slug || opt.name); setIsOpen(false); }}
-                                        className={`w-full text-left px-3.5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest transition-all ${idx > 0 ? 'mt-0.5' : ''} ${(selected === opt.id || selected === opt.slug || selected === opt.name) ? 'bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black' : 'text-gray-500 dark:text-[#8b949e] hover:bg-black/5 dark:hover:bg-[#0d1117] hover:text-gray-900 dark:hover:text-[#c9d1d9]'}`}
+                                        className={`w-full text-left px-3.5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest transition-all ${idx > 0 ? 'mt-0.5' : ''} ${(selected === opt.id || selected === opt.slug || selected === opt.name) ? 'bg-primary text-white dark:text-black' : 'text-gray-500 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-background hover:text-gray-900 dark:hover:text-foreground'}`}
                                     >
                                         {opt.name}
                                     </button>
@@ -63,7 +63,7 @@ const CustomDropdown = ({ selected, options, onChange, icon: Icon = RefreshCw, c
 /* ─── Toggle Switch ───────────────────────────────────────────────────── */
 const Toggle = ({ label, checked, onChange, color = 'teal' }) => {
     const colors = {
-        teal: { bg: 'bg-[#0d3542] dark:bg-[#58a6ff]', off: 'bg-black/10 dark:bg-black/40' },
+        teal: { bg: 'bg-primary', off: 'bg-black/10 dark:bg-black/40' },
         green: { bg: 'bg-emerald-500', off: 'bg-black/10 dark:bg-black/40' },
         red: { bg: 'bg-red-500', off: 'bg-black/10 dark:bg-black/40' },
     };
@@ -75,7 +75,7 @@ const Toggle = ({ label, checked, onChange, color = 'teal' }) => {
             onClick={onChange}
             className="flex items-center justify-between gap-3 w-full group"
         >
-            <span className="text-[10px] font-bold text-gray-500 dark:text-[#8b949e] uppercase tracking-widest group-hover:text-gray-900 dark:group-hover:text-white transition-colors">{label}</span>
+            <span className="text-[10px] font-bold text-gray-500 dark:text-muted-foreground uppercase tracking-widest group-hover:text-gray-900 dark:group-hover:text-white transition-colors">{label}</span>
             <div className={`w-10 h-6 rounded-full transition-all duration-300 relative shrink-0 ${checked ? c.bg : c.off}`}>
                 <div className={`absolute top-0.5 w-5 h-5 bg-white rounded-full transition-all duration-300 ${checked ? 'left-[18px]' : 'left-0.5'}`} />
             </div>
@@ -292,7 +292,7 @@ const ProductEditor = ({ isNew = false }) => {
             <button
                 type="button"
                 onClick={() => toggleSize(size)}
-                className={`px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all border ${isSelected ? 'bg-[#0d3542] dark:bg-[#58a6ff] border-[#0d3542] dark:border-[#58a6ff] text-white dark:text-black' : 'bg-black/5 dark:bg-[#0d1117] border-black/5 dark:border-[#30363d] text-gray-500 dark:text-[#8b949e] hover:text-gray-900 dark:hover:text-white hover:border-gray-300 dark:hover:border-[#58a6ff]/30'}`}
+                className={`px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all border ${isSelected ? 'bg-primary border-primary text-white dark:text-black' : 'bg-black/5 dark:bg-background border-black/5 dark:border-border text-gray-500 dark:text-muted-foreground hover:text-gray-900 dark:hover:text-white hover:border-gray-300 dark:hover:border-primary/30'}`}
             >
                 {size}
             </button>
@@ -302,39 +302,39 @@ const ProductEditor = ({ isNew = false }) => {
     /* ─── Loading ─────────────────────────────────────────────────── */
     if (loading) {
         return (
-            <div className="min-h-screen bg-[#fdfdfc] dark:bg-[#0d1117] flex flex-col items-center justify-center space-y-6">
+            <div className="min-h-screen bg-background flex flex-col items-center justify-center space-y-6">
                 <LumaSpin size="lg" />
-                <p className="text-gray-500 dark:text-[#8b949e] text-[11px] font-black uppercase tracking-[0.4em] animate-pulse">Preparing Canvas...</p>
+                <p className="text-gray-500 dark:text-muted-foreground text-[11px] font-black uppercase tracking-[0.4em] animate-pulse">Preparing Canvas...</p>
             </div>
         );
     }
 
     /* ═══ RENDER ══════════════════════════════════════════════════════ */
     return (
-        <div className="min-h-screen bg-[#fdfdfc] dark:bg-[#0d1117] flex flex-col transition-colors duration-300">
+        <div className="min-h-screen bg-background flex flex-col transition-colors duration-300">
             {/* ─── Sticky Header ───────────────────────────────────────── */}
-            <div className="sticky top-0 z-20 bg-white/80 dark:bg-[#161b22]/80 backdrop-blur-xl border-b border-black/5 dark:border-[#30363d]">
+            <div className="sticky top-0 z-20 bg-white/80 dark:bg-card/80 backdrop-blur-xl border-b border-black/5 dark:border-border">
                 <div className="max-w-6xl mx-auto px-6 h-16 flex justify-between items-center">
                     <div className="flex items-center gap-4">
                         <button 
                             onClick={() => navigate('/admin/products')}
-                            className="p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition-all text-gray-400 dark:text-[#8b949e]/40 hover:text-gray-900 dark:hover:text-white"
+                            className="p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition-all text-gray-400 dark:text-muted-foreground/40 hover:text-gray-900 dark:hover:text-white"
                         >
                             <ChevronLeft size={20} />
                         </button>
 
                         {/* Mini thumbnail in header (edit mode only) */}
                         {!isNew && formData.images.length > 0 && (
-                            <div className="w-9 h-9 rounded-lg overflow-hidden border border-black/5 dark:border-[#30363d] shrink-0">
+                            <div className="w-9 h-9 rounded-lg overflow-hidden border border-black/5 dark:border-border shrink-0">
                                 <img src={formData.images[0]} alt="" className="w-full h-full object-cover" />
                             </div>
                         )}
 
                         <div>
-                            <h2 className="text-sm font-bold text-gray-900 dark:text-[#c9d1d9] uppercase tracking-wider">
+                            <h2 className="text-sm font-bold text-gray-900 dark:text-foreground uppercase tracking-wider">
                                 {isNew ? 'New Masterpiece' : (formData.name || 'Edit Product')}
                             </h2>
-                            <p className="text-[9px] text-gray-400 dark:text-[#8b949e]/40 uppercase tracking-widest font-mono">
+                            <p className="text-[9px] text-gray-400 dark:text-muted-foreground/40 uppercase tracking-widest font-mono">
                                 {isNew ? 'Creating...' : formData.slug}
                             </p>
                         </div>
@@ -349,7 +349,7 @@ const ProductEditor = ({ isNew = false }) => {
 
                         <button 
                             onClick={() => navigate('/admin/products')}
-                            className="p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition-all text-gray-400 dark:text-[#8b949e]/40 hover:text-gray-900 dark:hover:text-white"
+                            className="p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition-all text-gray-400 dark:text-muted-foreground/40 hover:text-gray-900 dark:hover:text-white"
                         >
                             <X size={20} />
                         </button>
@@ -455,18 +455,18 @@ const ProductEditor = ({ isNew = false }) => {
                         <Section title="Product Imagery" subtitle={`${formData.images.length} image${formData.images.length !== 1 ? 's' : ''} added`} icon={ImageIcon} accent>
                             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
                                 {/* Upload Button */}
-                                <label className={`aspect-square rounded-xl border-2 border-dashed border-black/10 dark:border-[#30363d] flex flex-col items-center justify-center cursor-pointer hover:border-[#0d3542]/50 dark:hover:border-[#58a6ff]/50 hover:bg-black/5 dark:hover:bg-[#161b22] transition-all group ${uploading ? 'pointer-events-none opacity-50' : ''}`}>
+                                <label className={`aspect-square rounded-xl border-2 border-dashed border-black/10 dark:border-border flex flex-col items-center justify-center cursor-pointer hover:border-primary/50 hover:bg-black/5 dark:hover:bg-card transition-all group ${uploading ? 'pointer-events-none opacity-50' : ''}`}>
                                     <input type="file" className="hidden" accept="image/*" onChange={handleImageUpload} />
-                                    <Plus size={18} className="text-gray-400 dark:text-[#8b949e] group-hover:text-[#0d3542] dark:group-hover:text-[#58a6ff] transition-colors mb-1" />
-                                    <span className="text-[8px] font-bold uppercase tracking-widest text-gray-400 dark:text-[#8b949e]/40 group-hover:text-[#0d3542] dark:group-hover:text-[#58a6ff] transition-colors">Add</span>
+                                    <Plus size={18} className="text-gray-400 dark:text-muted-foreground group-hover:text-primary transition-colors mb-1" />
+                                    <span className="text-[8px] font-bold uppercase tracking-widest text-gray-400 dark:text-muted-foreground/40 group-hover:text-primary transition-colors">Add</span>
                                 </label>
 
                                 <AnimatePresence mode="popLayout">
                                     {uploading && (
                                         <motion.div key="uploading" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }}
-                                            className="aspect-square rounded-xl border border-[#0d3542]/30 dark:border-[#58a6ff]/30 bg-[#0d3542]/5 dark:bg-[#58a6ff]/5 flex flex-col items-center justify-center gap-1.5">
+                                            className="aspect-square rounded-xl border border-primary/30 bg-primary/5 flex flex-col items-center justify-center gap-1.5">
                                             <Loader2 className="animate-spin" size={16} />
-                                            <span className="text-[7px] font-bold uppercase tracking-widest text-[#0d3542] dark:text-[#58a6ff]">Uploading</span>
+                                            <span className="text-[7px] font-bold uppercase tracking-widest text-primary">Uploading</span>
                                         </motion.div>
                                     )}
                                     {formData.images.map((url, idx) => (
@@ -480,16 +480,16 @@ const ProductEditor = ({ isNew = false }) => {
                                                 </button>
                                             </div>
                                             {idx === 0 && (
-                                                <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black text-[7px] font-black uppercase tracking-widest rounded">Cover</div>
+                                                <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 bg-primary text-white dark:text-black text-[7px] font-black uppercase tracking-widest rounded">Cover</div>
                                             )}
                                         </motion.div>
                                     ))}
                                 </AnimatePresence>
                             </div>
                             {formData.images.length === 0 && !uploading && (
-                                <div className="mt-3 flex items-center gap-2 p-3 bg-black/5 dark:bg-[#0d1117] rounded-xl border border-black/5 dark:border-[#30363d] opacity-60">
-                                    <ImageIcon size={14} className="text-gray-400 dark:text-[#8b949e] shrink-0" />
-                                    <p className="text-[9px] font-bold uppercase tracking-widest text-gray-400 dark:text-[#8b949e]/40">Visual presence builds desire. Add at least one photo.</p>
+                                <div className="mt-3 flex items-center gap-2 p-3 bg-black/5 dark:bg-background rounded-xl border border-black/5 dark:border-border opacity-60">
+                                    <ImageIcon size={14} className="text-gray-400 dark:text-muted-foreground shrink-0" />
+                                    <p className="text-[9px] font-bold uppercase tracking-widest text-gray-400 dark:text-muted-foreground/40">Visual presence builds desire. Add at least one photo.</p>
                                 </div>
                             )}
                         </Section>
@@ -546,20 +546,20 @@ const ProductEditor = ({ isNew = false }) => {
                                     <input type="text" value={formData.meta_title}
                                         onChange={e => updateField('meta_title', e.target.value)}
                                         placeholder={formData.name || "Default: Product Name | Attire Lounge"}
-                                        className={`${inputBase} bg-white dark:bg-[#0d1117]`} />
+                                        className={`${inputBase} bg-white dark:bg-background`} />
                                 </Field>
                                 <Field label="Meta Description" charCount={formData.meta_description.length} maxChars={160}>
                                     <textarea value={formData.meta_description}
                                         onChange={e => updateField('meta_description', e.target.value)}
                                         rows={2}
-                                        className={`${inputBase} bg-white dark:bg-[#0d1117] resize-none leading-relaxed`}
+                                        className={`${inputBase} bg-white dark:bg-background resize-none leading-relaxed`}
                                         placeholder="Briefly summarize for search engines..." />
                                 </Field>
 
                                 {/* Google Preview */}
-                                <div className="mt-2 p-4 bg-white dark:bg-[#0d1117] rounded-xl border border-black/5 dark:border-[#30363d]">
-                                    <p className="text-[8px] font-bold text-gray-300 dark:text-[#8b949e]/20 uppercase tracking-[0.2em] mb-2">Google Preview</p>
-                                    <p className="text-[#1a0dab] dark:text-[#8ab4f8] text-sm font-medium truncate">
+                                <div className="mt-2 p-4 bg-white dark:bg-background rounded-xl border border-black/5 dark:border-border">
+                                    <p className="text-[8px] font-bold text-gray-300 dark:text-muted-foreground/20 uppercase tracking-[0.2em] mb-2">Google Preview</p>
+                                    <p className="text-primary text-sm font-medium truncate">
                                         {formData.meta_title || formData.name || "Product Name"} | Attire Lounge
                                     </p>
                                     <p className="text-[#006621] dark:text-[#3fb34f] text-xs truncate">
@@ -613,8 +613,8 @@ const ProductEditor = ({ isNew = false }) => {
                         <div className={`rounded-2xl border p-5 transition-colors ${formData.is_visible ? 'border-emerald-500/20 bg-emerald-500/[0.03]' : 'border-red-500/20 bg-red-500/[0.03]'}`}>
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <p className="text-xs font-bold text-gray-900 dark:text-[#c9d1d9] uppercase tracking-wider">Visibility</p>
-                                    <p className="text-[9px] text-gray-400 dark:text-[#8b949e]/60 mt-0.5 uppercase tracking-widest">Store listing</p>
+                                    <p className="text-xs font-bold text-gray-900 dark:text-foreground uppercase tracking-wider">Visibility</p>
+                                    <p className="text-[9px] text-gray-400 dark:text-muted-foreground/60 mt-0.5 uppercase tracking-widest">Store listing</p>
                                 </div>
                                 <button 
                                     type="button"
@@ -631,12 +631,12 @@ const ProductEditor = ({ isNew = false }) => {
                         {/* ── Actions ──────────────────────────────────── */}
                         <div className="space-y-2.5 pt-2">
                             <button type="submit" disabled={saving}
-                                className="w-full py-4 bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black rounded-xl text-[11px] font-bold uppercase tracking-[0.3em] hover:bg-black dark:hover:bg-white transition-all flex items-center justify-center gap-3 disabled:opacity-50">
+                                className="w-full py-4 bg-primary text-white dark:text-black rounded-xl text-[11px] font-bold uppercase tracking-[0.3em] hover:bg-black dark:hover:bg-white transition-all flex items-center justify-center gap-3 disabled:opacity-50">
                                 {saving ? <Loader2 className="animate-spin" size={16} /> : <Check size={16} />}
                                 {saving ? 'Processing...' : (isNew ? 'Create Masterpiece' : 'Commit Changes')}
                             </button>
                             <button type="button" onClick={() => navigate('/admin/products')}
-                                className="w-full py-3 border border-black/5 dark:border-[#30363d] rounded-xl text-[10px] font-bold uppercase tracking-[0.3em] text-gray-400 dark:text-[#8b949e]/50 hover:text-gray-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-[#161b22] transition-all">
+                                className="w-full py-3 border border-black/5 dark:border-border rounded-xl text-[10px] font-bold uppercase tracking-[0.3em] text-gray-400 dark:text-muted-foreground/50 hover:text-gray-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-card transition-all">
                                 Cancel
                             </button>
                         </div>

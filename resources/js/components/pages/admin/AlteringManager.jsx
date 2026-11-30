@@ -778,7 +778,7 @@ export default function AlteringManager() {
                         initial={{ opacity: 0, y: 20, scale: 0.95 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 20, scale: 0.95 }}
-                        className="sticky bottom-6 z-30 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-primary/30 bg-background/95 dark:bg-[#161b22]/95 px-5 py-3 shadow-xl backdrop-blur-md"
+                        className="sticky bottom-6 z-30 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-primary/30 bg-background/95 dark:bg-card/95 px-5 py-3 shadow-xl backdrop-blur-md"
                     >
                         <div className="flex items-center gap-2">
                             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">

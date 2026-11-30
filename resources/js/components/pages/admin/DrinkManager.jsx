@@ -207,7 +207,7 @@ const BespokeSelect = ({
             <button
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className="w-full bg-black/5 dark:bg-white/5 p-4 text-[11px] font-black outline-none border border-black/15 dark:border-white/10 focus:border-[#0d3542] dark:focus:border-[#58a6ff] transition-all uppercase text-gray-900 dark:text-white flex items-center justify-between rounded-xl group"
+                className="w-full bg-black/5 dark:bg-white/5 p-4 text-[11px] font-black outline-none border border-black/15 dark:border-white/10 focus:border-primary transition-all uppercase text-gray-900 dark:text-white flex items-center justify-between rounded-xl group"
             >
                 <span
                     className={
@@ -220,7 +220,7 @@ const BespokeSelect = ({
                 </span>
                 <ChevronDown
                     size={14}
-                    className={`text-[#0d3542] dark:text-[#58a6ff] shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
+                    className={`text-primary shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
                 />
             </button>
             <AnimatePresence>
@@ -238,7 +238,7 @@ const BespokeSelect = ({
                             scale: 0.95,
                         }}
                         transition={{ duration: 0.2, ease: 'easeOut' }}
-                        className={`absolute z-100 min-w-full w-max max-w-[300px] mt-2 bg-white dark:bg-[#161b22] border-2 border-black/15 dark:border-[#30363d] shadow-2xl rounded-2xl overflow-hidden py-2 ${calculatedDirection === 'up' ? 'bottom-full mb-2' : ''}`}
+                        className={`absolute z-100 min-w-full w-max max-w-[300px] mt-2 bg-white dark:bg-card border-2 border-black/15 dark:border-border shadow-2xl rounded-2xl overflow-hidden py-2 ${calculatedDirection === 'up' ? 'bottom-full mb-2' : ''}`}
                     >
                         <div className="max-h-75 overflow-y-auto attire-scrollbar">
                             {options.map((option, i) => {
@@ -263,10 +263,10 @@ const BespokeSelect = ({
                                         className={`w-full px-5 py-4 text-left text-[11px] font-black uppercase tracking-widest transition-colors flex items-center justify-between group
                                             ${
                                                 val === value
-                                                    ? 'bg-[#0d3542]/5 dark:bg-[#58a6ff]/10 text-[#0d3542] dark:text-[#58a6ff]'
+                                                    ? 'bg-primary/5 text-primary'
                                                     : isAction
-                                                      ? 'text-[#0d3542] dark:text-[#58a6ff] border-t-2 border-black/15 dark:border-[#30363d] mt-2'
-                                                      : 'text-gray-600 dark:text-[#8b949e] hover:bg-black/5 dark:hover:bg-white/5'
+                                                      ? 'text-primary border-t-2 border-black/15 dark:border-border mt-2'
+                                                      : 'text-gray-600 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5'
                                             }`}
                                     >
                                         <span>{label}</span>
@@ -313,8 +313,8 @@ const FilterDropdown = ({
                 onClick={() => setIsOpen(!isOpen)}
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border transition-all text-[11px] font-black uppercase tracking-widest whitespace-nowrap
                     ${isOpen
-                        ? "bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black border-transparent shadow-lg scale-[1.02]"
-                        : "bg-black/[0.02] dark:bg-[#0d1117] border-black/5 dark:border-[#30363d] text-gray-500 dark:text-[#8b949e] hover:border-[#0d3542]/30 dark:hover:border-[#58a6ff]/30 hover:text-[#0d3542] dark:hover:text-[#58a6ff]"
+                        ? "bg-primary text-white dark:text-black border-transparent shadow-lg scale-[1.02]"
+                        : "bg-black/[0.02] dark:bg-background border-black/5 dark:border-border text-gray-500 dark:text-muted-foreground hover:border-primary/30 hover:text-primary"
                     }`}
             >
                 <Icon size={14} className={isOpen ? "text-white dark:text-black" : "text-gray-400"} />
@@ -332,7 +332,7 @@ const FilterDropdown = ({
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -10, scale: 0.95 }}
                         transition={{ duration: 0.15, ease: "easeOut" }}
-                        className="absolute right-0 md:left-0 z-[100] mt-2 min-w-[200px] bg-white dark:bg-[#161b22] border-2 border-black/15 dark:border-[#30363d] shadow-2xl rounded-2xl overflow-hidden py-2"
+                        className="absolute right-0 md:left-0 z-[100] mt-2 min-w-[200px] bg-white dark:bg-card border-2 border-black/15 dark:border-border shadow-2xl rounded-2xl overflow-hidden py-2"
                     >
                         <div className="max-h-80 overflow-y-auto attire-scrollbar">
                             {options.map((option, i) => (
@@ -345,8 +345,8 @@ const FilterDropdown = ({
                                     }}
                                     className={`w-full px-5 py-3.5 text-left text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-between group
                                         ${option.value === value
-                                            ? "bg-[#0d3542]/5 dark:bg-[#58a6ff]/10 text-[#0d3542] dark:text-[#58a6ff]"
-                                            : "text-gray-600 dark:text-[#8b949e] hover:bg-black/5 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white"
+                                            ? "bg-primary/5 text-primary"
+                                            : "text-gray-600 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white"
                                         }`}
                                 >
                                     <span>{option.label}</span>
@@ -379,9 +379,9 @@ const QuickEditCell = ({ value, prefix, onSave, onClose }) => {
     };
 
     return (
-        <div className="absolute inset-0 z-50 bg-[#fdfdfc] dark:bg-[#111] flex items-center px-4 ring-2 ring-inset ring-[#0d3542] dark:ring-[#58a6ff] translate-y-0">
+        <div className="absolute inset-0 z-50 bg-secondary flex items-center px-4 ring-2 ring-inset ring-primary translate-y-0">
             {prefix && (
-                <span className="text-[14px] font-black text-[#0d3542] dark:text-[#58a6ff] mr-2">
+                <span className="text-[14px] font-black text-primary mr-2">
                     {prefix}
                 </span>
             )}
@@ -394,7 +394,7 @@ const QuickEditCell = ({ value, prefix, onSave, onClose }) => {
                 className="flex-1 bg-transparent border-none outline-none text-[15.5px] font-black text-gray-900 dark:text-white"
             />
             <div className="flex items-center gap-1 ml-2">
-                <div className="px-2 py-1 bg-black/5 dark:bg-white/5 border border-black/25 dark:border-white/10 rounded text-[10px] font-black uppercase text-[#0d3542] dark:text-[#58a6ff]">
+                <div className="px-2 py-1 bg-black/5 dark:bg-white/5 border border-black/25 dark:border-white/10 rounded text-[10px] font-black uppercase text-primary">
                     Enter: Save
                 </div>
             </div>
@@ -432,18 +432,18 @@ const DrinkRow = React.memo(
                         e.stopPropagation();
                         onEdit(d);
                     }}
-                    className={`group cursor-pointer border-b border-black/15 dark:border-[#30363d] ${isSelected ? 'bg-[#0d3542]/5 dark:bg-[#58a6ff]/5' : performanceMode ? '' : 'hover:bg-black/[0.01] dark:hover:bg-white/[0.02]'} ${isFocused ? 'bg-black/[0.03] dark:bg-white/[0.04]' : ''}`}
+                    className={`group cursor-pointer border-b border-black/15 dark:border-border ${isSelected ? 'bg-primary/5' : performanceMode ? '' : 'hover:bg-black/[0.01] dark:hover:bg-white/[0.02]'} ${isFocused ? 'bg-black/[0.03] dark:bg-white/[0.04]' : ''}`}
                 >
                     <td className="px-4 py-3 text-center relative">
                         {isFocused && (
-                            <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#0d3542] dark:bg-[#58a6ff]" />
+                            <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary" />
                         )}
                         <button
                             onClick={(e) => {
                                 e.stopPropagation();
                                 onToggleSelect(d.id);
                             }}
-                            className={`w-5 h-5 rounded-md border-2 flex items-center justify-center ${performanceMode ? '' : 'transition-all'} mx-auto ${isSelected ? 'bg-[#0d3542] dark:bg-[#58a6ff] border-[#0d3542] dark:border-[#58a6ff]' : `border-black/25 dark:border-[#30363d] ${performanceMode ? '' : 'group-hover:border-[#0d3542]/40 dark:group-hover:border-[#58a6ff]/40'}`}`}
+                            className={`w-5 h-5 rounded-md border-2 flex items-center justify-center ${performanceMode ? '' : 'transition-all'} mx-auto ${isSelected ? 'bg-primary border-primary' : `border-black/25 dark:border-border ${performanceMode ? '' : 'group-hover:border-primary/40'}`}`}
                         >
                             {isSelected && (
                                 <Check
@@ -453,17 +453,17 @@ const DrinkRow = React.memo(
                             )}
                         </button>
                     </td>
-                    <td className="px-4 py-3 text-center border-l-2 border-black/15 dark:border-[#30363d]">
+                    <td className="px-4 py-3 text-center border-l-2 border-black/15 dark:border-border">
                         <div className="flex items-center justify-center gap-2">
                             <div
                                 className={`w-2 h-2 rounded-full ring-2 ${!d.is_active ? 'bg-gray-500 ring-gray-500/30' : d.stock_qty > 0 || d.is_service ? 'bg-emerald-500 ring-emerald-500/30' : 'bg-red-500 ring-red-500/30'}`}
                             />
                         </div>
                     </td>
-                    <td className="px-5 py-3 font-mono font-black tracking-tighter text-[#0d3542] dark:text-[#58a6ff] uppercase text-[12px] border-l-2 border-black/15 dark:border-[#30363d] text-center">
+                    <td className="px-5 py-3 font-mono font-black tracking-tighter text-primary uppercase text-[12px] border-l-2 border-black/15 dark:border-border text-center">
                         {d.sku || '—'}
                     </td>
-                    <td className="px-6 py-3 border-l-2 border-black/15 dark:border-[#30363d] overflow-hidden">
+                    <td className="px-6 py-3 border-l-2 border-black/15 dark:border-border overflow-hidden">
                         <div className="flex items-center gap-3 leading-tight truncate">
                             <div
                                 className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${colorScheme.bg} border ${colorScheme.border}`}
@@ -482,7 +482,7 @@ const DrinkRow = React.memo(
                                 )}
                             </div>
                             <span
-                                className={`font-black uppercase tracking-wider ${performanceMode ? '' : 'group-hover:text-[#0d3542] dark:group-hover:text-[#58a6ff] transition-colors'} text-[14px] truncate flex items-center gap-2 ${!d.is_active ? 'text-gray-400 opacity-50 line-through' : 'text-gray-900 dark:text-[#c9d1d9]'}`}
+                                className={`font-black uppercase tracking-wider ${performanceMode ? '' : 'group-hover:text-primary transition-colors'} text-[14px] truncate flex items-center gap-2 ${!d.is_active ? 'text-gray-400 opacity-50 line-through' : 'text-gray-900 dark:text-foreground'}`}
                             >
                                 {d.name}
                                 {!d.is_active && (
@@ -493,7 +493,7 @@ const DrinkRow = React.memo(
                             </span>
                         </div>
                     </td>
-                    <td className="px-5 py-3 border-l-2 border-black/15 dark:border-[#30363d] text-center">
+                    <td className="px-5 py-3 border-l-2 border-black/15 dark:border-border text-center">
                         <span
                             className={`inline-block max-w-[100px] truncate px-2 py-0.5 ${colorScheme.bg} text-[9px] font-black ${colorScheme.text} rounded-md uppercase tracking-[0.2em] border ${colorScheme.border} whitespace-nowrap`}
                             title={d.category}
@@ -502,7 +502,7 @@ const DrinkRow = React.memo(
                         </span>
                     </td>
                     <td
-                        className={`px-6 py-3 text-right font-mono font-black relative text-[20px] border-l-2 border-black/15 dark:border-[#30363d] ${isOut ? 'text-red-500' : 'text-emerald-600 dark:text-emerald-400'}`}
+                        className={`px-6 py-3 text-right font-mono font-black relative text-[20px] border-l-2 border-black/15 dark:border-border ${isOut ? 'text-red-500' : 'text-emerald-600 dark:text-emerald-400'}`}
                     >
                         {isFocused && quickEditField === 'stock' ? (
                             <QuickEditCell
@@ -523,7 +523,7 @@ const DrinkRow = React.memo(
                             </div>
                         )}
                     </td>
-                    <td className="px-8 py-3 text-center font-mono font-black text-gray-900 dark:text-[#c9d1d9] text-[16px] relative border-l-2 border-black/15 dark:border-[#30363d]">
+                    <td className="px-8 py-3 text-center font-mono font-black text-gray-900 dark:text-foreground text-[16px] relative border-l-2 border-black/15 dark:border-border">
                         {isFocused && quickEditField === 'price' ? (
                             <QuickEditCell
                                 value={d.price}
@@ -1231,7 +1231,7 @@ export default function DrinkManager() {
 
     // UI Render Matrix
     return (
-        <div className="p-8 space-y-8 font-sans bg-[#fdfdfc] dark:bg-[#010409] min-h-screen text-gray-900 dark:text-[#c9d1d9]">
+        <div className="p-8 space-y-8 font-sans bg-background min-h-screen text-gray-900 dark:text-foreground">
             {toast && (
                 <div className="fixed top-6 right-6 z-50 animate-in slide-in-from-top-4 fade-in">
                     <div
@@ -1250,13 +1250,13 @@ export default function DrinkManager() {
             {/* Header Section */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div>
-                    <h1 className="text-2xl font-serif text-gray-900 dark:text-[#c9d1d9] uppercase tracking-[0.2em]">
+                    <h1 className="text-2xl font-serif text-gray-900 dark:text-foreground uppercase tracking-[0.2em]">
                         {activeOutlet === 'attire_lounge'
                             ? 'Lounge'
                             : activeOutlet}{' '}
                         Menu
                     </h1>
-                    <p className="text-sm text-gray-500 dark:text-[#8b949e]/60 mt-1 uppercase tracking-widest font-medium">
+                    <p className="text-sm text-gray-500 dark:text-muted-foreground/60 mt-1 uppercase tracking-widest font-medium">
                         Manage beverage inventory, prices, and categories
                     </p>
                 </div>
@@ -1277,7 +1277,7 @@ export default function DrinkManager() {
                             });
                             setIsModalOpen(true);
                         }}
-                        className="flex items-center gap-2 px-4 py-2 bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black rounded-xl text-xs font-bold uppercase tracking-widest hover:scale-105 transition-all shadow-none border border-transparent"
+                        className="flex items-center gap-2 px-4 py-2 bg-primary text-white dark:text-black rounded-xl text-xs font-bold uppercase tracking-widest hover:scale-105 transition-all shadow-none border border-transparent"
                     >
                         <Plus size={14} /> New Drink
                     </button>
@@ -1291,7 +1291,7 @@ export default function DrinkManager() {
                         label: 'ALL DRINKS',
                         value: stats.total,
                         icon: <Coffee size={20} />,
-                        color: 'text-[#0d3542] dark:text-[#58a6ff]',
+                        color: 'text-primary',
                     },
                     {
                         label: 'Active Items',
@@ -1314,11 +1314,11 @@ export default function DrinkManager() {
                 ].map((stat, idx) => (
                     <div
                         key={idx}
-                        className="p-6 bg-white dark:bg-[#161b22] border border-black/5 dark:border-[#30363d] rounded-xl shadow-none relative overflow-hidden group"
+                        className="p-6 bg-white dark:bg-card border border-black/5 dark:border-border rounded-xl shadow-none relative overflow-hidden group"
                     >
                         <div className="flex items-center justify-between relative z-10">
                             <div className="space-y-1">
-                                <p className="text-xs font-bold text-gray-500 dark:text-[#8b949e]/40 uppercase tracking-widest">
+                                <p className="text-xs font-bold text-gray-500 dark:text-muted-foreground/40 uppercase tracking-widest">
                                     {stat.label}
                                 </p>
                                 <p
@@ -1328,7 +1328,7 @@ export default function DrinkManager() {
                                 </p>
                             </div>
                             <div
-                                className={`p-4 rounded-lg bg-black/[0.03] dark:bg-[#0d1117] ${stat.color} group-hover:scale-110 transition-transform border border-black/5 dark:border-[#30363d]`}
+                                className={`p-4 rounded-lg bg-black/[0.03] dark:bg-background ${stat.color} group-hover:scale-110 transition-transform border border-black/5 dark:border-border`}
                             >
                                 {stat.icon}
                             </div>
@@ -1338,11 +1338,11 @@ export default function DrinkManager() {
             </div>
 
             {/* Filter Bar */}
-            <div className="relative z-20 flex flex-col md:flex-row gap-4 items-center bg-white dark:bg-[#161b22] p-4 rounded-xl border border-black/5 dark:border-[#30363d] shadow-none">
+            <div className="relative z-20 flex flex-col md:flex-row gap-4 items-center bg-white dark:bg-card p-4 rounded-xl border border-black/5 dark:border-border shadow-none">
                 <div className="relative flex-1 w-full group">
                     <Search
                         size={18}
-                        className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#0d3542] dark:group-focus-within:text-[#58a6ff] transition-colors"
+                        className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary transition-colors"
                     />
                     <input
                         id="search-drinks"
@@ -1356,7 +1356,7 @@ export default function DrinkManager() {
                             }));
                             setPage(1);
                         }}
-                        className="w-full bg-black/[0.02] dark:bg-[#0d1117] border border-black/5 dark:border-[#30363d] rounded-lg py-3 pl-12 pr-4 text-sm font-bold uppercase tracking-widest outline-none focus:border-[#0d3542]/50 dark:focus:border-[#58a6ff]/50 transition-all placeholder:text-gray-400 dark:placeholder:text-[#8b949e]/20"
+                        className="w-full bg-black/[0.02] dark:bg-background border border-black/5 dark:border-border rounded-lg py-3 pl-12 pr-4 text-sm font-bold uppercase tracking-widest outline-none focus:border-primary/50 transition-all placeholder:text-gray-400 dark:placeholder:text-muted-foreground/20"
                     />
                 </div>
                 <div className="flex flex-wrap gap-2 w-full md:w-auto pb-1 md:pb-0">
@@ -1407,14 +1407,14 @@ export default function DrinkManager() {
             </div>
 
             {/* Table Area */}
-            <div className="bg-white dark:bg-[#161b22] border border-black/5 dark:border-[#30363d] rounded-xl shadow-none overflow-hidden min-h-[400px]">
+            <div className="bg-white dark:bg-card border border-black/5 dark:border-border rounded-xl shadow-none overflow-hidden min-h-[400px]">
                 <table className="w-full text-left border-collapse table-fixed">
                     <thead>
-                        <tr className="bg-black/[0.02] dark:bg-[#0d1117] border-b border-black/5 dark:border-[#30363d]">
+                        <tr className="bg-black/[0.02] dark:bg-background border-b border-black/5 dark:border-border">
                             <th className="w-16 px-6 py-5 text-center">
                                 <button
                                     onClick={handleSelectAll}
-                                    className={`w-5 h-5 rounded-md border flex items-center justify-center transition-all mx-auto ${drinks.length > 0 && drinks.every(d => !!selectedDrinksMap[d.id]) ? 'bg-[#0d3542] dark:bg-[#58a6ff] border-[#0d3542] dark:border-[#58a6ff]' : 'bg-black/5 dark:bg-[#0d1117] border-black/10 dark:border-[#30363d] hover:border-[#0d3542]/40'}`}
+                                    className={`w-5 h-5 rounded-md border flex items-center justify-center transition-all mx-auto ${drinks.length > 0 && drinks.every(d => !!selectedDrinksMap[d.id]) ? 'bg-primary border-primary' : 'bg-black/5 dark:bg-background border-black/10 dark:border-border hover:border-primary/40'}`}
                                 >
                                     {drinks.length > 0 &&
                                         drinks.every(d => !!selectedDrinksMap[d.id]) && (
@@ -1425,27 +1425,27 @@ export default function DrinkManager() {
                                         )}
                                 </button>
                             </th>
-                            <th className="w-16 px-6 py-5 text-center text-xs font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-[#8b949e]/40 whitespace-nowrap">
+                            <th className="w-16 px-6 py-5 text-center text-xs font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-muted-foreground/40 whitespace-nowrap">
                                 STS
                             </th>
-                            <th className="w-32 px-6 py-5 text-center text-xs font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-[#8b949e]/40 whitespace-nowrap">
+                            <th className="w-32 px-6 py-5 text-center text-xs font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-muted-foreground/40 whitespace-nowrap">
                                 SKU
                             </th>
-                            <th className="w-auto px-6 py-5 text-left text-xs font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-[#8b949e]/40 whitespace-nowrap">
+                            <th className="w-auto px-6 py-5 text-left text-xs font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-muted-foreground/40 whitespace-nowrap">
                                 Beverage
                             </th>
-                            <th className="w-40 px-6 py-5 text-center text-xs font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-[#8b949e]/40 whitespace-nowrap">
+                            <th className="w-40 px-6 py-5 text-center text-xs font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-muted-foreground/40 whitespace-nowrap">
                                 Category
                             </th>
-                            <th className="w-32 px-6 py-5 text-right text-xs font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-[#8b949e]/40 whitespace-nowrap">
+                            <th className="w-32 px-6 py-5 text-right text-xs font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-muted-foreground/40 whitespace-nowrap">
                                 Stock
                             </th>
-                            <th className="w-32 px-6 py-5 text-center text-xs font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-[#8b949e]/40 whitespace-nowrap">
+                            <th className="w-32 px-6 py-5 text-center text-xs font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-muted-foreground/40 whitespace-nowrap">
                                 Price
                             </th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-black/5 dark:divide-[#30363d]">
+                    <tbody className="divide-y divide-black/5 dark:divide-border">
                         {isLoading && drinks.length === 0 ? (
                             Array.from({ length: 8 }).map((_, i) => (
                                 <tr key={i} className="animate-pulse">
@@ -1522,7 +1522,7 @@ export default function DrinkManager() {
                         ) : (
                             groupedByCategory.map((group) => (
                                 <React.Fragment key={group.name}>
-                                    <tr className="bg-[#0d3542]/5 dark:bg-[#58a6ff]/5 border-b border-[#0d3542]/20 dark:border-[#58a6ff]/20">
+                                    <tr className="bg-primary/5 border-b border-primary/20">
                                         <td colSpan="7" className="px-6 py-3.5">
                                             <div className="flex items-center gap-3">
                                                 <button
@@ -1539,14 +1539,14 @@ export default function DrinkManager() {
                                                     }}
                                                     className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all shrink-0 ${
                                                         group.items.every(d => !!selectedDrinksMap[d.id])
-                                                            ? 'bg-[#0d3542] dark:bg-[#58a6ff] border-[#0d3542] dark:border-[#58a6ff]'
-                                                            : 'border-black/25 dark:border-[#30363d]'
+                                                            ? 'bg-primary border-primary'
+                                                            : 'border-black/25 dark:border-border'
                                                     }`}
                                                 >
                                                      {group.items.every(d => !!selectedDrinksMap[d.id]) && <Check size={12} className="text-white dark:text-black" />}
                                                 </button>
-                                                <div className="h-1 w-8 bg-[#0d3542] dark:bg-[#58a6ff] rounded-full" />
-                                                <span className="text-[11px] font-black uppercase tracking-[0.25em] text-[#0d3542] dark:text-[#58a6ff]">{group.name}</span>
+                                                <div className="h-1 w-8 bg-primary rounded-full" />
+                                                <span className="text-[11px] font-black uppercase tracking-[0.25em] text-primary">{group.name}</span>
                                                 <span className="px-2 py-0.5 bg-black/10 dark:bg-white/10 text-[9px] font-black text-gray-500 dark:text-white/40 uppercase tracking-widest rounded">{group.items.length} items</span>
                                             </div>
                                         </td>
@@ -1590,7 +1590,7 @@ export default function DrinkManager() {
 
             {/* Pagination Controls */}
             <div className="flex items-center justify-between pb-10">
-                <p className="text-xs font-bold text-gray-500 dark:text-[#8b949e]/40 uppercase tracking-widest">
+                <p className="text-xs font-bold text-gray-500 dark:text-muted-foreground/40 uppercase tracking-widest">
                     Showing {drinks.length} of{' '}
                     {meta.total || drinks.length} drinks
                 </p>
@@ -1598,14 +1598,14 @@ export default function DrinkManager() {
                     <button
                         disabled={page === 1}
                         onClick={() => setPage((p) => Math.max(1, p - 1))}
-                        className="p-2 rounded-xl border border-black/5 dark:border-[#30363d] text-gray-400 hover:text-[#0d3542] dark:hover:text-[#58a6ff] transition-all disabled:opacity-30"
+                        className="p-2 rounded-xl border border-black/5 dark:border-border text-gray-400 hover:text-primary transition-all disabled:opacity-30"
                     >
                         <ChevronLeft size={16} />
                     </button>
                     <button
                         disabled={!meta.last_page || page >= meta.last_page}
                         onClick={() => setPage((p) => p + 1)}
-                        className="p-2 rounded-xl border border-black/5 dark:border-[#30363d] text-gray-400 hover:text-[#0d3542] dark:hover:text-[#58a6ff] transition-all disabled:opacity-30"
+                        className="p-2 rounded-xl border border-black/5 dark:border-border text-gray-400 hover:text-primary transition-all disabled:opacity-30"
                     >
                         <ChevronRight size={16} />
                     </button>
@@ -1630,9 +1630,9 @@ export default function DrinkManager() {
                         className="space-y-6"
                     >
                         {/* Image Uploader */}
-                        <div className="flex items-center gap-4 p-4 bg-white dark:bg-[#161b22] border border-black/5 dark:border-[#30363d] rounded-xl shadow-sm">
+                        <div className="flex items-center gap-4 p-4 bg-white dark:bg-card border border-black/5 dark:border-border rounded-xl shadow-sm">
                             <label
-                                className={`w-20 h-20 shrink-0 rounded-xl border border-dashed border-black/10 dark:border-[#30363d] bg-black/[0.02] dark:bg-[#0d1117] flex flex-col items-center justify-center cursor-pointer hover:border-[#0d3542]/50 dark:hover:border-[#58a6ff]/50 transition-all group overflow-hidden relative ${uploading ? 'pointer-events-none opacity-50' : ''}`}
+                                className={`w-20 h-20 shrink-0 rounded-xl border border-dashed border-black/10 dark:border-border bg-black/[0.02] dark:bg-background flex flex-col items-center justify-center cursor-pointer hover:border-primary/50 transition-all group overflow-hidden relative ${uploading ? 'pointer-events-none opacity-50' : ''}`}
                             >
                                 <input
                                     type="file"
@@ -1649,12 +1649,12 @@ export default function DrinkManager() {
                                 ) : uploading ? (
                                     <Loader2
                                         size={20}
-                                        className="animate-spin text-[#0d3542] dark:text-[#58a6ff]"
+                                        className="animate-spin text-primary"
                                     />
                                 ) : (
                                     <Upload
                                         size={20}
-                                        className="text-gray-400 dark:text-[#8b949e] group-hover:text-[#0d3542] dark:group-hover:text-[#58a6ff] transition-colors mb-1"
+                                        className="text-gray-400 dark:text-muted-foreground group-hover:text-primary transition-colors mb-1"
                                     />
                                 )}
                             </label>
@@ -1662,7 +1662,7 @@ export default function DrinkManager() {
                                 <h4 className="text-[12px] font-bold uppercase tracking-widest text-gray-900 dark:text-white mb-1">
                                     Drink Image
                                 </h4>
-                                <p className="text-[11px] font-medium text-gray-500 dark:text-[#8b949e]">
+                                <p className="text-[11px] font-medium text-gray-500 dark:text-muted-foreground">
                                     Upload a high-quality picture for the POS
                                     menu (Optional).
                                 </p>
@@ -1685,7 +1685,7 @@ export default function DrinkManager() {
 
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-1.5 col-span-2">
-                                <label className="block text-[10px] font-bold text-gray-500 dark:text-[#8b949e]/80 uppercase tracking-[0.15em] ml-0.5">
+                                <label className="block text-[10px] font-bold text-gray-500 dark:text-muted-foreground/80 uppercase tracking-[0.15em] ml-0.5">
                                     Name
                                 </label>
                                 <input
@@ -1697,12 +1697,12 @@ export default function DrinkManager() {
                                             name: e.target.value,
                                         }))
                                     }
-                                    className="w-full bg-white dark:bg-[#0d1117] text-gray-900 dark:text-white px-4 py-3 rounded-xl border border-black/5 dark:border-[#30363d] focus:border-[#0d3542] dark:focus:border-[#58a6ff] outline-none text-sm font-bold tracking-wide transition-colors"
+                                    className="w-full bg-white dark:bg-background text-gray-900 dark:text-white px-4 py-3 rounded-xl border border-black/5 dark:border-border focus:border-primary outline-none text-sm font-bold tracking-wide transition-colors"
                                     placeholder="Latte, Mocha..."
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="block text-[10px] font-bold text-gray-500 dark:text-[#8b949e]/80 uppercase tracking-[0.15em] ml-0.5">
+                                <label className="block text-[10px] font-bold text-gray-500 dark:text-muted-foreground/80 uppercase tracking-[0.15em] ml-0.5">
                                     Category
                                 </label>
                                 {isCreatingCategory ? (
@@ -1740,7 +1740,7 @@ export default function DrinkManager() {
                                                 }
                                             }}
                                             autoFocus
-                                            className="flex-1 min-w-0 w-full bg-white dark:bg-[#0d1117] text-gray-900 dark:text-white px-4 py-3 rounded-xl border border-black/5 dark:border-[#30363d] focus:border-[#0d3542] dark:focus:border-[#58a6ff] outline-none text-sm font-bold tracking-wide transition-colors"
+                                            className="flex-1 min-w-0 w-full bg-white dark:bg-background text-gray-900 dark:text-white px-4 py-3 rounded-xl border border-black/5 dark:border-border focus:border-primary outline-none text-sm font-bold tracking-wide transition-colors"
                                             placeholder="ENTER CATEGORY..."
                                         />
                                         <button
@@ -1758,7 +1758,7 @@ export default function DrinkManager() {
                                                     setNewCategoryName('');
                                                 }
                                             }}
-                                            className="px-3 py-3 bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black rounded-xl hover:opacity-90 transition-all"
+                                            className="px-3 py-3 bg-primary text-white dark:text-black rounded-xl hover:opacity-90 transition-all"
                                         >
                                             <Check size={16} />
                                         </button>
@@ -1798,7 +1798,7 @@ export default function DrinkManager() {
                                 )}{' '}
                             </div>
                             <div className="space-y-1.5">
-                                <label className="block text-[10px] font-bold text-gray-500 dark:text-[#8b949e]/80 uppercase tracking-[0.15em] ml-0.5">
+                                <label className="block text-[10px] font-bold text-gray-500 dark:text-muted-foreground/80 uppercase tracking-[0.15em] ml-0.5">
                                     Price
                                 </label>
                                 <input
@@ -1812,12 +1812,12 @@ export default function DrinkManager() {
                                             price: e.target.value,
                                         }))
                                     }
-                                    className="w-full bg-white dark:bg-[#0d1117] text-gray-900 dark:text-white px-4 py-3 rounded-xl border border-black/5 dark:border-[#30363d] focus:border-[#0d3542] dark:focus:border-[#58a6ff] outline-none text-sm font-bold tracking-wide transition-colors"
+                                    className="w-full bg-white dark:bg-background text-gray-900 dark:text-white px-4 py-3 rounded-xl border border-black/5 dark:border-border focus:border-primary outline-none text-sm font-bold tracking-wide transition-colors"
                                     placeholder="0.00"
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="block text-[10px] font-bold text-gray-500 dark:text-[#8b949e]/80 uppercase tracking-[0.15em] ml-0.5">
+                                <label className="block text-[10px] font-bold text-gray-500 dark:text-muted-foreground/80 uppercase tracking-[0.15em] ml-0.5">
                                     Stock
                                 </label>
                                 <input
@@ -1830,14 +1830,14 @@ export default function DrinkManager() {
                                             stock_qty: e.target.value,
                                         }))
                                     }
-                                    className="w-full bg-white dark:bg-[#0d1117] text-gray-900 dark:text-white px-4 py-3 rounded-xl border border-black/5 dark:border-[#30363d] focus:border-[#0d3542] dark:focus:border-[#58a6ff] outline-none text-sm font-bold tracking-wide transition-colors disabled:opacity-50"
+                                    className="w-full bg-white dark:bg-background text-gray-900 dark:text-white px-4 py-3 rounded-xl border border-black/5 dark:border-border focus:border-primary outline-none text-sm font-bold tracking-wide transition-colors disabled:opacity-50"
                                     placeholder={
                                         formData.is_service ? '∞' : '0'
                                     }
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="block text-[10px] font-bold text-gray-500 dark:text-[#8b949e]/80 uppercase tracking-[0.15em] ml-0.5">
+                                <label className="block text-[10px] font-bold text-gray-500 dark:text-muted-foreground/80 uppercase tracking-[0.15em] ml-0.5">
                                     SKU (Optional)
                                 </label>
                                 <input
@@ -1848,14 +1848,14 @@ export default function DrinkManager() {
                                             sku: e.target.value,
                                         }))
                                     }
-                                    className="w-full bg-white dark:bg-[#0d1117] text-gray-900 dark:text-white px-4 py-3 rounded-xl border border-black/5 dark:border-[#30363d] focus:border-[#0d3542] dark:focus:border-[#58a6ff] outline-none text-sm font-bold tracking-wide transition-colors"
+                                    className="w-full bg-white dark:bg-background text-gray-900 dark:text-white px-4 py-3 rounded-xl border border-black/5 dark:border-border focus:border-primary outline-none text-sm font-bold tracking-wide transition-colors"
                                     placeholder="Auto-gen if empty"
                                 />
                             </div>
                         </div>
 
                         <div className="grid grid-cols-2 gap-4">
-                            <div className="p-4 bg-white dark:bg-[#161b22] border border-black/5 dark:border-[#30363d] rounded-xl shadow-sm">
+                            <div className="p-4 bg-white dark:bg-card border border-black/5 dark:border-border rounded-xl shadow-sm">
                                 <label className="flex items-center gap-4 cursor-pointer">
                                     <input
                                         type="checkbox"
@@ -1866,7 +1866,7 @@ export default function DrinkManager() {
                                                 is_active: e.target.checked,
                                             }))
                                         }
-                                        className="w-4 h-4 text-[#0d3542] dark:text-[#58a6ff] bg-white border-gray-300 rounded focus:ring-[#0d3542] dark:focus:ring-[#58a6ff]"
+                                        className="w-4 h-4 text-primary bg-white border-gray-300 rounded focus:ring-primary"
                                     />
                                     <div>
                                         <span className="text-xs font-bold uppercase tracking-widest text-gray-900 dark:text-white">
@@ -1878,7 +1878,7 @@ export default function DrinkManager() {
                                     </div>
                                 </label>
                             </div>
-                            <div className="p-4 bg-white dark:bg-[#161b22] border border-black/5 dark:border-[#30363d] rounded-xl shadow-sm">
+                            <div className="p-4 bg-white dark:bg-card border border-black/5 dark:border-border rounded-xl shadow-sm">
                                 <label className="flex items-center gap-4 cursor-pointer">
                                     <input
                                         type="checkbox"
@@ -1892,7 +1892,7 @@ export default function DrinkManager() {
                                                     : f.stock_qty,
                                             }))
                                         }
-                                        className="w-4 h-4 text-[#0d3542] dark:text-[#58a6ff] bg-white border-gray-300 rounded focus:ring-[#0d3542] dark:focus:ring-[#58a6ff]"
+                                        className="w-4 h-4 text-primary bg-white border-gray-300 rounded focus:ring-primary"
                                     />
                                     <div>
                                         <span className="text-xs font-bold uppercase tracking-widest text-gray-900 dark:text-white">
@@ -1906,7 +1906,7 @@ export default function DrinkManager() {
                             </div>
                         </div>
 
-                        <div className="flex gap-3 pt-4 border-t border-black/5 dark:border-[#30363d]">
+                        <div className="flex gap-3 pt-4 border-t border-black/5 dark:border-border">
                             {editingDrink && (
                                 <button
                                     type="button"
@@ -1937,14 +1937,14 @@ export default function DrinkManager() {
                             <button
                                 type="button"
                                 onClick={closeModal}
-                                className="flex-1 py-3 rounded-xl text-[11px] font-bold uppercase tracking-widest border border-black/10 dark:border-[#30363d] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+                                className="flex-1 py-3 rounded-xl text-[11px] font-bold uppercase tracking-widest border border-black/10 dark:border-border hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="submit"
                                 disabled={isSaving}
-                                className="flex-[2] py-3 bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black rounded-xl text-[11px] font-bold uppercase tracking-widest hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2 shadow-none"
+                                className="flex-[2] py-3 bg-primary text-white dark:text-black rounded-xl text-[11px] font-bold uppercase tracking-widest hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2 shadow-none"
                             >
                                 {isSaving ? (
                                     <Loader2 className="animate-spin" size={16} />
@@ -1962,13 +1962,13 @@ export default function DrinkManager() {
             <AnimatePresence>
                 {selectedCount > 0 && (
                     <motion.div initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 50, opacity: 0 }} className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
-                        <div className="bg-[#fdfdfc] dark:bg-[#111] rounded-xl px-6 h-14 flex items-center gap-4 shadow-xl border border-[#0d3542]/20 dark:border-[#58a6ff]/20 ring-1 ring-inset ring-white/10 dark:ring-black/10 transition-all duration-300">
+                        <div className="bg-secondary rounded-xl px-6 h-14 flex items-center gap-4 shadow-xl border border-primary/20 ring-1 ring-inset ring-white/10 dark:ring-black/10 transition-all duration-300">
                             <div className="flex items-center gap-2 pr-4 border-r border-black/10 dark:border-white/10">
-                                <div className="bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black text-[10px] font-black h-6 w-6 rounded-md flex items-center justify-center shadow-lg">{selectedCount}</div>
-                                <span className="text-[#0d3542] dark:text-[#58a6ff] text-[10px] font-black uppercase tracking-[0.2em] whitespace-nowrap hidden sm:inline">Selected</span>
+                                <div className="bg-primary text-white dark:text-black text-[10px] font-black h-6 w-6 rounded-md flex items-center justify-center shadow-lg">{selectedCount}</div>
+                                <span className="text-primary text-[10px] font-black uppercase tracking-[0.2em] whitespace-nowrap hidden sm:inline">Selected</span>
                             </div>
                             <div className="flex items-center gap-4">
-                                <button onClick={handleBulkEditOpen} className="flex items-center gap-1.5 text-gray-500 dark:text-white/40 hover:text-[#0d3542] dark:hover:text-[#58a6ff] transition-colors group">
+                                <button onClick={handleBulkEditOpen} className="flex items-center gap-1.5 text-gray-500 dark:text-white/40 hover:text-primary transition-colors group">
                                     <Edit size={12} className="group-hover:scale-110 transition-transform" />
                                     <span className="text-[9px] font-black uppercase tracking-[0.2em]">Bulk Edit</span>
                                 </button>
@@ -2005,8 +2005,8 @@ export default function DrinkManager() {
             >
                 <div className="p-6 space-y-6 max-h-[85vh] flex flex-col font-sans">
                     {/* --- Batch Apply Card (Top) --- */}
-                    <div className="bg-black/[0.02] dark:bg-[#0d1117] border border-black/5 dark:border-[#30363d] rounded-xl p-4 shrink-0">
-                        <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-[#0d3542] dark:text-[#58a6ff] mb-3 flex items-center gap-2">
+                    <div className="bg-black/[0.02] dark:bg-background border border-black/5 dark:border-border rounded-xl p-4 shrink-0">
+                        <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-3 flex items-center gap-2">
                             <Command size={12} />
                             Quick-Apply to All Rows
                         </h4>
@@ -2016,7 +2016,7 @@ export default function DrinkManager() {
                                 <label className="block text-[9px] font-bold text-gray-500 uppercase tracking-widest">
                                     Category
                                 </label>
-                                <div className="flex items-center bg-white dark:bg-[#161b22] rounded-xl border border-black/10 dark:border-[#30363d] focus-within:border-[#0d3542] dark:focus-within:border-[#58a6ff] overflow-hidden">
+                                <div className="flex items-center bg-white dark:bg-card rounded-xl border border-black/10 dark:border-border focus-within:border-primary overflow-hidden">
                                     <select
                                         value={bulkBatchCategory}
                                         onChange={(e) => setBulkBatchCategory(e.target.value)}
@@ -2032,7 +2032,7 @@ export default function DrinkManager() {
                                     <button
                                         type="button"
                                         onClick={applyCategoryToAll}
-                                        className="px-3 py-2 bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black hover:opacity-90 shrink-0 h-full border-l border-black/10 dark:border-[#30363d] transition-all cursor-pointer flex items-center justify-center"
+                                        className="px-3 py-2 bg-primary text-white dark:text-black hover:opacity-90 shrink-0 h-full border-l border-black/10 dark:border-border transition-all cursor-pointer flex items-center justify-center"
                                         title="Apply Category to All"
                                     >
                                         <Check size={16} strokeWidth={3} />
@@ -2045,11 +2045,11 @@ export default function DrinkManager() {
                                 <label className="block text-[9px] font-bold text-gray-500 uppercase tracking-widest">
                                     Price Change
                                 </label>
-                                <div className="flex items-center bg-white dark:bg-[#161b22] rounded-xl border border-black/10 dark:border-[#30363d] focus-within:border-[#0d3542] dark:focus-within:border-[#58a6ff] overflow-hidden">
+                                <div className="flex items-center bg-white dark:bg-card rounded-xl border border-black/10 dark:border-border focus-within:border-primary overflow-hidden">
                                     <select
                                         value={bulkBatchPriceType}
                                         onChange={(e) => setBulkBatchPriceType(e.target.value)}
-                                        className="w-1/3 min-w-[100px] bg-transparent text-gray-900 dark:text-white px-3 py-2 text-xs font-bold uppercase tracking-wider outline-none border-none border-r border-black/10 dark:border-[#30363d] cursor-pointer focus:ring-0 focus:outline-none"
+                                        className="w-1/3 min-w-[100px] bg-transparent text-gray-900 dark:text-white px-3 py-2 text-xs font-bold uppercase tracking-wider outline-none border-none border-r border-black/10 dark:border-border cursor-pointer focus:ring-0 focus:outline-none"
                                     >
                                         <option value="set">Set to $</option>
                                         <option value="fixed_inc">Increase by $</option>
@@ -2068,7 +2068,7 @@ export default function DrinkManager() {
                                     <button
                                         type="button"
                                         onClick={applyPriceToAll}
-                                        className="px-3 py-2 bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black hover:opacity-90 shrink-0 h-full border-l border-black/10 dark:border-[#30363d] transition-all cursor-pointer flex items-center justify-center"
+                                        className="px-3 py-2 bg-primary text-white dark:text-black hover:opacity-90 shrink-0 h-full border-l border-black/10 dark:border-border transition-all cursor-pointer flex items-center justify-center"
                                         title="Apply Price to All"
                                     >
                                         <Check size={16} strokeWidth={3} />
@@ -2081,7 +2081,7 @@ export default function DrinkManager() {
                                 <label className="block text-[9px] font-bold text-gray-500 uppercase tracking-widest">
                                     Stock Level
                                 </label>
-                                <div className="flex items-center bg-white dark:bg-[#161b22] rounded-xl border border-black/10 dark:border-[#30363d] focus-within:border-[#0d3542] dark:focus-within:border-[#58a6ff] overflow-hidden">
+                                <div className="flex items-center bg-white dark:bg-card rounded-xl border border-black/10 dark:border-border focus-within:border-primary overflow-hidden">
                                     <input
                                         type="number"
                                         placeholder="Reset Qty"
@@ -2092,7 +2092,7 @@ export default function DrinkManager() {
                                     <button
                                         type="button"
                                         onClick={applyStockToAll}
-                                        className="px-3 py-2 bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black hover:opacity-90 shrink-0 h-full border-l border-black/10 dark:border-[#30363d] transition-all cursor-pointer flex items-center justify-center"
+                                        className="px-3 py-2 bg-primary text-white dark:text-black hover:opacity-90 shrink-0 h-full border-l border-black/10 dark:border-border transition-all cursor-pointer flex items-center justify-center"
                                         title="Apply Stock to All"
                                     >
                                         <Check size={16} strokeWidth={3} />
@@ -2102,7 +2102,7 @@ export default function DrinkManager() {
                         </div>
 
                         {/* Additional Quick Status Toggles */}
-                        <div className="flex flex-wrap gap-3 mt-4 pt-3 border-t border-black/5 dark:border-[#30363d]/40">
+                        <div className="flex flex-wrap gap-3 mt-4 pt-3 border-t border-black/5 dark:border-border/40">
                             <span className="text-[9px] font-bold text-gray-500 uppercase tracking-widest mr-2 flex items-center">Status Shortcuts:</span>
                             <button
                                 type="button"
@@ -2136,20 +2136,20 @@ export default function DrinkManager() {
                     </div>
 
                     {/* --- Spreadsheet Table (Middle) --- */}
-                    <div className="flex-1 overflow-auto border border-black/5 dark:border-[#30363d] rounded-xl attire-scrollbar">
+                    <div className="flex-1 overflow-auto border border-black/5 dark:border-border rounded-xl attire-scrollbar">
                         <table className="w-full text-left border-collapse table-fixed">
-                            <thead className="sticky top-0 z-30 bg-gray-50 dark:bg-[#0d1117] border-b border-black/10 dark:border-[#30363d]">
+                            <thead className="sticky top-0 z-30 bg-gray-50 dark:bg-background border-b border-black/10 dark:border-border">
                                 <tr>
-                                    <th className="w-1/4 px-4 py-3 text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-[#8b949e]/40">Beverage</th>
-                                    <th className="w-1/6 px-4 py-3 text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-[#8b949e]/40">SKU</th>
-                                    <th className="w-1/6 px-4 py-3 text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-[#8b949e]/40">Category</th>
-                                    <th className="w-1/8 px-4 py-3 text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-[#8b949e]/40 text-center">Stock</th>
-                                    <th className="w-1/8 px-4 py-3 text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-[#8b949e]/40 text-center">Price ($)</th>
-                                    <th className="w-28 px-4 py-3 text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-[#8b949e]/40 text-center">Service?</th>
-                                    <th className="w-24 px-4 py-3 text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-[#8b949e]/40 text-center">Active?</th>
+                                    <th className="w-1/4 px-4 py-3 text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-muted-foreground/40">Beverage</th>
+                                    <th className="w-1/6 px-4 py-3 text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-muted-foreground/40">SKU</th>
+                                    <th className="w-1/6 px-4 py-3 text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-muted-foreground/40">Category</th>
+                                    <th className="w-1/8 px-4 py-3 text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-muted-foreground/40 text-center">Stock</th>
+                                    <th className="w-1/8 px-4 py-3 text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-muted-foreground/40 text-center">Price ($)</th>
+                                    <th className="w-28 px-4 py-3 text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-muted-foreground/40 text-center">Service?</th>
+                                    <th className="w-24 px-4 py-3 text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-muted-foreground/40 text-center">Active?</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-black/5 dark:divide-[#30363d]">
+                            <tbody className="divide-y divide-black/5 dark:divide-border">
                                 {bulkProducts.map((p, idx) => {
                                     const colorScheme = getCategoryColor(p.category);
                                     return (
@@ -2164,7 +2164,7 @@ export default function DrinkManager() {
                                                             React.createElement(getCatIcon(p.category), { size: 12, className: colorScheme.text })
                                                         )}
                                                     </div>
-                                                    <span className="font-bold text-xs uppercase tracking-wider text-gray-900 dark:text-[#c9d1d9] truncate">
+                                                    <span className="font-bold text-xs uppercase tracking-wider text-gray-900 dark:text-foreground truncate">
                                                         {p.name}
                                                     </span>
                                                 </div>
@@ -2181,7 +2181,7 @@ export default function DrinkManager() {
                                                             prev.map((item, i) => (i === idx ? { ...item, sku: val } : item))
                                                         );
                                                     }}
-                                                    className="w-full bg-white dark:bg-[#161b22] text-gray-900 dark:text-white px-2 py-1 rounded-lg border border-black/10 dark:border-[#30363d] text-xs font-semibold focus:border-[#0d3542] dark:focus:border-[#58a6ff] outline-none"
+                                                    className="w-full bg-white dark:bg-card text-gray-900 dark:text-white px-2 py-1 rounded-lg border border-black/10 dark:border-border text-xs font-semibold focus:border-primary outline-none"
                                                 />
                                             </td>
 
@@ -2216,7 +2216,7 @@ export default function DrinkManager() {
                                                             );
                                                         }
                                                     }}
-                                                    className="w-full bg-white dark:bg-[#161b22] text-gray-900 dark:text-white px-2 py-1 rounded-lg border border-black/10 dark:border-[#30363d] text-xs font-semibold uppercase tracking-wider outline-none"
+                                                    className="w-full bg-white dark:bg-card text-gray-900 dark:text-white px-2 py-1 rounded-lg border border-black/10 dark:border-border text-xs font-semibold uppercase tracking-wider outline-none"
                                                 >
                                                     {categories.map((cat, cIdx) => (
                                                         <option key={cIdx} value={cat}>
@@ -2240,7 +2240,7 @@ export default function DrinkManager() {
                                                             prev.map((item, i) => (i === idx ? { ...item, stock_qty: val } : item))
                                                         );
                                                     }}
-                                                    className="w-full bg-white dark:bg-[#161b22] text-gray-900 dark:text-white px-2 py-1 rounded-lg border border-black/10 dark:border-[#30363d] text-xs text-center font-bold outline-none disabled:opacity-40"
+                                                    className="w-full bg-white dark:bg-card text-gray-900 dark:text-white px-2 py-1 rounded-lg border border-black/10 dark:border-border text-xs text-center font-bold outline-none disabled:opacity-40"
                                                 />
                                             </td>
 
@@ -2256,7 +2256,7 @@ export default function DrinkManager() {
                                                             prev.map((item, i) => (i === idx ? { ...item, price: val } : item))
                                                         );
                                                     }}
-                                                    className="w-full bg-white dark:bg-[#161b22] text-gray-900 dark:text-white px-2 py-1 rounded-lg border border-black/10 dark:border-[#30363d] text-xs text-center font-bold outline-none"
+                                                    className="w-full bg-white dark:bg-card text-gray-900 dark:text-white px-2 py-1 rounded-lg border border-black/10 dark:border-border text-xs text-center font-bold outline-none"
                                                 />
                                             </td>
 
@@ -2275,7 +2275,7 @@ export default function DrinkManager() {
                                                             )
                                                         );
                                                     }}
-                                                    className="w-4 h-4 text-[#0d3542] dark:text-[#58a6ff] bg-white border-gray-300 rounded focus:ring-[#0d3542] dark:focus:ring-[#58a6ff]"
+                                                    className="w-4 h-4 text-primary bg-white border-gray-300 rounded focus:ring-primary"
                                                 />
                                             </td>
 
@@ -2290,7 +2290,7 @@ export default function DrinkManager() {
                                                             prev.map((item, i) => (i === idx ? { ...item, is_active: checked } : item))
                                                         );
                                                     }}
-                                                    className="w-4 h-4 text-[#0d3542] dark:text-[#58a6ff] bg-white border-gray-300 rounded focus:ring-[#0d3542] dark:focus:ring-[#58a6ff]"
+                                                    className="w-4 h-4 text-primary bg-white border-gray-300 rounded focus:ring-primary"
                                                 />
                                             </td>
                                         </tr>
@@ -2301,11 +2301,11 @@ export default function DrinkManager() {
                     </div>
 
                     {/* --- Footer Buttons (Bottom) --- */}
-                    <div className="flex justify-end gap-3 pt-4 border-t border-black/5 dark:border-[#30363d] shrink-0">
+                    <div className="flex justify-end gap-3 pt-4 border-t border-black/5 dark:border-border shrink-0">
                         <button
                             type="button"
                             onClick={() => setIsBulkEditOpen(false)}
-                            className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest border border-black/10 dark:border-[#30363d] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+                            className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest border border-black/10 dark:border-border hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
                         >
                             Cancel
                         </button>
@@ -2313,7 +2313,7 @@ export default function DrinkManager() {
                             type="button"
                             disabled={bulkUpdateProductsMutation.isPending}
                             onClick={() => bulkUpdateProductsMutation.mutate(bulkProducts)}
-                            className="px-6 py-2.5 bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black rounded-xl text-xs font-bold uppercase tracking-widest hover:opacity-90 disabled:opacity-50 flex items-center gap-2 shadow-none"
+                            className="px-6 py-2.5 bg-primary text-white dark:text-black rounded-xl text-xs font-bold uppercase tracking-widest hover:opacity-90 disabled:opacity-50 flex items-center gap-2 shadow-none"
                         >
                             {bulkUpdateProductsMutation.isPending ? (
                                 <Loader2 size={14} className="animate-spin" />

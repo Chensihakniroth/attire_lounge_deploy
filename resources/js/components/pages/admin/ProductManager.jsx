@@ -15,24 +15,24 @@ import { useConfirm } from '@/components/ui/confirm-dialog';
 const DeleteModal = ({ productName, onConfirm, onCancel, isDeleting }) => (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
         <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onCancel} />
-        <div className="relative bg-white dark:bg-[#161b22] border border-black/10 dark:border-[#30363d] rounded-2xl p-6 max-w-sm w-full shadow-2xl">
+        <div className="relative bg-white dark:bg-card border border-black/10 dark:border-border rounded-2xl p-6 max-w-sm w-full shadow-2xl">
             <div className="flex items-center gap-3 mb-4">
                 <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center">
                     <AlertTriangle size={20} className="text-red-500" />
                 </div>
                 <div>
-                    <h3 className="text-sm font-bold text-gray-900 dark:text-[#c9d1d9]">Delete Product</h3>
-                    <p className="text-xs text-gray-500 dark:text-[#8b949e]">This action cannot be undone</p>
+                    <h3 className="text-sm font-bold text-gray-900 dark:text-foreground">Delete Product</h3>
+                    <p className="text-xs text-gray-500 dark:text-muted-foreground">This action cannot be undone</p>
                 </div>
             </div>
-            <p className="text-sm text-gray-700 dark:text-[#c9d1d9] mb-6">
+            <p className="text-sm text-gray-700 dark:text-foreground mb-6">
                 Are you sure you want to permanently delete <strong>"{productName}"</strong>? All associated images will also be removed.
             </p>
             <div className="flex gap-3">
                 <button
                     onClick={onCancel}
                     disabled={isDeleting}
-                    className="flex-1 px-4 py-2.5 text-xs font-bold uppercase tracking-widest rounded-xl border border-black/10 dark:border-[#30363d] text-gray-700 dark:text-[#c9d1d9] hover:bg-black/5 dark:hover:bg-white/5 transition-all disabled:opacity-50"
+                    className="flex-1 px-4 py-2.5 text-xs font-bold uppercase tracking-widest rounded-xl border border-black/10 dark:border-border text-gray-700 dark:text-foreground hover:bg-black/5 dark:hover:bg-white/5 transition-all disabled:opacity-50"
                 >
                     Cancel
                 </button>
@@ -62,9 +62,9 @@ const CustomDropdown = ({ selected, options, onChange, label, icon: FilterIcon =
             <button
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className="w-full bg-white dark:bg-[#161b22] border border-black/10 dark:border-[#30363d] rounded-xl py-3 pl-10 pr-4 text-gray-900 dark:text-[#c9d1d9] text-sm text-left focus:border-[#0d3542] dark:focus:border-[#58a6ff] outline-none transition-all cursor-pointer flex items-center justify-between"
+                className="w-full bg-white dark:bg-card border border-black/10 dark:border-border rounded-xl py-3 pl-10 pr-4 text-gray-900 dark:text-foreground text-sm text-left focus:border-primary outline-none transition-all cursor-pointer flex items-center justify-between"
             >
-                <FilterIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-[#8b949e]" size={16} />
+                <FilterIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-muted-foreground" size={16} />
                 <span className="truncate">{displayName}</span>
                 <ChevronLeft size={14} className={`text-gray-400 transition-transform duration-200 ${isOpen ? '-rotate-90' : ''}`} />
             </button>
@@ -72,7 +72,7 @@ const CustomDropdown = ({ selected, options, onChange, label, icon: FilterIcon =
             {isOpen && (
                 <>
                     <div className="fixed inset-0 z-[60]" onClick={() => setIsOpen(false)} />
-                    <div className="absolute top-full left-0 right-0 mt-1 z-[70] bg-white dark:bg-[#161b22] border border-black/10 dark:border-[#30363d] rounded-xl overflow-hidden shadow-xl max-h-56 overflow-y-auto">
+                    <div className="absolute top-full left-0 right-0 mt-1 z-[70] bg-white dark:bg-card border border-black/10 dark:border-border rounded-xl overflow-hidden shadow-xl max-h-56 overflow-y-auto">
                         {options.map((opt, idx) => (
                             <button
                                 key={opt.id || opt.slug || idx}
@@ -82,8 +82,8 @@ const CustomDropdown = ({ selected, options, onChange, label, icon: FilterIcon =
                                     idx > 0 && opt.slug === 'all' ? 'border-t border-black/5 dark:border-white/5' : ''
                                 } ${
                                     selected === (opt.slug || opt.name)
-                                        ? 'bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black font-semibold'
-                                        : 'text-gray-600 dark:text-[#8b949e] hover:bg-black/5 dark:hover:bg-white/5'
+                                        ? 'bg-primary text-white dark:text-black font-semibold'
+                                        : 'text-gray-600 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5'
                                 }`}
                             >
                                 {opt.name}
@@ -101,9 +101,9 @@ const CustomDropdown = ({ selected, options, onChange, label, icon: FilterIcon =
 /* ------------------------------------------------------------------ */
 const ProductRow = memo(({ product, onEdit, onDelete, onToggleVisibility, onToggleLookbook, isToggling }) => {
     return (
-        <div className={`group flex items-center gap-4 px-5 py-3 border-b border-black/5 dark:border-[#30363d] hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors ${!product.is_visible ? 'opacity-50' : ''}`}>
+        <div className={`group flex items-center gap-4 px-5 py-3 border-b border-black/5 dark:border-border hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors ${!product.is_visible ? 'opacity-50' : ''}`}>
             {/* Thumbnail */}
-            <div className="shrink-0 w-10 h-10 rounded-lg overflow-hidden border border-black/5 dark:border-[#30363d] bg-black/5 dark:bg-white/5">
+            <div className="shrink-0 w-10 h-10 rounded-lg overflow-hidden border border-black/5 dark:border-border bg-black/5 dark:bg-white/5">
                 {product.images && product.images.length > 0 ? (
                     <OptimizedImage
                         src={product.images[0]}
@@ -112,7 +112,7 @@ const ProductRow = memo(({ product, onEdit, onDelete, onToggleVisibility, onTogg
                         className="w-full h-full object-cover"
                     />
                 ) : (
-                    <div className="w-full h-full flex items-center justify-center text-gray-300 dark:text-[#8b949e]/30">
+                    <div className="w-full h-full flex items-center justify-center text-gray-300 dark:text-muted-foreground/30">
                         <ShoppingBag size={16} />
                     </div>
                 )}
@@ -120,20 +120,20 @@ const ProductRow = memo(({ product, onEdit, onDelete, onToggleVisibility, onTogg
 
             {/* Name + Slug */}
             <div className="flex-1 min-w-0">
-                <h3 className="text-sm font-medium text-gray-900 dark:text-[#c9d1d9] truncate">{product.name}</h3>
-                <p className="text-[10px] font-mono text-gray-400 dark:text-[#8b949e]/50 truncate mt-0.5">{product.slug}</p>
+                <h3 className="text-sm font-medium text-gray-900 dark:text-foreground truncate">{product.name}</h3>
+                <p className="text-[10px] font-mono text-gray-400 dark:text-muted-foreground/50 truncate mt-0.5">{product.slug}</p>
             </div>
 
             {/* Collection badge */}
             <div className="hidden sm:block shrink-0">
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-black/5 dark:bg-white/5 text-gray-500 dark:text-[#8b949e] border border-black/5 dark:border-[#30363d]">
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-black/5 dark:bg-white/5 text-gray-500 dark:text-muted-foreground border border-black/5 dark:border-border">
                     {product.collection || 'Default'}
                 </span>
             </div>
 
             {/* Price */}
             <div className="hidden md:block shrink-0 w-20 text-right">
-                <span className="text-sm font-mono text-gray-900 dark:text-[#c9d1d9]">${product.price}</span>
+                <span className="text-sm font-mono text-gray-900 dark:text-foreground">${product.price}</span>
             </div>
 
             {/* Featured */}
@@ -141,14 +141,14 @@ const ProductRow = memo(({ product, onEdit, onDelete, onToggleVisibility, onTogg
                 {product.is_featured ? (
                     <Star size={14} className="mx-auto text-amber-500 fill-amber-500" />
                 ) : (
-                    <span className="text-gray-300 dark:text-[#8b949e]/30">—</span>
+                    <span className="text-gray-300 dark:text-muted-foreground/30">—</span>
                 )}
             </div>
 
             {/* Visibility Status */}
             <div className="shrink-0 flex items-center gap-1.5 w-24">
                 <div className={`w-2 h-2 rounded-full shrink-0 ${product.is_visible ? 'bg-emerald-500' : 'bg-red-400'}`} />
-                <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-[#8b949e]">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-muted-foreground">
                     {product.is_visible ? 'Live' : 'Hidden'}
                 </span>
             </div>
@@ -156,9 +156,9 @@ const ProductRow = memo(({ product, onEdit, onDelete, onToggleVisibility, onTogg
             {/* Lookbook */}
             <div className="shrink-0 w-16 text-center">
                 {product.show_in_lookbook ? (
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#f5a81c]">Lookbook</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-primary">Lookbook</span>
                 ) : (
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-gray-300 dark:text-[#8b949e]/30">—</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-gray-300 dark:text-muted-foreground/30">—</span>
                 )}
             </div>
 
@@ -169,8 +169,8 @@ const ProductRow = memo(({ product, onEdit, onDelete, onToggleVisibility, onTogg
                     disabled={isToggling}
                     className={`p-2 rounded-lg transition-all disabled:opacity-50 ${
                         product.show_in_lookbook
-                            ? 'text-[#f5a81c] hover:bg-[#f5a81c]/10'
-                            : 'text-gray-400 hover:bg-black/5 dark:hover:bg-white/5 hover:text-[#f5a81c]'
+                            ? 'text-primary hover:bg-primary/10'
+                            : 'text-gray-400 hover:bg-black/5 dark:hover:bg-white/5 hover:text-primary'
                     }`}
                     title={product.show_in_lookbook ? 'Remove from lookbook' : 'Add to lookbook'}
                 >
@@ -190,7 +190,7 @@ const ProductRow = memo(({ product, onEdit, onDelete, onToggleVisibility, onTogg
                 </button>
                 <button
                     onClick={() => onEdit(product.slug)}
-                    className="p-2 rounded-lg text-gray-400 hover:bg-black/5 dark:hover:bg-white/5 hover:text-[#0d3542] dark:hover:text-[#58a6ff] transition-all"
+                    className="p-2 rounded-lg text-gray-400 hover:bg-black/5 dark:hover:bg-white/5 hover:text-primary transition-all"
                     title="Edit product"
                 >
                     <Edit2 size={14} />
@@ -378,25 +378,25 @@ const ProductManager = () => {
             {/* Header */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                    <h1 className="text-2xl font-serif text-gray-900 dark:text-[#c9d1d9]">Product Library</h1>
-                    <p className="text-xs text-gray-500 dark:text-[#8b949e] mt-1">{filteredProducts.length} product{filteredProducts.length !== 1 ? 's' : ''} total</p>
+                    <h1 className="text-2xl font-serif text-gray-900 dark:text-foreground">Product Library</h1>
+                    <p className="text-xs text-gray-500 dark:text-muted-foreground mt-1">{filteredProducts.length} product{filteredProducts.length !== 1 ? 's' : ''} total</p>
                 </div>
                 <div className="flex gap-2">
                     <button
                         onClick={() => navigate('/admin/collections')}
-                        className="flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-widest rounded-lg border border-black/10 dark:border-[#30363d] text-gray-700 dark:text-[#c9d1d9] hover:bg-black/5 dark:hover:bg-white/5 transition-all"
+                        className="flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-widest rounded-lg border border-black/10 dark:border-border text-gray-700 dark:text-foreground hover:bg-black/5 dark:hover:bg-white/5 transition-all"
                     >
                         <FolderPlus size={14} /> Collections
                     </button>
                     <button
                         onClick={() => navigate('/admin/products/bulk')}
-                        className="flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-widest rounded-lg border border-black/10 dark:border-[#30363d] text-gray-700 dark:text-[#c9d1d9] hover:bg-black/5 dark:hover:bg-white/5 transition-all"
+                        className="flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-widest rounded-lg border border-black/10 dark:border-border text-gray-700 dark:text-foreground hover:bg-black/5 dark:hover:bg-white/5 transition-all"
                     >
                         <Plus size={14} /> Bulk Upload
                     </button>
                     <button
                         onClick={() => navigate('/admin/products/new')}
-                        className="flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-widest rounded-lg bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black hover:bg-black dark:hover:bg-white transition-all"
+                        className="flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-widest rounded-lg bg-primary text-white dark:text-black hover:bg-black dark:hover:bg-white transition-all"
                     >
                         <Plus size={14} /> New Product
                     </button>
@@ -406,13 +406,13 @@ const ProductManager = () => {
             {/* Filters */}
             <div className="flex flex-col sm:flex-row gap-3">
                 <div className="relative flex-grow">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-[#8b949e]" size={16} />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-muted-foreground" size={16} />
                     <input
                         type="text"
                         placeholder="Search by name or slug..."
                         value={searchInput}
                         onChange={(e) => setSearchInput(e.target.value)}
-                        className="w-full bg-white dark:bg-[#161b22] border border-black/10 dark:border-[#30363d] rounded-xl py-2.5 pl-10 pr-4 text-sm text-gray-900 dark:text-[#c9d1d9] focus:border-[#0d3542] dark:focus:border-[#58a6ff] outline-none transition-all"
+                        className="w-full bg-white dark:bg-card border border-black/10 dark:border-border rounded-xl py-2.5 pl-10 pr-4 text-sm text-gray-900 dark:text-foreground focus:border-primary outline-none transition-all"
                     />
                 </div>
                 <CustomDropdown
@@ -428,12 +428,12 @@ const ProductManager = () => {
             {loading && allProducts.length === 0 ? (
                 <div className="py-32 flex flex-col items-center justify-center gap-3">
                     <LumaSpin size="lg" />
-                    <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-400 dark:text-[#8b949e]/50">Loading products...</p>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-400 dark:text-muted-foreground/50">Loading products...</p>
                 </div>
             ) : (
                 <>
                     {/* Table Header */}
-                    <div className="hidden md:flex items-center gap-4 px-5 py-2.5 text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-[#8b949e] border-b border-black/5 dark:border-[#30363d]">
+                    <div className="hidden md:flex items-center gap-4 px-5 py-2.5 text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-muted-foreground border-b border-black/5 dark:border-border">
                         <div className="w-10" />
                         <div className="flex-1">Product</div>
                         <div className="hidden sm:block w-24">Collection</div>
@@ -445,7 +445,7 @@ const ProductManager = () => {
                     </div>
 
                     {/* Product List */}
-                    <div className="border border-black/5 dark:border-[#30363d] rounded-2xl overflow-hidden bg-white dark:bg-[#161b22]">
+                    <div className="border border-black/5 dark:border-border rounded-2xl overflow-hidden bg-white dark:bg-card">
                         {visibleProducts.length > 0 ? (
                             visibleProducts.map(product => (
                                 <ProductRow
@@ -460,8 +460,8 @@ const ProductManager = () => {
                             ))
                         ) : (
                             <div className="py-16 text-center">
-                                <ShoppingBag className="mx-auto text-gray-300 dark:text-[#8b949e]/20 mb-3" size={36} />
-                                <p className="text-xs font-bold uppercase tracking-widest text-gray-400 dark:text-[#8b949e]/50">
+                                <ShoppingBag className="mx-auto text-gray-300 dark:text-muted-foreground/20 mb-3" size={36} />
+                                <p className="text-xs font-bold uppercase tracking-widest text-gray-400 dark:text-muted-foreground/50">
                                     {searchTerm || selectedCollection !== 'all' ? 'No products match your filters' : 'No products yet — create your first one'}
                                 </p>
                             </div>
@@ -471,21 +471,21 @@ const ProductManager = () => {
                     {/* Pagination */}
                     {totalPages > 1 && (
                         <div className="flex items-center justify-between">
-                            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-[#8b949e]/50 tabular-nums">
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-muted-foreground/50 tabular-nums">
                                 {((currentPage - 1) * ITEMS_PER_PAGE) + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, filteredProducts.length)} of {filteredProducts.length}
                             </p>
                             <div className="flex items-center gap-1">
                                 <button
                                     onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                                     disabled={currentPage === 1}
-                                    className="p-1.5 rounded-lg text-gray-400 dark:text-[#8b949e] hover:bg-black/5 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-all"
+                                    className="p-1.5 rounded-lg text-gray-400 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-all"
                                 >
                                     <ChevronLeft size={14} />
                                 </button>
                                 {pageRange[0] > 1 && (
                                     <>
-                                        <button onClick={() => setCurrentPage(1)} className="w-7 h-7 rounded-lg text-[10px] font-bold text-gray-500 dark:text-[#8b949e] hover:bg-black/5 dark:hover:bg-white/5 transition-all">1</button>
-                                        {pageRange[0] > 2 && <span className="text-[10px] text-gray-300 dark:text-[#8b949e]/30 px-0.5">…</span>}
+                                        <button onClick={() => setCurrentPage(1)} className="w-7 h-7 rounded-lg text-[10px] font-bold text-gray-500 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5 transition-all">1</button>
+                                        {pageRange[0] > 2 && <span className="text-[10px] text-gray-300 dark:text-muted-foreground/30 px-0.5">…</span>}
                                     </>
                                 )}
                                 {pageRange.map(p => (
@@ -494,8 +494,8 @@ const ProductManager = () => {
                                         onClick={() => setCurrentPage(p)}
                                         className={`w-7 h-7 rounded-lg text-[10px] font-bold transition-all ${
                                             p === currentPage
-                                                ? 'bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black'
-                                                : 'text-gray-500 dark:text-[#8b949e] hover:bg-black/5 dark:hover:bg-white/5'
+                                                ? 'bg-primary text-white dark:text-black'
+                                                : 'text-gray-500 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5'
                                         }`}
                                     >
                                         {p}
@@ -503,14 +503,14 @@ const ProductManager = () => {
                                 ))}
                                 {pageRange[pageRange.length - 1] < totalPages && (
                                     <>
-                                        {pageRange[pageRange.length - 1] < totalPages - 1 && <span className="text-[10px] text-gray-300 dark:text-[#8b949e]/30 px-0.5">…</span>}
-                                        <button onClick={() => setCurrentPage(totalPages)} className="w-7 h-7 rounded-lg text-[10px] font-bold text-gray-500 dark:text-[#8b949e] hover:bg-black/5 dark:hover:bg-white/5 transition-all">{totalPages}</button>
+                                        {pageRange[pageRange.length - 1] < totalPages - 1 && <span className="text-[10px] text-gray-300 dark:text-muted-foreground/30 px-0.5">…</span>}
+                                        <button onClick={() => setCurrentPage(totalPages)} className="w-7 h-7 rounded-lg text-[10px] font-bold text-gray-500 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5 transition-all">{totalPages}</button>
                                     </>
                                 )}
                                 <button
                                     onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                                     disabled={currentPage === totalPages}
-                                    className="p-1.5 rounded-lg text-gray-400 dark:text-[#8b949e] hover:bg-black/5 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-all"
+                                    className="p-1.5 rounded-lg text-gray-400 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-all"
                                 >
                                     <ChevronRight size={14} />
                                 </button>

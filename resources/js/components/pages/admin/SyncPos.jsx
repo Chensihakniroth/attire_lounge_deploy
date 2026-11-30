@@ -77,7 +77,7 @@ const JobCard = ({ job, onRun, running }) => {
     const isError = last?.status === 'error';
 
     return (
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#0d1117] p-6">
+        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-background p-6">
             <div className="flex items-start justify-between gap-4">
                 <div>
                     <div className="flex items-center gap-2.5">
@@ -206,7 +206,7 @@ const SyncPos = () => {
             ))}
 
             {/* History */}
-            <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#0d1117] overflow-hidden">
+            <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-background overflow-hidden">
                 <div className="px-6 py-4 border-b border-black/5 dark:border-white/5">
                     <h2 className="text-sm font-black uppercase tracking-widest">Run history</h2>
                 </div>

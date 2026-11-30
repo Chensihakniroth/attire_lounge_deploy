@@ -92,10 +92,10 @@ const NewsletterManager = () => {
             <div className="p-8 space-y-8 font-sans">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                     <div>
-                        <h1 className="text-2xl font-serif text-gray-900 dark:text-[#c9d1d9] uppercase tracking-[0.2em] mb-1">
+                        <h1 className="text-2xl font-serif text-gray-900 dark:text-foreground uppercase tracking-[0.2em] mb-1">
                             Newsletter
                         </h1>
-                        <p className="text-sm text-gray-500 dark:text-[#8b949e]/60 uppercase tracking-widest">
+                        <p className="text-sm text-gray-500 dark:text-muted-foreground/60 uppercase tracking-widest">
                             Manage Your Audience
                         </p>
                     </div>
@@ -112,24 +112,24 @@ const NewsletterManager = () => {
                     </div>
                 </div>
 
-                <div className="bg-white dark:bg-[#161b22] border border-black/5 dark:border-[#30363d] rounded-xl shadow-none overflow-hidden min-h-[400px]">
+                <div className="bg-white dark:bg-card border border-black/5 dark:border-border rounded-xl shadow-none overflow-hidden min-h-[400px]">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
                             <thead>
-                                <tr className="border-b border-black/5 dark:border-[#30363d] bg-black/[0.02] dark:bg-[#0d1117]">
-                                    <th className="px-8 py-6 text-xs font-bold text-gray-500 dark:text-[#8b949e]/40 uppercase tracking-[0.2em]">Contact Information</th>
-                                    <th className="px-8 py-6 text-xs font-bold text-gray-500 dark:text-[#8b949e]/40 uppercase tracking-[0.2em]">Status</th>
-                                    <th className="px-8 py-6 text-xs font-bold text-gray-500 dark:text-[#8b949e]/40 uppercase tracking-[0.2em]">Joined Date</th>
-                                    <th className="px-8 py-6 text-xs font-bold text-gray-500 dark:text-[#8b949e]/40 uppercase tracking-[0.2em] text-right">Actions</th>
+                                <tr className="border-b border-black/5 dark:border-border bg-black/[0.02] dark:bg-background">
+                                    <th className="px-8 py-6 text-xs font-bold text-gray-500 dark:text-muted-foreground/40 uppercase tracking-[0.2em]">Contact Information</th>
+                                    <th className="px-8 py-6 text-xs font-bold text-gray-500 dark:text-muted-foreground/40 uppercase tracking-[0.2em]">Status</th>
+                                    <th className="px-8 py-6 text-xs font-bold text-gray-500 dark:text-muted-foreground/40 uppercase tracking-[0.2em]">Joined Date</th>
+                                    <th className="px-8 py-6 text-xs font-bold text-gray-500 dark:text-muted-foreground/40 uppercase tracking-[0.2em] text-right">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-black/5 dark:divide-[#30363d]">
+                            <tbody className="divide-y divide-black/5 dark:divide-border">
                                 {loading ? (
                                     <tr>
                                         <td colSpan="4" className="py-32 text-center">
                                             <div className="flex flex-col items-center justify-center space-y-4">
                                                 <LumaSpin size="xl" />
-                                                <p className="text-[10px] font-black uppercase tracking-[0.4em] text-gray-400 dark:text-[#8b949e]/40">Gathering Subscribers...</p>
+                                                <p className="text-[10px] font-black uppercase tracking-[0.4em] text-gray-400 dark:text-muted-foreground/40">Gathering Subscribers...</p>
                                             </div>
                                         </td>
                                     </tr>
@@ -184,15 +184,15 @@ const NewsletterManager = () => {
                     </div>
 
                     {pagination.last_page > 1 && (
-                        <div className="px-8 py-6 border-t border-black/5 dark:border-[#30363d] flex items-center justify-between">
-                            <p className="text-xs font-bold text-gray-500 dark:text-[#8b949e]/40 uppercase tracking-widest">
+                        <div className="px-8 py-6 border-t border-black/5 dark:border-border flex items-center justify-between">
+                            <p className="text-xs font-bold text-gray-500 dark:text-muted-foreground/40 uppercase tracking-widest">
                                 Showing {subscribers.length} subscribers
                             </p>
                             <div className="flex items-center gap-2">
                                 <button
                                     onClick={() => fetchSubscribers(pagination.current_page - 1)}
                                     disabled={pagination.current_page === 1}
-                                    className="p-2 border border-black/5 dark:border-[#30363d] rounded-xl disabled:opacity-30 hover:text-[#0d3542] dark:hover:text-[#58a6ff] transition-all"
+                                    className="p-2 border border-black/5 dark:border-border rounded-xl disabled:opacity-30 hover:text-primary transition-all"
                                 >
                                     <ChevronLeft size={16} />
                                 </button>
@@ -202,7 +202,7 @@ const NewsletterManager = () => {
                                 <button
                                     onClick={() => fetchSubscribers(pagination.current_page + 1)}
                                     disabled={pagination.current_page === pagination.last_page}
-                                    className="p-2 border border-black/5 dark:border-[#30363d] rounded-xl disabled:opacity-30 hover:text-[#0d3542] dark:hover:text-[#58a6ff] transition-all"
+                                    className="p-2 border border-black/5 dark:border-border rounded-xl disabled:opacity-30 hover:text-primary transition-all"
                                 >
                                     <ChevronRight size={16} />
                                 </button>

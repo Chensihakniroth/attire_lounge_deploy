@@ -132,18 +132,18 @@ const SEOManager = () => {
             {/* Header */}
             <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
                 <div className="flex items-start gap-3">
-                    <div className="hidden sm:flex h-11 w-11 items-center justify-center rounded-xl bg-[#0d3542]/10 dark:bg-[#58a6ff]/10 text-[#0d3542] dark:text-[#58a6ff]">
+                    <div className="hidden sm:flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
                         <Globe size={20} />
                     </div>
                     <div>
-                        <p className="text-[10px] font-black uppercase tracking-[0.28em] text-gray-400 dark:text-[#8b949e]/60">Content control</p>
-                        <h1 className="mt-1 text-3xl font-serif tracking-tight text-gray-900 dark:text-[#c9d1d9]">SEO manager</h1>
-                        <p className="mt-1 max-w-2xl text-sm text-gray-500 dark:text-[#8b949e]">
+                        <p className="text-[10px] font-black uppercase tracking-[0.28em] text-gray-400 dark:text-muted-foreground/60">Content control</p>
+                        <h1 className="mt-1 text-3xl font-serif tracking-tight text-gray-900 dark:text-foreground">SEO manager</h1>
+                        <p className="mt-1 max-w-2xl text-sm text-gray-500 dark:text-muted-foreground">
                             Keep product and collection metadata clear, complete, and within search limits.
                         </p>
                     </div>
                 </div>
-                <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-[#8b949e]/60">
+                <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-muted-foreground/60">
                     <span className="rounded-full bg-emerald-500/10 px-3 py-1.5 text-emerald-600 dark:text-emerald-400">{seoStats.completion}% ready</span>
                     <span>{seoStats.ready} of {seoStats.total} pages</span>
                 </div>
@@ -151,9 +151,9 @@ const SEOManager = () => {
 
             {/* Overview */}
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <div className="rounded-xl border border-black/5 bg-white p-4 dark:border-[#30363d] dark:bg-[#161b22]">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-[#8b949e]">Total pages</p>
-                    <p className="mt-2 text-2xl font-mono tabular-nums text-gray-900 dark:text-[#c9d1d9]">{seoStats.total}</p>
+                <div className="rounded-xl border border-black/5 bg-white p-4 dark:border-border dark:bg-card">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-muted-foreground">Total pages</p>
+                    <p className="mt-2 text-2xl font-mono tabular-nums text-gray-900 dark:text-foreground">{seoStats.total}</p>
                 </div>
                 <div className="rounded-xl border border-emerald-500/15 bg-emerald-500/[0.04] p-4">
                     <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-600/70 dark:text-emerald-400/70">Ready</p>
@@ -178,15 +178,15 @@ const SEOManager = () => {
             </div>
 
             {/* Content type navigation */}
-            <section className="rounded-xl border border-black/5 bg-white p-3 dark:border-[#30363d] dark:bg-[#161b22]">
+            <section className="rounded-xl border border-black/5 bg-white p-3 dark:border-border dark:bg-card">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex rounded-lg bg-black/[0.03] p-1 dark:bg-[#0d1117]" role="tablist" aria-label="SEO content type">
+                    <div className="flex rounded-lg bg-black/[0.03] p-1 dark:bg-background" role="tablist" aria-label="SEO content type">
                         <button
                             type="button"
                             role="tab"
                             aria-selected={activeTab === 'products'}
                             onClick={() => setActiveTab('products')}
-                            className={`flex items-center gap-2 rounded-md px-4 py-2 text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#58a6ff]/40 ${activeTab === 'products' ? 'bg-[#0d3542] text-white dark:bg-[#58a6ff] dark:text-black' : 'text-gray-500 hover:text-gray-900 dark:text-[#8b949e] dark:hover:text-white'}`}
+                            className={`flex items-center gap-2 rounded-md px-4 py-2 text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-primary/40 ${activeTab === 'products' ? 'bg-primary text-white dark:bg-primary dark:text-black' : 'text-gray-500 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-white'}`}
                         >
                             Products <span className="font-mono tabular-nums opacity-70">{products.length}</span>
                         </button>
@@ -195,38 +195,38 @@ const SEOManager = () => {
                             role="tab"
                             aria-selected={activeTab === 'collections'}
                             onClick={() => setActiveTab('collections')}
-                            className={`flex items-center gap-2 rounded-md px-4 py-2 text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#58a6ff]/40 ${activeTab === 'collections' ? 'bg-[#0d3542] text-white dark:bg-[#58a6ff] dark:text-black' : 'text-gray-500 hover:text-gray-900 dark:text-[#8b949e] dark:hover:text-white'}`}
+                            className={`flex items-center gap-2 rounded-md px-4 py-2 text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-primary/40 ${activeTab === 'collections' ? 'bg-primary text-white dark:bg-primary dark:text-black' : 'text-gray-500 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-white'}`}
                         >
                             Collections <span className="font-mono tabular-nums opacity-70">{collections.length}</span>
                         </button>
                     </div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-[#8b949e]/60">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-muted-foreground/60">
                         {filteredItems.length} matching {activeTab}
                     </p>
                 </div>
             </section>
 
             {/* Toolbar */}
-            <section className="rounded-xl border border-black/5 bg-white p-4 dark:border-[#30363d] dark:bg-[#161b22]">
+            <section className="rounded-xl border border-black/5 bg-white p-4 dark:border-border dark:bg-card">
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
                     <div className="relative flex-1 w-full group">
-                        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#0d3542] dark:group-focus-within:text-[#58a6ff] transition-colors" size={16} />
+                        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary transition-colors" size={16} />
                         <input
                             type="text"
                             placeholder={`Search ${activeTab} by name or slug`}
                             value={search}
                             onChange={e => setSearch(e.target.value)}
                             aria-label={`Search ${activeTab}`}
-                            className="w-full bg-black/[0.02] dark:bg-[#0d1117] border border-black/5 dark:border-[#30363d] rounded-lg py-2.5 pl-10 pr-4 text-sm text-gray-900 dark:text-[#c9d1d9] outline-none focus:border-[#0d3542]/50 dark:focus:border-[#58a6ff]/50 transition-all placeholder:text-gray-400 dark:placeholder:text-[#8b949e]/40"
+                            className="w-full bg-black/[0.02] dark:bg-background border border-black/5 dark:border-border rounded-lg py-2.5 pl-10 pr-4 text-sm text-gray-900 dark:text-foreground outline-none focus:border-primary/50 transition-all placeholder:text-gray-400 dark:placeholder:text-muted-foreground/40"
                         />
                     </div>
                     <div className="relative w-full lg:w-56 group">
-                        <Filter className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#0d3542] dark:group-focus-within:text-[#58a6ff] transition-colors" size={16} />
+                        <Filter className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary transition-colors" size={16} />
                         <select
                             value={filter}
                             onChange={e => setFilter(e.target.value)}
                             aria-label="Filter SEO status"
-                            className="w-full bg-black/[0.02] dark:bg-[#0d1117] border border-black/5 dark:border-[#30363d] rounded-lg py-2.5 pl-10 pr-8 text-xs font-bold text-gray-600 dark:text-[#8b949e] focus:border-[#0d3542]/50 dark:focus:border-[#58a6ff]/50 outline-none appearance-none transition-all cursor-pointer"
+                            className="w-full bg-black/[0.02] dark:bg-background border border-black/5 dark:border-border rounded-lg py-2.5 pl-10 pr-8 text-xs font-bold text-gray-600 dark:text-muted-foreground focus:border-primary/50 outline-none appearance-none transition-all cursor-pointer"
                         >
                             <option value="all">All content ({filterCounts.all})</option>
                             <option value="missing">Needs metadata ({filterCounts.missing})</option>
@@ -238,7 +238,7 @@ const SEOManager = () => {
                         <button
                             type="button"
                             onClick={() => { setSearch(''); setFilter('all'); }}
-                            className="flex items-center justify-center gap-2 rounded-lg border border-black/5 px-3 py-2.5 text-xs font-bold text-gray-500 transition-colors hover:border-[#0d3542]/30 hover:text-[#0d3542] dark:border-[#30363d] dark:text-[#8b949e] dark:hover:border-[#58a6ff]/30 dark:hover:text-[#58a6ff]"
+                            className="flex items-center justify-center gap-2 rounded-lg border border-black/5 px-3 py-2.5 text-xs font-bold text-gray-500 transition-colors hover:border-primary/30 hover:text-primary dark:border-border dark:text-muted-foreground dark:hover:border-primary/30 dark:hover:text-primary"
                         >
                             <RotateCcw size={13} />
                             Reset
@@ -246,7 +246,7 @@ const SEOManager = () => {
                     )}
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <span className="mr-1 text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-[#8b949e]/60">Show</span>
+                    <span className="mr-1 text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-muted-foreground/60">Show</span>
                     {[
                         ['all', 'All', filterCounts.all],
                         ['missing', 'Needs metadata', filterCounts.missing],
@@ -257,7 +257,7 @@ const SEOManager = () => {
                             key={value}
                             type="button"
                             onClick={() => setFilter(value)}
-                            className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-[#58a6ff]/30 ${filter === value ? 'border-[#0d3542]/30 bg-[#0d3542]/10 text-[#0d3542] dark:border-[#58a6ff]/30 dark:bg-[#58a6ff]/10 dark:text-[#58a6ff]' : 'border-black/5 text-gray-500 hover:border-black/15 dark:border-[#30363d] dark:text-[#8b949e] dark:hover:border-white/20'}`}
+                            className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30 ${filter === value ? 'border-primary/30 bg-primary/10 text-primary dark:border-primary/30 dark:bg-primary/10 dark:text-primary' : 'border-black/5 text-gray-500 hover:border-black/15 dark:border-border dark:text-muted-foreground dark:hover:border-white/20'}`}
                         >
                             {label} <span className="ml-1 font-mono tabular-nums opacity-70">{count}</span>
                         </button>
@@ -269,10 +269,10 @@ const SEOManager = () => {
             <div className="space-y-4">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <h2 className="text-lg font-semibold text-gray-900 dark:text-[#c9d1d9]">{activeTab === 'products' ? 'Product pages' : 'Collection pages'}</h2>
-                        <p className="text-xs text-gray-500 dark:text-[#8b949e]">Edit one page at a time. Start with the items flagged for attention.</p>
+                        <h2 className="text-lg font-semibold text-gray-900 dark:text-foreground">{activeTab === 'products' ? 'Product pages' : 'Collection pages'}</h2>
+                        <p className="text-xs text-gray-500 dark:text-muted-foreground">Edit one page at a time. Start with the items flagged for attention.</p>
                     </div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-[#8b949e]/60 tabular-nums">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-muted-foreground/60 tabular-nums">
                         {filteredItems.length === 0 ? '0 results' : `${((currentPage - 1) * ITEMS_PER_PAGE) + 1}-${Math.min(currentPage * ITEMS_PER_PAGE, filteredItems.length)} of ${filteredItems.length}`}
                     </p>
                 </div>
@@ -293,7 +293,7 @@ const SEOManager = () => {
                             key={item.id}
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className={`group p-6 bg-white dark:bg-[#161b22] border rounded-xl transition-all duration-300 shadow-none ${editId === item.id ? 'border-[#0d3542] dark:border-[#58a6ff] scale-[1.01]' : 'border-black/5 dark:border-[#30363d] hover:border-black/10 dark:hover:border-[#30363d]'}`}
+                            className={`group p-6 bg-white dark:bg-card border rounded-xl transition-all duration-300 shadow-none ${editId === item.id ? 'border-primary scale-[1.01]' : 'border-black/5 dark:border-border hover:border-black/10 dark:hover:border-border'}`}
                         >
                             <div className="flex flex-col lg:flex-row gap-8">
                                 {/* Item Info */}
@@ -301,14 +301,14 @@ const SEOManager = () => {
                                     <h3 className="font-serif text-xl text-gray-900 dark:text-white mb-1.5 truncate">{item.name}</h3>
                                     <div className="flex items-center gap-3">
                                         <span className="text-[13px] font-mono text-gray-400 dark:text-attire-silver/30 font-bold">/{item.slug}</span>
-                                        <a href={activeTab === 'products' ? `/product/${item.slug}` : `/products/${item.slug}`} target="_blank" rel="noreferrer" className="text-[#0d3542]/40 dark:text-[#58a6ff]/40 hover:text-[#0d3542] dark:hover:text-[#58a6ff] transition-colors" aria-label={`Open ${item.name}`}>
+                                        <a href={activeTab === 'products' ? `/product/${item.slug}` : `/products/${item.slug}`} target="_blank" rel="noreferrer" className="text-primary/40 hover:text-primary transition-colors" aria-label={`Open ${item.name}`}>
                                             <ExternalLink size={14} />
                                         </a>
                                     </div>
                                     
                                     <div className="mt-4 flex flex-wrap gap-2">
                                         {!item.meta_title && <span className="px-2 py-0.5 bg-red-500/10 text-red-500 text-[11.5px] font-bold uppercase tracking-widest rounded-md">Missing Title</span>}
-                                        {!item.meta_description && <span className="px-2 py-0.5 bg-[#0d3542]/10 dark:bg-[#58a6ff]/10 text-[#0d3542] dark:text-[#58a6ff] text-[11.5px] font-bold uppercase tracking-widest rounded-md">Missing Desc</span>}
+                                        {!item.meta_description && <span className="px-2 py-0.5 bg-primary/10 text-primary text-[11.5px] font-bold uppercase tracking-widest rounded-md">Missing Desc</span>}
                                         {success === item.id && <span className="px-2 py-0.5 bg-emerald-500/10 text-emerald-500 text-[11.5px] font-bold uppercase tracking-widest rounded-md flex items-center gap-1"><Check size={8}/> Optimized</span>}
                                     </div>
                                 </div>
@@ -320,7 +320,7 @@ const SEOManager = () => {
                                             <div className="space-y-2">
                                                 <div className="flex justify-between items-center">
                                                     <label className="text-[11.5px] font-bold text-gray-500 uppercase tracking-widest">Meta title</label>
-                                                    <span className={`text-[11px] font-bold ${editData.meta_title.length > 60 ? 'text-rose-500' : 'text-[#0d3542]/60 dark:text-[#58a6ff]/60'}`}>
+                                                    <span className={`text-[11px] font-bold ${editData.meta_title.length > 60 ? 'text-rose-500' : 'text-primary/60'}`}>
                                                         {editData.meta_title.length}/60
                                                     </span>
                                                 </div>
@@ -329,13 +329,13 @@ const SEOManager = () => {
                                                     type="text"
                                                     value={editData.meta_title}
                                                     onChange={e => setEditData({...editData, meta_title: e.target.value})}
-                                                    className="w-full bg-black/5 dark:bg-[#0d1117] border border-black/5 dark:border-[#30363d] rounded-lg py-3 px-4 text-sm font-bold text-gray-900 dark:text-white focus:border-[#0d3542] dark:focus:border-[#58a6ff] outline-none"
+                                                    className="w-full bg-black/5 dark:bg-background border border-black/5 dark:border-border rounded-lg py-3 px-4 text-sm font-bold text-gray-900 dark:text-white focus:border-primary outline-none"
                                                 />
                                             </div>
                                             <div className="space-y-2">
                                                 <div className="flex justify-between items-center">
                                                     <label className="text-[11.5px] font-bold text-gray-500 uppercase tracking-widest">Meta description</label>
-                                                    <span className={`text-[11px] font-bold ${editData.meta_description.length > 160 ? 'text-rose-500' : 'text-[#0d3542]/60 dark:text-[#58a6ff]/60'}`}>
+                                                    <span className={`text-[11px] font-bold ${editData.meta_description.length > 160 ? 'text-rose-500' : 'text-primary/60'}`}>
                                                         {editData.meta_description.length}/160
                                                     </span>
                                                 </div>
@@ -343,7 +343,7 @@ const SEOManager = () => {
                                                     rows={3}
                                                     value={editData.meta_description}
                                                     onChange={e => setEditData({...editData, meta_description: e.target.value})}
-                                                    className="w-full bg-black/5 dark:bg-[#0d1117] border border-black/5 dark:border-[#30363d] rounded-lg py-3 px-4 text-sm font-bold text-gray-900 dark:text-white focus:border-[#0d3542] dark:focus:border-[#58a6ff] outline-none resize-none leading-relaxed"
+                                                    className="w-full bg-black/5 dark:bg-background border border-black/5 dark:border-border rounded-lg py-3 px-4 text-sm font-bold text-gray-900 dark:text-white focus:border-primary outline-none resize-none leading-relaxed"
                                                 />
                                             </div>
                                         </div>
@@ -378,7 +378,7 @@ const SEOManager = () => {
                                             <button 
                                                 onClick={() => saveEdit(item.id)}
                                                 disabled={saving}
-                                                className="flex items-center gap-2 bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black px-5 py-3 rounded-2xl text-xs font-bold uppercase tracking-widest transition-all hover:scale-105 active:scale-95 disabled:opacity-50"
+                                                className="flex items-center gap-2 bg-primary text-white dark:text-black px-5 py-3 rounded-2xl text-xs font-bold uppercase tracking-widest transition-all hover:scale-105 active:scale-95 disabled:opacity-50"
                                             >
                                                 {saving ? <Loader2 className="animate-spin" size={16} /> : <Save size={14} />}
                                                 Save
@@ -387,7 +387,7 @@ const SEOManager = () => {
                                     ) : (
                                         <button 
                                             onClick={() => startEditing(item)}
-                                            className="flex items-center gap-2 bg-black/5 dark:bg-[#0d1117] text-gray-600 dark:text-[#8b949e] px-4 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest transition-all hover:bg-black/10 dark:hover:bg-[#30363d] hover:text-gray-900 dark:hover:text-white"
+                                            className="flex items-center gap-2 bg-black/5 dark:bg-background text-gray-600 dark:text-muted-foreground px-4 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest transition-all hover:bg-black/10 dark:hover:bg-border hover:text-gray-900 dark:hover:text-white"
                                         >
                                             <Edit3 size={14} />
                                             Optimize
@@ -401,21 +401,21 @@ const SEOManager = () => {
                     {/* Pagination Controls */}
                     {totalPages > 1 && (
                         <div className="flex items-center justify-between mt-6 px-2">
-                            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-[#8b949e]/50 tabular-nums">
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-muted-foreground/50 tabular-nums">
                                 {((currentPage - 1) * ITEMS_PER_PAGE) + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, filteredItems.length)} of {filteredItems.length}
                             </p>
                             <div className="flex items-center gap-1">
                                 <button
                                     onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                                     disabled={currentPage === 1}
-                                    className="p-2 rounded-lg text-gray-400 dark:text-[#8b949e] hover:bg-black/5 dark:hover:bg-[#1c2128] hover:text-gray-900 dark:hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-all"
+                                    className="p-2 rounded-lg text-gray-400 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-card hover:text-gray-900 dark:hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-all"
                                 >
                                     <ChevronLeft size={16} />
                                 </button>
                                 {pageRange[0] > 1 && (
                                     <>
-                                        <button onClick={() => setCurrentPage(1)} className="w-8 h-8 rounded-lg text-[10px] font-bold text-gray-500 dark:text-[#8b949e] hover:bg-black/5 dark:hover:bg-[#1c2128] transition-all">1</button>
-                                        {pageRange[0] > 2 && <span className="text-[10px] text-gray-300 dark:text-[#8b949e]/30 px-0.5">…</span>}
+                                        <button onClick={() => setCurrentPage(1)} className="w-8 h-8 rounded-lg text-[10px] font-bold text-gray-500 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-card transition-all">1</button>
+                                        {pageRange[0] > 2 && <span className="text-[10px] text-gray-300 dark:text-muted-foreground/30 px-0.5">…</span>}
                                     </>
                                 )}
                                 {pageRange.map(p => (
@@ -424,8 +424,8 @@ const SEOManager = () => {
                                         onClick={() => setCurrentPage(p)}
                                         className={`w-8 h-8 rounded-lg text-[10px] font-bold transition-all ${
                                             p === currentPage
-                                                ? 'bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black'
-                                                : 'text-gray-500 dark:text-[#8b949e] hover:bg-black/5 dark:hover:bg-[#1c2128]'
+                                                ? 'bg-primary text-white dark:text-black'
+                                                : 'text-gray-500 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-card'
                                         }`}
                                     >
                                         {p}
@@ -433,14 +433,14 @@ const SEOManager = () => {
                                 ))}
                                 {pageRange[pageRange.length - 1] < totalPages && (
                                     <>
-                                        {pageRange[pageRange.length - 1] < totalPages - 1 && <span className="text-[10px] text-gray-300 dark:text-[#8b949e]/30 px-0.5">…</span>}
-                                        <button onClick={() => setCurrentPage(totalPages)} className="w-8 h-8 rounded-lg text-[10px] font-bold text-gray-500 dark:text-[#8b949e] hover:bg-black/5 dark:hover:bg-[#1c2128] transition-all">{totalPages}</button>
+                                        {pageRange[pageRange.length - 1] < totalPages - 1 && <span className="text-[10px] text-gray-300 dark:text-muted-foreground/30 px-0.5">…</span>}
+                                        <button onClick={() => setCurrentPage(totalPages)} className="w-8 h-8 rounded-lg text-[10px] font-bold text-gray-500 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-card transition-all">{totalPages}</button>
                                     </>
                                 )}
                                 <button
                                     onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                                     disabled={currentPage === totalPages}
-                                    className="p-2 rounded-lg text-gray-400 dark:text-[#8b949e] hover:bg-black/5 dark:hover:bg-[#1c2128] hover:text-gray-900 dark:hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-all"
+                                    className="p-2 rounded-lg text-gray-400 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-card hover:text-gray-900 dark:hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-all"
                                 >
                                     <ChevronRight size={16} />
                                 </button>

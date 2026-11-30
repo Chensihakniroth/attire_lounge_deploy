@@ -136,7 +136,7 @@ const InvoiceHistoryPanel = ({ onClose }) => {
                 animate={{ x: 0 }}
                 exit={{ x: '100%' }}
                 transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-                className="absolute inset-y-0 right-0 w-full max-w-md bg-white dark:bg-[#0a0a0a] shadow-none border-l border-black/5 dark:border-white/10 flex flex-col font-sans pointer-events-auto"
+                className="absolute inset-y-0 right-0 w-full max-w-md bg-white dark:bg-background shadow-none border-l border-black/5 dark:border-white/10 flex flex-col font-sans pointer-events-auto"
             >
                 {/* Header */}
                 <div className="p-6 border-b border-black/5 dark:border-white/10 flex items-center justify-between bg-black/[0.01] dark:bg-white/[0.01]">
@@ -193,8 +193,8 @@ const InvoiceHistoryPanel = ({ onClose }) => {
                                     className={`w-full h-full object-contain ${outletData?.logo ? 'brightness-0 invert dark:invert-0 opacity-40 dark:opacity-20' : 'opacity-20 dark:opacity-10 grayscale filter brightness-0 dark:brightness-100'}`} 
                                 />
                             </div>
-                            <Receipt size={32} className="mb-4 text-gray-300 dark:text-[#8b949e]/20" />
-                            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 dark:text-[#8b949e]/40">
+                            <Receipt size={32} className="mb-4 text-gray-300 dark:text-muted-foreground/20" />
+                            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 dark:text-muted-foreground/40">
                                 No records discovered for this date
                             </p>
                         </div>

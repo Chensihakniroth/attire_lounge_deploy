@@ -95,7 +95,7 @@ const QuickAccessDeck = ({ onClose }) => {
                         <h3 className="text-[14px] font-black uppercase tracking-[0.3em] text-gray-900 dark:text-white leading-none mb-1">
                             {selectedCategory ? selectedCategory.label : (activeTab === 'drinks' ? 'Cold Drinks & Brews' : (activeTab === 'services' ? 'Tactical Services' : 'Quick Accessories'))}
                         </h3>
-                        <p className="text-[9px] text-gray-500 dark:text-[#8b949e] uppercase tracking-widest font-bold">
+                        <p className="text-[9px] text-gray-500 dark:text-muted-foreground uppercase tracking-widest font-bold">
                             {selectedCategory ? `${categoryProducts.length} items found` : 'Deep Access Terminal'}
                         </p>
                     </div>
@@ -108,7 +108,7 @@ const QuickAccessDeck = ({ onClose }) => {
                             {['caffeine', 'kravat'].includes(activeOutlet) && drinkCategories.length > 0 && (
                                 <button
                                     onClick={() => setActiveTab('drinks')}
-                                    className={`px-4 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all ${activeTab === 'drinks' ? 'bg-white dark:bg-[#161b22] text-attire-accent shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
+                                    className={`px-4 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all ${activeTab === 'drinks' ? 'bg-white dark:bg-card text-attire-accent shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
                                 >
                                     Drinks
                                 </button>
@@ -116,7 +116,7 @@ const QuickAccessDeck = ({ onClose }) => {
                             {services.length > 0 && (
                                 <button
                                     onClick={() => setActiveTab('services')}
-                                    className={`px-4 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all ${activeTab === 'services' ? 'bg-white dark:bg-[#161b22] text-attire-accent shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
+                                    className={`px-4 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all ${activeTab === 'services' ? 'bg-white dark:bg-card text-attire-accent shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
                                 >
                                     Services
                                 </button>
@@ -124,7 +124,7 @@ const QuickAccessDeck = ({ onClose }) => {
                             {activeOutlet === 'attire_lounge' && (
                                 <button
                                     onClick={() => setActiveTab('accessories')}
-                                    className={`px-4 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all ${activeTab === 'accessories' ? 'bg-white dark:bg-[#161b22] text-attire-accent shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
+                                    className={`px-4 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all ${activeTab === 'accessories' ? 'bg-white dark:bg-card text-attire-accent shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
                                 >
                                     Accessories
                                 </button>
@@ -143,7 +143,7 @@ const QuickAccessDeck = ({ onClose }) => {
 
                     <button 
                         onClick={onClose}
-                        className="flex items-center gap-2 px-4 py-2 rounded-xl bg-black/10 dark:bg-white/5 border border-black/15 dark:border-white/10 text-[9px] font-black uppercase tracking-widest text-gray-500 dark:text-[#8b949e] hover:bg-red-500/10 hover:text-red-500 transition-all group"
+                        className="flex items-center gap-2 px-4 py-2 rounded-xl bg-black/10 dark:bg-white/5 border border-black/15 dark:border-white/10 text-[9px] font-black uppercase tracking-widest text-gray-500 dark:text-muted-foreground hover:bg-red-500/10 hover:text-red-500 transition-all group"
                     >
                         Close <ChevronDown size={14} className="group-hover:translate-y-0.5 transition-transform" />
                     </button>

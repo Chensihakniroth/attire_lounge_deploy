@@ -173,19 +173,19 @@ const CollectionManager = () => {
     return (
         <div className="space-y-8 pb-24 font-sans">
             {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-6 border-b border-black/5 dark:border-[#30363d]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-6 border-b border-black/5 dark:border-border">
                 <div>
-                    <h1 className="text-4xl font-serif text-gray-900 dark:text-[#c9d1d9] mb-2">
+                    <h1 className="text-4xl font-serif text-gray-900 dark:text-foreground mb-2">
                         Collections
                     </h1>
-                    <p className="text-gray-500 dark:text-[#8b949e] text-sm">
+                    <p className="text-gray-500 dark:text-muted-foreground text-sm">
                         Manage styling house collections and products.
                     </p>
                 </div>
                 <div className="flex flex-wrap gap-3 items-center">
                     <button
                         onClick={() => openModal()}
-                        className="flex items-center gap-2 px-6 py-2.5 bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black font-black uppercase tracking-[0.2em] text-[11px] rounded-xl hover:opacity-90 transition-all shadow-lg shadow-black/10 dark:shadow-[#58a6ff]/20"
+                        className="flex items-center gap-2 px-6 py-2.5 bg-primary text-white dark:text-black font-black uppercase tracking-[0.2em] text-[11px] rounded-xl hover:opacity-90 transition-all shadow-lg shadow-black/10 dark:shadow-primary/20"
                     >
                         <Plus size={14} /> New Collection
                     </button>
@@ -211,7 +211,7 @@ const CollectionManager = () => {
                     {collections.map((col, idx) => (
                         <div
                             key={col.id}
-                            className="group relative h-72 rounded-xl overflow-hidden border border-black/5 dark:border-[#30363d] bg-black/5 dark:bg-[#161b22] hover:border-[#0d3542] dark:hover:border-[#58a6ff] transition-all duration-500"
+                            className="group relative h-72 rounded-xl overflow-hidden border border-black/5 dark:border-border bg-black/5 dark:bg-card hover:border-primary transition-all duration-500"
                         >
                             {/* Image */}
                             <div className="absolute inset-0">
@@ -236,7 +236,7 @@ const CollectionManager = () => {
                             {/* Status Badges */}
                             <div className="absolute top-4 left-4 flex gap-2 z-10">
                                 {col.is_new && (
-                                    <span className="px-2.5 py-1 bg-[#58a6ff] text-black text-[11px] font-black uppercase tracking-widest rounded-full">
+                                    <span className="px-2.5 py-1 bg-primary text-black text-[11px] font-black uppercase tracking-widest rounded-full">
                                         New
                                     </span>
                                 )}
@@ -251,7 +251,7 @@ const CollectionManager = () => {
                             <div className="absolute top-4 right-4 flex gap-2 z-10 opacity-0 group-hover:opacity-100 transition-all pointer-events-none group-hover:pointer-events-auto">
                                 <button
                                     onClick={() => openModal(col)}
-                                    className="p-2.5 bg-black/50 dark:bg-[#161b22] border border-white/20 dark:border-[#30363d] text-white dark:text-[#8b949e] rounded-lg hover:text-white hover:bg-[#0d3542] dark:hover:bg-[#58a6ff] dark:hover:text-black transition-all"
+                                    className="p-2.5 bg-black/50 dark:bg-card border border-white/20 dark:border-border text-white dark:text-muted-foreground rounded-lg hover:text-white hover:bg-primary dark:hover:text-black transition-all"
                                 >
                                     <Edit2 size={14} />
                                 </button>
@@ -267,14 +267,14 @@ const CollectionManager = () => {
 
                             {/* Content */}
                             <div className="absolute inset-x-0 bottom-0 p-6 z-10 bg-gradient-to-t from-black/90 via-black/50 to-transparent">
-                                <span className="text-[#58a6ff] text-[10px] font-black uppercase tracking-[0.3em] mb-1 block">
+                                <span className="text-primary text-[10px] font-black uppercase tracking-[0.3em] mb-1 block">
                                     {col.year}
                                 </span>
-                                <h3 className="text-2xl font-serif text-white dark:text-[#c9d1d9] mb-1">
+                                <h3 className="text-2xl font-serif text-white dark:text-foreground mb-1">
                                     {col.name}
                                 </h3>
                                 {col.description && (
-                                    <p className="text-gray-300 dark:text-[#8b949e] text-xs line-clamp-1 group-hover:text-white transition-colors">
+                                    <p className="text-gray-300 dark:text-muted-foreground text-xs line-clamp-1 group-hover:text-white transition-colors">
                                         {col.description}
                                     </p>
                                 )}
@@ -296,10 +296,10 @@ const CollectionManager = () => {
                     <div className="flex gap-6">
                         {/* Image Uploader */}
                         <div className="flex-shrink-0">
-                            <label className="text-[10px] font-bold text-gray-400 dark:text-[#8b949e]/50 uppercase tracking-[0.15em] ml-0.5 block mb-1.5">
+                            <label className="text-[10px] font-bold text-gray-400 dark:text-muted-foreground/50 uppercase tracking-[0.15em] ml-0.5 block mb-1.5">
                                 Cover
                             </label>
-                            <label className="relative w-28 h-36 rounded-xl overflow-hidden block cursor-pointer bg-black/5 dark:bg-[#0d1117] border border-black/5 dark:border-[#30363d] group">
+                            <label className="relative w-28 h-36 rounded-xl overflow-hidden block cursor-pointer bg-black/5 dark:bg-background border border-black/5 dark:border-border group">
                                 <input
                                     type="file"
                                     className="hidden"
@@ -376,7 +376,7 @@ const CollectionManager = () => {
                                 />
                             </Field>
 
-                            <div className="grid grid-cols-2 gap-4 pt-4 mt-2 border-t border-black/5 dark:border-[#30363d]/50">
+                            <div className="grid grid-cols-2 gap-4 pt-4 mt-2 border-t border-black/5 dark:border-border/50">
                                 <Field label="SEO Title">
                                     <input
                                         type="text"
@@ -412,7 +412,7 @@ const CollectionManager = () => {
                                 key: 'is_new',
                                 label: 'New Arrival Badge',
                                 sub: 'Display "New" label',
-                                color: 'bg-[#58a6ff]',
+                                color: 'bg-primary',
                             },
                         ].map(
                             ({
@@ -423,10 +423,10 @@ const CollectionManager = () => {
                             }) => (
                                 <div
                                     key={key}
-                                    className="flex items-center justify-between p-4 bg-black/5 dark:bg-[#0d1117] rounded-xl border border-black/5 dark:border-[#30363d]"
+                                    className="flex items-center justify-between p-4 bg-black/5 dark:bg-background rounded-xl border border-black/5 dark:border-border"
                                 >
                                     <div>
-                                        <p className="text-[11px] font-black text-gray-900 dark:text-[#c9d1d9] uppercase tracking-wider">
+                                        <p className="text-[11px] font-black text-gray-900 dark:text-foreground uppercase tracking-wider">
                                             {label}
                                         </p>
                                         <p className="text-[9px] text-gray-500 mt-0.5 tracking-widest uppercase">
@@ -465,14 +465,14 @@ const CollectionManager = () => {
                         <button
                             type="button"
                             onClick={closeModal}
-                            className="flex-grow py-3.5 border border-black/10 dark:border-[#30363d] rounded-xl text-[10px] font-black uppercase tracking-[0.2em] text-gray-500 hover:text-gray-900 dark:hover:text-[#c9d1d9] transition-all"
+                            className="flex-grow py-3.5 border border-black/10 dark:border-border rounded-xl text-[10px] font-black uppercase tracking-[0.2em] text-gray-500 hover:text-gray-900 dark:hover:text-foreground transition-all"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={saving || uploading}
-                            className="flex-grow py-3.5 bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black rounded-xl text-[10px] font-black uppercase tracking-[0.2em] hover:opacity-90 transition-all flex items-center justify-center gap-2 disabled:opacity-50 shadow-lg shadow-black/10 dark:shadow-[#58a6ff]/20"
+                            className="flex-grow py-3.5 bg-primary text-white dark:text-black rounded-xl text-[10px] font-black uppercase tracking-[0.2em] hover:opacity-90 transition-all flex items-center justify-center gap-2 disabled:opacity-50 shadow-lg shadow-black/10 dark:shadow-primary/20"
                         >
                             {saving ? (
                                 <Loader2 className="animate-spin" size={16} />

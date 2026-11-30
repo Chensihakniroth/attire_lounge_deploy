@@ -101,7 +101,7 @@ const POSHeader = () => {
                         </div>
                         <div>
                             <p className="text-sm font-bold text-gray-900 dark:text-white mb-1">Unsaved Progress Detected</p>
-                            <p className="text-xs text-gray-500 dark:text-[#8b949e] leading-relaxed">
+                            <p className="text-xs text-gray-500 dark:text-muted-foreground leading-relaxed">
                                 You have active tabs with items or customers. Switching to the Admin panel will clear your current cart.
                             </p>
                         </div>
@@ -110,7 +110,7 @@ const POSHeader = () => {
                     <div className="flex items-center gap-3 mt-8">
                         <button
                             onClick={() => setShowWarningModal(false)}
-                            className="flex-1 px-4 py-3 rounded-xl bg-gray-100 dark:bg-white/5 text-gray-600 dark:text-[#8b949e] text-[10px] font-black uppercase tracking-widest hover:bg-gray-200 dark:hover:bg-white/10 transition-all"
+                            className="flex-1 px-4 py-3 rounded-xl bg-gray-100 dark:bg-white/5 text-gray-600 dark:text-muted-foreground text-[10px] font-black uppercase tracking-widest hover:bg-gray-200 dark:hover:bg-white/10 transition-all"
                         >
                             Stay in POS
                         </button>

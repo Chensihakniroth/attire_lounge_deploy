@@ -184,7 +184,7 @@ const CustomerProfileDetail = () => {
                             <div className="w-32 h-32 md:w-40 md:h-40 rounded-3xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 flex items-center justify-center text-attire-accent text-4xl md:text-5xl font-serif shadow-none">
                                 {profile.name.substring(0, 1).toUpperCase()}
                             </div>
-                            <div className={`absolute -bottom-1 -right-1 w-8 h-8 rounded-xl border-4 border-white dark:border-[#0d0d0d] flex items-center justify-center ${
+                            <div className={`absolute -bottom-1 -right-1 w-8 h-8 rounded-xl border-4 border-white dark:border-background flex items-center justify-center ${
                                 profile.client_status === 'VIP' ? 'bg-attire-accent' : 
                                 profile.client_status === 'Returning' ? 'bg-blue-500' : 'bg-green-500'
                             }`}>

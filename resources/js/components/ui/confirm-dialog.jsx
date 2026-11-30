@@ -78,13 +78,13 @@ export function ConfirmProvider({ children }) {
                                     'w-10 h-10 shrink-0 rounded-xl flex items-center justify-center',
                                     state.danger
                                         ? 'bg-rose-500/10 text-rose-500'
-                                        : 'bg-[#58a6ff]/10 text-[#58a6ff]'
+                                        : 'bg-primary/10 text-primary'
                                 )}
                             >
                                 <AlertTriangle size={18} />
                             </span>
                             {state.message && (
-                                <p className="flex-1 min-w-0 pt-1 text-[13px] leading-relaxed text-gray-700 dark:text-[#c9d1d9]">
+                                <p className="flex-1 min-w-0 pt-1 text-[13px] leading-relaxed text-gray-700 dark:text-foreground">
                                     {state.message}
                                 </p>
                             )}
@@ -93,7 +93,7 @@ export function ConfirmProvider({ children }) {
                             <button
                                 type="button"
                                 onClick={() => settle(false)}
-                                className="h-10 px-5 rounded-lg border border-black/10 dark:border-white/10 text-gray-500 dark:text-[#8b949e] text-[11px] font-bold uppercase tracking-widest hover:bg-black/5 dark:hover:bg-white/5 transition-all"
+                                className="h-10 px-5 rounded-lg border border-black/10 dark:border-white/10 text-gray-500 dark:text-muted-foreground text-[11px] font-bold uppercase tracking-widest hover:bg-black/5 dark:hover:bg-white/5 transition-all"
                             >
                                 {state.cancelLabel}
                             </button>
@@ -104,7 +104,7 @@ export function ConfirmProvider({ children }) {
                                     'h-10 px-5 rounded-lg text-white text-[11px] font-bold uppercase tracking-widest transition-all',
                                     state.danger
                                         ? 'bg-rose-500 hover:bg-rose-600'
-                                        : 'bg-[#0d3542] dark:bg-[#58a6ff] dark:text-black hover:opacity-90'
+                                        : 'bg-primary dark:text-black hover:opacity-90'
                                 )}
                             >
                                 {state.confirmLabel}

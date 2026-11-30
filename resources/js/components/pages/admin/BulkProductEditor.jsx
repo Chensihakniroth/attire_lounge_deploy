@@ -17,14 +17,14 @@ const CustomDropdown = ({ selected, options, onChange, icon: Icon = RefreshCw, c
             <button
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className="w-full bg-black/5 dark:bg-[#0d1117] border border-black/5 dark:border-[#30363d] rounded-xl py-4 px-6 text-gray-900 dark:text-[#c9d1d9] text-sm text-left focus:border-[#0d3542] dark:focus:border-[#58a6ff] outline-none transition-all cursor-pointer flex items-center justify-between group"
+                className="w-full bg-black/5 dark:bg-background border border-black/5 dark:border-border rounded-xl py-4 px-6 text-gray-900 dark:text-foreground text-sm text-left focus:border-primary outline-none transition-all cursor-pointer flex items-center justify-between group"
             >
                 <div className="flex items-center gap-3">
-                    <Icon className="text-gray-400 dark:text-[#8b949e]/50 group-hover:text-[#0d3542] dark:group-hover:text-[#58a6ff] transition-colors" size={18} />
+                    <Icon className="text-gray-400 dark:text-muted-foreground/50 group-hover:text-primary transition-colors" size={18} />
                     <span className="truncate">{displayName}</span>
                 </div>
                 <div className={`transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}>
-                    <ChevronDown size={16} className="text-gray-300 dark:text-[#8b949e]/30" />
+                    <ChevronDown size={16} className="text-gray-300 dark:text-muted-foreground/30" />
                 </div>
             </button>
 
@@ -34,7 +34,7 @@ const CustomDropdown = ({ selected, options, onChange, icon: Icon = RefreshCw, c
                     <motion.div
                         initial={{ opacity: 0, y: 10, scale: 0.95 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        className="absolute top-full left-0 right-0 mt-2 z-[70] bg-white dark:bg-[#161b22] border border-black/5 dark:border-[#30363d] rounded-xl overflow-hidden shadow-none backdrop-blur-xl"
+                        className="absolute top-full left-0 right-0 mt-2 z-[70] bg-white dark:bg-card border border-black/5 dark:border-border rounded-xl overflow-hidden shadow-none backdrop-blur-xl"
                     >
                         <div className="max-h-60 overflow-y-auto p-2 scrollbar-hide">
                             {options.map((opt, idx) => (
@@ -42,7 +42,7 @@ const CustomDropdown = ({ selected, options, onChange, icon: Icon = RefreshCw, c
                                     key={opt.id}
                                     type="button"
                                     onClick={() => { onChange(opt.id); setIsOpen(false); }}
-                                    className={`w-full text-left px-4 py-3 rounded-lg text-xs font-bold uppercase tracking-widest transition-all ${idx > 0 ? 'mt-1' : ''} ${(selected === opt.id) ? 'bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black' : 'text-gray-500 dark:text-[#8b949e] hover:bg-black/5 dark:hover:bg-[#0d1117] hover:text-gray-900 dark:hover:text-[#c9d1d9]'}`}
+                                    className={`w-full text-left px-4 py-3 rounded-lg text-xs font-bold uppercase tracking-widest transition-all ${idx > 0 ? 'mt-1' : ''} ${(selected === opt.id) ? 'bg-primary text-white dark:text-black' : 'text-gray-500 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-background hover:text-gray-900 dark:hover:text-foreground'}`}
                                 >
                                     {opt.name}
                                 </button>
@@ -290,22 +290,22 @@ const BulkProductEditor = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 dark:bg-[#0d1117] flex flex-col transition-colors duration-300 font-sans">
-            <div className="sticky top-0 z-20 bg-white/80 dark:bg-[#0d1117]/80 backdrop-blur-xl border-b border-black/5 dark:border-[#30363d]">
+        <div className="min-h-screen bg-gray-50 dark:bg-background flex flex-col transition-colors duration-300 font-sans">
+            <div className="sticky top-0 z-20 bg-white/80 dark:bg-background/80 backdrop-blur-xl border-b border-black/5 dark:border-border">
                 <div className="max-w-4xl mx-auto px-6 h-24 flex justify-between items-center">
                     <div className="flex items-center gap-6">
                         <button 
                             onClick={() => navigate('/admin/products')}
-                            className="p-3 hover:bg-black/5 dark:hover:bg-white/5 rounded-full transition-all text-gray-400 dark:text-[#8b949e] hover:text-[#0d3542] dark:hover:text-[#58a6ff]"
+                            className="p-3 hover:bg-black/5 dark:hover:bg-white/5 rounded-full transition-all text-gray-400 dark:text-muted-foreground hover:text-primary"
                         >
                             <ChevronLeft size={24} />
                         </button>
                         <div>
                             <div className="flex items-center gap-2">
-                                <h2 className="text-2xl font-serif text-gray-900 dark:text-[#c9d1d9]">Bulk Add Products</h2>
-                                <Plus className="text-[#0d3542] dark:text-[#58a6ff] w-5 h-5" />
+                                <h2 className="text-2xl font-serif text-gray-900 dark:text-foreground">Bulk Add Products</h2>
+                                <Plus className="text-primary w-5 h-5" />
                             </div>
-                            <p className="text-gray-400 dark:text-[#8b949e] text-[10px] uppercase tracking-widest mt-1 opacity-50">
+                            <p className="text-gray-400 dark:text-muted-foreground text-[10px] uppercase tracking-widest mt-1 opacity-50">
                                 1 photo = 1 unique product
                             </p>
                         </div>
@@ -313,7 +313,7 @@ const BulkProductEditor = () => {
                     <div className="flex items-center gap-4">
                         <button 
                             onClick={() => navigate('/admin/products')}
-                            className="p-3 hover:bg-black/5 dark:hover:bg-white/5 rounded-full transition-all text-gray-400 dark:text-[#8b949e] hover:text-[#0d3542] dark:hover:text-[#58a6ff]"
+                            className="p-3 hover:bg-black/5 dark:hover:bg-white/5 rounded-full transition-all text-gray-400 dark:text-muted-foreground hover:text-primary"
                         >
                             <X size={24} />
                         </button>
@@ -338,12 +338,12 @@ const BulkProductEditor = () => {
                     </AnimatePresence>
 
                     <div className="space-y-3">
-                        <label className="text-[10px] font-bold text-gray-400 dark:text-[#8b949e]/50 uppercase tracking-[0.2em] ml-1">Base Product Name</label>
+                        <label className="text-[10px] font-bold text-gray-400 dark:text-muted-foreground/50 uppercase tracking-[0.2em] ml-1">Base Product Name</label>
                         <input 
                             type="text" 
                             value={formData.base_name}
                             onChange={e => setFormData({...formData, base_name: e.target.value})}
-                            className="w-full bg-black/5 dark:bg-[#0d1117] border border-black/5 dark:border-[#30363d] rounded-xl py-3.5 px-6 text-gray-900 dark:text-[#c9d1d9] text-sm focus:border-[#0d3542] dark:focus:border-[#58a6ff] outline-none transition-all placeholder:text-gray-300 dark:placeholder:text-[#8b949e]/30"
+                            className="w-full bg-black/5 dark:bg-background border border-black/5 dark:border-border rounded-xl py-3.5 px-6 text-gray-900 dark:text-foreground text-sm focus:border-primary outline-none transition-all placeholder:text-gray-300 dark:placeholder:text-muted-foreground/30"
                             placeholder="e.g., Ametora (Names will be Ametora, Ametora I, Ametora II...)"
                             required
                         />
@@ -351,13 +351,13 @@ const BulkProductEditor = () => {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                         <div className="space-y-3">
-                            <label className="text-[10px] font-bold text-gray-400 dark:text-[#8b949e]/50 uppercase tracking-[0.2em] ml-1">Price ($)</label>
+                            <label className="text-[10px] font-bold text-gray-400 dark:text-muted-foreground/50 uppercase tracking-[0.2em] ml-1">Price ($)</label>
                             <input 
                                 type="number" 
                                 step="0.01"
                                 value={formData.price}
                                 onChange={e => setFormData({...formData, price: e.target.value})}
-                                className="w-full bg-black/5 dark:bg-[#0d1117] border border-black/5 dark:border-[#30363d] rounded-xl py-3.5 px-6 text-gray-900 dark:text-[#c9d1d9] text-sm focus:border-[#0d3542] dark:focus:border-[#58a6ff] outline-none transition-all font-mono"
+                                className="w-full bg-black/5 dark:bg-background border border-black/5 dark:border-border rounded-xl py-3.5 px-6 text-gray-900 dark:text-foreground text-sm focus:border-primary outline-none transition-all font-mono"
                                 placeholder="0.00"
                                 required
                             />
@@ -378,12 +378,12 @@ const BulkProductEditor = () => {
                     </div>
 
                     <div className="space-y-3">
-                        <label className="text-[10px] font-bold text-gray-400 dark:text-[#8b949e]/50 uppercase tracking-[0.2em] ml-1">Description</label>
+                        <label className="text-[10px] font-bold text-gray-400 dark:text-muted-foreground/50 uppercase tracking-[0.2em] ml-1">Description</label>
                         <textarea 
                             value={formData.description}
                             onChange={e => setFormData({...formData, description: e.target.value})}
                             rows={5}
-                            className="w-full bg-black/5 dark:bg-[#0d1117] border border-black/5 dark:border-[#30363d] rounded-xl py-3.5 px-6 text-gray-900 dark:text-[#c9d1d9] text-sm focus:border-[#0d3542] dark:focus:border-[#58a6ff] outline-none transition-all resize-none leading-relaxed placeholder:text-gray-300 dark:placeholder:text-[#8b949e]/30"
+                            className="w-full bg-black/5 dark:bg-background border border-black/5 dark:border-border rounded-xl py-3.5 px-6 text-gray-900 dark:text-foreground text-sm focus:border-primary outline-none transition-all resize-none leading-relaxed placeholder:text-gray-300 dark:placeholder:text-muted-foreground/30"
                             placeholder="Shared description for all products in this batch..."
                         />
                     </div>
@@ -419,7 +419,7 @@ const BulkProductEditor = () => {
                         
                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
                             {formData.images.length < 10 && (
-                                <label className={`aspect-square rounded-xl border-2 border-dashed border-black/10 dark:border-[#30363d] flex flex-col items-center justify-center cursor-pointer hover:border-[#0d3542] dark:hover:border-[#58a6ff]/50 hover:bg-black/5 dark:hover:bg-[#161b22] transition-all group ${uploading ? 'pointer-events-none opacity-50' : ''}`}>
+                                <label className={`aspect-square rounded-xl border-2 border-dashed border-black/10 dark:border-border flex flex-col items-center justify-center cursor-pointer hover:border-primary hover:bg-black/5 dark:hover:bg-card transition-all group ${uploading ? 'pointer-events-none opacity-50' : ''}`}>
                                     <input 
                                         type="file" 
                                         className="hidden" 
@@ -427,10 +427,10 @@ const BulkProductEditor = () => {
                                         multiple
                                         onChange={handleMultipleImageUpload}
                                     />
-                                    <div className="w-10 h-10 rounded-full bg-black/5 dark:bg-[#0d1117] flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-                                        <Plus size={20} className="text-gray-400 dark:text-[#8b949e]" />
+                                    <div className="w-10 h-10 rounded-full bg-black/5 dark:bg-background flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                                        <Plus size={20} className="text-gray-400 dark:text-muted-foreground" />
                                     </div>
-                                    <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-[#8b949e]/40 group-hover:text-[#0d3542] dark:group-hover:text-[#58a6ff] transition-colors">Add Photos</span>
+                                    <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-muted-foreground/40 group-hover:text-primary transition-colors">Add Photos</span>
                                 </label>
                             )}
 
@@ -441,10 +441,10 @@ const BulkProductEditor = () => {
                                         initial={{ opacity: 0, scale: 0.8 }}
                                         animate={{ opacity: 1, scale: 1 }}
                                         exit={{ opacity: 0, scale: 0.8 }}
-                                        className="aspect-square rounded-xl border border-[#0d3542]/30 dark:border-[#58a6ff]/30 bg-[#0d3542]/5 dark:bg-[#58a6ff]/5 flex flex-col items-center justify-center gap-2"
+                                        className="aspect-square rounded-xl border border-primary/30 bg-primary/5 flex flex-col items-center justify-center gap-2"
                                     >
                                         <Loader2 className="animate-spin" size={16} />
-                                        <span className="text-[8px] font-bold uppercase tracking-widest text-[#0d3542] dark:text-[#58a6ff]">Uploading...</span>
+                                        <span className="text-[8px] font-bold uppercase tracking-widest text-primary">Uploading...</span>
                                     </motion.div>
                                 )}
                                 {formData.images.map((url, idx) => (
@@ -454,7 +454,7 @@ const BulkProductEditor = () => {
                                         initial={{ opacity: 0, scale: 0.8 }}
                                         animate={{ opacity: 1, scale: 1 }}
                                         exit={{ opacity: 0, scale: 0.8 }}
-                                        className="aspect-square rounded-xl overflow-hidden border border-black/5 dark:border-[#30363d] relative group"
+                                        className="aspect-square rounded-xl overflow-hidden border border-black/5 dark:border-border relative group"
                                     >
                                         <img src={url} alt="" className="w-full h-full object-cover" />
                                         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
@@ -477,29 +477,29 @@ const BulkProductEditor = () => {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                         <div className="space-y-3">
-                            <label className="text-[10px] font-bold text-gray-400 dark:text-[#8b949e]/50 uppercase tracking-[0.2em] ml-1">Fabric</label>
+                            <label className="text-[10px] font-bold text-gray-400 dark:text-muted-foreground/50 uppercase tracking-[0.2em] ml-1">Fabric</label>
                             <input 
                                 type="text" 
                                 value={formData.fabric}
                                 onChange={e => setFormData({...formData, fabric: e.target.value})}
                                 placeholder="Shared fabric details..."
-                                className="w-full bg-black/5 dark:bg-[#0d1117] border border-black/5 dark:border-[#30363d] rounded-xl py-3.5 px-6 text-gray-900 dark:text-[#c9d1d9] text-sm focus:border-[#0d3542] dark:focus:border-[#58a6ff] outline-none transition-all placeholder:text-gray-300 dark:placeholder:text-[#8b949e]/30"
+                                className="w-full bg-black/5 dark:bg-background border border-black/5 dark:border-border rounded-xl py-3.5 px-6 text-gray-900 dark:text-foreground text-sm focus:border-primary outline-none transition-all placeholder:text-gray-300 dark:placeholder:text-muted-foreground/30"
                             />
                         </div>
                         <div className="space-y-3">
-                            <label className="text-[10px] font-bold text-gray-400 dark:text-[#8b949e]/50 uppercase tracking-[0.2em] ml-1">Silhouette</label>
+                            <label className="text-[10px] font-bold text-gray-400 dark:text-muted-foreground/50 uppercase tracking-[0.2em] ml-1">Silhouette</label>
                             <input 
                                 type="text" 
                                 value={formData.silhouette}
                                 onChange={e => setFormData({...formData, silhouette: e.target.value})}
                                 placeholder="Shared silhouette details..."
-                                className="w-full bg-black/5 dark:bg-[#0d1117] border border-black/5 dark:border-[#30363d] rounded-xl py-3.5 px-6 text-gray-900 dark:text-[#c9d1d9] text-sm focus:border-[#0d3542] dark:focus:border-[#58a6ff] outline-none transition-all placeholder:text-gray-300 dark:placeholder:text-[#8b949e]/30"
+                                className="w-full bg-black/5 dark:bg-background border border-black/5 dark:border-border rounded-xl py-3.5 px-6 text-gray-900 dark:text-foreground text-sm focus:border-primary outline-none transition-all placeholder:text-gray-300 dark:placeholder:text-muted-foreground/30"
                             />
                         </div>
                     </div>
 
                     <div className="space-y-4">
-                        <label className="text-[10px] font-bold text-gray-400 dark:text-[#8b949e]/50 uppercase tracking-[0.2em] ml-1">Available Sizes (Applied to all)</label>
+                        <label className="text-[10px] font-bold text-gray-400 dark:text-muted-foreground/50 uppercase tracking-[0.2em] ml-1">Available Sizes (Applied to all)</label>
                         <div className="flex flex-wrap gap-2">
                             {['XS', 'S', 'M', 'L', 'XL', 'XXL', '28', '30', '32', '34', '36', '38', '44', '46', '48', '50', '52', '54', '56'].map(size => {
                                 const isSelected = formData.sizing.includes(size);
@@ -513,7 +513,7 @@ const BulkProductEditor = () => {
                                                 : [...formData.sizing, size];
                                             setFormData({ ...formData, sizing: newSizing });
                                         }}
-                                        className={`px-4 py-2 rounded-lg text-[10px] font-bold transition-all border ${isSelected ? 'bg-[#0d3542] dark:bg-[#58a6ff] border-[#0d3542] dark:border-[#58a6ff] text-white dark:text-black' : 'bg-black/5 dark:bg-[#0d1117] border-black/5 dark:border-[#30363d] text-gray-500 dark:text-[#8b949e] hover:text-gray-900 dark:hover:text-[#c9d1d9] hover:bg-black/10 dark:hover:bg-[#161b22]'}`}
+                                        className={`px-4 py-2 rounded-lg text-[10px] font-bold transition-all border ${isSelected ? 'bg-primary border-primary text-white dark:text-black' : 'bg-black/5 dark:bg-background border-black/5 dark:border-border text-gray-500 dark:text-muted-foreground hover:text-gray-900 dark:hover:text-foreground hover:bg-black/10 dark:hover:bg-card'}`}
                                     >
                                         {size}
                                     </button>
@@ -522,18 +522,18 @@ const BulkProductEditor = () => {
                         </div>
                     </div>
 
-                    <div className="pt-12 pb-24 border-t border-black/5 dark:border-[#30363d] flex gap-6">
+                    <div className="pt-12 pb-24 border-t border-black/5 dark:border-border flex gap-6">
                         <button 
                             type="button"
                             onClick={() => navigate('/admin/products')}
-                            className="flex-grow py-4 border border-black/5 dark:border-[#30363d] rounded-xl text-[11px] font-bold uppercase tracking-[0.4em] text-gray-400 dark:text-[#8b949e] hover:text-gray-900 dark:hover:text-[#c9d1d9] hover:bg-black/5 dark:hover:bg-[#161b22] transition-all"
+                            className="flex-grow py-4 border border-black/5 dark:border-border rounded-xl text-[11px] font-bold uppercase tracking-[0.4em] text-gray-400 dark:text-muted-foreground hover:text-gray-900 dark:hover:text-foreground hover:bg-black/5 dark:hover:bg-card transition-all"
                         >
                             Cancel
                         </button>
                         <button 
                             type="submit"
                             disabled={saving || formData.images.length === 0}
-                            className="flex-grow py-4 bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black rounded-xl text-[11px] font-black uppercase tracking-[0.2em] hover:opacity-90 transition-all flex items-center justify-center gap-4 shadow-none disabled:opacity-50 disabled:cursor-not-allowed border-none"
+                            className="flex-grow py-4 bg-primary text-white dark:text-black rounded-xl text-[11px] font-black uppercase tracking-[0.2em] hover:opacity-90 transition-all flex items-center justify-center gap-4 shadow-none disabled:opacity-50 disabled:cursor-not-allowed border-none"
                         >
                             {saving ? <Loader2 className="animate-spin" size={16} /> : <Check size={18} />}
                             {saving ? 'Saving Products...' : `Save ${formData.images.length} Products`}

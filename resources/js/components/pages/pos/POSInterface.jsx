@@ -135,7 +135,7 @@ const POSInterface = () => {
                             animate={{ y: 0 }}
                             exit={{ y: '100%' }}
                             transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-                            className="absolute inset-x-0 bottom-0 h-[450px] border-t-2 border-black/15 dark:border-[#30363d] p-6 bg-background dark:bg-[#0d1117] shadow-none z-[100] flex flex-col"
+                            className="absolute inset-x-0 bottom-0 h-[450px] border-t-2 border-black/15 dark:border-border p-6 bg-background shadow-none z-[100] flex flex-col"
                         >
                             <QuickAccessDeck onClose={() => setIsServiceOpen(false)} />
                         </motion.div>
@@ -144,7 +144,7 @@ const POSInterface = () => {
             </div>
 
             {/* Right Column: Active Invoice & Checkout */}
-            <div className="w-full md:w-[400px] xl:w-[450px] flex flex-col overflow-hidden bg-[#f8f9fa] dark:bg-[#0d1117]">
+            <div className="w-full md:w-[400px] xl:w-[450px] flex flex-col overflow-hidden bg-background">
                 <InvoicePanel />
             </div>
 

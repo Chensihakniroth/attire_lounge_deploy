@@ -48,17 +48,17 @@ const GiftItemModal = ({ open, onClose, form, setForm, onSubmit, saving }) => {
     };
 
     const inputCls =
-        'w-full bg-white dark:bg-[#161b22] border border-black/[0.08] dark:border-[#30363d] rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-[#c9d1d9] outline-none focus:border-[#0d3542]/50 dark:focus:border-[#58a6ff]/50 transition-colors';
+        'w-full bg-white dark:bg-card border border-black/[0.08] dark:border-border rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-foreground outline-none focus:border-primary/50 transition-colors';
 
     return (
         <div className="fixed inset-0 z-[120] flex items-center justify-center p-4">
             <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
-            <div className="relative w-full max-w-md bg-white dark:bg-[#0d1117] border border-black/[0.08] dark:border-[#30363d] rounded-2xl shadow-2xl overflow-hidden">
-                <div className="flex items-center justify-between px-5 py-4 border-b border-black/[0.06] dark:border-[#30363d]">
-                    <h3 className="text-sm font-bold uppercase tracking-widest text-gray-900 dark:text-[#c9d1d9]">
+            <div className="relative w-full max-w-md bg-white dark:bg-background border border-black/[0.08] dark:border-border rounded-2xl shadow-2xl overflow-hidden">
+                <div className="flex items-center justify-between px-5 py-4 border-b border-black/[0.06] dark:border-border">
+                    <h3 className="text-sm font-bold uppercase tracking-widest text-gray-900 dark:text-foreground">
                         {form.id ? 'Edit Item' : 'Add Item'}
                     </h3>
-                    <button onClick={onClose} className="text-gray-400 hover:text-gray-700 dark:hover:text-[#c9d1d9] transition-colors">
+                    <button onClick={onClose} className="text-gray-400 hover:text-gray-700 dark:hover:text-foreground transition-colors">
                         <X size={16} />
                     </button>
                 </div>
@@ -68,7 +68,7 @@ const GiftItemModal = ({ open, onClose, form, setForm, onSubmit, saving }) => {
                     className="p-5 space-y-4 max-h-[70vh] overflow-y-auto"
                 >
                     <div className="space-y-1.5">
-                        <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-[#8b949e]">Category</label>
+                        <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-muted-foreground">Category</label>
                         <select value={form.category} onChange={set('category')} className={inputCls} required>
                             {CATEGORIES.map((c) => (
                                 <option key={c.key} value={c.key}>{c.label}</option>
@@ -77,25 +77,25 @@ const GiftItemModal = ({ open, onClose, form, setForm, onSubmit, saving }) => {
                     </div>
 
                     <div className="space-y-1.5">
-                        <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-[#8b949e]">Name</label>
+                        <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-muted-foreground">Name</label>
                         <input value={form.name} onChange={set('name')} className={inputCls} placeholder="Hand-roll Silk Tie" required />
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-[#8b949e]">Color</label>
+                            <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-muted-foreground">Color</label>
                             <input value={form.color} onChange={set('color')} className={inputCls} placeholder="Brown" />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-[#8b949e]">Price ($)</label>
+                            <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-muted-foreground">Price ($)</label>
                             <input type="number" step="0.01" min="0" value={form.price} onChange={set('price')} className={inputCls} placeholder="69" required />
                         </div>
                     </div>
 
                     <div className="space-y-1.5">
-                        <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-[#8b949e]">Image</label>
+                        <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-muted-foreground">Image</label>
                         <div className="flex items-center gap-3">
-                            <div className="h-16 w-16 rounded-xl overflow-hidden border border-black/[0.08] dark:border-[#30363d] flex-shrink-0 bg-black/[0.02] dark:bg-white/[0.02] flex items-center justify-center">
+                            <div className="h-16 w-16 rounded-xl overflow-hidden border border-black/[0.08] dark:border-border flex-shrink-0 bg-black/[0.02] dark:bg-white/[0.02] flex items-center justify-center">
                                 {form.image ? (
                                     <img src={form.image} alt="" className="w-full h-full object-cover" />
                                 ) : (
@@ -106,7 +106,7 @@ const GiftItemModal = ({ open, onClose, form, setForm, onSubmit, saving }) => {
                                 type="button"
                                 onClick={() => fileRef.current?.click()}
                                 disabled={uploading}
-                                className="h-8 px-3 rounded-lg border border-black/[0.08] dark:border-white/[0.08] text-[10px] font-bold uppercase tracking-widest text-gray-600 dark:text-[#8b949e] hover:border-[#0d3542]/40 dark:hover:border-[#58a6ff]/40 hover:text-[#0d3542] dark:hover:text-[#58a6ff] transition-all flex items-center gap-2 disabled:opacity-50"
+                                className="h-8 px-3 rounded-lg border border-black/[0.08] dark:border-white/[0.08] text-[10px] font-bold uppercase tracking-widest text-gray-600 dark:text-muted-foreground hover:border-primary/40 hover:text-primary transition-all flex items-center gap-2 disabled:opacity-50"
                             >
                                 <Upload size={12} />
                                 {uploading ? 'Uploading...' : 'Upload'}
@@ -129,14 +129,14 @@ const GiftItemModal = ({ open, onClose, form, setForm, onSubmit, saving }) => {
                         <button
                             type="button"
                             onClick={onClose}
-                            className="h-9 px-4 rounded-lg border border-black/[0.08] dark:border-white/[0.08] text-[10px] font-bold uppercase tracking-widest text-gray-600 dark:text-[#8b949e] hover:border-[#0d3542]/40 dark:hover:border-[#58a6ff]/40 transition-all"
+                            className="h-9 px-4 rounded-lg border border-black/[0.08] dark:border-white/[0.08] text-[10px] font-bold uppercase tracking-widest text-gray-600 dark:text-muted-foreground hover:border-primary/40 transition-all"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={saving}
-                            className="h-9 px-4 rounded-lg text-[10px] font-bold uppercase tracking-widest text-white dark:text-black bg-[#0d3542] dark:bg-[#58a6ff] hover:opacity-90 transition-all disabled:opacity-50"
+                            className="h-9 px-4 rounded-lg text-[10px] font-bold uppercase tracking-widest text-white dark:text-black bg-primary hover:opacity-90 transition-all disabled:opacity-50"
                         >
                             {saving ? 'Saving...' : form.id ? 'Save Changes' : 'Add Item'}
                         </button>
@@ -285,9 +285,9 @@ const InventoryManager = () => {
 
     const renderSection = (title, categoryKey, items) => (
         <section className="space-y-4">
-            <div className="flex items-center justify-between border-b border-black/5 dark:border-[#30363d] pb-2">
-                <h2 className="text-xl font-serif text-gray-900 dark:text-[#c9d1d9]">{title}</h2>
-                <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-[#8b949e]/60">
+            <div className="flex items-center justify-between border-b border-black/5 dark:border-border pb-2">
+                <h2 className="text-xl font-serif text-gray-900 dark:text-foreground">{title}</h2>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-muted-foreground/60">
                     {items.length} item{items.length === 1 ? '' : 's'}
                 </span>
             </div>
@@ -303,11 +303,11 @@ const InventoryManager = () => {
                             className={`p-4 rounded-2xl border transition-all duration-300 cursor-pointer group hover:scale-[1.02] active:scale-[0.98] ${
                                 isOutOfStock
                                     ? 'bg-red-500/5 border-red-500/20 hover:border-red-500/40'
-                                    : 'bg-white dark:bg-[#161b22] border-black/5 dark:border-[#30363d] hover:border-[#0d3542]/30 dark:hover:border-[#58a6ff]/30 shadow-none'
+                                    : 'bg-white dark:bg-card border-black/5 dark:border-border hover:border-primary/30 shadow-none'
                             } ${isHidden ? 'opacity-60' : ''}`}
                         >
                             <div className="flex items-center gap-4">
-                                <div className="h-16 w-16 rounded-xl overflow-hidden border border-black/5 dark:border-[#30363d] flex-shrink-0">
+                                <div className="h-16 w-16 rounded-xl overflow-hidden border border-black/5 dark:border-border flex-shrink-0">
                                     <OptimizedImage
                                         src={item.image}
                                         alt={item.name}
@@ -316,8 +316,8 @@ const InventoryManager = () => {
                                     />
                                 </div>
                                 <div className="flex-grow min-w-0">
-                                    <h3 className="text-sm font-medium text-gray-900 dark:text-[#c9d1d9] truncate group-hover:text-[#0d3542] dark:group-hover:text-[#58a6ff] transition-colors">{item.name}</h3>
-                                    <p className="text-xs text-gray-500 dark:text-[#8b949e]">
+                                    <h3 className="text-sm font-medium text-gray-900 dark:text-foreground truncate group-hover:text-primary transition-colors">{item.name}</h3>
+                                    <p className="text-xs text-gray-500 dark:text-muted-foreground">
                                         {item.color || 'Default'}
                                         {item.price != null && <span> · ${Number(item.price).toFixed(2).replace(/\.00$/, '')}</span>}
                                         {isHidden && <span className="text-rose-500 dark:text-rose-400"> · Hidden</span>}
@@ -334,7 +334,7 @@ const InventoryManager = () => {
                                 </div>
                             </div>
                             <div
-                                className="flex items-center justify-end gap-1 mt-3 pt-3 border-t border-black/[0.05] dark:border-[#30363d] opacity-0 group-hover:opacity-100 transition-opacity"
+                                className="flex items-center justify-end gap-1 mt-3 pt-3 border-t border-black/[0.05] dark:border-border opacity-0 group-hover:opacity-100 transition-opacity"
                                 onClick={(e) => e.stopPropagation()}
                             >
                                 <button
@@ -353,7 +353,7 @@ const InventoryManager = () => {
                                 <button
                                     onClick={() => openEdit(item, categoryKey)}
                                     title="Edit item"
-                                    className="h-7 px-2.5 rounded-lg border border-black/[0.08] dark:border-white/[0.08] text-gray-500 dark:text-[#8b949e] hover:border-[#0d3542]/40 dark:hover:border-[#58a6ff]/40 hover:text-[#0d3542] dark:hover:text-[#58a6ff] transition-all flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest"
+                                    className="h-7 px-2.5 rounded-lg border border-black/[0.08] dark:border-white/[0.08] text-gray-500 dark:text-muted-foreground hover:border-primary/40 hover:text-primary transition-all flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest"
                                 >
                                     <Pencil size={11} /> Edit
                                 </button>
@@ -369,7 +369,7 @@ const InventoryManager = () => {
                     );
                 })}
                 {items.length === 0 && (
-                    <p className="col-span-full text-sm text-gray-400 dark:text-[#8b949e]/50 py-6">
+                    <p className="col-span-full text-sm text-gray-400 dark:text-muted-foreground/50 py-6">
                         No items yet — use “Add Item” to create one.
                     </p>
                 )}
@@ -397,31 +397,31 @@ const InventoryManager = () => {
         return (
             <div className="flex flex-col items-center justify-center py-48 space-y-4">
                 <LumaSpin size="xl" />
-                <p className="text-[10px] font-black uppercase tracking-[0.4em] text-gray-400 dark:text-[#8b949e]/40">Scanning Inventory...</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.4em] text-gray-400 dark:text-muted-foreground/40">Scanning Inventory...</p>
             </div>
         );
     }
 
     return (
         <div className="space-y-8 pb-20">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-black/5 dark:border-[#30363d]">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-black/5 dark:border-border">
                 <div>
-                    <h1 className="text-4xl font-serif text-gray-900 dark:text-[#c9d1d9] mb-2">Inventory</h1>
-                    <p className="text-gray-500 dark:text-[#8b949e] text-sm uppercase tracking-widest">
+                    <h1 className="text-4xl font-serif text-gray-900 dark:text-foreground mb-2">Inventory</h1>
+                    <p className="text-gray-500 dark:text-muted-foreground text-sm uppercase tracking-widest">
                         Manage gift items &amp; availability
                     </p>
                 </div>
                 <div className="flex items-center gap-2 w-fit">
                     <button
                         onClick={openAdd}
-                        className="h-9 px-4 bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black rounded-lg text-[10px] font-bold uppercase tracking-widest hover:opacity-90 active:scale-[0.97] transition-all flex items-center gap-2"
+                        className="h-9 px-4 bg-primary text-white dark:text-black rounded-lg text-[10px] font-bold uppercase tracking-widest hover:opacity-90 active:scale-[0.97] transition-all flex items-center gap-2"
                     >
                         <Plus size={14} />
                         Add Item
                     </button>
                     <button
                         onClick={handleExport}
-                        className="h-9 px-4 bg-black/[0.03] dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.08] text-gray-600 dark:text-[#8b949e] rounded-lg text-[10px] font-bold uppercase tracking-widest hover:border-[#0d3542]/40 dark:hover:border-[#58a6ff]/40 hover:text-[#0d3542] dark:hover:text-[#58a6ff] active:scale-[0.97] transition-all flex items-center gap-2"
+                        className="h-9 px-4 bg-black/[0.03] dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.08] text-gray-600 dark:text-muted-foreground rounded-lg text-[10px] font-bold uppercase tracking-widest hover:border-primary/40 hover:text-primary active:scale-[0.97] transition-all flex items-center gap-2"
                     >
                         <Download size={14} />
                         Export

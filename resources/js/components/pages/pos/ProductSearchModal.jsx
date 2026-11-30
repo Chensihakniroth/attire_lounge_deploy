@@ -28,7 +28,7 @@ const ProductSearchModal = ({ isOpen, onClose }) => {
                 </div>
 
                 {/* Minimal Footer for status or shortcut hints */}
-                <div className="px-8 py-3 bg-[#f8f8f6] dark:bg-[#1a1a1a] border-t border-black/5 dark:border-white/5 flex items-center justify-between">
+                <div className="px-8 py-3 bg-secondary border-t border-black/5 dark:border-white/5 flex items-center justify-between">
                     <div className="flex items-center gap-4">
                         <div className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-black/5 dark:bg-white/10 border border-black/5 dark:border-white/10">
                             <span className="text-[9px] font-black text-gray-500 uppercase tracking-tighter">ESC</span>

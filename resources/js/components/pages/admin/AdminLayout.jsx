@@ -432,7 +432,7 @@ const AdminLayoutContent = ({
                     initial={false}
                     animate={{ width: isRailCollapsed ? 0 : 252 }}
                     transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                    className={`hidden flex-shrink-0 overflow-hidden bg-[#12110f] lg:block ${isRailCollapsed
+                    className={`hidden flex-shrink-0 overflow-hidden bg-card lg:block ${isRailCollapsed
                         ? 'invisible pointer-events-none border-r-0 transition-[visibility] delay-200'
                         : 'visible border-r border-white/[0.06] transition-[visibility] delay-0'
                         }`}
@@ -455,7 +455,7 @@ const AdminLayoutContent = ({
                             onClick={() => setSidebarOpen(false)}
                         />
                         <motion.aside
-                            className="fixed inset-y-0 left-0 z-[100] flex w-[252px] flex-col overflow-hidden bg-[#12110f] shadow-2xl"
+                            className="fixed inset-y-0 left-0 z-[100] flex w-[252px] flex-col overflow-hidden bg-card shadow-2xl"
                             initial={{ x: '-100%' }}
                             animate={{ x: 0 }}
                             exit={{ x: '-100%' }}

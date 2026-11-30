@@ -8,7 +8,7 @@ const PrivateRoute = () => {
     // While initializing (re-hydrating from token), show a simple loader or nothing
     if (isInitializing) {
         return (
-            <div className="min-h-screen bg-[#0d1117] flex items-center justify-center">
+            <div className="min-h-screen bg-background flex items-center justify-center">
                 <div className="w-8 h-8 border-2 border-white/10 border-t-white rounded-full animate-spin" />
             </div>
         );

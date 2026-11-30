@@ -38,10 +38,10 @@ const ROLES = [
         description:
             'Full access including team management, audit logs, and system settings.',
         Icon: ShieldCheck,
-        color: 'text-[#58a6ff]',
-        bg: 'bg-[#58a6ff]/10',
-        border: 'border-[#58a6ff]/20',
-        activeBg: 'bg-[#58a6ff]',
+        color: 'text-primary',
+        bg: 'bg-primary/10',
+        border: 'border-primary/20',
+        activeBg: 'bg-primary',
         activeText: 'text-black',
     },
 ];
@@ -186,7 +186,7 @@ const UserManager = () => {
                     </div>
                     <button
                         onClick={() => openModal()}
-                        className="flex items-center gap-2 bg-black dark:bg-white text-white dark:text-black rounded-2xl py-3 px-6 text-xs font-bold uppercase tracking-widest hover:bg-[#0d3542] dark:hover:bg-[#58a6ff] hover:text-white dark:hover:text-black transition-all active:scale-95"
+                        className="flex items-center gap-2 bg-black dark:bg-white text-white dark:text-black rounded-2xl py-3 px-6 text-xs font-bold uppercase tracking-widest hover:bg-primary hover:text-white dark:hover:text-black transition-all active:scale-95"
                     >
                         <Plus size={14} /> Invite Member
                     </button>
@@ -223,7 +223,7 @@ const UserManager = () => {
                     {loading ? (
                         <div className="py-24 flex flex-col items-center justify-center space-y-4 bg-white/5 dark:bg-black/10 rounded-[2rem] border border-black/5 dark:border-white/5">
                             <LumaSpin size="xl" />
-                            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-gray-400 dark:text-[#8b949e]/40">Verifying Credentials...</p>
+                            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-gray-400 dark:text-muted-foreground/40">Verifying Credentials...</p>
                         </div>
                     ) : users.length === 0 ? (
                         <div className="text-center py-20 text-gray-400 dark:text-attire-silver/30 text-sm">
@@ -236,7 +236,7 @@ const UserManager = () => {
                                 return (
                                     <div
                                         key={user.id}
-                                        className="flex items-center gap-4 p-4 bg-white dark:bg-[#161b22] border border-black/5 dark:border-white/10 rounded-2xl hover:border-[#0d3542]/20 transition-all group"
+                                        className="flex items-center gap-4 p-4 bg-white dark:bg-card border border-black/5 dark:border-white/10 rounded-2xl hover:border-primary/20 transition-all group"
                                     >
                                         {/* Avatar */}
                                         <div className="h-10 w-10 rounded-xl bg-black/5 dark:bg-white/5 flex items-center justify-center flex-shrink-0">
@@ -270,7 +270,7 @@ const UserManager = () => {
                                         <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
                                             <button
                                                 onClick={() => openModal(user)}
-                                                className="px-3 py-2 bg-black/5 dark:bg-white/5 rounded-xl text-[11px] font-bold uppercase tracking-widest text-[#0d3542] dark:text-[#58a6ff] hover:bg-[#0d3542] dark:hover:bg-[#58a6ff] hover:text-white dark:hover:text-black transition-all"
+                                                className="px-3 py-2 bg-black/5 dark:bg-white/5 rounded-xl text-[11px] font-bold uppercase tracking-widest text-primary hover:bg-primary hover:text-white dark:hover:text-black transition-all"
                                             >
                                                 Edit
                                             </button>
@@ -315,7 +315,7 @@ const UserManager = () => {
                                         name: e.target.value,
                                     })
                                 }
-                                className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl py-4 px-5 text-gray-900 dark:text-white text-sm focus:border-[#0d3542] dark:focus:border-[#58a6ff] outline-none transition-all"
+                                className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl py-4 px-5 text-gray-900 dark:text-white text-sm focus:border-primary outline-none transition-all"
                                 placeholder="Jane Doe"
                             />
                         </div>
@@ -335,7 +335,7 @@ const UserManager = () => {
                                         email: e.target.value,
                                     })
                                 }
-                                className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl py-4 px-5 text-gray-900 dark:text-white text-sm focus:border-[#0d3542] dark:focus:border-[#58a6ff] outline-none transition-all font-mono"
+                                className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl py-4 px-5 text-gray-900 dark:text-white text-sm focus:border-primary outline-none transition-all font-mono"
                                 placeholder="jane@attirelounge.com"
                             />
                         </div>
@@ -360,7 +360,7 @@ const UserManager = () => {
                                         password: e.target.value,
                                     })
                                 }
-                                className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl py-4 px-5 text-gray-900 dark:text-white text-sm focus:border-[#0d3542] dark:focus:border-[#58a6ff] outline-none transition-all"
+                                className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl py-4 px-5 text-gray-900 dark:text-white text-sm focus:border-primary outline-none transition-all"
                                 placeholder="••••••••"
                             />
                         </div>
@@ -384,7 +384,7 @@ const UserManager = () => {
                                         className={`flex flex-col items-start gap-2 p-4 rounded-2xl border text-left transition-all ${
                                             formData.role === role.name
                                                 ? `${role.activeBg} ${role.activeText} border-transparent shadow-none`
-                                                : `bg-black/5 dark:bg-white/5 border-black/10 dark:border-white/10 text-gray-500 dark:text-white/40 hover:border-[#0d3542]/20 dark:hover:border-[#58a6ff]/20`
+                                                : `bg-black/5 dark:bg-white/5 border-black/10 dark:border-white/10 text-gray-500 dark:text-white/40 hover:border-primary/20`
                                         }`}
                                     >
                                         <role.Icon
@@ -429,7 +429,7 @@ const UserManager = () => {
                             <button
                                 type="submit"
                                 disabled={saving}
-                                className="flex-grow py-4 bg-attire-charcoal dark:bg-white text-white dark:text-black rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-[#0d3542] dark:hover:bg-[#58a6ff] hover:text-white transition-all flex items-center justify-center gap-2 disabled:opacity-50 shadow-none"
+                                className="flex-grow py-4 bg-attire-charcoal dark:bg-white text-white dark:text-black rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-2 disabled:opacity-50 shadow-none"
                             >
                                 {saving ? (
                                     <Loader2 className="animate-spin" size={16} />

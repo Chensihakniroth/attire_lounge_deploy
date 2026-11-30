@@ -180,7 +180,7 @@ const TrendChart = ({ data, height = 'h-40' }) => {
                     return (
                         <div key={i} className="h-full flex-1 flex flex-col items-center justify-end relative group">
                             {/* Hover Floating Tooltip */}
-                            <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-gray-950/95 dark:bg-[#161b22]/95 backdrop-blur-md text-white text-[10px] px-3 py-2 rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-150 pointer-events-none border border-white/10 shadow-2xl z-30 min-w-[120px] text-center scale-95 group-hover:scale-100">
+                            <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-gray-950/95 dark:bg-card/95 backdrop-blur-md text-white text-[10px] px-3 py-2 rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-150 pointer-events-none border border-white/10 shadow-2xl z-30 min-w-[120px] text-center scale-95 group-hover:scale-100">
                                 <p className="font-semibold text-white/60 text-[9px] uppercase tracking-wider">
                                     {dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', weekday: 'short' })}
                                 </p>
@@ -191,7 +191,7 @@ const TrendChart = ({ data, height = 'h-40' }) => {
                             {/* Bar Track & Fill */}
                             <div className={`w-full max-w-[34px] h-full bg-black/[0.03] dark:bg-white/[0.04] rounded-lg relative overflow-hidden flex flex-col justify-end p-0.5 border transition-all duration-200 ${
                                 isToday 
-                                    ? 'border-[#0d3542]/30 dark:border-white/30 bg-black/[0.05] dark:bg-white/[0.06]' 
+                                    ? 'border-primary/30 dark:border-white/30 bg-black/[0.05] dark:bg-white/[0.06]' 
                                     : 'border-black/[0.02] dark:border-white/[0.03] group-hover:border-black/10 dark:group-hover:border-white/15 group-hover:bg-black/[0.05] dark:group-hover:bg-white/[0.07]'
                             }`}>
                                 {hasRevenue ? (
@@ -201,8 +201,8 @@ const TrendChart = ({ data, height = 'h-40' }) => {
                                         transition={{ duration: 0.5, delay: Math.min(i * 0.02, 0.3), ease: [0.22, 1, 0.36, 1] }}
                                         className={`w-full rounded-md transition-opacity ${
                                             isToday
-                                                ? 'bg-[#0d3542] dark:bg-white shadow-xs'
-                                                : 'bg-[#0d3542]/85 dark:bg-white/85 group-hover:bg-[#0d3542] dark:group-hover:bg-white'
+                                                ? 'bg-primary dark:bg-white shadow-xs'
+                                                : 'bg-primary/85 dark:bg-white/85 group-hover:bg-primary dark:group-hover:bg-white'
                                         }`}
                                     />
                                 ) : (
@@ -215,7 +215,7 @@ const TrendChart = ({ data, height = 'h-40' }) => {
                                 {showLabel ? (
                                     <span className={`text-[9px] font-bold transition-colors ${
                                         isToday 
-                                            ? 'text-[#0d3542] dark:text-white font-black underline underline-offset-2' 
+                                            ? 'text-primary dark:text-white font-black underline underline-offset-2' 
                                             : 'text-gray-400 dark:text-white/30 group-hover:text-gray-900 dark:group-hover:text-white'
                                     }`}>
                                         {dayNum}
@@ -258,14 +258,14 @@ const ProgressRing = ({ value, max, size = 80, strokeWidth = 7 }) => {
 // ─── stat card ───────────────────────────────────────────────────────────────
 const StatCard = ({ label, value, sub, icon, trend, color = 'text-gray-900 dark:text-white' }) => (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-        className="p-4 sm:p-5 bg-white dark:bg-[#161b22] border border-black/5 dark:border-white/8 rounded-2xl shadow-2xs group hover:border-black/10 dark:hover:border-white/15 transition-all">
+        className="p-4 sm:p-5 bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl shadow-2xs group hover:border-black/10 dark:hover:border-white/15 transition-all">
         <div className="flex items-start justify-between">
             <div className="space-y-1">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-white/40">{label}</p>
                 <p className={`text-xl font-bold tracking-tight ${color}`}>{value}</p>
                 {sub && <p className="text-[10px] text-gray-400 dark:text-white/40 font-medium">{sub}</p>}
             </div>
-            <div className="p-2.5 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] text-[#0d3542] dark:text-white group-hover:scale-105 transition-transform">
+            <div className="p-2.5 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] text-primary dark:text-white group-hover:scale-105 transition-transform">
                 {icon}
             </div>
         </div>
@@ -785,31 +785,31 @@ const DailyReportManager = () => {
                     <div className="flex bg-black/[0.04] dark:bg-white/[0.05] border border-black/5 dark:border-white/10 rounded-xl p-1">
                         {['daily', 'weekly', 'monthly'].map(v => (
                             <button key={v} onClick={() => setView(v)}
-                                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all ${view === v ? 'bg-[#0d3542] dark:bg-white text-white dark:text-black shadow-xs' : 'text-gray-500 dark:text-white/60 hover:text-gray-900 dark:hover:text-white'}`}>
+                                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all ${view === v ? 'bg-primary dark:bg-white text-white dark:text-black shadow-xs' : 'text-gray-500 dark:text-white/60 hover:text-gray-900 dark:hover:text-white'}`}>
                                 {v}
                             </button>
                         ))}
                     </div>
                     <button onClick={() => view === 'daily' ? fetchDaily() : view === 'weekly' ? fetchWeekly() : fetchMonthly()}
-                        className="p-2.5 bg-white dark:bg-[#161b22] border border-black/10 dark:border-white/10 rounded-xl text-gray-500 hover:text-[#0d3542] dark:hover:text-white transition-all shadow-2xs hover:bg-black/5 dark:hover:bg-white/5"
+                        className="p-2.5 bg-white dark:bg-card border border-black/10 dark:border-white/10 rounded-xl text-gray-500 hover:text-primary dark:hover:text-white transition-all shadow-2xs hover:bg-black/5 dark:hover:bg-white/5"
                         title="Refresh data">
                         <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
                     </button>
                     {view === 'daily' && (
                         <button onClick={() => exportDailyCSV(dailyData, selectedDate, activeOutlet, dailyMode === 'period' ? periodEnd : undefined)}
-                            className="flex items-center gap-2 px-3.5 py-2 bg-[#0d3542] dark:bg-white text-white dark:text-black rounded-xl text-xs font-semibold uppercase tracking-wider hover:opacity-90 transition-all shadow-xs active:scale-98">
+                            className="flex items-center gap-2 px-3.5 py-2 bg-primary dark:bg-white text-white dark:text-black rounded-xl text-xs font-semibold uppercase tracking-wider hover:opacity-90 transition-all shadow-xs active:scale-98">
                             <Download size={13} /> Export Excel
                         </button>
                     )}
                     {view === 'monthly' && (
                         <button onClick={() => exportMonthlyCSV(monthlyData, selectedYear, selectedMonth, activeOutlet, targetRevenue, currentTarget)}
-                            className="flex items-center gap-2 px-3.5 py-2 bg-[#0d3542] dark:bg-white text-white dark:text-black rounded-xl text-xs font-semibold uppercase tracking-wider hover:opacity-90 transition-all shadow-xs active:scale-98">
+                            className="flex items-center gap-2 px-3.5 py-2 bg-primary dark:bg-white text-white dark:text-black rounded-xl text-xs font-semibold uppercase tracking-wider hover:opacity-90 transition-all shadow-xs active:scale-98">
                             <Download size={13} /> Export Excel
                         </button>
                     )}
                     {view === 'weekly' && (
                         <button onClick={() => exportWeeklyCSV(weeklyData, selectedWeekStart, activeOutlet)}
-                            className="flex items-center gap-2 px-3.5 py-2 bg-[#0d3542] dark:bg-white text-white dark:text-black rounded-xl text-xs font-semibold uppercase tracking-wider hover:opacity-90 transition-all shadow-xs active:scale-98">
+                            className="flex items-center gap-2 px-3.5 py-2 bg-primary dark:bg-white text-white dark:text-black rounded-xl text-xs font-semibold uppercase tracking-wider hover:opacity-90 transition-all shadow-xs active:scale-98">
                             <Download size={13} /> Export Excel
                         </button>
                     )}
@@ -817,7 +817,7 @@ const DailyReportManager = () => {
             </div>
 
             {/* ── Date / Month Navigator ── */}
-            <div className="bg-white dark:bg-[#161b22] border border-black/5 dark:border-white/8 rounded-2xl px-3.5 py-2.5 shadow-xs">
+            <div className="bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl px-3.5 py-2.5 shadow-xs">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     {/* Left: Mode toggle (Day vs Period) */}
                     <div className="flex items-center gap-2">
@@ -825,14 +825,14 @@ const DailyReportManager = () => {
                             <div className="flex bg-black/[0.03] dark:bg-white/[0.04] rounded-xl p-0.5 border border-black/5 dark:border-white/5">
                                 {['day', 'period'].map(m => (
                                     <button key={m} onClick={() => setDailyMode(m)}
-                                        className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all duration-150 ${dailyMode === m ? 'bg-[#0d3542] dark:bg-white text-white dark:text-black shadow-xs' : 'text-gray-500 dark:text-white/50 hover:text-gray-900 dark:hover:text-white'}`}>
+                                        className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all duration-150 ${dailyMode === m ? 'bg-primary dark:bg-white text-white dark:text-black shadow-xs' : 'text-gray-500 dark:text-white/50 hover:text-gray-900 dark:hover:text-white'}`}>
                                         {m}
                                     </button>
                                 ))}
                             </div>
                         ) : (
                             <div className="flex items-center gap-1.5 px-3 py-1.5 bg-black/[0.03] dark:bg-white/[0.04] rounded-xl border border-black/5 dark:border-white/5">
-                                <Calendar size={13} className="text-[#0d3542] dark:text-white" />
+                                <Calendar size={13} className="text-primary dark:text-white" />
                                 <span className="text-[10px] font-bold uppercase tracking-wider text-gray-700 dark:text-white/80">
                                     {view === 'weekly' ? 'Weekly View' : 'Monthly View'}
                                 </span>
@@ -919,7 +919,7 @@ const DailyReportManager = () => {
                                     className="bg-transparent text-xs font-bold text-gray-900 dark:text-white outline-none cursor-pointer pr-1"
                                 >
                                     {MONTH_NAMES.map((name, idx) => (
-                                        <option key={idx} value={idx + 1} className="bg-white dark:bg-[#161b22] text-gray-900 dark:text-white">
+                                        <option key={idx} value={idx + 1} className="bg-white dark:bg-card text-gray-900 dark:text-white">
                                             {name}
                                         </option>
                                     ))}
@@ -930,7 +930,7 @@ const DailyReportManager = () => {
                                     className="bg-transparent text-xs font-bold text-gray-900 dark:text-white outline-none cursor-pointer"
                                 >
                                     {[2024, 2025, 2026, 2027].map((yr) => (
-                                        <option key={yr} value={yr} className="bg-white dark:bg-[#161b22] text-gray-900 dark:text-white">
+                                        <option key={yr} value={yr} className="bg-white dark:bg-card text-gray-900 dark:text-white">
                                             {yr}
                                         </option>
                                     ))}
@@ -974,7 +974,7 @@ const DailyReportManager = () => {
             {loading ? (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     {Array(4).fill(0).map((_, i) => (
-                        <div key={i} className="p-5 bg-white dark:bg-[#161b22] border border-black/5 dark:border-[#30363d] rounded-2xl animate-pulse h-28" />
+                        <div key={i} className="p-5 bg-white dark:bg-card border border-black/5 dark:border-border rounded-2xl animate-pulse h-28" />
                     ))}
                 </div>
             ) : (
@@ -1001,10 +1001,10 @@ const DailyReportManager = () => {
                             <>
                                 <div className="grid lg:grid-cols-12 gap-5">
                                     {/* Period Trend Chart */}
-                                    <div className="lg:col-span-5 bg-white dark:bg-[#161b22] border border-black/5 dark:border-white/8 rounded-2xl p-5 flex flex-col justify-between shadow-2xs">
+                                    <div className="lg:col-span-5 bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl p-5 flex flex-col justify-between shadow-2xs">
                                         <div className="flex items-center justify-between gap-3 mb-2">
                                             <div className="flex items-center gap-2">
-                                                <BarChart2 size={15} className="text-[#0d3542] dark:text-white" />
+                                                <BarChart2 size={15} className="text-primary dark:text-white" />
                                                 <p className="text-xs font-bold text-gray-900 dark:text-white">Period Trend</p>
                                             </div>
                                             {(() => {
@@ -1024,9 +1024,9 @@ const DailyReportManager = () => {
                                     </div>
 
                                     {/* Period Insights */}
-                                    <div className="lg:col-span-7 bg-white dark:bg-[#161b22] border border-black/5 dark:border-white/8 rounded-2xl p-5 shadow-2xs">
+                                    <div className="lg:col-span-7 bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl p-5 shadow-2xs">
                                         <div className="flex items-center gap-2 mb-4">
-                                            <TrendingUp size={15} className="text-[#0d3542] dark:text-white" />
+                                            <TrendingUp size={15} className="text-primary dark:text-white" />
                                             <p className="text-xs font-bold text-gray-900 dark:text-white">Period Insights</p>
                                         </div>
 
@@ -1060,7 +1060,7 @@ const DailyReportManager = () => {
                                                     value: `${daysWithSales.length} / ${spanDays}`,
                                                     sub: `${totalInvoices} total orders placed`,
                                                     icon: <Calendar size={16} />,
-                                                    accent: 'text-[#0d3542] dark:text-white',
+                                                    accent: 'text-primary dark:text-white',
                                                 },
                                                 {
                                                     label: 'Total Revenue',
@@ -1096,10 +1096,10 @@ const DailyReportManager = () => {
                                 </div>
 
                                 {/* ── Period Daily Breakdown Table ── */}
-                                <div className="bg-white dark:bg-[#161b22] border border-black/5 dark:border-white/8 rounded-2xl overflow-hidden shadow-2xs">
+                                <div className="bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl overflow-hidden shadow-2xs">
                                     <div className="px-5 py-3.5 border-b border-black/5 dark:border-white/8 flex items-center justify-between">
                                         <div className="flex items-center gap-2">
-                                            <Calendar size={14} className="text-[#0d3542] dark:text-white" />
+                                            <Calendar size={14} className="text-primary dark:text-white" />
                                             <p className="text-xs font-bold text-gray-900 dark:text-white">Daily Breakdown</p>
                                         </div>
                                         <p className="text-[10px] text-gray-400 dark:text-white/40 font-semibold uppercase tracking-wider">
@@ -1127,10 +1127,10 @@ const DailyReportManager = () => {
                                                     const isToday = d.day === new Date().toISOString().split('T')[0];
 
                                                     return (
-                                                        <tr key={i} className={`hover:bg-black/[0.015] dark:hover:bg-white/[0.02] transition-colors ${isToday ? 'bg-[#0d3542]/[0.03] dark:bg-white/[0.04]' : ''}`}>
+                                                        <tr key={i} className={`hover:bg-black/[0.015] dark:hover:bg-white/[0.02] transition-colors ${isToday ? 'bg-primary/[0.03] dark:bg-white/[0.04]' : ''}`}>
                                                             <td className="px-5 py-3 font-bold text-gray-900 dark:text-white">
                                                                 {d.day}
-                                                                {isToday && <span className="ml-2 text-[9px] px-1.5 py-0.5 bg-[#0d3542]/10 dark:bg-white/15 text-[#0d3542] dark:text-white rounded font-bold uppercase tracking-wider">Today</span>}
+                                                                {isToday && <span className="ml-2 text-[9px] px-1.5 py-0.5 bg-primary/10 dark:bg-white/15 text-primary dark:text-white rounded font-bold uppercase tracking-wider">Today</span>}
                                                             </td>
                                                             <td className="px-5 py-3 font-medium text-gray-500 dark:text-white/60">
                                                                 {weekday}
@@ -1138,7 +1138,7 @@ const DailyReportManager = () => {
                                                             <td className="px-5 py-3 text-right font-semibold text-gray-700 dark:text-white/80">
                                                                 {invCount > 0 ? `${invCount} ${invCount === 1 ? 'order' : 'orders'}` : '—'}
                                                             </td>
-                                                            <td className={`px-5 py-3 font-bold text-right ${rev > 0 ? 'text-[#0d3542] dark:text-white' : 'text-gray-300 dark:text-white/20'}`}>
+                                                            <td className={`px-5 py-3 font-bold text-right ${rev > 0 ? 'text-primary dark:text-white' : 'text-gray-300 dark:text-white/20'}`}>
                                                                 {fmt(rev)}
                                                             </td>
                                                             <td className="px-5 py-3 font-medium text-right text-gray-500 dark:text-white/60">
@@ -1159,7 +1159,7 @@ const DailyReportManager = () => {
                             <div className="space-y-5">
                                 <div className="grid lg:grid-cols-12 gap-5">
                                     {/* Target Card */}
-                                    <div className="lg:col-span-4 bg-white dark:bg-[#161b22] border border-black/5 dark:border-white/8 rounded-2xl p-5 shadow-2xs flex flex-col justify-between">
+                                    <div className="lg:col-span-4 bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl p-5 shadow-2xs flex flex-col justify-between">
                                         <div>
                                             <div className="flex items-center justify-between mb-3">
                                                 <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-white/40">Monthly Target</p>
@@ -1176,14 +1176,14 @@ const DailyReportManager = () => {
                                                 <div className="space-y-2 mt-1">
                                                     <input type="number" value={targetInput} onChange={e => setTargetInput(e.target.value)}
                                                         placeholder="e.g. 20000"
-                                                        className="w-full bg-black/[0.03] dark:bg-white/[0.04] border border-black/10 dark:border-white/10 rounded-xl px-3 py-2 text-sm font-bold outline-none focus:border-[#0d3542] dark:focus:border-white text-gray-900 dark:text-white" />
+                                                        className="w-full bg-black/[0.03] dark:bg-white/[0.04] border border-black/10 dark:border-white/10 rounded-xl px-3 py-2 text-sm font-bold outline-none focus:border-primary dark:focus:border-white text-gray-900 dark:text-white" />
                                                     <textarea value={targetNotes} onChange={e => setTargetNotes(e.target.value)}
                                                         placeholder="Notes (optional)"
                                                         rows={2}
                                                         className="w-full bg-black/[0.03] dark:bg-white/[0.04] border border-black/10 dark:border-white/10 rounded-xl px-3 py-2 text-xs outline-none text-gray-700 dark:text-white/80 resize-none" />
                                                     <div className="flex gap-2 pt-1">
                                                         <button onClick={saveTarget} disabled={savingTarget}
-                                                            className="flex-1 flex items-center justify-center gap-1.5 py-2 bg-[#0d3542] dark:bg-white text-white dark:text-black rounded-xl text-xs font-semibold uppercase tracking-wider">
+                                                            className="flex-1 flex items-center justify-center gap-1.5 py-2 bg-primary dark:bg-white text-white dark:text-black rounded-xl text-xs font-semibold uppercase tracking-wider">
                                                             {savingTarget ? <RefreshCw size={12} className="animate-spin" /> : <Check size={12} />} Save
                                                         </button>
                                                         <button onClick={() => setEditingTarget(false)}
@@ -1226,9 +1226,9 @@ const DailyReportManager = () => {
                                     </div>
 
                                     {/* Monthly Insights */}
-                                    <div className="lg:col-span-8 bg-white dark:bg-[#161b22] border border-black/5 dark:border-white/8 rounded-2xl p-5 shadow-2xs">
+                                    <div className="lg:col-span-8 bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl p-5 shadow-2xs">
                                         <div className="flex items-center gap-2 mb-4">
-                                            <TrendingUp size={15} className="text-[#0d3542] dark:text-white" />
+                                            <TrendingUp size={15} className="text-primary dark:text-white" />
                                             <p className="text-xs font-bold text-gray-900 dark:text-white">Monthly Insights</p>
                                         </div>
 
@@ -1274,7 +1274,7 @@ const DailyReportManager = () => {
                                                     value: `${daysWithSales.length} / ${daysElapsed}`,
                                                     sub: `${totalInvoices} total orders`,
                                                     icon: <Calendar size={16} />,
-                                                    accent: 'text-[#0d3542] dark:text-white',
+                                                    accent: 'text-primary dark:text-white',
                                                 },
                                             ];
 
@@ -1303,10 +1303,10 @@ const DailyReportManager = () => {
                                 </div>
 
                                 {/* Monthly Trend Bar Chart */}
-                                <div className="bg-white dark:bg-[#161b22] border border-black/5 dark:border-white/8 rounded-2xl p-5 shadow-2xs">
+                                <div className="bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl p-5 shadow-2xs">
                                     <div className="flex items-center justify-between gap-3 mb-3">
                                         <div className="flex items-center gap-2">
-                                            <BarChart2 size={15} className="text-[#0d3542] dark:text-white" />
+                                            <BarChart2 size={15} className="text-primary dark:text-white" />
                                             <p className="text-xs font-bold text-gray-900 dark:text-white">
                                                 Monthly Daily Revenue Trend ({MONTH_NAMES[selectedMonth - 1]} {selectedYear})
                                             </p>
@@ -1321,10 +1321,10 @@ const DailyReportManager = () => {
                         {view === 'weekly' && (
                             <div className="grid lg:grid-cols-12 gap-5">
                                 {/* Week Trend */}
-                                <div className="lg:col-span-5 bg-white dark:bg-[#161b22] border border-black/5 dark:border-white/8 rounded-2xl p-5 flex flex-col justify-between shadow-2xs">
+                                <div className="lg:col-span-5 bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl p-5 flex flex-col justify-between shadow-2xs">
                                     <div className="flex items-center justify-between gap-3 mb-2">
                                         <div className="flex items-center gap-2">
-                                            <BarChart2 size={15} className="text-[#0d3542] dark:text-white" />
+                                            <BarChart2 size={15} className="text-primary dark:text-white" />
                                             <p className="text-xs font-bold text-gray-900 dark:text-white">7-Day Trend</p>
                                         </div>
                                     </div>
@@ -1335,9 +1335,9 @@ const DailyReportManager = () => {
                                 </div>
 
                                 {/* Week Insights */}
-                                <div className="lg:col-span-7 bg-white dark:bg-[#161b22] border border-black/5 dark:border-white/8 rounded-2xl p-5 shadow-2xs">
+                                <div className="lg:col-span-7 bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl p-5 shadow-2xs">
                                     <div className="flex items-center gap-2 mb-4">
-                                        <TrendingUp size={15} className="text-[#0d3542] dark:text-white" />
+                                        <TrendingUp size={15} className="text-primary dark:text-white" />
                                         <p className="text-xs font-bold text-gray-900 dark:text-white">Weekly Insights</p>
                                     </div>
 
@@ -1371,7 +1371,7 @@ const DailyReportManager = () => {
                                                 value: `${daysWithSales.length} / 7`,
                                                 sub: `${totalInvoices} total orders`,
                                                 icon: <Calendar size={16} />,
-                                                accent: 'text-[#0d3542] dark:text-white',
+                                                accent: 'text-primary dark:text-white',
                                             },
                                             {
                                                 label: 'Weekly Revenue',
@@ -1408,12 +1408,12 @@ const DailyReportManager = () => {
                         )}
 
                         {/* ── Top Sellers / Lowest Sellers ── */}
-                        <div className="bg-white dark:bg-[#161b22] border border-black/5 dark:border-white/8 rounded-2xl overflow-hidden shadow-2xs">
+                        <div className="bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl overflow-hidden shadow-2xs">
                             <div className="px-5 py-3.5 border-b border-black/5 dark:border-white/8 flex items-center justify-between gap-3">
                                 <div className="flex items-center gap-2">
                                     {sellerMode === 'top'
-                                        ? <Award size={15} className="text-[#0d3542] dark:text-white" />
-                                        : <TrendingDown size={15} className="text-[#0d3542] dark:text-white" />}
+                                        ? <Award size={15} className="text-primary dark:text-white" />
+                                        : <TrendingDown size={15} className="text-primary dark:text-white" />}
                                     <p className="text-xs font-bold text-gray-900 dark:text-white">
                                         {sellerMode === 'top' ? 'Top Selling Products' : 'Lowest Selling Products'}
                                     </p>
@@ -1422,7 +1422,7 @@ const DailyReportManager = () => {
                                     <div className="flex bg-black/[0.03] dark:bg-white/[0.04] rounded-lg p-0.5">
                                         {['top', 'lowest'].map(m => (
                                             <button key={m} onClick={() => setSellerMode(m)}
-                                                className={`px-2.5 py-1 rounded-md text-[10px] font-semibold uppercase tracking-wider transition-all duration-150 ${sellerMode === m ? 'bg-[#0d3542] dark:bg-white text-white dark:text-black shadow-2xs' : 'text-gray-500 dark:text-white/50 hover:text-gray-900 dark:hover:text-white'}`}>
+                                                className={`px-2.5 py-1 rounded-md text-[10px] font-semibold uppercase tracking-wider transition-all duration-150 ${sellerMode === m ? 'bg-primary dark:bg-white text-white dark:text-black shadow-2xs' : 'text-gray-500 dark:text-white/50 hover:text-gray-900 dark:hover:text-white'}`}>
                                                 {m === 'top' ? 'Top Sales' : 'Lowest Sales'}
                                             </button>
                                         ))}
@@ -1487,9 +1487,9 @@ const DailyReportManager = () => {
                         {/* ── Bottom Row: Category + Payment ── */}
                         <div className="grid md:grid-cols-2 gap-5">
                             {/* Category breakdown */}
-                            <div className="bg-white dark:bg-[#161b22] border border-black/5 dark:border-white/8 rounded-2xl overflow-hidden shadow-2xs">
+                            <div className="bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl overflow-hidden shadow-2xs">
                                 <div className="px-5 py-3.5 border-b border-black/5 dark:border-white/8 flex items-center gap-2">
-                                    <Layers size={14} className="text-[#0d3542] dark:text-white" />
+                                    <Layers size={14} className="text-primary dark:text-white" />
                                     <p className="text-xs font-bold text-gray-900 dark:text-white">Category Breakdown</p>
                                 </div>
                                 <div className="divide-y divide-black/5 dark:divide-white/5">
@@ -1508,7 +1508,7 @@ const DailyReportManager = () => {
                                                         <div className="h-1.5 bg-black/[0.04] dark:bg-white/[0.06] rounded-full overflow-hidden">
                                                             <motion.div initial={{ width: 0 }} animate={{ width: `${(parseFloat(cat.total_revenue) / maxRev) * 100}%` }}
                                                                 transition={{ duration: 0.6, delay: i * 0.04 }}
-                                                                className="h-full bg-[#0d3542] dark:bg-white rounded-full" />
+                                                                className="h-full bg-primary dark:bg-white rounded-full" />
                                                         </div>
                                                     </div>
                                                     <span className="text-[10px] text-gray-400 dark:text-white/40 font-medium whitespace-nowrap pt-3">{fmtNum(cat.total_qty)} {unitLabel.unit}</span>
@@ -1520,9 +1520,9 @@ const DailyReportManager = () => {
                             </div>
 
                             {/* Payment breakdown */}
-                            <div className="bg-white dark:bg-[#161b22] border border-black/5 dark:border-white/8 rounded-2xl overflow-hidden shadow-2xs">
+                            <div className="bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl overflow-hidden shadow-2xs">
                                 <div className="px-5 py-3.5 border-b border-black/5 dark:border-white/8 flex items-center gap-2">
-                                    <CreditCard size={14} className="text-[#0d3542] dark:text-white" />
+                                    <CreditCard size={14} className="text-primary dark:text-white" />
                                     <p className="text-xs font-bold text-gray-900 dark:text-white">Payment Methods</p>
                                 </div>
                                 {(data?.payment_breakdown ?? []).length === 0 ? (
@@ -1547,7 +1547,7 @@ const DailyReportManager = () => {
                                                     <div className="h-1.5 bg-black/[0.04] dark:bg-white/[0.06] rounded-full overflow-hidden">
                                                         <motion.div initial={{ width: 0 }} animate={{ width: `${pct}%` }}
                                                             transition={{ duration: 0.6, delay: i * 0.05 }}
-                                                            className="h-full bg-[#0d3542] dark:bg-white rounded-full" />
+                                                            className="h-full bg-primary dark:bg-white rounded-full" />
                                                     </div>
                                                 </div>
                                             );
@@ -1559,10 +1559,10 @@ const DailyReportManager = () => {
 
                         {/* ── Transactions Table (Daily & Weekly) ── */}
                         {(view === 'daily' || view === 'weekly') && (data?.invoices ?? []).length > 0 && (
-                            <div className="bg-white dark:bg-[#161b22] border border-black/5 dark:border-white/8 rounded-2xl overflow-hidden shadow-2xs">
+                            <div className="bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl overflow-hidden shadow-2xs">
                                 <div className="px-5 py-3.5 border-b border-black/5 dark:border-white/8 flex items-center justify-between">
                                     <div className="flex items-center gap-2">
-                                        <Clock size={14} className="text-[#0d3542] dark:text-white" />
+                                        <Clock size={14} className="text-primary dark:text-white" />
                                         <p className="text-xs font-bold text-gray-900 dark:text-white">
                                             {view === 'weekly' ? 'Weekly Transactions' : view === 'daily' && dailyMode === 'period' ? 'Period Transactions' : 'Daily Transactions'}
                                         </p>
@@ -1701,7 +1701,7 @@ const DailyReportManager = () => {
                             initial={{ opacity: 0, scale: 0.96 }}
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.96 }}
-                            className="bg-white dark:bg-[#161b22] border border-black/8 dark:border-white/10 rounded-2xl p-6 w-full max-w-md shadow-2xl"
+                            className="bg-white dark:bg-card border border-black/8 dark:border-white/10 rounded-2xl p-6 w-full max-w-md shadow-2xl"
                         >
                             <div className="flex items-center gap-3 mb-4">
                                 <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/10">

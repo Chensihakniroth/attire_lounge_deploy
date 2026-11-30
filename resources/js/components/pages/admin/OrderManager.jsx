@@ -116,7 +116,7 @@ const OrderManager = () => {
     }).length;
 
     return (
-        <div className="p-8 space-y-6 font-sans bg-[#fdfdfc] dark:bg-[#010409] min-h-screen text-gray-900 dark:text-[#c9d1d9]">
+        <div className="p-8 space-y-6 font-sans bg-background min-h-screen text-gray-900 dark:text-foreground">
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
@@ -127,14 +127,14 @@ const OrderManager = () => {
                         <ArrowLeft size={20} className="text-gray-500" />
                     </button>
                     <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-xl bg-[#1a1a2e] flex items-center justify-center">
+                        <div className="w-12 h-12 rounded-xl bg-secondary flex items-center justify-center">
                             <ShoppingBag size={24} className="text-white" />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-serif text-gray-900 dark:text-[#c9d1d9] uppercase tracking-[0.2em]">
+                            <h1 className="text-2xl font-serif text-gray-900 dark:text-foreground uppercase tracking-[0.2em]">
                                 Order Manager
                             </h1>
-                            <p className="text-sm text-gray-500 dark:text-[#8b949e]/60 mt-1 uppercase tracking-widest font-medium">
+                            <p className="text-sm text-gray-500 dark:text-muted-foreground/60 mt-1 uppercase tracking-widest font-medium">
                                 {outletData.label} — WooCommerce Orders
                             </p>
                         </div>
@@ -142,7 +142,7 @@ const OrderManager = () => {
                 </div>
                 <button
                     onClick={fetchOrders}
-                    className="flex items-center gap-2 px-4 py-2 bg-black/[0.02] dark:bg-white/[0.02] border border-black/5 dark:border-[#30363d] rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+                    className="flex items-center gap-2 px-4 py-2 bg-black/[0.02] dark:bg-white/[0.02] border border-black/5 dark:border-border rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
                 >
                     <RefreshCcw size={14} className="text-gray-500" />
                     <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Refresh</span>
@@ -152,22 +152,22 @@ const OrderManager = () => {
             {/* Stats */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 {[
-                    { label: 'TOTAL ORDERS', value: invoices.length, icon: <ShoppingBag size={20} />, color: 'text-[#1a1a2e] dark:text-[#58a6ff]' },
+                    { label: 'TOTAL ORDERS', value: invoices.length, icon: <ShoppingBag size={20} />, color: 'text-primary' },
                     { label: 'TODAY', value: todayOrders, icon: <Calendar size={20} />, color: 'text-blue-500' },
                     { label: 'REVENUE', value: `$${totalRevenue.toFixed(2)}`, icon: <DollarSign size={20} />, color: 'text-emerald-500' },
                     { label: 'CURRENCY', value: 'USD', icon: <Hash size={20} />, color: 'text-purple-500' },
                 ].map((stat, idx) => (
-                    <div key={idx} className="p-6 bg-white dark:bg-[#161b22] border border-black/5 dark:border-[#30363d] rounded-xl shadow-none relative overflow-hidden group">
+                    <div key={idx} className="p-6 bg-white dark:bg-card border border-black/5 dark:border-border rounded-xl shadow-none relative overflow-hidden group">
                         <div className="flex items-center justify-between relative z-10">
                             <div className="space-y-1">
-                                <p className="text-[9px] font-black text-gray-500 dark:text-[#8b949e]/40 uppercase tracking-widest">
+                                <p className="text-[9px] font-black text-gray-500 dark:text-muted-foreground/40 uppercase tracking-widest">
                                     {stat.label}
                                 </p>
                                 <p className={`text-2xl font-black tracking-tighter ${stat.color}`}>
                                     {stat.value}
                                 </p>
                             </div>
-                            <div className={`p-4 rounded-lg bg-black/[0.03] dark:bg-[#0d1117] ${stat.color} group-hover:scale-110 transition-transform border border-black/5 dark:border-[#30363d]`}>
+                            <div className={`p-4 rounded-lg bg-black/[0.03] dark:bg-background ${stat.color} group-hover:scale-110 transition-transform border border-black/5 dark:border-border`}>
                                 {stat.icon}
                             </div>
                         </div>
@@ -176,7 +176,7 @@ const OrderManager = () => {
             </div>
 
             {/* Search + Filter */}
-            <div className="flex flex-col md:flex-row gap-4 items-center bg-white dark:bg-[#161b22] p-4 rounded-xl border border-black/5 dark:border-[#30363d] shadow-none">
+            <div className="flex flex-col md:flex-row gap-4 items-center bg-white dark:bg-card p-4 rounded-xl border border-black/5 dark:border-border shadow-none">
                 <div className="relative flex-1 w-full">
                     <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
                     <input
@@ -184,7 +184,7 @@ const OrderManager = () => {
                         placeholder="Search by WC order ID, customer name..."
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        className="w-full bg-black/[0.02] dark:bg-[#0d1117] border border-black/5 dark:border-[#30363d] rounded-lg py-3 pl-12 pr-4 text-sm font-bold uppercase tracking-widest outline-none focus:border-[#1a1a2e]/50 dark:focus:border-[#58a6ff]/50 transition-all placeholder:text-gray-400 dark:placeholder:text-[#8b949e]/20"
+                        className="w-full bg-black/[0.02] dark:bg-background border border-black/5 dark:border-border rounded-lg py-3 pl-12 pr-4 text-sm font-bold uppercase tracking-widest outline-none focus:border-primary/50 transition-all placeholder:text-gray-400 dark:placeholder:text-muted-foreground/20"
                     />
                 </div>
                 <div className="flex gap-2 w-full md:w-auto">
@@ -194,8 +194,8 @@ const OrderManager = () => {
                             onClick={() => setFilter(f)}
                             className={`flex-1 md:flex-none px-4 py-2.5 rounded-xl border text-[10px] font-black uppercase tracking-widest transition-all ${
                                 filter === f
-                                    ? 'bg-[#1a1a2e] dark:bg-[#58a6ff] text-white dark:text-black border-transparent'
-                                    : 'bg-black/[0.02] dark:bg-[#0d1117] border-black/5 dark:border-[#30363d] text-gray-500 dark:text-[#8b949e] hover:border-[#1a1a2e]/30 dark:hover:border-[#58a6ff]/30'
+                                    ? 'bg-primary text-white dark:text-black border-transparent'
+                                    : 'bg-black/[0.02] dark:bg-background border-black/5 dark:border-border text-gray-500 dark:text-muted-foreground hover:border-primary/30'
                             }`}
                         >
                             {f === 'all' ? 'All' : f === 'today' ? 'Today' : f === 'week' ? 'Week' : 'Month'}
@@ -205,7 +205,7 @@ const OrderManager = () => {
             </div>
 
             {/* Order List */}
-            <div className="bg-white dark:bg-[#161b22] border border-black/5 dark:border-[#30363d] rounded-xl shadow-none overflow-hidden min-h-[400px]">
+            <div className="bg-white dark:bg-card border border-black/5 dark:border-border rounded-xl shadow-none overflow-hidden min-h-[400px]">
                 {loading ? (
                     <div className="flex items-center justify-center h-60">
                         <RefreshCcw size={32} className="animate-spin text-gray-400" />
@@ -221,7 +221,7 @@ const OrderManager = () => {
                         </p>
                     </div>
                 ) : (
-                    <div className="divide-y divide-black/5 dark:divide-[#30363d]">
+                    <div className="divide-y divide-black/5 dark:divide-border">
                         {invoices.map((invoice) => (
                             <motion.div
                                 key={invoice.id}
@@ -235,15 +235,15 @@ const OrderManager = () => {
                                 >
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-4">
-                                            <div className="w-10 h-10 rounded-xl bg-[#1a1a2e]/10 dark:bg-[#58a6ff]/10 flex items-center justify-center">
-                                                <Hash size={16} className="text-[#1a1a2e] dark:text-[#58a6ff]" />
+                                            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                                                <Hash size={16} className="text-primary" />
                                             </div>
                                             <div>
                                                 <p className="text-sm font-black uppercase tracking-wider text-gray-900 dark:text-white">
                                                     WC Order #{invoice.wc_order_id || invoice.invoice_number}
                                                 </p>
                                                 <div className="flex items-center gap-3 mt-1">
-                                                    <p className="text-[10px] font-bold text-gray-500 dark:text-[#8b949e]">
+                                                    <p className="text-[10px] font-bold text-gray-500 dark:text-muted-foreground">
                                                         {formatDate(invoice.date)} at {formatTime(invoice.created_at)}
                                                     </p>
                                                     {invoice.customer && (
@@ -282,14 +282,14 @@ const OrderManager = () => {
                                             animate={{ height: 'auto', opacity: 1 }}
                                             exit={{ height: 0, opacity: 0 }}
                                             transition={{ duration: 0.2 }}
-                                            className="border-t border-black/5 dark:border-[#30363d] bg-black/[0.01] dark:bg-[#0d1117]"
+                                            className="border-t border-black/5 dark:border-border bg-black/[0.01] dark:bg-background"
                                         >
                                             <div className="p-6 space-y-4">
                                                 {/* Customer */}
                                                 {invoice.customer && (
-                                                    <div className="flex items-center gap-3 p-3 bg-white dark:bg-[#161b22] rounded-xl border border-black/5 dark:border-[#30363d]">
-                                                        <div className="w-8 h-8 rounded-lg bg-[#1a1a2e]/10 dark:bg-[#58a6ff]/10 flex items-center justify-center">
-                                                            <User size={14} className="text-[#1a1a2e] dark:text-[#58a6ff]" />
+                                                    <div className="flex items-center gap-3 p-3 bg-white dark:bg-card rounded-xl border border-black/5 dark:border-border">
+                                                        <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                                                            <User size={14} className="text-primary" />
                                                         </div>
                                                         <div>
                                                             <p className="text-xs font-bold text-gray-900 dark:text-white">
@@ -312,13 +312,13 @@ const OrderManager = () => {
                                                 {/* Items Table */}
                                                 {invoice.items && invoice.items.length > 0 && (
                                                     <div className="space-y-2">
-                                                        <p className="text-[9px] font-black uppercase tracking-widest text-gray-500 dark:text-[#8b949e]">
+                                                        <p className="text-[9px] font-black uppercase tracking-widest text-gray-500 dark:text-muted-foreground">
                                                             Items ({invoice.items.length})
                                                         </p>
-                                                        <div className="bg-white dark:bg-[#161b22] rounded-xl border border-black/5 dark:border-[#30363d] overflow-hidden">
+                                                        <div className="bg-white dark:bg-card rounded-xl border border-black/5 dark:border-border overflow-hidden">
                                                             <table className="w-full text-left">
                                                                 <thead>
-                                                                    <tr className="border-b border-black/5 dark:border-[#30363d]">
+                                                                    <tr className="border-b border-black/5 dark:border-border">
                                                                         <th className="px-4 py-2 text-[9px] font-black uppercase tracking-widest text-gray-500">Product</th>
                                                                         <th className="px-4 py-2 text-[9px] font-black uppercase tracking-widest text-gray-500">SKU</th>
                                                                         <th className="px-4 py-2 text-[9px] font-black uppercase tracking-widest text-gray-500 text-center">Qty</th>
@@ -326,7 +326,7 @@ const OrderManager = () => {
                                                                         <th className="px-4 py-2 text-[9px] font-black uppercase tracking-widest text-gray-500 text-right">Total</th>
                                                                     </tr>
                                                                 </thead>
-                                                                <tbody className="divide-y divide-black/5 dark:divide-[#30363d]">
+                                                                <tbody className="divide-y divide-black/5 dark:divide-border">
                                                                     {invoice.items.map((item, idx) => (
                                                                         <tr key={idx}>
                                                                             <td className="px-4 py-2">
@@ -346,7 +346,7 @@ const OrderManager = () => {
                                                 )}
 
                                                 {/* Totals */}
-                                                <div className="flex items-center justify-between pt-3 border-t border-black/5 dark:border-[#30363d]">
+                                                <div className="flex items-center justify-between pt-3 border-t border-black/5 dark:border-border">
                                                     <div className="flex flex-wrap gap-4">
                                                         <p className="text-[10px] font-bold text-gray-500">
                                                             Subtotal: ${parseFloat(invoice.subtotal).toFixed(2)}
@@ -380,7 +380,7 @@ const OrderManager = () => {
                                                             handleNotifyTelegram(invoice.id);
                                                         }}
                                                         disabled={notifyingId === invoice.id}
-                                                        className="flex items-center gap-2 px-3 py-1.5 text-[9px] font-black uppercase tracking-widest text-[#1a1a2e] dark:text-[#58a6ff] bg-[#1a1a2e]/5 dark:bg-[#58a6ff]/10 border border-[#1a1a2e]/10 dark:border-[#58a6ff]/20 rounded-lg hover:bg-[#1a1a2e]/10 dark:hover:bg-[#58a6ff]/20 transition-colors disabled:opacity-50"
+                                                        className="flex items-center gap-2 px-3 py-1.5 text-[9px] font-black uppercase tracking-widest text-primary bg-primary/5 border border-primary/10 rounded-lg hover:bg-primary/10 transition-colors disabled:opacity-50"
                                                     >
                                                         <Send size={12} className={notifyingId === invoice.id ? 'animate-pulse' : ''} />
                                                         {notifyingId === invoice.id ? 'Sending...' : 'Notify Telegram'}

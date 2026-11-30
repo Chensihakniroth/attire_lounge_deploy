@@ -109,8 +109,8 @@ const TabButton = memo(({ active, label, count, onClick, dot }) => (
         onClick={onClick}
         className={`relative flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-lg transition-all duration-200 ${
             active
-                ? 'bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black shadow-sm'
-                : 'text-gray-500 dark:text-[#8b949e] hover:bg-black/5 dark:hover:bg-white/5'
+                ? 'bg-primary text-white dark:text-black shadow-sm'
+                : 'text-gray-500 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5'
         }`}
     >
         {dot && (
@@ -137,21 +137,21 @@ const StatCard = memo(({ icon, label, value, tone, active, onClick }) => (
         type="button"
         onClick={onClick}
         disabled={!onClick}
-        className={`group text-left rounded-2xl border px-4 py-3.5 transition-all duration-200 bg-white dark:bg-[#161b22] ${
+        className={`group text-left rounded-2xl border px-4 py-3.5 transition-all duration-200 bg-white dark:bg-card ${
             active
-                ? 'border-[#0d3542]/25 dark:border-[#58a6ff]/30 ring-1 ring-[#0d3542]/10 dark:ring-[#58a6ff]/15'
-                : 'border-black/[0.06] dark:border-[#30363d]'
-        } ${onClick ? 'hover:border-[#0d3542]/20 dark:hover:border-[#58a6ff]/25 active:scale-[0.99]' : 'cursor-default'}`}
+                ? 'border-primary/25 ring-1 ring-primary/10'
+                : 'border-black/[0.06] dark:border-border'
+        } ${onClick ? 'hover:border-primary/20 active:scale-[0.99]' : 'cursor-default'}`}
     >
         <div className="flex items-center gap-2.5">
             <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${tone}`}>
                 {icon}
             </div>
             <div className="min-w-0">
-                <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-gray-500 dark:text-[#8b949e]/70 leading-none">
+                <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-gray-500 dark:text-muted-foreground/70 leading-none">
                     {label}
                 </p>
-                <p className="text-lg font-bold text-gray-900 dark:text-[#c9d1d9] leading-tight tabular-nums mt-1">
+                <p className="text-lg font-bold text-gray-900 dark:text-foreground leading-tight tabular-nums mt-1">
                     {value}
                 </p>
             </div>
@@ -181,7 +181,7 @@ const CopyButton = memo(({ text, label = 'Copy' }) => {
             className={`flex items-center gap-1 px-2 py-1 rounded-md text-[9px] font-bold uppercase tracking-widest transition-colors ${
                 copied
                     ? 'text-emerald-600 dark:text-emerald-400'
-                    : 'text-gray-500 dark:text-[#8b949e] hover:text-[#0d3542] dark:hover:text-[#58a6ff] hover:bg-black/[0.03] dark:hover:bg-white/[0.05]'
+                    : 'text-gray-500 dark:text-muted-foreground hover:text-primary hover:bg-black/[0.03] dark:hover:bg-white/[0.05]'
             }`}
         >
             {copied ? <Check size={11} /> : <Copy size={11} />}
@@ -200,8 +200,8 @@ const NotesBlock = memo(({ text, accent = 'border-l-amber-400', label = 'Request
     if (!value) {
         return (
             <div className="mb-5 rounded-xl border border-dashed border-black/[0.08] dark:border-white/[0.08] px-3.5 py-3 flex items-center gap-2">
-                <MessageSquare size={13} className="text-gray-400 dark:text-[#8b949e]/40 shrink-0" />
-                <span className="text-[11px] font-medium text-gray-500 dark:text-[#8b949e]/60">
+                <MessageSquare size={13} className="text-gray-400 dark:text-muted-foreground/40 shrink-0" />
+                <span className="text-[11px] font-medium text-gray-500 dark:text-muted-foreground/60">
                     No notes provided
                 </span>
             </div>
@@ -213,7 +213,7 @@ const NotesBlock = memo(({ text, accent = 'border-l-amber-400', label = 'Request
     return (
         <div className={`mb-5 rounded-xl border border-black/[0.06] dark:border-white/[0.07] border-l-2 ${accent} bg-black/[0.025] dark:bg-white/[0.035] overflow-hidden`}>
             <div className="flex items-center justify-between gap-2 px-3.5 pt-2.5">
-                <span className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-widest text-gray-500 dark:text-[#8b949e]">
+                <span className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-widest text-gray-500 dark:text-muted-foreground">
                     <MessageSquare size={11} className="opacity-80" />
                     {label}
                 </span>
@@ -223,7 +223,7 @@ const NotesBlock = memo(({ text, accent = 'border-l-amber-400', label = 'Request
                 line-clamped element makes Chromium bleed a sliced 4th line. */}
             <div className="px-3.5 pt-1 pb-3">
                 <p
-                    className={`text-[13px] leading-relaxed whitespace-pre-wrap break-words text-gray-800 dark:text-[#e6edf3] ${
+                    className={`text-[13px] leading-relaxed whitespace-pre-wrap break-words text-gray-800 dark:text-foreground ${
                         isLong && !expanded ? 'line-clamp-3' : ''
                     }`}
                 >
@@ -234,7 +234,7 @@ const NotesBlock = memo(({ text, accent = 'border-l-amber-400', label = 'Request
                 <button
                     type="button"
                     onClick={() => setExpanded((v) => !v)}
-                    className="w-full flex items-center justify-center gap-1 py-1.5 border-t border-black/[0.05] dark:border-white/[0.06] text-[9px] font-bold uppercase tracking-widest text-gray-500 dark:text-[#8b949e] hover:text-[#0d3542] dark:hover:text-[#58a6ff] hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors"
+                    className="w-full flex items-center justify-center gap-1 py-1.5 border-t border-black/[0.05] dark:border-white/[0.06] text-[9px] font-bold uppercase tracking-widest text-gray-500 dark:text-muted-foreground hover:text-primary hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors"
                 >
                     <ChevronDown size={11} className={`transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`} />
                     {expanded ? 'Show less' : 'Show full notes'}
@@ -250,12 +250,12 @@ const NotesBlock = memo(({ text, accent = 'border-l-amber-400', label = 'Request
 const EmptyState = memo(({ tab, onCreate }) => (
     <div className="flex flex-col items-center justify-center py-20 text-center">
         <div className="w-16 h-16 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] flex items-center justify-center mb-4">
-            <Filter size={24} className="text-gray-400 dark:text-[#8b949e]/40" />
+            <Filter size={24} className="text-gray-400 dark:text-muted-foreground/40" />
         </div>
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-[#8b949e]">
+        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-muted-foreground">
             No {activeTabLabel(tab)} appointments
         </p>
-        <p className="text-[11px] text-gray-500 dark:text-[#8b949e]/60 mt-2 max-w-[280px] leading-relaxed">
+        <p className="text-[11px] text-gray-500 dark:text-muted-foreground/60 mt-2 max-w-[280px] leading-relaxed">
             {tab === 'pending'
                 ? 'New booking requests will appear here as soon as a customer submits one.'
                 : `Nothing in the ${activeTabLabel(tab)} archive yet.`}
@@ -263,7 +263,7 @@ const EmptyState = memo(({ tab, onCreate }) => (
         {onCreate && tab === 'pending' && (
             <button
                 onClick={onCreate}
-                className="mt-5 flex items-center gap-2 h-9 px-4 bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black rounded-lg text-[10px] font-bold uppercase tracking-widest hover:opacity-90 active:scale-[0.97] transition-all"
+                className="mt-5 flex items-center gap-2 h-9 px-4 bg-primary text-white dark:text-black rounded-lg text-[10px] font-bold uppercase tracking-widest hover:opacity-90 active:scale-[0.97] transition-all"
             >
                 <Plus size={14} />
                 New Appointment
@@ -277,11 +277,11 @@ const EmptyState = memo(({ tab, onCreate }) => (
 /* ------------------------------------------------------------------ */
 const InfoCell = memo(({ icon, label, value, truncate, href }) => (
     <div className="flex items-start gap-2.5 min-w-0">
-        <div className="w-6 h-6 rounded-md bg-black/[0.03] dark:bg-white/[0.04] flex items-center justify-center shrink-0 text-gray-500 dark:text-[#8b949e]/60 mt-0.5">
+        <div className="w-6 h-6 rounded-md bg-black/[0.03] dark:bg-white/[0.04] flex items-center justify-center shrink-0 text-gray-500 dark:text-muted-foreground/60 mt-0.5">
             {icon}
         </div>
         <div className="min-w-0 flex-1">
-            <span className="text-[9px] font-bold text-gray-500 dark:text-[#8b949e]/60 uppercase tracking-widest block leading-none mb-1">
+            <span className="text-[9px] font-bold text-gray-500 dark:text-muted-foreground/60 uppercase tracking-widest block leading-none mb-1">
                 {label}
             </span>
             {value ? (
@@ -289,17 +289,17 @@ const InfoCell = memo(({ icon, label, value, truncate, href }) => (
                     <a
                         href={href}
                         title={typeof value === 'string' ? value : undefined}
-                        className={`text-[12px] font-semibold text-gray-900 dark:text-[#e6edf3] leading-tight block hover:text-[#0d3542] dark:hover:text-[#58a6ff] transition-colors ${truncate ? 'truncate' : ''}`}
+                        className={`text-[12px] font-semibold text-gray-900 dark:text-foreground leading-tight block hover:text-primary transition-colors ${truncate ? 'truncate' : ''}`}
                     >
                         {value}
                     </a>
                 ) : (
-                    <span className={`text-[12px] font-semibold text-gray-900 dark:text-[#e6edf3] leading-tight block ${truncate ? 'truncate' : ''}`} title={typeof value === 'string' ? value : undefined}>
+                    <span className={`text-[12px] font-semibold text-gray-900 dark:text-foreground leading-tight block ${truncate ? 'truncate' : ''}`} title={typeof value === 'string' ? value : undefined}>
                         {value}
                     </span>
                 )
             ) : (
-                <span className="text-[12px] text-gray-400 dark:text-[#8b949e]/30">-</span>
+                <span className="text-[12px] text-gray-400 dark:text-muted-foreground/30">-</span>
             )}
         </div>
     </div>
@@ -320,7 +320,7 @@ const AppointmentCard = memo(({ appointment, onUpdateStatus, closingId }) => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97 }}
             transition={{ duration: 0.25 }}
-            className="group bg-white dark:bg-[#161b22] border border-black/[0.06] dark:border-[#30363d] rounded-2xl overflow-hidden hover:border-[#0d3542]/20 dark:hover:border-[#58a6ff]/25 hover:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.15)] dark:hover:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)] transition-all duration-300 flex flex-col"
+            className="group bg-white dark:bg-card border border-black/[0.06] dark:border-border rounded-2xl overflow-hidden hover:border-primary/20 hover:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.15)] dark:hover:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)] transition-all duration-300 flex flex-col"
         >
             {/* Top accent bar */}
             <div className={`h-1.5 w-full ${status.bar}`} />
@@ -329,17 +329,17 @@ const AppointmentCard = memo(({ appointment, onUpdateStatus, closingId }) => {
                 {/* Header */}
                 <div className="flex items-start gap-3 mb-5">
                     <div className="w-11 h-11 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] flex items-center justify-center shrink-0 border border-black/5 dark:border-white/5">
-                        <User size={18} className="text-gray-500 dark:text-[#8b949e]/60" />
+                        <User size={18} className="text-gray-500 dark:text-muted-foreground/60" />
                     </div>
                     <div className="flex-1 min-w-0">
-                        <h3 className="text-base font-bold text-gray-900 dark:text-[#e6edf3] truncate leading-tight">
+                        <h3 className="text-base font-bold text-gray-900 dark:text-foreground truncate leading-tight">
                             {appointment.name}
                         </h3>
                         <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                            <span className="text-[9px] font-bold uppercase tracking-widest text-[#0d3542] dark:text-[#58a6ff] bg-[#0d3542]/[0.08] dark:bg-[#58a6ff]/[0.12] px-2 py-0.5 rounded">
+                            <span className="text-[9px] font-bold uppercase tracking-widest text-primary bg-primary/[0.08] px-2 py-0.5 rounded">
                                 {serviceLabel(appointment.service)}
                             </span>
-                            <span className="text-[9px] text-gray-500 dark:text-[#8b949e]/60 font-mono">
+                            <span className="text-[9px] text-gray-500 dark:text-muted-foreground/60 font-mono">
                                 #{appointment.id}
                             </span>
                         </div>
@@ -368,7 +368,7 @@ const AppointmentCard = memo(({ appointment, onUpdateStatus, closingId }) => {
                 {/* Reference images */}
                 {appointment.favorite_item_image_url?.length > 0 && (
                     <div className="mb-5">
-                        <span className="text-[9px] font-bold text-gray-500 dark:text-[#8b949e]/60 uppercase tracking-widest mb-2 block">
+                        <span className="text-[9px] font-bold text-gray-500 dark:text-muted-foreground/60 uppercase tracking-widest mb-2 block">
                             Reference ({appointment.favorite_item_image_url.length})
                         </span>
                         <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -388,7 +388,7 @@ const AppointmentCard = memo(({ appointment, onUpdateStatus, closingId }) => {
                 <div className="flex items-center gap-2 pt-4 mt-auto border-t border-black/[0.04] dark:border-white/[0.06]">
                     <button
                         onClick={() => onUpdateStatus(appointment.id, 'cancelled')}
-                        className="flex-1 px-3 py-2.5 text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-[#8b949e] hover:text-rose-500 hover:bg-rose-500/5 rounded-lg transition-all flex items-center justify-center gap-2"
+                        className="flex-1 px-3 py-2.5 text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-muted-foreground hover:text-rose-500 hover:bg-rose-500/5 rounded-lg transition-all flex items-center justify-center gap-2"
                     >
                         <X size={12} />
                         <span>Void</span>
@@ -396,7 +396,7 @@ const AppointmentCard = memo(({ appointment, onUpdateStatus, closingId }) => {
                     <button
                         onClick={() => onUpdateStatus(appointment.id, 'done')}
                         disabled={isClosing}
-                        className="flex-1 px-3 py-2.5 bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black rounded-lg text-[10px] font-bold uppercase tracking-widest hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+                        className="flex-1 px-3 py-2.5 bg-primary text-white dark:text-black rounded-lg text-[10px] font-bold uppercase tracking-widest hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 flex items-center justify-center gap-2"
                     >
                         {isClosing ? (
                             <><Loader2 className="animate-spin" size={12} /> <span className="hidden sm:inline">Closing...</span></>
@@ -432,24 +432,24 @@ const AppointmentHistoryRow = memo(({ appointment }) => {
             >
                 {/* Avatar */}
                 <div className="w-9 h-9 rounded-lg bg-black/[0.03] dark:bg-white/[0.04] flex items-center justify-center shrink-0 border border-black/5 dark:border-white/5">
-                    <User size={14} className="text-gray-500 dark:text-[#8b949e]/60" />
+                    <User size={14} className="text-gray-500 dark:text-muted-foreground/60" />
                 </div>
 
                 {/* Name + Service + date + notes preview */}
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                        <h4 className="text-[13px] font-bold text-gray-900 dark:text-[#e6edf3] truncate">
+                        <h4 className="text-[13px] font-bold text-gray-900 dark:text-foreground truncate">
                             {appointment.name}
                         </h4>
-                        <span className="hidden sm:inline text-[9px] font-bold uppercase tracking-widest text-[#0d3542] dark:text-[#58a6ff] bg-[#0d3542]/[0.08] dark:bg-[#58a6ff]/[0.12] px-1.5 py-0.5 rounded shrink-0">
+                        <span className="hidden sm:inline text-[9px] font-bold uppercase tracking-widest text-primary bg-primary/[0.08] px-1.5 py-0.5 rounded shrink-0">
                             {serviceLabel(appointment.service)}
                         </span>
                     </div>
-                    <div className="flex items-center gap-3 text-[10px] text-gray-500 dark:text-[#8b949e]/70 mt-0.5">
+                    <div className="flex items-center gap-3 text-[10px] text-gray-500 dark:text-muted-foreground/70 mt-0.5">
                         <span className="flex items-center gap-1">
                             <Calendar size={10} className="opacity-50" />
                             {formatApptDate(appointment.date, { month: 'short', day: 'numeric' })}
-                            {relDay && <span className="text-[#0d3542] dark:text-[#58a6ff] font-bold">- {relDay}</span>}
+                            {relDay && <span className="text-primary font-bold">- {relDay}</span>}
                         </span>
                         <span className="flex items-center gap-1">
                             <Clock size={10} className="opacity-50" />
@@ -458,8 +458,8 @@ const AppointmentHistoryRow = memo(({ appointment }) => {
                     </div>
                     {/* Description preview - surfaced in the archive list too */}
                     <div className="flex items-center gap-1.5 mt-1 min-w-0">
-                        <MessageSquare size={10} className="shrink-0 text-gray-400 dark:text-[#8b949e]/50" />
-                        <p className="text-[11px] text-gray-500 dark:text-[#8b949e] truncate" title={appointment.message || ''}>
+                        <MessageSquare size={10} className="shrink-0 text-gray-400 dark:text-muted-foreground/50" />
+                        <p className="text-[11px] text-gray-500 dark:text-muted-foreground truncate" title={appointment.message || ''}>
                             {appointment.message ? appointment.message : <span className="italic opacity-60">No notes</span>}
                         </p>
                     </div>
@@ -468,10 +468,10 @@ const AppointmentHistoryRow = memo(({ appointment }) => {
                 {/* Contact (desktop) */}
                 <div className="hidden md:block text-right min-w-[120px]">
                     {appointment.phone && (
-                        <p className="text-[10px] text-gray-600 dark:text-[#8b949e] font-medium">{appointment.phone}</p>
+                        <p className="text-[10px] text-gray-600 dark:text-muted-foreground font-medium">{appointment.phone}</p>
                     )}
                     {appointment.email && (
-                        <p className="text-[10px] text-gray-500 dark:text-[#8b949e]/60 truncate max-w-[140px]">{appointment.email}</p>
+                        <p className="text-[10px] text-gray-500 dark:text-muted-foreground/60 truncate max-w-[140px]">{appointment.email}</p>
                     )}
                 </div>
 
@@ -481,7 +481,7 @@ const AppointmentHistoryRow = memo(({ appointment }) => {
                 </div>
 
                 {/* Expand chevron */}
-                <ChevronRight size={14} className={`shrink-0 text-gray-400 dark:text-[#8b949e]/40 transition-transform duration-200 ${open ? 'rotate-90' : 'group-hover:text-gray-400'}`} />
+                <ChevronRight size={14} className={`shrink-0 text-gray-400 dark:text-muted-foreground/40 transition-transform duration-200 ${open ? 'rotate-90' : 'group-hover:text-gray-400'}`} />
             </button>
 
             {/* Expanded detail */}
@@ -504,7 +504,7 @@ const AppointmentHistoryRow = memo(({ appointment }) => {
                             <NotesBlock text={appointment.message} accent={status.accent} clamp={false} />
                             {appointment.favorite_item_image_url?.length > 0 && (
                                 <div>
-                                    <span className="text-[9px] font-bold text-gray-500 dark:text-[#8b949e]/60 uppercase tracking-widest mb-2 block">
+                                    <span className="text-[9px] font-bold text-gray-500 dark:text-muted-foreground/60 uppercase tracking-widest mb-2 block">
                                         Reference ({appointment.favorite_item_image_url.length})
                                     </span>
                                     <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -533,7 +533,7 @@ const AppointmentHistoryRow = memo(({ appointment }) => {
 const LoadingState = () => (
     <div className="py-24 flex flex-col items-center justify-center gap-3">
         <LumaSpin size="lg" />
-        <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-500 dark:text-[#8b949e]">
+        <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-500 dark:text-muted-foreground">
             Loading appointments...
         </p>
     </div>
@@ -544,14 +544,14 @@ const LoadingState = () => (
 /* ------------------------------------------------------------------ */
 const InputField = memo(({ label, type = 'text', icon, ...props }) => (
     <div className="flex flex-col gap-2">
-        <label className="text-[9px] font-bold text-gray-500 dark:text-[#8b949e] uppercase tracking-widest flex items-center gap-1.5">
+        <label className="text-[9px] font-bold text-gray-500 dark:text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
             {icon && <span className="opacity-60">{icon}</span>}
             {label}
         </label>
         <input
             type={type}
             {...props}
-            className="h-11 px-3.5 bg-black/[0.02] dark:bg-white/[0.03] text-[13px] font-medium text-gray-900 dark:text-[#e6edf3] border border-black/[0.08] dark:border-white/[0.1] rounded-lg outline-none focus:border-[#0d3542]/50 dark:focus:border-[#58a6ff]/50 transition-colors placeholder:text-gray-400 dark:placeholder:text-[#8b949e]/40"
+            className="h-11 px-3.5 bg-black/[0.02] dark:bg-white/[0.03] text-[13px] font-medium text-gray-900 dark:text-foreground border border-black/[0.08] dark:border-white/[0.1] rounded-lg outline-none focus:border-primary/50 transition-colors placeholder:text-gray-400 dark:placeholder:text-muted-foreground/40"
         />
     </div>
 ));
@@ -562,7 +562,7 @@ const InputField = memo(({ label, type = 'text', icon, ...props }) => (
 const SectionLabel = memo(({ icon, label }) => (
     <div className="flex items-center gap-2">
         <div className="h-px flex-1 bg-black/[0.08] dark:bg-white/[0.08]" />
-        <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-gray-500 dark:text-[#8b949e] flex items-center gap-1.5">
+        <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-gray-500 dark:text-muted-foreground flex items-center gap-1.5">
             {icon}
             {label}
         </span>
@@ -681,10 +681,10 @@ const AppointmentManager = () => {
             {/* ---- Header ---- */}
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl sm:text-3xl font-serif text-gray-900 dark:text-[#c9d1d9] tracking-tight">
+                    <h1 className="text-2xl sm:text-3xl font-serif text-gray-900 dark:text-foreground tracking-tight">
                         Appointments
                     </h1>
-                    <p className="text-[10px] text-gray-500 dark:text-[#8b949e] font-bold uppercase tracking-[0.3em] mt-1.5">
+                    <p className="text-[10px] text-gray-500 dark:text-muted-foreground font-bold uppercase tracking-[0.3em] mt-1.5">
                         {stats.pending} active - {appointmentsPagination.total} total entries
                     </p>
                 </div>
@@ -692,14 +692,14 @@ const AppointmentManager = () => {
                 <div className="flex items-center gap-2">
                     <button
                         onClick={() => setIsAdding(true)}
-                        className="flex items-center gap-2 h-9 px-4 bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black rounded-lg text-[10px] font-bold uppercase tracking-widest hover:opacity-90 active:scale-[0.97] transition-all"
+                        className="flex items-center gap-2 h-9 px-4 bg-primary text-white dark:text-black rounded-lg text-[10px] font-bold uppercase tracking-widest hover:opacity-90 active:scale-[0.97] transition-all"
                     >
                         <Plus size={14} />
                         <span>New</span>
                     </button>
                     <button
                         onClick={handleClearHistory}
-                        className="h-9 w-9 flex items-center justify-center rounded-lg bg-black/[0.03] dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.08] text-gray-500 dark:text-[#8b949e] hover:text-rose-500 hover:border-rose-500/30 transition-all active:scale-95"
+                        className="h-9 w-9 flex items-center justify-center rounded-lg bg-black/[0.03] dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.08] text-gray-500 dark:text-muted-foreground hover:text-rose-500 hover:border-rose-500/30 transition-all active:scale-95"
                         title="Clear closed & void records"
                     >
                         <Trash2 size={15} />
@@ -737,7 +737,7 @@ const AppointmentManager = () => {
                     icon={<History size={15} />}
                     label="All entries"
                     value={stats.total}
-                    tone="bg-[#0d3542]/10 text-[#0d3542] dark:bg-[#58a6ff]/10 dark:text-[#58a6ff]"
+                    tone="bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary"
                 />
             </div>
 
@@ -766,7 +766,7 @@ const AppointmentManager = () => {
                         dot="bg-rose-400"
                     />
                 </div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-[#8b949e]/70">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-muted-foreground/70">
                     Showing {visibleAppointments.length} of {tabFilteredAppointments.length} {activeTabLabel(activeTab)} record{tabFilteredAppointments.length !== 1 ? 's' : ''}
                 </p>
             </div>
@@ -792,9 +792,9 @@ const AppointmentManager = () => {
                 </div>
             ) : (
                 /* ---- Done / Void: Compact expandable list ---- */
-                <div className="bg-white dark:bg-[#161b22] rounded-2xl border border-black/[0.06] dark:border-[#30363d] overflow-hidden">
+                <div className="bg-white dark:bg-card rounded-2xl border border-black/[0.06] dark:border-border overflow-hidden">
                     {/* Table header (desktop) */}
-                    <div className="hidden md:flex items-center gap-4 px-5 py-2.5 text-[9px] font-bold uppercase tracking-widest text-gray-500 dark:text-[#8b949e]/70 border-b border-black/[0.04] dark:border-white/[0.06] bg-black/[0.01] dark:bg-white/[0.02]">
+                    <div className="hidden md:flex items-center gap-4 px-5 py-2.5 text-[9px] font-bold uppercase tracking-widest text-gray-500 dark:text-muted-foreground/70 border-b border-black/[0.04] dark:border-white/[0.06] bg-black/[0.01] dark:bg-white/[0.02]">
                         <div className="w-9" />
                         <div className="flex-1">Customer & Request</div>
                         <div className="w-[140px] text-right">Contact</div>
@@ -814,9 +814,9 @@ const AppointmentManager = () => {
                 <div className="flex justify-center pt-4">
                     <button
                         onClick={() => setVisibleCount(v => v + 12)}
-                        className="flex items-center gap-2 px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-[#8b949e] border border-black/[0.08] dark:border-white/[0.1] rounded-full hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-all"
+                        className="flex items-center gap-2 px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-muted-foreground border border-black/[0.08] dark:border-white/[0.1] rounded-full hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-all"
                     >
-                        <History size={14} className="text-[#0d3542] dark:text-[#58a6ff]" />
+                        <History size={14} className="text-primary" />
                         Load more ({tabFilteredAppointments.length - visibleCount} remaining)
                     </button>
                 </div>
@@ -824,7 +824,7 @@ const AppointmentManager = () => {
 
             {/* ---- New Appointment Modal ---- */}
             <ModernModal isOpen={isAdding} onClose={() => setIsAdding(false)} title="New Appointment" maxWidth="max-w-lg">
-                <form onSubmit={handleCreateAppointment} className="p-6 sm:p-8 space-y-6 bg-white dark:bg-[#0d1117]">
+                <form onSubmit={handleCreateAppointment} className="p-6 sm:p-8 space-y-6 bg-white dark:bg-background">
                     {/* Section: Customer */}
                     <div>
                         <SectionLabel icon={<User size={11} />} label="Customer" />
@@ -833,15 +833,15 @@ const AppointmentManager = () => {
                             <InputField label="Email" type="email" name="email" value={formData.email} onChange={handleInputChange} placeholder="e.g. contact@bespoke.com" icon={<Mail size={12} />} />
                             <InputField label="Phone *" name="phone" value={formData.phone} onChange={handleInputChange} placeholder="e.g. +33 00 000 0000" required icon={<Phone size={12} />} />
                             <div className="flex flex-col gap-2">
-                                <label className="text-[9px] font-bold text-gray-500 dark:text-[#8b949e] uppercase tracking-widest flex items-center gap-1.5">
+                                <label className="text-[9px] font-bold text-gray-500 dark:text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
                                     <Sparkles size={11} className="opacity-60" />
                                     Service *
                                 </label>
                                 <Select value={formData.service} onValueChange={(val) => setFormData(prev => ({ ...prev, service: val }))}>
-                                    <SelectTrigger className="h-11 bg-black/[0.02] dark:bg-white/[0.03] border border-black/[0.08] dark:border-white/[0.1] rounded-lg px-3.5 text-[12px] font-medium focus:ring-0 focus:border-[#0d3542]/50 dark:focus:border-[#58a6ff]/50">
+                                    <SelectTrigger className="h-11 bg-black/[0.02] dark:bg-white/[0.03] border border-black/[0.08] dark:border-white/[0.1] rounded-lg px-3.5 text-[12px] font-medium focus:ring-0 focus:border-primary/50">
                                         <SelectValue placeholder="Select Service" />
                                     </SelectTrigger>
-                                    <SelectContent className="rounded-xl border-black/10 dark:border-white/10 bg-white/95 dark:bg-[#0d1117]/95 backdrop-blur-xl">
+                                    <SelectContent className="rounded-xl border-black/10 dark:border-white/10 bg-white/95 dark:bg-background/95 backdrop-blur-xl">
                                         <SelectItem value="consultation" className="text-[11px] font-medium p-2.5">Consultation</SelectItem>
                                         <SelectItem value="fitting" className="text-[11px] font-medium p-2.5">Fitting Session</SelectItem>
                                         <SelectItem value="pickup" className="text-[11px] font-medium p-2.5">Order Pickup</SelectItem>
@@ -856,7 +856,7 @@ const AppointmentManager = () => {
                         <SectionLabel icon={<Calendar size={11} />} label="Scheduling" />
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
                             <div className="flex flex-col gap-2">
-                                <label className="text-[9px] font-bold text-gray-500 dark:text-[#8b949e] uppercase tracking-widest flex items-center gap-1.5">
+                                <label className="text-[9px] font-bold text-gray-500 dark:text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
                                     <Calendar size={11} className="opacity-60" />
                                     Date *
                                 </label>
@@ -869,7 +869,7 @@ const AppointmentManager = () => {
                                 />
                             </div>
                             <div className="flex flex-col gap-2">
-                                <label className="text-[9px] font-bold text-gray-500 dark:text-[#8b949e] uppercase tracking-widest flex items-center gap-1.5">
+                                <label className="text-[9px] font-bold text-gray-500 dark:text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
                                     <Clock size={11} className="opacity-60" />
                                     Time *
                                 </label>
@@ -885,7 +885,7 @@ const AppointmentManager = () => {
 
                     {/* Notes / description */}
                     <div className="flex flex-col gap-2">
-                        <label className="text-[9px] font-bold text-gray-500 dark:text-[#8b949e] uppercase tracking-widest flex items-center gap-1.5">
+                        <label className="text-[9px] font-bold text-gray-500 dark:text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
                             <MessageSquare size={11} className="opacity-60" />
                             Request Notes
                         </label>
@@ -894,10 +894,10 @@ const AppointmentManager = () => {
                             value={formData.message}
                             onChange={handleInputChange}
                             rows={4}
-                            className="bg-black/[0.02] dark:bg-white/[0.03] p-3.5 text-[13px] font-medium text-gray-900 dark:text-[#e6edf3] border border-black/[0.08] dark:border-white/[0.1] rounded-lg outline-none focus:border-[#0d3542]/50 dark:focus:border-[#58a6ff]/50 transition-colors resize-none placeholder:text-gray-400 dark:placeholder:text-[#8b949e]/40 leading-relaxed"
+                            className="bg-black/[0.02] dark:bg-white/[0.03] p-3.5 text-[13px] font-medium text-gray-900 dark:text-foreground border border-black/[0.08] dark:border-white/[0.1] rounded-lg outline-none focus:border-primary/50 transition-colors resize-none placeholder:text-gray-400 dark:placeholder:text-muted-foreground/40 leading-relaxed"
                             placeholder="What does the customer need? Any specific requirements..."
                         />
-                        <span className="text-[10px] text-gray-500 dark:text-[#8b949e]/60">
+                        <span className="text-[10px] text-gray-500 dark:text-muted-foreground/60">
                             This description shows on the appointment card so staff know the request before the visit.
                         </span>
                     </div>
@@ -914,7 +914,7 @@ const AppointmentManager = () => {
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="h-10 px-6 bg-[#0d3542] dark:bg-[#58a6ff] text-white dark:text-black rounded-lg text-[10px] font-bold uppercase tracking-widest hover:opacity-90 active:scale-[0.97] transition-all disabled:opacity-50 flex items-center gap-2"
+                            className="h-10 px-6 bg-primary text-white dark:text-black rounded-lg text-[10px] font-bold uppercase tracking-widest hover:opacity-90 active:scale-[0.97] transition-all disabled:opacity-50 flex items-center gap-2"
                         >
                             {isSubmitting ? <Loader2 className="animate-spin" size={14} /> : <Check size={14} />}
                             Confirm
