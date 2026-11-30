@@ -1,28 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
-/* The draft's footer, followed literally: mark plus four link columns, then a
+/* The draft's footer, followed literally: mark plus two link columns, then a
    hairline legal bar. Column widths, type scale and spacing are the draft's. */
-
-const HOUSE = [
-  { name: 'Our story', path: '/about' },
-  { name: 'The atelier', path: '/about' },
-  { name: 'Journal', path: '/journal' },
-  { name: 'Careers', path: '/contact' },
-];
 
 const SHOP = [
   { name: 'Tailoring', path: '/collections' },
   { name: 'Shirting', path: '/collections' },
   { name: 'Outerwear', path: '/collections' },
   { name: 'Accessories', path: '/products?collection=accessories' },
-];
-
-const SERVICES = [
-  { name: 'Styling', path: '/styling' },
-  { name: 'Alterations', path: '/styling' },
-  { name: 'Appointments', path: '/contact' },
-  { name: 'Gift cards', path: '/customize-gift' },
 ];
 
 const VISIT = [
@@ -78,7 +64,7 @@ const Footer = () => {
   return (
     <footer className="bg-[#0c0c0d] pt-[clamp(56px,7vw,88px)] font-light text-white/[.66]">
       <div className="mx-auto max-w-[1400px] px-6 md:px-10">
-        <div className="grid grid-cols-1 gap-x-[32px] gap-y-[40px] min-[561px]:grid-cols-2 min-[901px]:grid-cols-[1.5fr_repeat(4,1fr)]">
+        <div className="grid grid-cols-1 gap-x-[32px] gap-y-[40px] min-[561px]:grid-cols-2 min-[901px]:grid-cols-3">
 
           {/* Mark */}
           <div>
@@ -94,18 +80,8 @@ const Footer = () => {
           </div>
 
           <div>
-            <h3 className={columnHeading}>The house</h3>
-            <FooterLinkList items={HOUSE} />
-          </div>
-
-          <div>
             <h3 className={columnHeading}>Shop</h3>
             <FooterLinkList items={SHOP} />
-          </div>
-
-          <div>
-            <h3 className={columnHeading}>Services</h3>
-            <FooterLinkList items={SERVICES} />
           </div>
 
           <div>

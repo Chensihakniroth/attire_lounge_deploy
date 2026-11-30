@@ -15,12 +15,7 @@ const MENU_ITEMS = [
   { name: 'Home', path: '/' },
   { name: 'Collections', path: '/collections' },
   { name: 'Lookbook', path: '/lookbook' },
-  { name: 'Journal', path: '/journal' },
-  { name: 'The house', path: '/about' },
-  { name: 'Services', path: '/styling' },
   { name: 'Gifts', path: '/customize-gift' },
-  { name: 'Membership', path: '/membership' },
-  { name: 'Appointment', path: '/appointment' },
   { name: 'Contact', path: '/contact' },
 ];
 
