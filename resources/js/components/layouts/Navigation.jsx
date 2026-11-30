@@ -28,6 +28,17 @@ const Navigation = () => {
   const navRef = useRef(null);
   const location = useLocation();
 
+  // Glass is cheap here (one small blur, never animated) but it is still GPU
+  // work. On a machine with little memory or few cores, fall back to a denser
+  // solid band so scrolling stays smooth.
+  useEffect(() => {
+    const mem = navigator.deviceMemory;
+    const cores = navigator.hardwareConcurrency;
+    if ((mem && mem <= 4) || (cores && cores <= 4)) {
+      document.documentElement.classList.add('site-nav-noblur');
+    }
+  }, []);
+
   useEffect(() => {
     const handler = ({ detail }) => setIsLookbookFilterOpen(detail.isFilterOpen);
     window.addEventListener('lookbookFilterStateChange', handler);
@@ -92,10 +103,7 @@ const Navigation = () => {
         animate="visible"
         variants={navVariants}
         transition={navTransition}
-        className={`print:hidden fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 ${isTransparentNav
-          ? 'border-b border-transparent bg-transparent'
-          : 'border-b border-white/10 bg-[#0d3542]/95 backdrop-blur-xl'
-          }`}
+        className={`print:hidden fixed inset-x-0 top-0 z-50 ${isTransparentNav ? 'site-nav-clear' : 'site-nav-glass'}`}
       >
         <div className="mx-auto max-w-[1400px] px-6 md:px-10">
           <div className="relative flex h-16 items-center justify-between md:h-[78px]">
@@ -147,7 +155,7 @@ const Navigation = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.24 }}
-              className="fixed inset-0 z-40 bg-black/65 backdrop-blur-sm"
+              className="fixed inset-0 z-40 bg-black/70"
               onClick={() => setIsMenuOpen(false)}
             />
             <motion.div
@@ -155,7 +163,7 @@ const Navigation = () => {
               initial="closed"
               animate="open"
               exit="closed"
-              className="fixed bottom-0 left-0 top-0 z-50 flex w-full max-w-[420px] flex-col bg-[#0d3542] shadow-2xl"
+              className="fixed bottom-0 left-0 top-0 z-50 flex w-full max-w-[420px] flex-col bg-[#121110] shadow-2xl"
             >
               <div className="flex h-16 flex-shrink-0 items-center justify-between border-b border-white/10 px-6 md:h-[78px] md:px-8">
                 <span className="text-[10px] uppercase tracking-[0.3em] text-white/45">Menu</span>

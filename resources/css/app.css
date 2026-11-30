@@ -1177,3 +1177,55 @@ html.dark .admin-theme,
     --color-input: hsl(var(--input));
     --color-ring: hsl(var(--ring));
 }
+
+/* ============ STOREFRONT NAVIGATION GLASS ============ */
+/* A light, neutral glass band. Deliberate cost budget:
+   - one 10px blur on a 78px-tall element, never the whole viewport
+   - the blur is written once and never transitioned (animating backdrop-filter
+     re-blurs every frame, which is what made the old bar janky)
+   - only background-color and border-color animate
+   - promoted to its own layer so it does not repaint the page beneath it */
+.site-nav-glass,
+.site-nav-clear {
+    transition: background-color 300ms ease, border-color 300ms ease;
+}
+
+.site-nav-glass {
+    background-color: rgba(12, 12, 12, 0.62);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    /* Saturating down is what stops the navy page behind the bar from tinting
+       it teal. Same single pass over the pixels as the blur, so no extra cost. */
+    -webkit-backdrop-filter: blur(10px) saturate(0.55) brightness(0.92);
+    backdrop-filter: blur(10px) saturate(0.55) brightness(0.92);
+    transform: translateZ(0);
+}
+
+.site-nav-clear {
+    background-color: transparent;
+    border-bottom: 1px solid transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+/* No backdrop-filter: keep the text readable with a denser solid band. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .site-nav-glass {
+        background-color: rgba(12, 12, 12, 0.93);
+    }
+}
+
+/* Low-memory / few-core machines: drop the blur, keep the tint. */
+.site-nav-noblur .site-nav-glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: rgba(12, 12, 12, 0.87);
+}
+
+/* Users who ask for more contrast get a solid band, not a translucent one. */
+@media (prefers-contrast: more) {
+    .site-nav-glass {
+        background-color: rgba(12, 12, 12, 0.97);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
