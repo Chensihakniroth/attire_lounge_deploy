@@ -5,10 +5,9 @@ import { Link, useNavigate } from 'react-router-dom';
    hairline legal bar. Column widths, type scale and spacing are the draft's. */
 
 const SHOP = [
-  { name: 'Tailoring', path: '/collections' },
-  { name: 'Shirting', path: '/collections' },
-  { name: 'Outerwear', path: '/collections' },
-  { name: 'Accessories', path: '/products?collection=accessories' },
+  { name: 'Collections', path: '/collections' },
+  { name: 'Lookbook', path: '/lookbook' },
+  { name: 'Gifts', path: '/customize-gift' },
 ];
 
 const VISIT = [
