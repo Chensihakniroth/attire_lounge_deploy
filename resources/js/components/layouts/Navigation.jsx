@@ -112,7 +112,7 @@ const Navigation = () => {
             <button
               onClick={() => setIsMenuOpen(true)}
               aria-label="Open menu"
-              className="-ml-2 rounded-md p-2 text-[#FAF8F3]/70 transition-colors duration-300 hover:bg-white/10 hover:text-[#FAF8F3] active:scale-95"
+              className="-ml-2 rounded-md p-2 site-nav-action active:scale-95"
             >
               <Menu size={20} strokeWidth={1.6} />
             </button>
@@ -123,7 +123,7 @@ const Navigation = () => {
               aria-label="Attire Lounge Official, home"
               className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 px-2"
             >
-              <span className="whitespace-nowrap font-serif text-[13px] uppercase tracking-[0.26em] text-[#FAF8F3] transition-colors duration-300 hover:text-[#f5a81c] sm:text-[15px] sm:tracking-[0.3em] md:text-[17px]">
+              <span className="site-nav-ink site-nav-hover whitespace-nowrap font-serif text-[13px] uppercase tracking-[0.26em] sm:text-[15px] sm:tracking-[0.3em] md:text-[17px]">
                 Attire Lounge
               </span>
             </Link>
@@ -133,11 +133,11 @@ const Navigation = () => {
               <Link
                 to="/favorites"
                 aria-label={favorites.length > 0 ? `Favorites, ${favorites.length} saved` : 'Favorites'}
-                className="group flex items-center gap-2 p-2 text-[#FAF8F3]/70 transition-colors duration-300 hover:text-[#FAF8F3]"
+                className="group flex items-center gap-2 p-2 site-nav-action"
               >
                 <Heart size={17} strokeWidth={1.6} className="transition-transform duration-300 group-hover:scale-110" />
                 {favorites.length > 0 && (
-                  <span className="min-w-[18px] rounded-full border border-white/25 px-1.5 text-center text-[9.5px] tabular-nums leading-[16px] text-[#FAF8F3]">
+                  <span className="min-w-[18px] rounded-full border border-current px-1.5 text-center text-[9.5px] tabular-nums leading-[16px]">
                     {favorites.length}
                   </span>
                 )}

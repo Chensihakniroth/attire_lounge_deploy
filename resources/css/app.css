@@ -1179,53 +1179,110 @@ html.dark .admin-theme,
 }
 
 /* ============ STOREFRONT NAVIGATION GLASS ============ */
-/* A light, neutral glass band. Deliberate cost budget:
-   - one 10px blur on a 78px-tall element, never the whole viewport
-   - the blur is written once and never transitioned (animating backdrop-filter
-     re-blurs every frame, which is what made the old bar janky)
-   - only background-color and border-color animate
-   - promoted to its own layer so it does not repaint the page beneath it */
-.site-nav-glass,
-.site-nav-clear {
-    transition: background-color 300ms ease, border-color 300ms ease;
-}
+/* Clear glass, not a coloured band: the bar is almost fully transparent and
+   only frosts what passes under it. No border, no tint strong enough to read
+   as a strip, so it never looks pasted on.
 
+   Cost budget: one 12px blur on a 78px strip, never the viewport; the filter
+   is written once and never transitioned; only background-color animates. */
 .site-nav-glass {
-    background-color: rgba(12, 12, 12, 0.62);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-    /* Saturating down is what stops the navy page behind the bar from tinting
-       it teal. Same single pass over the pixels as the blur, so no extra cost. */
-    -webkit-backdrop-filter: blur(10px) saturate(0.55) brightness(0.92);
-    backdrop-filter: blur(10px) saturate(0.55) brightness(0.92);
+    --nav-ink: #faf8f3;
+    --nav-ink-soft: rgba(250, 248, 243, 0.72);
+    --nav-hover: #f5a81c;
+    --nav-hover-bg: rgba(255, 255, 255, 0.10);
+
+    /* No tint and no saturation shift: on flat colour the strip is identical to
+       the page, so there is no band and no edge. The glass only becomes visible
+       where something with detail actually passes underneath it. */
+    background-color: transparent;
+    border-bottom: 1px solid transparent;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
     transform: translateZ(0);
 }
 
 .site-nav-clear {
+    --nav-ink: #faf8f3;
+    --nav-ink-soft: rgba(250, 248, 243, 0.70);
+    --nav-hover: #f5a81c;
+    --nav-hover-bg: rgba(255, 255, 255, 0.10);
+
     background-color: transparent;
     border-bottom: 1px solid transparent;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
 }
 
-/* No backdrop-filter: keep the text readable with a denser solid band. */
+.site-nav-glass,
+.site-nav-clear {
+    transition: background-color 300ms ease, border-color 300ms ease;
+}
+
+/* One ink pair for the whole bar so nothing hardcodes a colour that would
+   disappear against a brighter backdrop. */
+.site-nav-ink {
+    color: var(--nav-ink);
+    transition: color 300ms ease;
+}
+
+.site-nav-ink-soft {
+    color: var(--nav-ink-soft);
+    transition: color 300ms ease;
+}
+
+/* A clear bar has nothing holding the ink up, so over a bright photo the cream
+   text drops to about 1:1. Supporting the glyphs with a soft shadow fixes that
+   without putting a tint back on the bar. */
+.site-nav-ink,
+.site-nav-ink-soft {
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55), 0 0 3px rgba(0, 0, 0, 0.45);
+}
+
+.site-nav-action svg {
+    filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.55));
+}
+
+.site-nav-action {
+    color: var(--nav-ink-soft);
+    transition: color 300ms ease, background-color 300ms ease;
+}
+
+.site-nav-action:hover {
+    color: var(--nav-hover);
+    background-color: var(--nav-hover-bg);
+}
+
+.site-nav-action:hover .site-nav-ink {
+    color: var(--nav-hover);
+}
+
+/* Colour-only hover, for the wordmark where a background tint would be wrong. */
+.site-nav-hover:hover {
+    color: var(--nav-hover);
+}
+
+/* No backdrop-filter: fall back to a soft scrim so the cream ink keeps a floor
+   of contrast instead of sitting on raw content. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .site-nav-glass {
-        background-color: rgba(12, 12, 12, 0.93);
+        background-color: rgba(8, 8, 8, 0.55);
     }
 }
 
-/* Low-memory / few-core machines: drop the blur, keep the tint. */
+/* Low-memory / few-core machines: drop the blur, keep a light scrim. */
 .site-nav-noblur .site-nav-glass {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    background-color: rgba(12, 12, 12, 0.87);
+    background-color: rgba(8, 8, 8, 0.45);
 }
 
-/* Users who ask for more contrast get a solid band, not a translucent one. */
+/* Users who ask for more contrast get an opaque band rather than clear glass. */
 @media (prefers-contrast: more) {
     .site-nav-glass {
-        background-color: rgba(12, 12, 12, 0.97);
+        background-color: #0b0b0b;
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
     }
 }
+
+/* ============ STOREFRONT NAVIGATION GLASS END ============ */
