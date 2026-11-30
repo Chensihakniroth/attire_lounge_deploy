@@ -71,7 +71,7 @@ const Footer = () => {
               to="/"
               className="block font-serif text-[19px] uppercase tracking-[0.3em] [text-indent:0.3em] text-white"
             >
-              Attire Lounge
+              Attire Lounge Official
             </Link>
             <p className="mt-[16px] max-w-[30ch] text-[13px] leading-[1.7] text-white/50">
               A styling house in Phnom Penh. Ready-to-wear, off the rack, for men who dress deliberately.
