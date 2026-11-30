@@ -98,7 +98,16 @@ const Navigation = () => {
           }`}
       >
         <div className="mx-auto max-w-[1400px] px-6 md:px-10">
-          <div className="relative flex h-16 items-center justify-end md:h-[78px]">
+          <div className="relative flex h-16 items-center justify-between md:h-[78px]">
+
+            {/* Menu toggle, pinned to the left edge */}
+            <button
+              onClick={() => setIsMenuOpen(true)}
+              aria-label="Open menu"
+              className="-ml-2 rounded-md p-2 text-[#FAF8F3]/70 transition-colors duration-300 hover:bg-white/10 hover:text-[#FAF8F3] active:scale-95"
+            >
+              <Menu size={20} strokeWidth={1.6} />
+            </button>
 
             {/* Wordmark */}
             <Link
@@ -112,7 +121,7 @@ const Navigation = () => {
             </Link>
 
             {/* Actions */}
-            <div className="flex items-center justify-end gap-1 md:gap-2">
+            <div className="flex items-center gap-1 md:gap-2">
               <Link
                 to="/favorites"
                 aria-label={favorites.length > 0 ? `Favorites, ${favorites.length} saved` : 'Favorites'}
@@ -125,14 +134,6 @@ const Navigation = () => {
                   </span>
                 )}
               </Link>
-
-              <button
-                onClick={() => setIsMenuOpen(true)}
-                aria-label="Open menu"
-                className="-mr-2 rounded-md p-2 text-[#FAF8F3]/70 transition-colors duration-300 hover:bg-white/10 hover:text-[#FAF8F3] active:scale-95"
-              >
-                <Menu size={20} strokeWidth={1.6} />
-              </button>
             </div>
           </div>
         </div>
