@@ -163,7 +163,7 @@ const Navigation = () => {
               initial="closed"
               animate="open"
               exit="closed"
-              className="fixed bottom-0 left-0 top-0 z-50 flex w-full max-w-[420px] flex-col bg-[#121110] shadow-2xl"
+              className="fixed bottom-0 left-0 top-0 z-50 flex w-full max-w-[420px] flex-col bg-[#0d3542] shadow-2xl"
             >
               <div className="flex h-16 flex-shrink-0 items-center justify-between border-b border-white/10 px-6 md:h-[78px] md:px-8">
                 <span className="text-[10px] uppercase tracking-[0.3em] text-white/45">Menu</span>
