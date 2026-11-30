@@ -938,7 +938,6 @@ input[type="number"] {
 :focus-visible {
     outline: 2px solid #0d3542;
     outline-offset: 2px;
-    border-radius: 6px;
 }
 
 html.dark :focus-visible {
@@ -949,13 +948,18 @@ html.dark :focus-visible {
     outline: none;
 }
 
-/* The house letter carries its affordance in the underline and the caret, so
-   the global amber ring reads as a browser default there. Opt those fields out
-   of it. outline-style:none wins over the dark-mode outline-color above. */
-.house-letter-field:focus,
-.house-letter-field:focus-visible {
+/* Text entry signals focus through its caret and underline, so the global ring
+   reads as a browser default box around it. Buttons, links and checkboxes keep
+   the ring. The old rule also forced border-radius: 6px, which snapped square
+   fields to rounded corners on focus; the outline already follows the element's
+   own shape, so that is gone. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus-visible,
+textarea:focus,
+textarea:focus-visible,
+select:focus,
+select:focus-visible {
     outline: none;
-    box-shadow: none;
 }
 
 /* ============ THERMAL RECEIPT PRINTING ============ */

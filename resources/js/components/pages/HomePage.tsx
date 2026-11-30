@@ -583,7 +583,7 @@ const HouseLetterSection = memo(() => {
   };
 
   const fieldClass =
-    'house-letter-field w-full border-0 bg-transparent px-0 py-[6px] text-[15px] text-[#FAF8F3] placeholder:text-white/30 focus:outline-none focus:ring-0';
+    'w-full border-0 bg-transparent px-0 py-[6px] text-[15px] text-[#FAF8F3] placeholder:text-white/30 focus:outline-none focus:ring-0';
   const labelClass = 'mb-[9px] block text-[10.5px] uppercase tracking-[0.16em] text-white/70';
 
   return (
