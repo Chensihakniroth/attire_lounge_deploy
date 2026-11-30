@@ -6,6 +6,11 @@ import ErrorBoundary from './components/common/ErrorBoundary.jsx';
 
 const container = document.getElementById('admin-app');
 
+// The admin runs its own warm token ramp. It lives on <body> as well as the
+// app wrapper so portalled UI (modals, toasts) mounted on body picks it up.
+// admin.tsx only loads on the admin page, so the storefront never sees it.
+document.body.classList.add('admin-theme');
+
 if (container) {
     const root = ReactDOM.createRoot(container);
     root.render(

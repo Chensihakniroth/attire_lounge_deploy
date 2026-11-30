@@ -292,6 +292,9 @@ function AdminApp() {
                 <ApplySafariMode />
                 <RealtimeAdminUpdater />
                 <ChunkPreloader />
+                {/* The back office runs its own warm ramp. Scoping it here keeps
+                    the storefront's navy palette and gold text untouched. */}
+                <div className="admin-theme">
                 <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
                     <ThemeProvider>
                         <AdminProvider>
@@ -352,6 +355,7 @@ function AdminApp() {
                         </AdminProvider>
                     </ThemeProvider>
                 </Router>
+                </div>
             </QueryClientProvider>
         </HelmetProvider>
     );
