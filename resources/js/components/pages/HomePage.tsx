@@ -595,7 +595,7 @@ const HouseLetterSection = memo(() => {
               The house letter
             </h2>
             <p className="mt-[14px] max-w-[42ch] text-[14.5px] leading-[1.7] text-white/50">
-              One note a month: new cloth, atelier work, and the appointments opening up first.
+              One note a month: new arrivals, styling notes, and the appointments opening up first.
             </p>
           </div>
 

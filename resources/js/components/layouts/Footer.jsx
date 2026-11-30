@@ -74,7 +74,7 @@ const Footer = () => {
               Attire Lounge
             </Link>
             <p className="mt-[16px] max-w-[30ch] text-[13px] leading-[1.7] text-white/50">
-              A ready-to-wear house in Phnom Penh. Collections, lookbooks and gifts for men who dress deliberately.
+              A styling house in Phnom Penh. Ready-to-wear, off the rack, for men who dress deliberately.
             </p>
           </div>
 
