@@ -18,12 +18,12 @@ const itemVariants = {
 const FashionShow = memo(forwardRef((props, ref) => {
   return (
     <section 
-      className="relative snap-section min-h-screen w-full bg-attire-navy overflow-hidden flex items-center" 
+      className="relative snap-section min-h-screen w-full bg-[#faf8f3] overflow-hidden flex items-center" 
       ref={ref}
     >
       {/* Dynamic Background Color Layer - Filtered via CSS on Safari */}
       <div className="absolute inset-0 z-0">
-        <div className="absolute inset-0 bg-attire-navy" />
+        <div className="absolute inset-0 bg-[#faf8f3]" />
       </div>
 
       <div className="container mx-auto px-6 md:px-12 lg:px-20 relative z-10 py-20 lg:py-0">
@@ -40,21 +40,21 @@ const FashionShow = memo(forwardRef((props, ref) => {
             >
               <motion.div variants={itemVariants} className="flex items-center justify-center lg:justify-start gap-4">
                 <span className="w-8 lg:w-12 h-[1px] bg-attire-accent"></span>
-                <span className="text-attire-accent text-[8px] lg:text-[10px] tracking-[0.5em] uppercase font-bold drop-shadow-sm">Inaugural Event</span>
+                <span className="text-attire-bronze text-[8px] lg:text-[10px] tracking-[0.5em] uppercase font-bold drop-shadow-sm">Inaugural Event</span>
               </motion.div>
 
               <motion.div variants={itemVariants} className="space-y-3 lg:space-y-4">
-                <h2 className="font-serif text-4xl md:text-7xl lg:text-8xl text-white leading-[0.9] tracking-tighter drop-shadow-md">
+                <h2 className="font-serif text-4xl md:text-7xl lg:text-8xl text-[#0d3542] leading-[0.9] tracking-tighter drop-shadow-md">
                   Sartorial <br />
-                  <span className="text-attire-accent italic">Excellence</span>
+                  <span className="text-attire-bronze italic">Excellence</span>
                 </h2>
-                <p className="text-attire-silver/80 text-[10px] lg:text-sm tracking-[0.2em] uppercase font-medium">
+                <p className="text-[#35505a]/80 text-[10px] lg:text-sm tracking-[0.2em] uppercase font-medium">
                   Rosewood Phnom Penh • Feb 2025
                 </p>
               </motion.div>
 
               <motion.div variants={itemVariants} className="max-w-md mx-auto lg:mx-0">
-                <p className="text-attire-silver text-sm lg:text-lg font-normal leading-relaxed border-l-0 lg:border-l border-white/20 lg:pl-8 py-1 lg:py-2">
+                <p className="text-[#35505a] text-sm lg:text-lg font-normal leading-relaxed border-l-0 lg:border-l border-white/20 lg:pl-8 py-1 lg:py-2">
                   An exclusive evening where traditional craftsmanship met contemporary street refinement, setting a new standard for Cambodia.
                 </p>
               </motion.div>
@@ -65,7 +65,7 @@ const FashionShow = memo(forwardRef((props, ref) => {
                   className="group inline-flex items-center gap-6 lg:gap-8 py-4 lg:py-5 px-8 lg:px-10 border border-white/10 bg-white/[0.02] hover:bg-white hover:text-black transition-all duration-700 rounded-full"
                 >
                   <span className="text-[8px] lg:text-[10px] font-bold uppercase tracking-[0.4em]">View Event Report</span>
-                  <div className="w-8 lg:w-10 h-8 lg:h-10 rounded-full border border-current flex items-center justify-center group-hover:bg-black group-hover:text-white transition-all duration-500">
+                  <div className="w-8 lg:w-10 h-8 lg:h-10 rounded-full border border-current flex items-center justify-center group-hover:bg-[#faf8f3] group-hover:text-[#0d3542] transition-all duration-500">
                     <ArrowRight size={14} lg:size={16} />
                   </div>
                 </Link>
@@ -96,11 +96,11 @@ const FashionShow = memo(forwardRef((props, ref) => {
                 <div className="absolute bottom-0 left-0 p-6 lg:p-12 w-full bg-gradient-to-t from-black/80 via-black/40 to-transparent">
                   <div className="flex justify-between items-end">
                     <div className="space-y-1 lg:space-y-2 text-left">
-                      <p className="text-white/40 text-[8px] lg:text-[9px] tracking-[0.3em] uppercase">The Highlight</p>
-                      <h4 className="text-white font-serif text-xl lg:text-2xl italic tracking-wide">Street Sartorial</h4>
+                      <p className="text-[#0d3542]/40 text-[8px] lg:text-[9px] tracking-[0.3em] uppercase">The Highlight</p>
+                      <h4 className="text-[#0d3542] font-serif text-xl lg:text-2xl italic tracking-wide">Street Sartorial</h4>
                     </div>
                     <div className="hidden md:block">
-                      <ExternalLink className="text-attire-accent opacity-50" size={20} />
+                      <ExternalLink className="text-attire-bronze opacity-50" size={20} />
                     </div>
                   </div>
                 </div>
@@ -124,11 +124,11 @@ const FashionShow = memo(forwardRef((props, ref) => {
       {/* Bottom Progress/Status Bar */}
       <div className="absolute bottom-10 left-0 w-full px-6 md:px-20 hidden lg:flex justify-between items-center opacity-30">
         <div className="flex gap-4 items-center">
-            <span className="text-[9px] tracking-widest uppercase font-bold text-white">03</span>
+            <span className="text-[9px] tracking-widest uppercase font-bold text-[#0d3542]">03</span>
             <div className="w-20 h-px bg-white/20"></div>
-            <span className="text-[9px] tracking-widest uppercase font-bold text-white">Rosewood Event</span>
+            <span className="text-[9px] tracking-widest uppercase font-bold text-[#0d3542]">Rosewood Event</span>
         </div>
-        <div className="text-[9px] tracking-[0.5em] uppercase text-white">Attire Lounge Official</div>
+        <div className="text-[9px] tracking-[0.5em] uppercase text-[#0d3542]">Attire Lounge Official</div>
       </div>
     </section>
   );

@@ -114,7 +114,7 @@ const Micro = ({ children, className = '' }: { children: React.ReactNode; classN
 const TextLink = ({ to, children }: { to: string; children: React.ReactNode }) => (
   <Link
     to={to}
-    className="group inline-flex items-center gap-2.5 border-b border-white/25 pb-1 text-[10.5px] font-medium uppercase tracking-[0.19em] text-[#FAF8F3]/85 transition-colors duration-300 hover:border-[#FAF8F3] hover:text-[#FAF8F3]"
+    className="group inline-flex items-center gap-2.5 border-b border-white/25 pb-1 text-[10.5px] font-medium uppercase tracking-[0.19em] text-[#0d3542]/85 transition-colors duration-300 hover:border-[#FAF8F3] hover:text-[#0d3542]"
   >
     {children}
     <ArrowRight size={13} className="transition-transform duration-300 group-hover:translate-x-1" />
@@ -172,11 +172,11 @@ const HeroSection = memo(forwardRef<HTMLElement, { scrollToSection: (i: number) 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.8, duration: 1 }}
-            className="text-white/70 text-base md:text-2xl font-light tracking-wide text-center leading-snug w-full"
+            className="text-[#0d3542]/70 text-base md:text-2xl font-light tracking-wide text-center leading-snug w-full"
           >
             We help you create the right outfit for any special occasion and daily-wear.
           </motion.p>
-          <span className="text-xs md:text-sm tracking-[0.5em] text-white/80 uppercase group-hover:text-white transition-colors duration-500">
+          <span className="text-xs md:text-sm tracking-[0.5em] text-[#0d3542]/80 uppercase group-hover:text-[#0d3542] transition-colors duration-500">
             Discover
           </span>
           <div className="flex flex-col items-center gap-1">
@@ -192,7 +192,7 @@ const HeroSection = memo(forwardRef<HTMLElement, { scrollToSection: (i: number) 
               height="8"
               viewBox="0 0 12 8"
               fill="none"
-              className="text-white/40 group-hover:text-white/80 transition-colors duration-500"
+              className="text-[#0d3542]/40 group-hover:text-[#0d3542]/80 transition-colors duration-500"
             >
               <path d="M1 1L6 6L11 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -205,16 +205,16 @@ const HeroSection = memo(forwardRef<HTMLElement, { scrollToSection: (i: number) 
 HeroSection.displayName = 'HeroSection';
 
 const StatementSection = memo(forwardRef<HTMLElement>((_props, ref) => (
-  <section ref={ref} className="bg-[#0d3542] py-20 md:py-28">
+  <section ref={ref} className="bg-[#faf8f3] py-20 md:py-28">
     <div className="mx-auto max-w-[1400px] px-6 md:px-10">
       <div className="grid gap-12 lg:grid-cols-12">
         <Reveal className="lg:col-span-7">
-          <h2 className="max-w-[20ch] font-serif text-[clamp(28px,3.6vw,48px)] leading-[1.12] text-[#FAF8F3]">
+          <h2 className="max-w-[20ch] font-serif text-[clamp(28px,3.6vw,48px)] leading-[1.12] text-[#0d3542]">
             Ready-to-wear, cut for the life you actually lead.
           </h2>
         </Reveal>
         <Reveal delay={0.1} className="lg:col-span-5 lg:pt-3">
-          <p className="max-w-[46ch] text-[15px] font-light leading-[1.75] text-[#E5E7EB]/70">
+          <p className="max-w-[46ch] text-[15px] font-light leading-[1.75] text-[#35505a]/70">
             From the precision of our Office line to the Groom collections, each piece is chosen to work across the week rather than for a single evening.
           </p>
         </Reveal>
@@ -247,13 +247,13 @@ const CollectionsSection = memo(forwardRef<HTMLElement>((_props, ref) => {
   ];
 
   return (
-    <section ref={ref} className="bg-[#0d3542] pb-20 md:pb-28">
+    <section ref={ref} className="bg-[#faf8f3] pb-20 md:pb-28">
       <div className="mx-auto max-w-[1400px] px-6 md:px-10">
         <div className="grid gap-6 lg:grid-cols-12">
           {tiles.map((tile, i) => (
             <Reveal key={tile.title} delay={i * 0.08} className={tile.span}>
               <Link to={tile.to} className="group block">
-                <div className="relative h-[clamp(320px,32vw,460px)] w-full overflow-hidden bg-[#0a2a34]">
+                <div className="relative h-[clamp(320px,32vw,460px)] w-full overflow-hidden bg-[#f2ede4]">
                   <OptimizedImage
                     src={tile.image}
                     alt={tile.alt}
@@ -264,9 +264,9 @@ const CollectionsSection = memo(forwardRef<HTMLElement>((_props, ref) => {
                   <div className="absolute inset-0 bg-gradient-to-t from-[#08171d]/75 via-transparent to-transparent" />
                 </div>
                 <div className="pt-5">
-                  <h3 className="font-serif text-[22px] leading-tight text-[#FAF8F3]">{tile.title}</h3>
-                  <p className="mt-2 max-w-[42ch] text-[14px] font-light leading-[1.6] text-[#E5E7EB]/60">{tile.copy}</p>
-                  <span className="mt-4 inline-flex items-center gap-2 border-b border-white/20 pb-1 text-[10.5px] uppercase tracking-[0.18em] text-[#FAF8F3]/80 transition-colors group-hover:border-[#f5a81c] group-hover:text-[#f5a81c]">
+                  <h3 className="font-serif text-[22px] leading-tight text-[#0d3542]">{tile.title}</h3>
+                  <p className="mt-2 max-w-[42ch] text-[14px] font-light leading-[1.6] text-[#35505a]/60">{tile.copy}</p>
+                  <span className="mt-4 inline-flex items-center gap-2 border-b border-white/20 pb-1 text-[10.5px] uppercase tracking-[0.18em] text-[#0d3542]/80 transition-colors group-hover:border-[#f5a81c] group-hover:text-[#8b6b4d]">
                     {tile.cta}
                     <ArrowRight size={12} className="transition-transform duration-300 group-hover:translate-x-1" />
                   </span>
@@ -283,11 +283,11 @@ CollectionsSection.displayName = 'CollectionsSection';
 
 const ServicesSection = memo(forwardRef<HTMLElement, { services: ServiceEntry[] }>(
   ({ services }, ref) => (
-    <section ref={ref} className="bg-[#0a2a34] py-20 md:py-28">
+    <section ref={ref} className="bg-[#f2ede4] py-20 md:py-28">
       <div className="mx-auto max-w-[1400px] px-6 md:px-10">
         <div className="grid items-stretch gap-10 lg:grid-cols-12 lg:gap-14">
           <Reveal className="lg:col-span-5">
-            <div className="relative h-full min-h-[380px] w-full overflow-hidden bg-[#0d3542]">
+            <div className="relative h-full min-h-[380px] w-full overflow-hidden bg-[#faf8f3]">
               <OptimizedImage
                 src={`${minioBaseUrl}/uploads/collections/default/both.jpg?v=new`}
                 alt="Inside the house"
@@ -302,10 +302,10 @@ const ServicesSection = memo(forwardRef<HTMLElement, { services: ServiceEntry[] 
 
           <div className="lg:col-span-7">
             <Reveal>
-              <h2 className="font-serif text-[clamp(26px,3vw,40px)] leading-[1.16] text-[#FAF8F3]">
+              <h2 className="font-serif text-[clamp(26px,3vw,40px)] leading-[1.16] text-[#0d3542]">
                 At your service
               </h2>
-              <p className="mt-4 max-w-[52ch] text-[15px] font-light leading-[1.7] text-[#E5E7EB]/65">
+              <p className="mt-4 max-w-[52ch] text-[15px] font-light leading-[1.7] text-[#35505a]/65">
                 Three things that come with every purchase, whether it is a full wardrobe or a single shirt.
               </p>
             </Reveal>
@@ -318,16 +318,16 @@ const ServicesSection = memo(forwardRef<HTMLElement, { services: ServiceEntry[] 
                     className="grid grid-cols-1 items-baseline gap-2 border-t border-white/10 py-6 sm:grid-cols-[1fr_auto] sm:gap-8"
                   >
                     <div>
-                      <h3 className="flex items-center gap-3 text-[15px] font-medium text-[#FAF8F3]">
-                        <span className="text-[#f5a81c]/80">{React.cloneElement(service.icon, { size: 16 } as any)}</span>
+                      <h3 className="flex items-center gap-3 text-[15px] font-medium text-[#0d3542]">
+                        <span className="text-[#8b6b4d]/80">{React.cloneElement(service.icon, { size: 16 } as any)}</span>
                         {service.name}
                       </h3>
-                      <p className="mt-2 max-w-[46ch] text-[13.5px] font-light leading-[1.65] text-[#E5E7EB]/55">
+                      <p className="mt-2 max-w-[46ch] text-[13.5px] font-light leading-[1.65] text-[#35505a]/55">
                         {service.description}
                       </p>
                     </div>
                     {service.meta && (
-                      <Micro className="text-[#f5a81c]/85 sm:text-right">{service.meta}</Micro>
+                      <Micro className="text-[#8b6b4d]/85 sm:text-right">{service.meta}</Micro>
                     )}
                   </li>
                 ))}
@@ -348,19 +348,19 @@ const ServicesSection = memo(forwardRef<HTMLElement, { services: ServiceEntry[] 
 ServicesSection.displayName = 'ServicesSection';
 
 const ClubSection = memo(forwardRef<HTMLElement>((_props, ref) => (
-  <section ref={ref} className="bg-[#0d3542] py-20 md:py-28">
+  <section ref={ref} className="bg-[#faf8f3] py-20 md:py-28">
     <div className="mx-auto max-w-[1400px] px-6 md:px-10">
       <div className="grid items-stretch gap-10 lg:grid-cols-12 lg:gap-14">
         <div className="lg:col-span-7">
           <Reveal>
             <div className="flex items-center gap-3">
-              <Crown size={16} className="text-[#f5a81c]" />
-              <Micro className="text-[#f5a81c]">The Attire Club</Micro>
+              <Crown size={16} className="text-[#8b6b4d]" />
+              <Micro className="text-[#8b6b4d]">The Attire Club</Micro>
             </div>
-            <h2 className="mt-5 max-w-[18ch] font-serif text-[clamp(26px,3vw,40px)] leading-[1.16] text-[#FAF8F3]">
+            <h2 className="mt-5 max-w-[18ch] font-serif text-[clamp(26px,3vw,40px)] leading-[1.16] text-[#0d3542]">
               Privileged pricing, quietly applied.
             </h2>
-            <p className="mt-4 max-w-[48ch] text-[15px] font-light leading-[1.7] text-[#E5E7EB]/65">
+            <p className="mt-4 max-w-[48ch] text-[15px] font-light leading-[1.7] text-[#35505a]/65">
               Spend across the year and the card starts working for you. No points to collect, no app to open.
             </p>
           </Reveal>
@@ -372,8 +372,8 @@ const ClubSection = memo(forwardRef<HTMLElement>((_props, ref) => (
                   key={tier.spend}
                   className="flex items-baseline justify-between gap-6 border-t border-white/10 py-5"
                 >
-                  <span className="text-[14px] font-light tabular-nums text-[#E5E7EB]/75">{tier.spend}</span>
-                  <span className="font-serif text-[19px] text-[#FAF8F3]">{tier.discount}</span>
+                  <span className="text-[14px] font-light tabular-nums text-[#35505a]/75">{tier.spend}</span>
+                  <span className="font-serif text-[19px] text-[#0d3542]">{tier.discount}</span>
                 </li>
               ))}
             </ul>
@@ -382,32 +382,32 @@ const ClubSection = memo(forwardRef<HTMLElement>((_props, ref) => (
           <Reveal delay={0.16}>
             <div className="mt-8 grid gap-6 sm:grid-cols-2">
               <div className="flex items-start gap-3">
-                <Wine size={16} className="mt-0.5 flex-shrink-0 text-[#f5a81c]/80" />
+                <Wine size={16} className="mt-0.5 flex-shrink-0 text-[#8b6b4d]/80" />
                 <div>
-                  <Micro className="text-[#FAF8F3]/85">Partner houses</Micro>
-                  <p className="mt-1.5 text-[13px] font-light leading-[1.6] text-[#E5E7EB]/55">
+                  <Micro className="text-[#0d3542]/85">Partner houses</Micro>
+                  <p className="mt-1.5 text-[13px] font-light leading-[1.6] text-[#35505a]/55">
                     10% at CUFFEINE, 8% at Kravat Bar
                   </p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Gift size={16} className="mt-0.5 flex-shrink-0 text-[#f5a81c]/80" />
+                <Gift size={16} className="mt-0.5 flex-shrink-0 text-[#8b6b4d]/80" />
                 <div>
-                  <Micro className="text-[#FAF8F3]/85">Through the year</Micro>
-                  <p className="mt-1.5 text-[13px] font-light leading-[1.6] text-[#E5E7EB]/55">
+                  <Micro className="text-[#0d3542]/85">Through the year</Micro>
+                  <p className="mt-1.5 text-[13px] font-light leading-[1.6] text-[#35505a]/55">
                     Birthday gifts and invitation-only evenings
                   </p>
                 </div>
               </div>
             </div>
-            <p className="mt-8 max-w-[52ch] text-[11px] leading-relaxed text-white/30">
+            <p className="mt-8 max-w-[52ch] text-[11px] leading-relaxed text-[#0d3542]/30">
               Minimum spend of US$500 to qualify. Card must be presented and is not transferable. Replacement card $10. Terms subject to change.
             </p>
           </Reveal>
         </div>
 
         <Reveal delay={0.1} className="lg:col-span-5">
-          <div className="relative h-full min-h-[340px] w-full overflow-hidden bg-[#0a2a34]">
+          <div className="relative h-full min-h-[340px] w-full overflow-hidden bg-[#f2ede4]">
             <OptimizedImage
               src={`${minioBaseUrl}/uploads/collections/default/vc.jpg?v=new`}
               alt="Attire Club membership"
@@ -437,10 +437,10 @@ const LookbookSection = memo(forwardRef<HTMLElement>((_props, ref) => (
     <div className="absolute inset-0 bg-gradient-to-t from-[#08171d] via-[#08171d]/55 to-[#08171d]/40" />
     <div className="relative z-10 mx-auto flex h-full max-w-[1400px] flex-col justify-end px-6 pb-14 md:px-10 md:pb-16">
       <Reveal>
-        <h2 className="max-w-[14ch] font-serif text-[clamp(30px,4vw,54px)] leading-[1.04] text-[#FAF8F3]">
+        <h2 className="max-w-[14ch] font-serif text-[clamp(30px,4vw,54px)] leading-[1.04] text-white">
           The lookbook archives
         </h2>
-        <p className="mt-4 max-w-[42ch] text-[14px] font-light leading-[1.65] text-white/65">
+        <p className="mt-4 max-w-[42ch] text-[14px] font-light leading-[1.65] text-white/70">
           Every collection since we opened, photographed the way it is worn.
         </p>
         <div className="mt-8">
@@ -457,18 +457,18 @@ const JournalSection = memo(forwardRef<HTMLElement, { tipsAndTricks: Tip[] }>(
     const [lead, ...rest] = tipsAndTricks;
 
     return (
-      <section ref={ref} className="bg-[#0d3542] py-20 md:py-28">
+      <section ref={ref} className="bg-[#faf8f3] py-20 md:py-28">
         <div className="mx-auto max-w-[1400px] px-6 md:px-10">
           <Reveal>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <h2 className="max-w-[18ch] font-serif text-[clamp(26px,3vw,40px)] leading-[1.16] text-[#FAF8F3]">
+              <h2 className="max-w-[18ch] font-serif text-[clamp(26px,3vw,40px)] leading-[1.16] text-[#0d3542]">
                 Three ways to style the jacket
               </h2>
               <a
                 href="https://instagram.com/attireloungeofficial"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 border-b border-white/20 pb-1 text-[10.5px] uppercase tracking-[0.18em] text-[#FAF8F3]/75 transition-colors hover:border-[#f5a81c] hover:text-[#f5a81c]"
+                className="inline-flex items-center gap-2 border-b border-white/20 pb-1 text-[10.5px] uppercase tracking-[0.18em] text-[#0d3542]/75 transition-colors hover:border-[#f5a81c] hover:text-[#8b6b4d]"
               >
                 More on Instagram
                 <ArrowRight size={12} />
@@ -483,7 +483,7 @@ const JournalSection = memo(forwardRef<HTMLElement, { tipsAndTricks: Tip[] }>(
                   href={lead.link}
                   target="_blank"
                   rel="noreferrer"
-                  className="group relative block h-[clamp(340px,38vw,520px)] w-full overflow-hidden bg-[#0a2a34]"
+                  className="group relative block h-[clamp(340px,38vw,520px)] w-full overflow-hidden bg-[#f2ede4]"
                 >
                   <OptimizedImage
                     src={lead.image}
@@ -495,10 +495,10 @@ const JournalSection = memo(forwardRef<HTMLElement, { tipsAndTricks: Tip[] }>(
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 flex flex-col items-end p-6 text-right md:p-8">
-                    <h3 className="max-w-[26ch] font-serif text-[21px] leading-tight text-[#FAF8F3] transition-colors group-hover:text-[#f5a81c]">
+                    <h3 className="max-w-[26ch] font-serif text-[21px] leading-tight text-[#0d3542] transition-colors group-hover:text-[#8b6b4d]">
                       {lead.title}
                     </h3>
-                    <p className="mt-2 max-w-[38ch] text-[13px] font-light leading-[1.55] text-[#E5E7EB]/70">
+                    <p className="mt-2 max-w-[38ch] text-[13px] font-light leading-[1.55] text-[#35505a]/70">
                       {lead.description}
                     </p>
                   </div>
@@ -513,7 +513,7 @@ const JournalSection = memo(forwardRef<HTMLElement, { tipsAndTricks: Tip[] }>(
                     href={tip.link}
                     target="_blank"
                     rel="noreferrer"
-                    className="group relative block h-[clamp(340px,38vw,520px)] w-full overflow-hidden bg-[#0a2a34]"
+                    className="group relative block h-[clamp(340px,38vw,520px)] w-full overflow-hidden bg-[#f2ede4]"
                   >
                     <OptimizedImage
                       src={tip.image}
@@ -525,10 +525,10 @@ const JournalSection = memo(forwardRef<HTMLElement, { tipsAndTricks: Tip[] }>(
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
                     <div className="absolute inset-x-0 bottom-0 flex flex-col items-end p-5 text-right">
-                      <h3 className="max-w-[22ch] font-serif text-[17px] leading-snug text-[#FAF8F3] transition-colors group-hover:text-[#f5a81c]">
+                      <h3 className="max-w-[22ch] font-serif text-[17px] leading-snug text-[#0d3542] transition-colors group-hover:text-[#8b6b4d]">
                         {tip.title}
                       </h3>
-                      <p className="mt-1.5 line-clamp-2 max-w-[28ch] text-[12px] font-light leading-[1.5] text-[#E5E7EB]/70">
+                      <p className="mt-1.5 line-clamp-2 max-w-[28ch] text-[12px] font-light leading-[1.5] text-[#35505a]/70">
                         {tip.description}
                       </p>
                     </div>
@@ -583,18 +583,18 @@ const HouseLetterSection = memo(() => {
   };
 
   const fieldClass =
-    'w-full border-0 bg-transparent px-0 py-[6px] text-[15px] text-[#FAF8F3] placeholder:text-white/30 focus:outline-none focus:ring-0';
-  const labelClass = 'mb-[9px] block text-[10.5px] uppercase tracking-[0.16em] text-white/70';
+    'w-full border-0 bg-transparent px-0 py-[6px] text-[15px] text-[#0d3542] placeholder:text-[#0d3542]/30 focus:outline-none focus:ring-0';
+  const labelClass = 'mb-[9px] block text-[10.5px] uppercase tracking-[0.16em] text-[#0d3542]/70';
 
   return (
-    <section className="border-b border-white/10 bg-[#0d3542] py-[clamp(52px,5.5vw,84px)]">
+    <section className="border-b border-white/10 bg-[#faf8f3] py-[clamp(52px,5.5vw,84px)]">
       <div className="mx-auto max-w-[1400px] px-6 md:px-10">
         <div className="grid items-start gap-[34px] min-[821px]:grid-cols-2 min-[821px]:gap-[56px]">
           <div>
-            <h2 className="font-serif text-[clamp(24px,2.6vw,34px)] leading-[1.22] text-[#FAF8F3]">
+            <h2 className="font-serif text-[clamp(24px,2.6vw,34px)] leading-[1.22] text-[#0d3542]">
               The house letter
             </h2>
-            <p className="mt-[14px] max-w-[42ch] text-[14.5px] leading-[1.7] text-white/50">
+            <p className="mt-[14px] max-w-[42ch] text-[14.5px] leading-[1.7] text-[#0d3542]/50">
               One note a month: new arrivals, styling notes, and the appointments opening up first.
             </p>
           </div>
@@ -638,11 +638,11 @@ const HouseLetterSection = memo(() => {
 
             <div className="mt-[20px] flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
               {status === 'success' || status === 'error' ? (
-                <p className={`text-[12px] ${status === 'error' ? 'text-red-300/80' : 'text-[#f5a81c]'}`}>
+                <p className={`text-[12px] ${status === 'error' ? 'text-red-300/80' : 'text-[#8b6b4d]'}`}>
                   {message}
                 </p>
               ) : (
-                <p className="text-[12px] text-white/40">
+                <p className="text-[12px] text-[#0d3542]/40">
                   No resale of your details. Unsubscribe in one click.
                 </p>
               )}
@@ -650,7 +650,7 @@ const HouseLetterSection = memo(() => {
               <button
                 type="submit"
                 disabled={status === 'loading'}
-                className="text-[10.5px] uppercase tracking-[0.18em] text-[#FAF8F3] transition-colors hover:text-[#f5a81c] disabled:opacity-50"
+                className="text-[10.5px] uppercase tracking-[0.18em] text-[#0d3542] transition-colors hover:text-[#8b6b4d] disabled:opacity-50"
               >
                 {status === 'loading' ? 'Sending' : 'Subscribe'}
               </button>
@@ -664,7 +664,7 @@ const HouseLetterSection = memo(() => {
 HouseLetterSection.displayName = 'HouseLetterSection';
 
 const FooterSection = memo(forwardRef<HTMLElement>((_props, ref) => (
-  <section ref={ref} className="bg-black">
+  <section ref={ref} className="bg-[#faf8f3]">
     <Footer />
   </section>
 )));
@@ -726,7 +726,7 @@ const HomePage: React.FC = () => {
   const { services, tipsAndTricks } = homePageData;
 
   return (
-    <div className="bg-[#0d3542]">
+    <div className="bg-[#faf8f3]">
       <Navigation />
       <SEO
         title="Attire Lounge Official | Gentleman Styling House & Ready-to-Wear"

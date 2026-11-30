@@ -61,7 +61,7 @@ const Footer = () => {
   const columnHeading = 'mb-[16px] text-[10.5px] font-medium uppercase tracking-[0.18em] text-white';
 
   return (
-    <footer className="bg-[#0c0c0d] pt-[clamp(56px,7vw,88px)] font-light text-white/[.66]">
+    <footer className="bg-[#0d3542] pt-[clamp(56px,7vw,88px)] font-light text-white/[.66]">
       <div className="mx-auto max-w-[1400px] px-6 md:px-10">
         <div className="grid grid-cols-1 gap-x-[32px] gap-y-[40px] min-[561px]:grid-cols-2 min-[901px]:grid-cols-3">
 

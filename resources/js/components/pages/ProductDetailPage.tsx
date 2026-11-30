@@ -78,20 +78,20 @@ const ProductDetailPage: React.FC = () => {
 
     if (isLoading) {
         return (
-            <div className="min-h-screen bg-[#0a0a0a] flex flex-col items-center justify-center">
-                <Loader2 className="w-10 h-10 text-attire-accent animate-spin mb-4" />
-                <p className="text-attire-silver/60 text-[10px] uppercase tracking-[0.4em]">Loading...</p>
+            <div className="min-h-screen bg-[#faf8f3] flex flex-col items-center justify-center">
+                <Loader2 className="w-10 h-10 text-attire-bronze animate-spin mb-4" />
+                <p className="text-[#35505a]/60 text-[10px] uppercase tracking-[0.4em]">Loading...</p>
             </div>
         );
     }
 
     if (isError || !product) {
         return (
-            <div className="min-h-screen bg-[#0a0a0a] flex flex-col items-center justify-center text-center px-6">
-                <h2 className="text-2xl font-serif text-white mb-4">Product Not Found</h2>
+            <div className="min-h-screen bg-[#faf8f3] flex flex-col items-center justify-center text-center px-6">
+                <h2 className="text-2xl font-serif text-[#0d3542] mb-4">Product Not Found</h2>
                 <button
                     onClick={() => navigate('/products')}
-                    className="text-attire-accent uppercase tracking-[0.3em] text-[10px] border-b border-attire-accent pb-1"
+                    className="text-attire-bronze uppercase tracking-[0.3em] text-[10px] border-b border-attire-accent pb-1"
                 >
                     Back to Collections
                 </button>
@@ -115,7 +115,7 @@ const ProductDetailPage: React.FC = () => {
 
     return (
         <motion.div
-            className="bg-[#0a0a0a] text-white selection:bg-attire-accent selection:text-black relative"
+            className="bg-[#faf8f3] text-[#0d3542] selection:bg-attire-accent selection:text-black relative"
             initial="initial"
             animate="animate"
             exit="exit"
@@ -138,20 +138,20 @@ const ProductDetailPage: React.FC = () => {
             </div>
 
             {/* ─── Breadcrumbs (Desktop) ─── */}
-            <div className="hidden lg:flex items-center gap-2 px-10 pt-20 pb-4 text-[10px] tracking-[0.2em] text-white/30 uppercase">
-                <Link to="/" className="hover:text-white/60 transition-colors">Home</Link>
+            <div className="hidden lg:flex items-center gap-2 px-10 pt-20 pb-4 text-[10px] tracking-[0.2em] text-[#0d3542]/30 uppercase">
+                <Link to="/" className="hover:text-[#0d3542]/60 transition-colors">Home</Link>
                 <span>/</span>
-                <Link to="/products" className="hover:text-white/60 transition-colors">Collections</Link>
+                <Link to="/products" className="hover:text-[#0d3542]/60 transition-colors">Collections</Link>
                 {product.collection && (
                     <>
                         <span>/</span>
-                        <Link to={`/collections/${product.collectionSlug || product.collection.toLowerCase().replace(/\s+/g, '-')}`} className="hover:text-white/60 transition-colors">
+                        <Link to={`/collections/${product.collectionSlug || product.collection.toLowerCase().replace(/\s+/g, '-')}`} className="hover:text-[#0d3542]/60 transition-colors">
                             {product.collection}
                         </Link>
                     </>
                 )}
                 <span>/</span>
-                <span className="text-white/60">{product.name}</span>
+                <span className="text-[#0d3542]/60">{product.name}</span>
             </div>
 
             {/* ─── Main Content: Image + Details ─── */}
@@ -174,7 +174,7 @@ const ProductDetailPage: React.FC = () => {
                                     loading="eager"
                                 />
                             ) : (
-                                <div className="w-full h-full flex items-center justify-center text-white/10">
+                                <div className="w-full h-full flex items-center justify-center text-[#0d3542]/10">
                                     <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1">
                                         <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
                                         <circle cx="8.5" cy="8.5" r="1.5"/>
@@ -201,7 +201,7 @@ const ProductDetailPage: React.FC = () => {
 
                     {/* Desktop: Sticky full-height image */}
                     <div className="hidden lg:block sticky top-0 h-screen">
-                        <div className="relative w-full h-full flex items-center justify-center bg-[#0a0a0a]">
+                        <div className="relative w-full h-full flex items-center justify-center bg-[#faf8f3]">
                             {hasImages ? (
                                 <OptimizedImage
                                     src={productImages[selectedImageIndex]}
@@ -215,13 +215,13 @@ const ProductDetailPage: React.FC = () => {
                                     loading="eager"
                                 />
                             ) : (
-                                <div className="flex flex-col items-center justify-center text-white/10 gap-3">
+                                <div className="flex flex-col items-center justify-center text-[#0d3542]/10 gap-3">
                                     <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1">
                                         <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
                                         <circle cx="8.5" cy="8.5" r="1.5"/>
                                         <polyline points="21 15 16 10 5 21"/>
                                     </svg>
-                                    <span className="text-[10px] uppercase tracking-[0.3em] text-white/20">No Image Available</span>
+                                    <span className="text-[10px] uppercase tracking-[0.3em] text-[#0d3542]/20">No Image Available</span>
                                 </div>
                             )}
                             {/* Desktop carousel dots */}
@@ -252,14 +252,14 @@ const ProductDetailPage: React.FC = () => {
                     >
                         {/* Collection + Category */}
                         <motion.div variants={slideUp} className="flex flex-col gap-1.5">
-                            <span className="text-[10px] font-bold uppercase tracking-[0.5em] text-attire-accent">
+                            <span className="text-[10px] font-bold uppercase tracking-[0.5em] text-attire-bronze">
                                 {product.collection || 'Attire Lounge'}
                             </span>
-                            <span className="text-[9px] text-white/30 uppercase tracking-[0.3em] font-medium">
+                            <span className="text-[9px] text-[#0d3542]/30 uppercase tracking-[0.3em] font-medium">
                                 {product.category}
                             </span>
                             {product.is_new && (
-                                <span className="inline-block w-fit mt-1 px-2.5 py-0.5 bg-attire-accent/10 border border-attire-accent/20 text-attire-accent text-[9px] uppercase tracking-[0.3em] font-bold rounded-full">
+                                <span className="inline-block w-fit mt-1 px-2.5 py-0.5 bg-attire-accent/10 border border-attire-accent/20 text-attire-bronze text-[9px] uppercase tracking-[0.3em] font-bold rounded-full">
                                     New Arrival
                                 </span>
                             )}
@@ -267,7 +267,7 @@ const ProductDetailPage: React.FC = () => {
 
                         {/* Product Name */}
                         <motion.div variants={slideUp}>
-                            <h1 className="text-3xl md:text-4xl xl:text-5xl font-serif text-white leading-none tracking-tight italic">
+                            <h1 className="text-3xl md:text-4xl xl:text-5xl font-serif text-[#0d3542] leading-none tracking-tight italic">
                                 {product.name}
                             </h1>
                         </motion.div>
@@ -278,7 +278,7 @@ const ProductDetailPage: React.FC = () => {
                         {/* Color Selection */}
                         {productColors.length > 0 && (
                             <motion.div variants={slideUp} className="space-y-3">
-                                <h4 className="text-[10px] uppercase tracking-[0.4em] font-bold text-white/40">
+                                <h4 className="text-[10px] uppercase tracking-[0.4em] font-bold text-[#0d3542]/40">
                                     Color{selectedColor ? ` : ${selectedColor.charAt(0).toUpperCase() + selectedColor.slice(1)}` : ''}
                                 </h4>
                                 <div className="flex flex-wrap gap-2">
@@ -302,7 +302,7 @@ const ProductDetailPage: React.FC = () => {
                         {/* Size Selection (Preview) */}
                         {productSizes.length > 0 && (
                             <motion.div variants={slideUp} className="space-y-3">
-                                <h4 className="text-[10px] uppercase tracking-[0.4em] font-bold text-white/40">
+                                <h4 className="text-[10px] uppercase tracking-[0.4em] font-bold text-[#0d3542]/40">
                                     Size{selectedSize ? ` : ${selectedSize}` : ''}
                                 </h4>
                                 <div className="flex flex-wrap gap-2">
@@ -312,8 +312,8 @@ const ProductDetailPage: React.FC = () => {
                                             onClick={() => setSelectedSize(size)}
                                             className={`min-w-[40px] h-10 px-3 border text-[10px] font-medium uppercase tracking-wider transition-all duration-300 ${
                                                 selectedSize === size
-                                                    ? 'border-attire-accent bg-attire-accent/10 text-attire-accent'
-                                                    : 'border-white/10 text-white/50 hover:border-white/30 hover:text-white'
+                                                    ? 'border-attire-accent bg-attire-accent/10 text-attire-bronze'
+                                                    : 'border-white/10 text-[#0d3542]/50 hover:border-white/30 hover:text-[#0d3542]'
                                             }`}
                                         >
                                             {size}
@@ -327,7 +327,7 @@ const ProductDetailPage: React.FC = () => {
                         <motion.div variants={slideUp} className="pt-2">
                             <button
                                 onClick={() => navigate('/contact')}
-                                className="group w-full h-14 bg-white text-black text-[10px] font-bold uppercase tracking-[0.3em] transition-all duration-500 flex items-center justify-center gap-3 relative overflow-hidden hover:bg-attire-accent hover:text-white"
+                                className="group w-full h-14 bg-white text-black text-[10px] font-bold uppercase tracking-[0.3em] transition-all duration-500 flex items-center justify-center gap-3 relative overflow-hidden hover:bg-attire-accent hover:text-[#0d3542]"
                             >
                                 <ArrowRight size={16} className="relative z-10 group-hover:translate-x-1 transition-transform duration-500" />
                                 <span className="relative z-10">Make Appointment</span>
@@ -343,7 +343,7 @@ const ProductDetailPage: React.FC = () => {
                                 <button
                                     onClick={() => setActiveTab('description')}
                                     className={`pb-3 text-[10px] uppercase tracking-[0.3em] font-bold transition-colors relative ${
-                                        activeTab === 'description' ? 'text-white' : 'text-white/30 hover:text-white/60'
+                                        activeTab === 'description' ? 'text-[#0d3542]' : 'text-[#0d3542]/30 hover:text-[#0d3542]/60'
                                     }`}
                                 >
                                     Description
@@ -357,7 +357,7 @@ const ProductDetailPage: React.FC = () => {
                                 <button
                                     onClick={() => setActiveTab('details')}
                                     className={`pb-3 text-[10px] uppercase tracking-[0.3em] font-bold transition-colors relative ${
-                                        activeTab === 'details' ? 'text-white' : 'text-white/30 hover:text-white/60'
+                                        activeTab === 'details' ? 'text-[#0d3542]' : 'text-[#0d3542]/30 hover:text-[#0d3542]/60'
                                     }`}
                                 >
                                     Details
@@ -379,7 +379,7 @@ const ProductDetailPage: React.FC = () => {
                                         exit={{ opacity: 0, y: -10 }}
                                         transition={{ duration: 0.3 }}
                                     >
-                                        <p className="text-sm text-attire-silver/70 leading-relaxed font-light">
+                                        <p className="text-sm text-[#35505a]/70 leading-relaxed font-light">
                                             {product.description || product.detailed_description || "An exceptional piece, merging classic heritage with a contemporary silhouette."}
                                         </p>
                                     </motion.div>
@@ -394,26 +394,26 @@ const ProductDetailPage: React.FC = () => {
                                     >
                                         {product.fabric && (
                                             <div className="flex justify-between items-center text-sm border-b border-white/5 pb-2">
-                                                <span className="text-white/40 text-[10px] uppercase tracking-wider">Fabric</span>
-                                                <span className="text-white/80">{product.fabric}</span>
+                                                <span className="text-[#0d3542]/40 text-[10px] uppercase tracking-wider">Fabric</span>
+                                                <span className="text-[#0d3542]/80">{product.fabric}</span>
                                             </div>
                                         )}
                                         {product.fit && (
                                             <div className="flex justify-between items-center text-sm border-b border-white/5 pb-2">
-                                                <span className="text-white/40 text-[10px] uppercase tracking-wider">Fit</span>
-                                                <span className="text-white/80">{product.fit}</span>
+                                                <span className="text-[#0d3542]/40 text-[10px] uppercase tracking-wider">Fit</span>
+                                                <span className="text-[#0d3542]/80">{product.fit}</span>
                                             </div>
                                         )}
                                         {product.silhouette && (
                                             <div className="flex justify-between items-center text-sm border-b border-white/5 pb-2">
-                                                <span className="text-white/40 text-[10px] uppercase tracking-wider">Silhouette</span>
-                                                <span className="text-white/80">{product.silhouette}</span>
+                                                <span className="text-[#0d3542]/40 text-[10px] uppercase tracking-wider">Silhouette</span>
+                                                <span className="text-[#0d3542]/80">{product.silhouette}</span>
                                             </div>
                                         )}
                                         {product.details && (
                                             <div className="flex justify-between items-center text-sm border-b border-white/5 pb-2">
-                                                <span className="text-white/40 text-[10px] uppercase tracking-wider">Details</span>
-                                                <span className="text-white/80">{product.details}</span>
+                                                <span className="text-[#0d3542]/40 text-[10px] uppercase tracking-wider">Details</span>
+                                                <span className="text-[#0d3542]/80">{product.details}</span>
                                             </div>
                                         )}
                                     </motion.div>
@@ -433,7 +433,7 @@ const ProductDetailPage: React.FC = () => {
                         viewport={{ once: true }}
                         transition={{ duration: 0.6 }}
                     >
-                        <h2 className="text-2xl lg:text-3xl font-serif text-white text-center mb-8 lg:mb-10">
+                        <h2 className="text-2xl lg:text-3xl font-serif text-[#0d3542] text-center mb-8 lg:mb-10">
                             You Might Also Like
                         </h2>
                         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
@@ -452,10 +452,10 @@ const ProductDetailPage: React.FC = () => {
                                             className="w-full h-full group-hover:scale-105 transition-transform duration-700"
                                         />
                                     </div>
-                                    <h3 className="text-xs lg:text-sm font-medium text-white group-hover:text-attire-accent transition-colors">
+                                    <h3 className="text-xs lg:text-sm font-medium text-[#0d3542] group-hover:text-attire-bronze transition-colors">
                                         {item.name}
                                     </h3>
-                                    <p className="text-[10px] text-white/40 mt-0.5">
+                                    <p className="text-[10px] text-[#0d3542]/40 mt-0.5">
                                         {item.collection}
                                     </p>
                                 </Link>
@@ -469,7 +469,7 @@ const ProductDetailPage: React.FC = () => {
             <div className="text-center py-8 border-t border-white/5">
                 <Link
                     to="/products"
-                    className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-white/30 hover:text-white transition-colors"
+                    className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-[#0d3542]/30 hover:text-[#0d3542] transition-colors"
                 >
                     <ChevronLeft size={14} />
                     Back to Collections

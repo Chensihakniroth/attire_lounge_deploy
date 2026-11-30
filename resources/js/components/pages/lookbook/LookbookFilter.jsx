@@ -24,9 +24,9 @@ const CustomDropdown = memo(({ options, current, onChange, label }) => {
         <div ref={ref} className="relative">
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-white/50 hover:text-white transition-colors py-2"
+                className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-[#0d3542]/50 hover:text-[#0d3542] transition-colors py-2"
             >
-                <span>{label}: <span className="text-white">{active.name}</span></span>
+                <span>{label}: <span className="text-[#0d3542]">{active.name}</span></span>
                 <ChevronDown size={12} className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
             </button>
 
@@ -34,7 +34,7 @@ const CustomDropdown = memo(({ options, current, onChange, label }) => {
                 <motion.div
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="absolute top-full right-0 mt-2 min-w-[160px] bg-[#1a1a1a] border border-white/10 rounded-lg overflow-hidden z-50"
+                    className="absolute top-full right-0 mt-2 min-w-[160px] bg-[#f2ede4] border border-white/10 rounded-lg overflow-hidden z-50"
                 >
                     {options.map((opt) => (
                         <button
@@ -42,8 +42,8 @@ const CustomDropdown = memo(({ options, current, onChange, label }) => {
                             onClick={() => { onChange(opt.id); setIsOpen(false); }}
                             className={`w-full text-left px-4 py-2.5 text-xs tracking-[0.15em] transition-colors ${
                                 current === opt.id
-                                    ? 'text-[#f5a81c] bg-white/5'
-                                    : 'text-white/50 hover:text-white hover:bg-white/5'
+                                    ? 'text-[#8b6b4d] bg-white/5'
+                                    : 'text-[#0d3542]/50 hover:text-[#0d3542] hover:bg-white/5'
                             }`}
                         >
                             {opt.name}
@@ -80,8 +80,8 @@ const LookbookFilter = memo(({
                             onClick={() => onFilterChange(c.id)}
                             className={`text-xs uppercase tracking-[0.2em] pb-1 transition-colors duration-300 whitespace-nowrap flex-shrink-0 ${
                                 currentFilter === c.id
-                                    ? 'text-white border-b border-white'
-                                    : 'text-white/40 hover:text-white/70'
+                                    ? 'text-[#0d3542] border-b border-white'
+                                    : 'text-[#0d3542]/40 hover:text-[#0d3542]/70'
                             }`}
                         >
                             {c.name}
@@ -99,21 +99,21 @@ const LookbookFilter = memo(({
                 <div className="flex items-center gap-1">
                     <button
                         onClick={() => onGridChange('large')}
-                        className={`p-2 rounded transition-colors ${currentGrid === 'large' ? 'text-white' : 'text-white/30 hover:text-white/60'}`}
+                        className={`p-2 rounded transition-colors ${currentGrid === 'large' ? 'text-[#0d3542]' : 'text-[#0d3542]/30 hover:text-[#0d3542]/60'}`}
                         title="2 Columns"
                     >
                         <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="14" stroke="currentColor" strokeWidth="1.2"/><rect x="9" y="1" width="6" height="14" stroke="currentColor" strokeWidth="1.2"/></svg>
                     </button>
                     <button
                         onClick={() => onGridChange('medium')}
-                        className={`p-2 rounded transition-colors ${currentGrid === 'medium' ? 'text-white' : 'text-white/30 hover:text-white/60'}`}
+                        className={`p-2 rounded transition-colors ${currentGrid === 'medium' ? 'text-[#0d3542]' : 'text-[#0d3542]/30 hover:text-[#0d3542]/60'}`}
                         title="3 Columns"
                     >
                         <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="4" height="6" stroke="currentColor" strokeWidth="1.2"/><rect x="6" y="1" width="4" height="6" stroke="currentColor" strokeWidth="1.2"/><rect x="11" y="1" width="4" height="6" stroke="currentColor" strokeWidth="1.2"/><rect x="1" y="9" width="4" height="6" stroke="currentColor" strokeWidth="1.2"/><rect x="6" y="9" width="4" height="6" stroke="currentColor" strokeWidth="1.2"/><rect x="11" y="9" width="4" height="6" stroke="currentColor" strokeWidth="1.2"/></svg>
                     </button>
                     <button
                         onClick={() => onGridChange('small')}
-                        className={`p-2 rounded transition-colors ${currentGrid === 'small' ? 'text-white' : 'text-white/30 hover:text-white/60'}`}
+                        className={`p-2 rounded transition-colors ${currentGrid === 'small' ? 'text-[#0d3542]' : 'text-[#0d3542]/30 hover:text-[#0d3542]/60'}`}
                         title="4 Columns"
                     >
                         <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="3" height="3" stroke="currentColor" strokeWidth="1.2"/><rect x="5" y="1" width="3" height="3" stroke="currentColor" strokeWidth="1.2"/><rect x="9" y="1" width="3" height="3" stroke="currentColor" strokeWidth="1.2"/><rect x="13" y="1" width="3" height="3" stroke="currentColor" strokeWidth="1.2"/><rect x="1" y="5" width="3" height="3" stroke="currentColor" strokeWidth="1.2"/><rect x="5" y="5" width="3" height="3" stroke="currentColor" strokeWidth="1.2"/><rect x="9" y="5" width="3" height="3" stroke="currentColor" strokeWidth="1.2"/><rect x="13" y="5" width="3" height="3" stroke="currentColor" strokeWidth="1.2"/><rect x="1" y="9" width="3" height="3" stroke="currentColor" strokeWidth="1.2"/><rect x="5" y="9" width="3" height="3" stroke="currentColor" strokeWidth="1.2"/><rect x="9" y="9" width="3" height="3" stroke="currentColor" strokeWidth="1.2"/><rect x="13" y="9" width="3" height="3" stroke="currentColor" strokeWidth="1.2"/><rect x="1" y="13" width="3" height="3" stroke="currentColor" strokeWidth="1.2"/><rect x="5" y="13" width="3" height="3" stroke="currentColor" strokeWidth="1.2"/><rect x="9" y="13" width="3" height="3" stroke="currentColor" strokeWidth="1.2"/><rect x="13" y="13" width="3" height="3" stroke="currentColor" strokeWidth="1.2"/></svg>

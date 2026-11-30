@@ -163,14 +163,14 @@ const Navigation = () => {
               initial="closed"
               animate="open"
               exit="closed"
-              className="fixed bottom-0 left-0 top-0 z-50 flex w-full max-w-[420px] flex-col bg-[#0d3542] shadow-2xl"
+              className="fixed bottom-0 left-0 top-0 z-50 flex w-full max-w-[420px] flex-col bg-[#faf8f3] shadow-2xl"
             >
               <div className="flex h-16 flex-shrink-0 items-center justify-between border-b border-white/10 px-6 md:h-[78px] md:px-8">
-                <span className="text-[10px] uppercase tracking-[0.3em] text-white/45">Menu</span>
+                <span className="text-[10px] uppercase tracking-[0.3em] text-[#0d3542]/45">Menu</span>
                 <button
                   onClick={() => setIsMenuOpen(false)}
                   aria-label="Close menu"
-                  className="-mr-2 rounded-md p-2 text-white/60 transition-colors hover:bg-white/10 hover:text-white active:scale-95"
+                  className="-mr-2 rounded-md p-2 text-[#0d3542]/60 transition-colors hover:bg-white/10 hover:text-[#0d3542] active:scale-95"
                 >
                   <X size={18} />
                 </button>
@@ -185,12 +185,12 @@ const Navigation = () => {
                         onClick={() => setIsMenuOpen(false)}
                         className="group flex items-center justify-between py-3.5"
                       >
-                        <span className="font-serif text-[21px] leading-none text-[#FAF8F3]/85 transition-colors duration-300 group-hover:text-[#f5a81c]">
+                        <span className="font-serif text-[21px] leading-none text-[#0d3542]/85 transition-colors duration-300 group-hover:text-[#8b6b4d]">
                           {item.name}
                         </span>
                         <ArrowRight
                           size={14}
-                          className="text-white/15 transition-all duration-300 group-hover:translate-x-1 group-hover:text-[#f5a81c]"
+                          className="text-[#0d3542]/15 transition-all duration-300 group-hover:translate-x-1 group-hover:text-[#8b6b4d]"
                         />
                       </Link>
                     </motion.li>
@@ -202,12 +202,12 @@ const Navigation = () => {
                 <Link
                   to="/contact"
                   onClick={() => setIsMenuOpen(false)}
-                  className="inline-flex items-center gap-2 border-b border-white/25 pb-1 text-[10.5px] uppercase tracking-[0.18em] text-[#FAF8F3]/80 transition-colors hover:border-[#f5a81c] hover:text-[#f5a81c]"
+                  className="inline-flex items-center gap-2 border-b border-white/25 pb-1 text-[10.5px] uppercase tracking-[0.18em] text-[#0d3542]/80 transition-colors hover:border-[#f5a81c] hover:text-[#8b6b4d]"
                 >
                   Book an appointment
                   <ArrowRight size={12} />
                 </Link>
-                <p className="mt-6 text-[10px] uppercase tracking-[0.22em] text-white/30">
+                <p className="mt-6 text-[10px] uppercase tracking-[0.22em] text-[#0d3542]/30">
                   Phnom Penh
                 </p>
               </div>

@@ -12,7 +12,7 @@
         <link rel="icon" type="image/png" href="https://bucket-production-4ca0.up.railway.app/product-assets/uploads/asset/ALO.png">
         <link href="{{ asset('/css/app.css') }}?v={{ time() }}" rel="stylesheet">
     </head>
-    <body class="bg-background text-foreground antialiased" style="background-color: #000000;">
+    <body class="bg-background text-foreground antialiased" >
         <div id="app"></div>
         <script type="module" src="{{ asset('/js/app.js') }}?v={{ time() }}"></script>
     </body>

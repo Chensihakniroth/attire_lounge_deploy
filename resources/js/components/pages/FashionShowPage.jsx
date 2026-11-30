@@ -90,7 +90,7 @@ const ActGallery = memo(
                         <div
                             className={`flex items-center gap-4 mb-8 ${isRight ? 'lg:flex-row-reverse' : ''}`}
                         >
-                            <span className="font-serif italic text-xl text-attire-accent opacity-50">
+                            <span className="font-serif italic text-xl text-attire-bronze opacity-50">
                                 {act.split(' ')[1]}
                             </span>
                             <div
@@ -105,7 +105,7 @@ const ActGallery = memo(
                             className={`flex gap-8 items-start ${isRight ? 'lg:flex-row-reverse' : ''}`}
                         >
                             <div className="w-10 h-px bg-attire-accent mt-3 shrink-0" />
-                            <p className="text-white/40 font-light text-sm md:text-base leading-relaxed max-w-sm">
+                            <p className="text-[#0d3542]/40 font-light text-sm md:text-base leading-relaxed max-w-sm">
                                 {description}
                             </p>
                         </div>
@@ -114,7 +114,7 @@ const ActGallery = memo(
                     <div
                         className={`lg:w-1/2 flex flex-col gap-3 ${isRight ? 'lg:items-start' : 'lg:items-end'}`}
                     >
-                        <span className="text-[9px] uppercase tracking-[0.6em] text-white/20 font-bold">
+                        <span className="text-[9px] uppercase tracking-[0.6em] text-[#0d3542]/20 font-bold">
                             Showcase Portfolio
                         </span>
                         <div className="flex gap-1.5">
@@ -122,7 +122,7 @@ const ActGallery = memo(
                                 <Star
                                     key={i}
                                     size={7}
-                                    className="text-attire-accent opacity-20"
+                                    className="text-attire-bronze opacity-20"
                                 />
                             ))}
                         </div>
@@ -138,7 +138,7 @@ const ActGallery = memo(
                             className="
               w-11 h-11 rounded-full flex items-center justify-center
               bg-white/10 border border-white/25
-              text-white/60 hover:text-white
+              text-[#0d3542]/60 hover:text-[#0d3542]
               hover:bg-attire-accent/25 hover:border-attire-accent/70
               hover:shadow-[0_0_20px_4px_rgba(180,140,100,0.45)]
               transition-all duration-300 ease-out
@@ -157,7 +157,7 @@ const ActGallery = memo(
                             className="
               w-11 h-11 rounded-full flex items-center justify-center
               bg-white/10 border border-white/25
-              text-white/60 hover:text-white
+              text-[#0d3542]/60 hover:text-[#0d3542]
               hover:bg-attire-accent/25 hover:border-attire-accent/70
               hover:shadow-[0_0_20px_4px_rgba(180,140,100,0.45)]
               transition-all duration-300 ease-out
@@ -228,7 +228,7 @@ ActGallery.displayName = 'ActGallery';
 // Prestige Logo Component for reliability
 const PrestigeLogo = () => (
     <div className="flex items-baseline gap-1 select-none">
-        <span className="font-serif text-xl tracking-[0.2em] font-light text-white">
+        <span className="font-serif text-xl tracking-[0.2em] font-light text-[#0d3542]">
             PRESTIGE
         </span>
         <div className="w-1 h-1 bg-attire-accent rounded-full mb-1" />
@@ -264,7 +264,7 @@ const FashionShowPage = () => {
         'https://www.prestigeonline.com/wp-content/themes/prestige/assets/images/logo.png';
 
     return (
-        <div className="bg-[#0d3542] text-white min-h-screen selection:bg-attire-accent selection:text-white font-sans leading-relaxed overflow-x-hidden">
+        <div className="bg-[#faf8f3] text-[#0d3542] min-h-screen selection:bg-attire-accent selection:text-[#0d3542] font-sans leading-relaxed overflow-x-hidden">
             <GrainOverlay opacity={0.02} />
 
             <section className="relative h-screen flex items-center justify-center text-center overflow-hidden">
@@ -286,14 +286,14 @@ const FashionShowPage = () => {
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ duration: 2, ease: [0.22, 1, 0.36, 1] }}
                     >
-                        <span className="text-[9px] tracking-[1.2em] uppercase text-attire-accent font-bold mb-10 block opacity-80">
+                        <span className="text-[9px] tracking-[1.2em] uppercase text-attire-bronze font-bold mb-10 block opacity-80">
                             Vol. 01 • The Inaugural Showcase
                         </span>
                         <h1 className="font-serif text-[10vw] md:text-8xl lg:text-[9rem] font-light tracking-tighter italic mb-12 leading-[0.85] mix-blend-screen">
                             Sartorial <br /> Manifesto
                         </h1>
 
-                        <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-16 text-[9px] tracking-[0.4em] uppercase text-white/40 font-bold border-t border-white/5 pt-12">
+                        <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-16 text-[9px] tracking-[0.4em] uppercase text-[#0d3542]/40 font-bold border-t border-white/5 pt-12">
                             {[
                                 { Icon: MapPin, text: 'Rosewood PP' },
                                 { Icon: Users, text: '68 Guests' },
@@ -301,11 +301,11 @@ const FashionShowPage = () => {
                             ].map(({ Icon, text }, i) => (
                                 <span
                                     key={i}
-                                    className="flex items-center gap-2.5 transition-colors hover:text-attire-accent duration-500"
+                                    className="flex items-center gap-2.5 transition-colors hover:text-attire-bronze duration-500"
                                 >
                                     <Icon
                                         size={10}
-                                        className="text-attire-accent"
+                                        className="text-attire-bronze"
                                     />{' '}
                                     {text}
                                 </span>
@@ -368,17 +368,17 @@ const FashionShowPage = () => {
                                     <PrestigeLogo />
                                 </div>
                                 <div className="flex items-center gap-4">
-                                    <span className="text-[10px] uppercase tracking-[0.6em] text-attire-accent font-bold">
+                                    <span className="text-[10px] uppercase tracking-[0.6em] text-attire-bronze font-bold">
                                         Featured In
                                     </span>
                                     <div className="h-px w-12 bg-attire-accent/30" />
                                 </div>
                             </div>
 
-                            <h2 className="font-serif text-4xl md:text-6xl italic text-white/90 leading-[1.1] mb-12 tracking-tighter">
+                            <h2 className="font-serif text-4xl md:text-6xl italic text-[#0d3542]/90 leading-[1.1] mb-12 tracking-tighter">
                                 &ldquo;Fit, edit, and courage converge to
                                 inspire{' '}
-                                <span className="text-attire-accent">
+                                <span className="text-attire-bronze">
                                     new possibilities.
                                 </span>
                                 &rdquo;
@@ -393,14 +393,14 @@ const FashionShowPage = () => {
                                 <div className="w-14 h-14 rounded-full border border-white/10 flex items-center justify-center group-hover:border-attire-accent group-hover:bg-attire-accent transition-all duration-700">
                                     <ExternalLink
                                         size={16}
-                                        className="text-white group-hover:scale-110 transition-transform"
+                                        className="text-[#0d3542] group-hover:scale-110 transition-transform"
                                     />
                                 </div>
                                 <div className="flex flex-col">
-                                    <span className="text-[10px] uppercase tracking-[0.4em] font-bold text-white/40 group-hover:text-white transition-colors mb-1">
+                                    <span className="text-[10px] uppercase tracking-[0.4em] font-bold text-[#0d3542]/40 group-hover:text-[#0d3542] transition-colors mb-1">
                                         Press Release
                                     </span>
-                                    <span className="text-[11px] text-white/20 font-light border-b border-white/5 group-hover:border-attire-accent transition-colors">
+                                    <span className="text-[11px] text-[#0d3542]/20 font-light border-b border-white/5 group-hover:border-attire-accent transition-colors">
                                         View Full Article
                                     </span>
                                 </div>
@@ -421,7 +421,7 @@ const FashionShowPage = () => {
                                 <div className="absolute -bottom-px -right-px w-12 h-12 border-b border-r border-attire-accent/40" />
 
                                 <div className="mb-12">
-                                    <span className="text-[9px] tracking-[0.8em] uppercase text-white/20 mb-2 block font-bold">
+                                    <span className="text-[9px] tracking-[0.8em] uppercase text-[#0d3542]/20 mb-2 block font-bold">
                                         The Experience
                                     </span>
                                     <div className="flex gap-1.5">
@@ -429,22 +429,22 @@ const FashionShowPage = () => {
                                             <Star
                                                 key={i}
                                                 size={8}
-                                                className="text-attire-accent/30"
+                                                className="text-attire-bronze/30"
                                                 fill="currentColor"
                                             />
                                         ))}
                                     </div>
                                 </div>
 
-                                <h3 className="font-serif text-4xl lg:text-5xl italic font-light mb-12 tracking-tighter leading-none text-white">
+                                <h3 className="font-serif text-4xl lg:text-5xl italic font-light mb-12 tracking-tighter leading-none text-[#0d3542]">
                                     Define Your <br />{' '}
-                                    <span className="text-attire-accent opacity-80">
+                                    <span className="text-attire-bronze opacity-80">
                                         Own
                                     </span>{' '}
                                     Standard
                                 </h3>
 
-                                <p className="text-white/40 text-sm font-light leading-relaxed mb-16 max-w-xs">
+                                <p className="text-[#0d3542]/40 text-sm font-light leading-relaxed mb-16 max-w-xs">
                                     Experience the pinnacle of styling
                                     excellence. Join us for a private
                                     consultation in our Phnom Penh atelier.
@@ -454,16 +454,16 @@ const FashionShowPage = () => {
                                     href="/contact"
                                     className="group flex items-center justify-between w-full py-8 border-t border-white/10 hover:border-attire-accent transition-colors duration-700"
                                 >
-                                    <span className="text-[12px] uppercase tracking-[0.6em] font-bold text-white group-hover:text-attire-accent transition-colors">
+                                    <span className="text-[12px] uppercase tracking-[0.6em] font-bold text-[#0d3542] group-hover:text-attire-bronze transition-colors">
                                         Book Now
                                     </span>
                                     <div className="flex items-center gap-4">
-                                        <span className="text-[9px] uppercase tracking-[0.2em] text-white/20 group-hover:text-white/40 transition-colors">
+                                        <span className="text-[9px] uppercase tracking-[0.2em] text-[#0d3542]/20 group-hover:text-[#0d3542]/40 transition-colors">
                                             Consultation
                                         </span>
                                         <ArrowRight
                                             size={20}
-                                            className="text-attire-accent transform group-hover:translate-x-4 transition-transform duration-700 ease-out"
+                                            className="text-attire-bronze transform group-hover:translate-x-4 transition-transform duration-700 ease-out"
                                         />
                                     </div>
                                 </a>

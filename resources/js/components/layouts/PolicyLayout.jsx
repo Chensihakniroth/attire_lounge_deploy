@@ -12,7 +12,7 @@ const PolicyLayout = ({ title, lastUpdated, children }) => {
     }, []);
 
     return (
-        <div className="min-h-screen bg-attire-navy relative overflow-hidden">
+        <div className="min-h-screen bg-[#faf8f3] relative overflow-hidden">
             <div className="relative z-10 pt-32 pb-24 px-4 sm:px-6 lg:px-8">
                 <div className="max-w-4xl mx-auto">
                     {/* Breadcrumbs */}
@@ -20,11 +20,11 @@ const PolicyLayout = ({ title, lastUpdated, children }) => {
                         initial={{ opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.6 }}
-                        className="flex items-center gap-2 text-xs text-attire-silver/50 uppercase tracking-widest mb-12 font-medium"
+                        className="flex items-center gap-2 text-xs text-[#35505a]/50 uppercase tracking-widest mb-12 font-medium"
                     >
-                        <Link to="/" className="hover:text-attire-accent transition-colors">Home</Link>
+                        <Link to="/" className="hover:text-attire-bronze transition-colors">Home</Link>
                         <ChevronRight className="w-3 h-3" />
-                        <span className="text-attire-accent">{title}</span>
+                        <span className="text-attire-bronze">{title}</span>
                     </motion.div>
 
                     {/* Header */}
@@ -34,12 +34,12 @@ const PolicyLayout = ({ title, lastUpdated, children }) => {
                         transition={{ duration: 0.8 }}
                         className="text-center mb-20"
                     >
-                        <h1 className="text-5xl md:text-7xl font-serif text-white mb-6 tracking-tight">
+                        <h1 className="text-5xl md:text-7xl font-serif text-[#0d3542] mb-6 tracking-tight">
                             {title}
                         </h1>
                         {lastUpdated && (
                             <div className="inline-block px-4 py-2 rounded-full border border-white/10 bg-white/5">
-                                <span className="text-sm text-attire-silver/80">Last Updated: <span className="text-attire-accent font-medium">{lastUpdated}</span></span>
+                                <span className="text-sm text-[#35505a]/80">Last Updated: <span className="text-attire-bronze font-medium">{lastUpdated}</span></span>
                             </div>
                         )}
                     </motion.div>
@@ -55,7 +55,7 @@ const PolicyLayout = ({ title, lastUpdated, children }) => {
                             {/* Decorative Line */}
                             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-1 bg-gradient-to-r from-transparent via-attire-accent to-transparent opacity-50" />
                             
-                            <div className="prose prose-invert prose-lg max-w-none prose-headings:font-serif prose-headings:text-white prose-p:text-attire-silver prose-li:text-attire-silver prose-strong:text-white prose-a:text-attire-accent hover:prose-a:text-white">
+                            <div className="prose prose-invert prose-lg max-w-none prose-headings:font-serif prose-headings:text-[#0d3542] prose-p:text-[#35505a] prose-li:text-[#35505a] prose-strong:text-[#0d3542] prose-a:text-attire-bronze hover:prose-a:text-[#0d3542]">
                                 {children}
                             </div>
 

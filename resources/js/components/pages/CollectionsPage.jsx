@@ -16,13 +16,13 @@ const PageHeader = () => (
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: 'easeOut' }}
         >
-            <span className="text-attire-accent text-xs tracking-[0.3em] uppercase mb-4 inline-block">
+            <span className="text-attire-bronze text-xs tracking-[0.3em] uppercase mb-4 inline-block">
                 Discover
             </span>
-            <h1 className="text-5xl md:text-7xl font-serif font-light text-white mb-6">
+            <h1 className="text-5xl md:text-7xl font-serif font-light text-[#0d3542] mb-6">
                 Our Collections
             </h1>
-            <p className="text-lg text-attire-silver/95 max-w-2xl mx-auto leading-relaxed font-normal drop-shadow-sm">
+            <p className="text-lg text-[#35505a]/95 max-w-2xl mx-auto leading-relaxed font-normal drop-shadow-sm">
                 Curated ensembles where timeless elegance meets modern style.
                 Each piece is designed to elevate your personal look with
                 effortless sophistication.
@@ -86,7 +86,7 @@ const CollectionsPage = () => {
     const hasMore = itemsToShow < collectionsWithBrowseAll.length;
 
     return (
-        <div className="min-h-screen bg-attire-navy relative overflow-hidden">
+        <div className="min-h-screen bg-[#faf8f3] relative overflow-hidden">
             <PageHeader />
 
             <main className="relative z-10 max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
@@ -140,13 +140,13 @@ const CollectionsPage = () => {
 
                                             {/* Content */}
                                             <div className="relative z-10 h-full flex flex-col items-center justify-center text-center p-8">
-                                                <h3 className="text-4xl font-serif text-white mb-4 transform group-hover:-translate-y-2 transition-transform duration-500">
+                                                <h3 className="text-4xl font-serif text-[#0d3542] mb-4 transform group-hover:-translate-y-2 transition-transform duration-500">
                                                     {collection.title}
                                                 </h3>
-                                                <p className="text-white/80 max-w-xs mb-8 opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 delay-100">
+                                                <p className="text-[#0d3542]/80 max-w-xs mb-8 opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 delay-100">
                                                     {collection.description}
                                                 </p>
-                                                <span className="inline-flex items-center gap-2 text-white font-medium border-b border-white/30 pb-1 group-hover:border-white transition-colors">
+                                                <span className="inline-flex items-center gap-2 text-[#0d3542] font-medium border-b border-white/30 pb-1 group-hover:border-white transition-colors">
                                                     View All Products
                                                     <ArrowRight
                                                         size={16}
@@ -172,8 +172,8 @@ const CollectionsPage = () => {
                                 className="col-span-full flex justify-center py-12 pb-24"
                             >
                                 <div className="flex items-center gap-4 opacity-50">
-                                    <Loader2 className="w-5 h-5 text-attire-accent animate-spin" />
-                                    <span className="text-[10px] tracking-[0.4em] uppercase font-bold text-white">
+                                    <Loader2 className="w-5 h-5 text-attire-bronze animate-spin" />
+                                    <span className="text-[10px] tracking-[0.4em] uppercase font-bold text-[#0d3542]">
                                         Loading More
                                     </span>
                                 </div>

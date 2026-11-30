@@ -50,6 +50,10 @@ module.exports = {
         'attire': {
           'charcoal': '#333333',
           'stone': '#8b6b4d',
+          'bronze': '#8b6b4d',
+          'paper': '#faf8f3',
+          'ink': '#0d3542',
+          'ink-soft': '#35505a',
           'silver': '#E5E7EB',
           'cream': '#f8f9fa',
           'light': '#f8f9fa',

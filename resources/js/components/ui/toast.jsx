@@ -126,11 +126,11 @@ export function ToastProvider({ children }) {
 
                                         {/* Content */}
                                         <div className="flex-1 min-w-0 pr-1">
-                                            <p className="text-[13px] font-semibold tracking-tight text-gray-900 dark:text-white leading-snug">
+                                            <p className="text-[13px] font-semibold tracking-tight text-gray-900 dark:text-[#0d3542] leading-snug">
                                                 {t.title}
                                             </p>
                                             {t.description && (
-                                                <p className="text-[11.5px] leading-relaxed text-gray-500 dark:text-white/60 mt-0.5">
+                                                <p className="text-[11.5px] leading-relaxed text-gray-500 dark:text-[#0d3542]/60 mt-0.5">
                                                     {t.description}
                                                 </p>
                                             )}
@@ -141,7 +141,7 @@ export function ToastProvider({ children }) {
                                             type="button"
                                             onClick={() => dismiss(t.id)}
                                             aria-label="Dismiss notification"
-                                            className="shrink-0 p-1 rounded-lg text-gray-400 hover:text-gray-700 dark:text-white/40 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                                            className="shrink-0 p-1 rounded-lg text-gray-400 hover:text-gray-700 dark:text-[#0d3542]/40 dark:hover:text-[#0d3542] hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
                                         >
                                             <X size={13} />
                                         </button>

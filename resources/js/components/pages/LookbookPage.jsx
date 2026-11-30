@@ -115,7 +115,7 @@ const LookbookPage = () => {
     }, [inView, hasMore]);
 
     return (
-        <div className="min-h-screen bg-attire-navy text-white relative selection:bg-attire-accent selection:text-black overflow-x-hidden">
+        <div className="min-h-screen bg-[#faf8f3] text-[#0d3542] relative selection:bg-attire-accent selection:text-black overflow-x-hidden">
             <SEO
                 title="Lookbook | Gentleman Styling House"
                 description="A curated visual journey through our ready-to-wear collections. Off the rack, styled for the modern gentleman."
@@ -156,16 +156,16 @@ const LookbookPage = () => {
                                         className="w-20 h-20 bg-attire-accent/10 rounded-full flex items-center justify-center border border-attire-accent/20"
                                     >
                                         <Camera
-                                            className="w-8 h-8 text-attire-accent"
+                                            className="w-8 h-8 text-attire-bronze"
                                             strokeWidth={1}
                                         />
                                     </motion.div>
                                     <Loader2
-                                        className="absolute inset-0 w-20 h-20 text-white/5 animate-spin"
+                                        className="absolute inset-0 w-20 h-20 text-[#0d3542]/5 animate-spin"
                                         strokeWidth={0.5}
                                     />
                                 </div>
-                                <p className="text-white/60 text-[10px] uppercase tracking-[0.6em] font-black">
+                                <p className="text-[#0d3542]/60 text-[10px] uppercase tracking-[0.6em] font-black">
                                     Developing Visuals
                                 </p>
                             </motion.div>
@@ -194,7 +194,7 @@ const LookbookPage = () => {
                                     >
                                         <div className="flex items-center gap-6">
                                             <div className="h-px w-16 bg-white/10" />
-                                            <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white/30 italic">
+                                            <span className="text-[10px] font-black uppercase tracking-[0.4em] text-[#0d3542]/30 italic">
                                                 Archive Segment {currentPage} of{' '}
                                                 {totalPages}
                                             </span>
@@ -203,8 +203,8 @@ const LookbookPage = () => {
 
                                         {/* Subtle loader instead of a button */}
                                         <div className="flex items-center gap-4 py-8 opacity-50">
-                                            <Loader2 className="w-5 h-5 text-attire-accent animate-spin" />
-                                            <span className="text-[10px] tracking-[0.4em] uppercase font-bold text-white">
+                                            <Loader2 className="w-5 h-5 text-attire-bronze animate-spin" />
+                                            <span className="text-[10px] tracking-[0.4em] uppercase font-bold text-[#0d3542]">
                                                 Developing...
                                             </span>
                                         </div>

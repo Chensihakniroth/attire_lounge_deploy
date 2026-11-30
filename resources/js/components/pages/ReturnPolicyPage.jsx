@@ -21,11 +21,11 @@ const InfoSection = ({ icon: Icon, title, children, highlighted = false }) => (
                     ? 'bg-attire-accent/10 border-attire-accent/20' 
                     : 'bg-white/5 border-white/10'
             }`}>
-                <Icon className={`w-6 h-6 ${highlighted ? 'text-attire-accent' : 'text-attire-silver'}`} />
+                <Icon className={`w-6 h-6 ${highlighted ? 'text-attire-bronze' : 'text-[#35505a]'}`} />
             </div>
-            <h3 className={`!m-0 text-xl font-serif ${highlighted ? 'text-attire-accent' : 'text-white'}`}>{title}</h3>
+            <h3 className={`!m-0 text-xl font-serif ${highlighted ? 'text-attire-bronze' : 'text-[#0d3542]'}`}>{title}</h3>
         </div>
-        <div className="prose-p:text-attire-silver/80 prose-ul:list-disc prose-ul:pl-5 prose-li:text-attire-silver/80">
+        <div className="prose-p:text-[#35505a]/80 prose-ul:list-disc prose-ul:pl-5 prose-li:text-[#35505a]/80">
             {children}
         </div>
     </motion.div>
@@ -42,7 +42,7 @@ const ReturnPolicyPage = () => {
     return (
         <PolicyLayout title="Return Policy" lastUpdated="January 19, 2026">
             <motion.p 
-                className="lead text-xl text-center text-white/70 mb-16 font-light"
+                className="lead text-xl text-center text-[#0d3542]/70 mb-16 font-light"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.2, duration: 0.8 }}
@@ -84,7 +84,7 @@ const ReturnPolicyPage = () => {
                 transition={{ duration: 0.6 }}
             >
                 <h3 className="text-2xl font-serif mb-6">Start a Return</h3>
-                <p className="mb-8 max-w-lg mx-auto text-attire-silver/70">To initiate a return for an eligible order, please visit our store in Phnom Penh or contact our support team.</p>
+                <p className="mb-8 max-w-lg mx-auto text-[#35505a]/70">To initiate a return for an eligible order, please visit our store in Phnom Penh or contact our support team.</p>
                 
                 <div className="inline-flex flex-col md:flex-row items-center gap-6">
                     <a href="mailto:attireloungekh@gmail.com" className="w-full md:w-auto group flex items-center justify-center gap-4 px-8 py-4 bg-attire-accent hover:bg-white text-black font-semibold rounded-full transition-all duration-300">
@@ -92,7 +92,7 @@ const ReturnPolicyPage = () => {
                         Email Support
                     </a>
                     <a href="tel:+85569256369" className="w-full md:w-auto group flex items-center justify-center gap-4 px-8 py-4 border border-white/20 hover:bg-white/10 rounded-full transition-colors duration-300">
-                        <Phone className="w-5 h-5 text-white group-hover:text-attire-accent transition-colors" />
+                        <Phone className="w-5 h-5 text-[#0d3542] group-hover:text-attire-bronze transition-colors" />
                         Call Us
                     </a>
                 </div>

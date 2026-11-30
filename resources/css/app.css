@@ -115,8 +115,11 @@
 }
 
 .dark {
-    --background: 0 0% 0%; /* Pure Black #000000 */
-    --foreground: 210 17% 82.7%; /* #c9d1d9 */
+    /* The storefront is the light experience now: paper ground, navy ink.
+       The admin panel redeclares these inside .admin-theme, so its warm-dark
+       ramp is unaffected by this. */
+    --background: 40 20% 96%; /* #faf8f3 paper */
+    --foreground: 195 67% 15%; /* #0d3542 navy */
     --card: 210 15% 10.6%; /* GitHub Card #161b22 */
     --card-foreground: 210 17% 82.7%;
     --popover: 210 15% 10.6%;
@@ -1186,18 +1189,19 @@ html.dark .admin-theme,
    Cost budget: one 12px blur on a 78px strip, never the viewport; the filter
    is written once and never transitioned; only background-color animates. */
 .site-nav-glass {
-    --nav-ink: #faf8f3;
-    --nav-ink-soft: rgba(250, 248, 243, 0.72);
-    --nav-hover: #f5a81c;
-    --nav-hover-bg: rgba(255, 255, 255, 0.10);
+    --nav-ink: #0d3542;
+    --nav-ink-soft: rgba(13, 53, 66, 0.78);
+    --nav-hover: #8b6b4d;
+    --nav-hover-bg: rgba(13, 53, 66, 0.07);
 
-    /* No tint and no saturation shift: on flat colour the strip is identical to
-       the page, so there is no band and no edge. The glass only becomes visible
-       where something with detail actually passes underneath it. */
-    background-color: transparent;
-    border-bottom: 1px solid transparent;
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    /* Paper tint. On flat cream it is invisible (0.82 cream over cream), so
+       there is still no band; over a photograph it lifts the backdrop enough
+       for navy ink to stay readable. Clear-only glass failed here: navy type
+       on a blurred photo measured unreadable. */
+    background-color: rgba(250, 248, 243, 0.82);
+    border-bottom: 1px solid rgba(13, 53, 66, 0.08);
+    -webkit-backdrop-filter: blur(12px) saturate(1.04);
+    backdrop-filter: blur(12px) saturate(1.04);
     transform: translateZ(0);
 }
 
@@ -1230,15 +1234,15 @@ html.dark .admin-theme,
     transition: color 300ms ease;
 }
 
-/* A clear bar has nothing holding the ink up, so over a bright photo the cream
-   text drops to about 1:1. Supporting the glyphs with a soft shadow fixes that
-   without putting a tint back on the bar. */
-.site-nav-ink,
-.site-nav-ink-soft {
+/* Only the clear state needs the shadow: it sits over the dark hero and over
+   photographs. On the paper state the ink is navy on cream and a shadow would
+   just read as grime. */
+.site-nav-clear .site-nav-ink,
+.site-nav-clear .site-nav-ink-soft {
     text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55), 0 0 3px rgba(0, 0, 0, 0.45);
 }
 
-.site-nav-action svg {
+.site-nav-clear .site-nav-action svg {
     filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.55));
 }
 

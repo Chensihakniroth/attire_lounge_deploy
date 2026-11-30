@@ -101,7 +101,7 @@ const ProductListPage: React.FC = () => {
     return (
         /* @ts-ignore - Framer Motion m components may have issues with type-safe className in some environments */
         <m.div
-            className="min-h-screen bg-attire-navy relative selection:bg-attire-accent selection:text-white"
+            className="min-h-screen bg-[#faf8f3] relative selection:bg-attire-accent selection:text-[#0d3542]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -116,17 +116,17 @@ const ProductListPage: React.FC = () => {
                 <div className="max-w-4xl mx-auto">
                     <div className="flex items-center justify-center gap-4 mb-8">
                         <div className="h-px w-8 bg-attire-accent/30" />
-                        <span className="text-attire-accent text-[10px] tracking-[0.6em] uppercase font-bold">Collection</span>
+                        <span className="text-attire-bronze text-[10px] tracking-[0.6em] uppercase font-bold">Collection</span>
                         <div className="h-px w-8 bg-attire-accent/30" />
                     </div>
 
-                    <h1 className="font-serif text-6xl md:text-8xl lg:text-[7rem] font-light text-white mb-10 leading-[0.85] tracking-tighter italic">
+                    <h1 className="font-serif text-6xl md:text-8xl lg:text-[7rem] font-light text-[#0d3542] mb-10 leading-[0.85] tracking-tighter italic">
                         {pageTitle.split(' ')[0]} <br />
-                        <span className="text-attire-silver/40">{pageTitle.split(' ').slice(1).join(' ') || 'Essentials'}</span>
+                        <span className="text-[#35505a]/40">{pageTitle.split(' ').slice(1).join(' ') || 'Essentials'}</span>
                     </h1>
 
                     <div className="flex items-center justify-center">
-                        <Link to="/collections" className="group flex items-center gap-3 text-[10px] uppercase tracking-[0.3em] font-bold text-white/40 hover:text-attire-accent transition-colors duration-500">
+                        <Link to="/collections" className="group flex items-center gap-3 text-[10px] uppercase tracking-[0.3em] font-bold text-[#0d3542]/40 hover:text-attire-bronze transition-colors duration-500">
                             <ChevronLeft size={14} className="group-hover:-translate-x-2 transition-transform duration-500" />
                             Back to Gallery
                         </Link>
@@ -142,7 +142,7 @@ const ProductListPage: React.FC = () => {
                             <m.div 
                                 initial={{ opacity: 0, x: 20 }}
                                 animate={{ opacity: 1, x: 0 }}
-                                className="flex items-center gap-2 text-attire-accent/60 text-[9px] uppercase tracking-widest font-bold"
+                                className="flex items-center gap-2 text-attire-bronze/60 text-[9px] uppercase tracking-widest font-bold"
                             >
                                 <Loader2 className="w-3 h-3 animate-spin" />
                                 <span>Refining Selection</span>
@@ -172,8 +172,8 @@ const ProductListPage: React.FC = () => {
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                         >
-                            <Loader2 className="w-12 h-12 text-attire-accent animate-spin mb-4" />
-                            <p className="text-attire-silver/60 text-xs uppercase tracking-widest">Gathering Excellence...</p>
+                            <Loader2 className="w-12 h-12 text-attire-bronze animate-spin mb-4" />
+                            <p className="text-[#35505a]/60 text-xs uppercase tracking-widest">Gathering Excellence...</p>
                         </m.div>
                     ) : allLoadedProducts.length > 0 ? (
                         <div
@@ -205,9 +205,9 @@ const ProductListPage: React.FC = () => {
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                         >
-                            <Search size={32} className="text-attire-silver/50 mb-6" />
-                            <h3 className="text-2xl font-serif text-white mb-2">No items found</h3>
-                            <button onClick={clearFilters} className="mt-8 text-[10px] uppercase tracking-[0.2em] font-bold text-attire-accent">Reset Filters</button>
+                            <Search size={32} className="text-[#35505a]/50 mb-6" />
+                            <h3 className="text-2xl font-serif text-[#0d3542] mb-2">No items found</h3>
+                            <button onClick={clearFilters} className="mt-8 text-[10px] uppercase tracking-[0.2em] font-bold text-attire-bronze">Reset Filters</button>
                         </m.div>
                     )}
                 </AnimatePresence>

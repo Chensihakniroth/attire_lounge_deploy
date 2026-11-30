@@ -22,11 +22,11 @@ const InfoSection = ({ icon: Icon, title, children, highlighted = false }) => (
                     ? 'bg-attire-accent/10 border-attire-accent/20' 
                     : 'bg-white/5 border-white/10'
             }`}>
-                <Icon className={`w-6 h-6 ${highlighted ? 'text-attire-accent' : 'text-attire-silver'}`} />
+                <Icon className={`w-6 h-6 ${highlighted ? 'text-attire-bronze' : 'text-[#35505a]'}`} />
             </div>
-            <h3 className={`!m-0 text-xl font-serif ${highlighted ? 'text-attire-accent' : 'text-white'}`}>{title}</h3>
+            <h3 className={`!m-0 text-xl font-serif ${highlighted ? 'text-attire-bronze' : 'text-[#0d3542]'}`}>{title}</h3>
         </div>
-        <div className="prose-p:text-attire-silver/80 prose-ul:list-disc prose-ul:pl-5 prose-li:text-attire-silver/80">
+        <div className="prose-p:text-[#35505a]/80 prose-ul:list-disc prose-ul:pl-5 prose-li:text-[#35505a]/80">
             {children}
         </div>
     </motion.div>
@@ -36,7 +36,7 @@ const TermsOfServicePage = () => {
     return (
         <PolicyLayout title="Terms of Service" lastUpdated="January 19, 2026">
             <motion.p 
-                className="lead text-xl text-center text-white/70 mb-16 font-light"
+                className="lead text-xl text-center text-[#0d3542]/70 mb-16 font-light"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.2, duration: 0.8 }}
@@ -53,7 +53,7 @@ const TermsOfServicePage = () => {
                     </InfoSection>
                     <InfoSection icon={Shield} title="Privacy Policy">
                         <p>
-                            Before using our website, we advise you to read our <Link to="/privacy" className="text-attire-accent hover:text-white transition-colors">Privacy Policy</Link> regarding our user data collection to better understand our practices.
+                            Before using our website, we advise you to read our <Link to="/privacy" className="text-attire-bronze hover:text-[#0d3542] transition-colors">Privacy Policy</Link> regarding our user data collection to better understand our practices.
                         </p>
                     </InfoSection>
                 </div>

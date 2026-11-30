@@ -58,7 +58,7 @@ export default function DatePicker({
     return (
         <div className={cn("relative flex flex-col gap-1", className)} ref={containerRef}>
             {label && (
-                <label className="text-[10px] font-semibold text-gray-500 dark:text-white/50 uppercase tracking-wider ml-0.5">
+                <label className="text-[10px] font-semibold text-gray-500 dark:text-[#0d3542]/50 uppercase tracking-wider ml-0.5">
                     {label} {required && <span className="text-red-400">*</span>}
                 </label>
             )}
@@ -81,13 +81,13 @@ export default function DatePicker({
                                 size={13} 
                                 className={cn(
                                     "shrink-0 transition-colors duration-200",
-                                    isOpen ? "text-[#0d3542] dark:text-white" : "text-gray-400 dark:text-white/30 group-hover:text-gray-600 dark:group-hover:text-white/50"
+                                    isOpen ? "text-[#0d3542] dark:text-[#0d3542]" : "text-gray-400 dark:text-[#0d3542]/30 group-hover:text-gray-600 dark:group-hover:text-[#0d3542]/50"
                                 )} 
                             />
                         )}
                         <span className={cn(
                             "text-xs font-semibold tracking-wide truncate",
-                            value ? "text-gray-900 dark:text-white" : "text-gray-400 dark:text-white/40"
+                            value ? "text-gray-900 dark:text-[#0d3542]" : "text-gray-400 dark:text-[#0d3542]/40"
                         )}>
                             {displayDate || placeholder}
                         </span>
@@ -97,8 +97,8 @@ export default function DatePicker({
                         <ChevronDown 
                             size={12} 
                             className={cn(
-                                "shrink-0 text-gray-400 dark:text-white/30 transition-transform duration-200",
-                                isOpen ? "rotate-180 text-[#0d3542] dark:text-white" : ""
+                                "shrink-0 text-gray-400 dark:text-[#0d3542]/30 transition-transform duration-200",
+                                isOpen ? "rotate-180 text-[#0d3542] dark:text-[#0d3542]" : ""
                             )} 
                         />
                     )}
@@ -133,16 +133,16 @@ export default function DatePicker({
                                 {/* Header */}
                                 <div className="flex justify-between items-center mb-4">
                                     <div>
-                                        <p className="text-xs font-bold text-gray-900 dark:text-white">Pick a date</p>
+                                        <p className="text-xs font-bold text-gray-900 dark:text-[#0d3542]">Pick a date</p>
                                         {value && (
-                                            <p className="text-[10px] text-gray-400 dark:text-white/40 mt-0.5 font-medium">
+                                            <p className="text-[10px] text-gray-400 dark:text-[#0d3542]/40 mt-0.5 font-medium">
                                                 Selected: {new Date(value + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
                                             </p>
                                         )}
                                     </div>
                                     <button 
                                         onClick={() => setIsOpen(false)}
-                                        className="p-1.5 rounded-lg bg-black/5 dark:bg-white/5 text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-black/10 dark:hover:bg-white/10 transition-all"
+                                        className="p-1.5 rounded-lg bg-black/5 dark:bg-white/5 text-gray-400 hover:text-gray-900 dark:hover:text-[#0d3542] hover:bg-black/10 dark:hover:bg-white/10 transition-all"
                                     >
                                         <X size={14} />
                                     </button>
@@ -164,7 +164,7 @@ export default function DatePicker({
                                             const now = new Date();
                                             handleSelect(now);
                                         }}
-                                        className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-white/50 hover:text-[#0d3542] dark:hover:text-white bg-black/[0.03] dark:bg-white/[0.04] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] rounded-lg transition-all"
+                                        className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-[#0d3542]/50 hover:text-[#0d3542] dark:hover:text-[#0d3542] bg-black/[0.03] dark:bg-white/[0.04] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] rounded-lg transition-all"
                                     >
                                         Today
                                     </button>

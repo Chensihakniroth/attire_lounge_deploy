@@ -265,7 +265,7 @@ export function TimePicker({
                 variant="ghost"
                 size="sm" 
                 onClick={() => setOpen(false)} 
-                className="rounded-full px-6 text-[11px] font-black uppercase tracking-[0.2em] hover:bg-[#0d3542] hover:text-white dark:hover:bg-[#f5a81c] dark:hover:text-black transition-all"
+                className="rounded-full px-6 text-[11px] font-black uppercase tracking-[0.2em] hover:bg-[#faf8f3] hover:text-[#0d3542] dark:hover:bg-[#f5a81c] dark:hover:text-black transition-all"
              >
                 Confirm
              </Button>
@@ -295,8 +295,8 @@ const TimeItem = ({
       className={cn(
         'group flex items-center justify-start h-9 w-full px-3 rounded-full transition-all duration-200',
         selected 
-          ? 'bg-[#0d3542] text-white dark:bg-[#f5a81c] dark:text-black shadow-lg shadow-[#0d3542]/10 dark:shadow-[#f5a81c]/10 scale-[1.02]' 
-          : 'hover:bg-black/5 dark:hover:bg-white/5 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white',
+          ? 'bg-[#faf8f3] text-[#0d3542] dark:bg-[#f5a81c] dark:text-black shadow-lg shadow-[#0d3542]/10 dark:shadow-[#f5a81c]/10 scale-[1.02]' 
+          : 'hover:bg-black/5 dark:hover:bg-white/5 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-[#0d3542]',
         className
       )}
       onClick={() => onSelect(option)}

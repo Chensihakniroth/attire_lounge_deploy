@@ -101,7 +101,7 @@ export function ConfirmProvider({ children }) {
                                 type="button"
                                 onClick={() => settle(true)}
                                 className={cn(
-                                    'h-10 px-5 rounded-lg text-white text-[11px] font-bold uppercase tracking-widest transition-all',
+                                    'h-10 px-5 rounded-lg text-[#0d3542] text-[11px] font-bold uppercase tracking-widest transition-all',
                                     state.danger
                                         ? 'bg-rose-500 hover:bg-rose-600'
                                         : 'bg-primary dark:text-black hover:opacity-90'

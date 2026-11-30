@@ -103,7 +103,7 @@ const SectionIndicator = ({ sections, activeSection, scrollToSection, isMenuOpen
 
                         {/* Label Tooltip */}
                         <div className="absolute right-8 opacity-0 group-hover:opacity-100 transition-all duration-300 transform group-hover:-translate-x-2 pointer-events-none">
-                            <span className="px-3 py-1.5 bg-black/60 backdrop-blur-md border border-white/10 text-white text-xs font-medium rounded-lg whitespace-nowrap shadow-xl">
+                            <span className="px-3 py-1.5 bg-[#faf8f3]/92 backdrop-blur-md border border-[#0d3542]/15 text-[#0d3542] text-xs font-medium rounded-lg whitespace-nowrap shadow-xl">
                                 {section}
                             </span>
                         </div>

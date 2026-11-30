@@ -72,12 +72,12 @@ export function AIThinkingBlock({
             </div>
 
             {/* Clean Status Label */}
-            <p className="text-[13px] font-semibold text-foreground dark:text-white truncate">
+            <p className="text-[13px] font-semibold text-foreground dark:text-[#0d3542] truncate">
                 {displayStatus}
             </p>
 
             {/* Timer Badge */}
-            <span className="rounded-md bg-muted dark:bg-white/10 px-2 py-0.5 font-mono text-[11px] font-medium text-muted-foreground dark:text-white/70">
+            <span className="rounded-md bg-muted dark:bg-white/10 px-2 py-0.5 font-mono text-[11px] font-medium text-muted-foreground dark:text-[#0d3542]/70">
                 {timer}s
             </span>
         </motion.div>

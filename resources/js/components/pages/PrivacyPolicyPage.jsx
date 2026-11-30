@@ -13,11 +13,11 @@ const InfoSection = ({ icon: Icon, title, children }) => (
     >
         <div className="flex items-center gap-4 mb-6">
             <div className="w-12 h-12 bg-attire-accent/10 rounded-xl flex items-center justify-center border border-attire-accent/20">
-                <Icon className="w-6 h-6 text-attire-accent" />
+                <Icon className="w-6 h-6 text-attire-bronze" />
             </div>
-            <h3 className="!m-0 text-xl font-serif text-white">{title}</h3>
+            <h3 className="!m-0 text-xl font-serif text-[#0d3542]">{title}</h3>
         </div>
-        <div className="prose-p:text-attire-silver/80 prose-ul:list-disc prose-ul:pl-5 prose-li:text-attire-silver/80">
+        <div className="prose-p:text-[#35505a]/80 prose-ul:list-disc prose-ul:pl-5 prose-li:text-[#35505a]/80">
             {children}
         </div>
     </motion.div>
@@ -33,7 +33,7 @@ const PrivacyPolicyPage = () => {
     return (
         <PolicyLayout title="Privacy Policy" lastUpdated="January 19, 2026">
             <motion.p 
-                className="lead text-xl text-center text-white/70 mb-16 font-light"
+                className="lead text-xl text-center text-[#0d3542]/70 mb-16 font-light"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.2, duration: 0.8 }}
@@ -81,17 +81,17 @@ const PrivacyPolicyPage = () => {
 
             <div className="mt-20 pt-12 border-t border-white/10 text-center">
                 <h3 className="text-2xl font-serif mb-4">Contacting Us</h3>
-                <p className="max-w-xl mx-auto text-attire-silver/70 mb-8">
+                <p className="max-w-xl mx-auto text-[#35505a]/70 mb-8">
                     If you have any questions regarding this privacy policy, you may contact us using the information below.
                 </p>
                 <div className="inline-flex flex-col md:flex-row items-center gap-6 mt-6">
                     <a href="mailto:attireloungekh@gmail.com" className="w-full md:w-auto group flex items-center justify-center gap-4 px-6 py-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl transition-all duration-300">
-                        <Mail className="w-5 h-5 text-attire-accent" />
-                        <span className="text-sm font-medium text-white">attireloungekh@gmail.com</span>
+                        <Mail className="w-5 h-5 text-attire-bronze" />
+                        <span className="text-sm font-medium text-[#0d3542]">attireloungekh@gmail.com</span>
                     </a>
                     <a href="tel:+85569256369" className="w-full md:w-auto group flex items-center justify-center gap-4 px-6 py-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl transition-all duration-300">
-                        <Phone className="w-5 h-5 text-attire-accent" />
-                        <span className="text-sm font-medium text-white">(+855) 69-25-63-69</span>
+                        <Phone className="w-5 h-5 text-attire-bronze" />
+                        <span className="text-sm font-medium text-[#0d3542]">(+855) 69-25-63-69</span>
                     </a>
                 </div>
             </div>
