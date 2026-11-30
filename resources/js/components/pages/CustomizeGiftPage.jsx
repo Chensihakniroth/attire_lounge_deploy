@@ -246,7 +246,7 @@ const CustomizeGiftPage = () => {
                         transition={{ delay: 0.1 }}
                         className="text-white/50 text-sm md:text-base font-light max-w-md mx-auto leading-relaxed"
                     >
-                        Tailor a curated gift set for someone special. Select a tie, pocket square, and presentation box.
+                        Curate a gift set for someone special. Select a tie, pocket square, and presentation box.
                     </motion.p>
                 </header>
 

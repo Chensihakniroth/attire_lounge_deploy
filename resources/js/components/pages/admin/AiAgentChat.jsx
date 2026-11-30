@@ -311,7 +311,7 @@ function getFollowUpChips(content) {
             label: "Today's appointments",
             prompt: 'What appointments are scheduled or pending for today?',
         });
-        chips.push({ label: 'Alteration orders', prompt: 'Show all tailoring and alteration orders.' });
+        chips.push({ label: 'Alteration orders', prompt: 'Show all alteration orders.' });
     } else {
         chips.push({
             label: "Today's pulse",

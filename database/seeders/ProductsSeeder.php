@@ -57,7 +57,7 @@ class ProductsSeeder extends Seeder
                 'hvn2' => ['name' => 'Havana Guayabera',              'price' => 110.00, 'desc' => 'Traditional guayabera with four pockets, updated with a modern slim fit.',                    'sizing' => ['S','M','L','XL','2XL'], 'featured' => true],
                 'hvn3' => ['name' => 'Havana Cotton Trousers',        'price' => 120.00, 'desc' => 'Comfortable and breathable cotton trousers with a relaxed tapered leg.',                      'sizing' => ['30','32','34','36'],    'featured' => false],
                 'hvn4' => ['name' => 'Havana Drawstring Linen Pants', 'price' => 105.00, 'desc' => 'Elastic-waist linen pants with a drawstring, effortless resort-ready style.',                 'sizing' => ['S','M','L','XL'],       'featured' => true],
-                'hvn5' => ['name' => 'Havana Mandarin Linen Blazer',  'price' => 220.00, 'desc' => 'Unstructured linen blazer with mandarin collar, a laid-back take on tailoring.',              'sizing' => ['S','M','L','XL'],       'featured' => true],
+                'hvn5' => ['name' => 'Havana Mandarin Linen Blazer',  'price' => 220.00, 'desc' => 'Unstructured linen blazer with mandarin collar, a laid-back take on the classic blazer.',              'sizing' => ['S','M','L','XL'],       'featured' => true],
                 'hvn6' => ['name' => 'Havana Open-Weave Polo',        'price' =>  75.00, 'desc' => 'Textured open-weave polo knit in sand, designed for warm-climate sophistication.',            'sizing' => ['S','M','L','XL'],       'featured' => true],
                 'hvn7' => ['name' => 'Havana Chambray Short-Sleeve',  'price' =>  90.00, 'desc' => 'Washed chambray shirt with a casual, lived-in hand feel — pair with rolled chinos.',          'sizing' => ['S','M','L','XL'],       'featured' => true],
                 'hvn8' => ['name' => 'Havana Pleated Linen Shorts',   'price' =>  80.00, 'desc' => 'Single-pleat linen shorts that bridge casual and polished for any island getaway.',            'sizing' => ['30','32','34','36'],    'featured' => true],
@@ -112,7 +112,7 @@ class ProductsSeeder extends Seeder
                 'of2' => ['name' => 'Executive Navy Blazer',           'price' => 420.00, 'desc' => 'Structured half-canvas blazer in navy — boardroom-ready with gold-tone buttons.',                    'sizing' => ['S','M','L','XL'],         'featured' => true],
                 'of3' => ['name' => 'Slim-Fit Office Suit',            'price' => 580.00, 'desc' => 'Two-piece slim-fit suit in mid-grey super 120s wool, ideal for daily executive wear.',                'sizing' => ['46','48','50','52'],      'featured' => false],
                 'of4' => ['name' => 'French-Cuff Dress Shirt',         'price' =>  95.00, 'desc' => 'Premium Egyptian cotton dress shirt with French cuffs, pairs perfectly with cufflinks.',               'sizing' => ['S','M','L','XL','2XL'],  'featured' => true],
-                'of5' => ['name' => 'Herringbone Vest',                'price' => 180.00, 'desc' => 'Tailored herringbone waistcoat that adds structure to any office ensemble.',                           'sizing' => ['S','M','L','XL'],         'featured' => true],
+                'of5' => ['name' => 'Herringbone Vest',                'price' => 180.00, 'desc' => 'Slim herringbone waistcoat that adds structure to any office ensemble.',                           'sizing' => ['S','M','L','XL'],         'featured' => true],
             ];
             foreach ($officeItems as $slug => $data) {
                 Product::updateOrCreate(['slug' => $slug], [
@@ -139,7 +139,7 @@ class ProductsSeeder extends Seeder
                 'green49'        => ['name' => 'Forest Green Silk Tie',          'price' =>  49.00, 'desc' => 'Rich forest green tie with a subtle herringbone texture.'],
                 'blue69'         => ['name' => 'Royal Blue Silk Tie',            'price' =>  69.00, 'desc' => 'Bold royal blue tie that adds a pop of color to any navy suit.'],
                 'brown69'        => ['name' => 'Espresso Brown Silk Tie',        'price' =>  69.00, 'desc' => 'Warm espresso brown tie, pairs beautifully with tan and mocha tones.'],
-                'cream49'        => ['name' => 'Cream Linen Tie',               'price' =>  49.00, 'desc' => 'Lightweight cream linen tie for relaxed summer tailoring.'],
+                'cream49'        => ['name' => 'Cream Linen Tie',               'price' =>  49.00, 'desc' => 'Lightweight cream linen tie for relaxed summer dressing.'],
                 'cyan69'         => ['name' => 'Teal Silk Tie',                  'price' =>  69.00, 'desc' => 'Distinctive teal silk tie with a micro-dot pattern.'],
                 // Pocket squares
                 'psblue'         => ['name' => 'Navy Pocket Square',             'price' =>  25.00, 'desc' => 'Hand-rolled Italian silk pocket square in a classic navy print.'],
@@ -179,7 +179,7 @@ class ProductsSeeder extends Seeder
                 't3'  => ['name' => 'Transit Packable Suit Jacket',    'price' => 280.00, 'desc' => 'Folds into its own pocket and emerges wrinkle-free — the ultimate travel companion.',  'featured' => false],
                 't4'  => ['name' => 'Waypoint Technical Vest',         'price' => 160.00, 'desc' => 'Lightweight insulating vest with hidden travel pockets and water-resistant shell.',     'featured' => false],
                 't5'  => ['name' => 'Passport Linen Shirt',            'price' =>  85.00, 'desc' => 'Relaxed-fit linen shirt in a neutral stone wash, ideal for tropical transit.',          'featured' => false],
-                't6'  => ['name' => 'Traverse Hybrid Shorts',          'price' =>  75.00, 'desc' => 'Shorts with a tailored look and athletic performance — beach to bar seamlessly.',       'featured' => false],
+                't6'  => ['name' => 'Traverse Hybrid Shorts',          'price' =>  75.00, 'desc' => 'Shorts with a sharp look and athletic performance — beach to bar seamlessly.',       'featured' => false],
                 't7'  => ['name' => 'Globe-Trotter Harrington Jacket', 'price' => 240.00, 'desc' => 'Classic Harrington silhouette with weather-proof coating and tartan lining.',            'featured' => false],
                 't8'  => ['name' => 'Red-Eye Comfort Joggers',         'price' => 110.00, 'desc' => 'Premium knit joggers engineered for long-haul comfort without sacrificing style.',       'featured' => false],
                 't9'  => ['name' => 'Altitude Performance Tee',        'price' =>  55.00, 'desc' => 'Moisture-wicking performance tee with UPF 50+ sun protection, minimal design.',         'featured' => false],
@@ -233,7 +233,7 @@ class ProductsSeeder extends Seeder
         $streetColl = Collection::where('slug', 'street-sartorial')->first();
         if ($streetColl && $casualCat) {
             $streetItems = [
-                'street-1'  => ['name' => 'Deconstructed Linen Blazer',     'price' => 280.00, 'desc' => 'Unstructured linen blazer with raw-edge details — tailoring meets streetwear.'],
+                'street-1'  => ['name' => 'Deconstructed Linen Blazer',     'price' => 280.00, 'desc' => 'Unstructured linen blazer with raw-edge details — smart construction meets streetwear.'],
                 'street-2'  => ['name' => 'Oversized Band-Collar Shirt',    'price' => 120.00, 'desc' => 'Relaxed-fit band-collar shirt in washed grey, effortlessly cool.'],
                 'street-3'  => ['name' => 'Cropped Wide-Leg Trousers',      'price' => 160.00, 'desc' => 'Cropped wide-leg trousers with a high rise, modern proportions.'],
                 'street-4'  => ['name' => 'Knit Bomber Jacket',             'price' => 240.00, 'desc' => 'Heavyweight knit bomber with contrast ribbing and satin lining.'],

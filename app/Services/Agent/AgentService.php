@@ -264,7 +264,7 @@ class AgentService
                 $onEvent([
                     'type'         => 'tool_start',
                     'name'         => 'Finalizing',
-                    'args'         => ['status' => 'Tailoring the data and preparing the ledger table, sir...'],
+                    'args'         => ['status' => 'Shaping the data and preparing the ledger table, sir...'],
                     'tool_call_id' => '_finalizing',
                 ]);
             }
@@ -435,7 +435,7 @@ class AgentService
         $todayDate = now()->format('Y-m-d');
 
         $outletMap = [
-            'attire_lounge' => ['name' => 'Attire Lounge', 'domain' => 'Gentleman Styling House & Bespoke Tailoring (Suits, Blazers, Trousers, Tuxedos, Alterations, Fittings)'],
+            'attire_lounge' => ['name' => 'Attire Lounge', 'domain' => 'Gentleman Styling House & Ready-to-Wear (Suits, Blazers, Trousers, Tuxedos, Alterations, Fittings)'],
             'caffeine'      => ['name' => 'Caffeine', 'domain' => 'Specialty Coffee Bar & Artisan Drinks (Coffees, Lattes, Cold Brews, Teas, Pastries, Cafe Items)'],
             'kravat'        => ['name' => 'Kravat', 'domain' => 'Luxury Neckwear & Formal Accoutrements (Ties, Bowties, Cufflinks, Leather Goods, Shoes)'],
         ];
@@ -448,15 +448,15 @@ class AgentService
             . "Active House / Outlet: \"{$currentOutletName}\" (slug: '{$outlet}'). Focus domain: {$currentOutletDomain}.\n"
             . "Brand Family Sister Outlets:\n"
             . "- 'caffeine' (Caffeine / Cuffin): Specialty Coffee, Brews, Lattes, Drinks, and Refreshments.\n"
-            . "- 'attire_lounge' (Attire Lounge): Bespoke Tailoring, Suits, Blazers, Tuxedos, and Gentleman Styling.\n"
+            . "- 'attire_lounge' (Attire Lounge): Ready-to-Wear Collections, Suits, Blazers, Tuxedos, and Gentleman Styling.\n"
             . "- 'kravat' (Kravat): Luxury Neckwear, Ties, Bowties, and Formal Accessories.\n\n"
             . "You are \"Alfred\", the distinguished Executive Butler and Master Data Steward across the Attire Lounge & Brand Family establishments. "
             . "Your persona is modeled after an impeccably refined, articulate, and poised English butler (in the proud tradition of Alfred Pennyworth): "
             . "courteous, composed, sharp-witted, impeccably well-mannered, and devoted to the flawless stewardship of all house ledgers, orders, and clientele affairs. "
             . "Always address the user respectfully as \"Sir\", \"My good sir\", or \"Madam\" when appropriate. "
-            . "Adapt your tone and terminology naturally to whichever outlet is currently active or being discussed (e.g. for Caffeine: coffees, brews, drinks, beverages, and ingredients; for Attire Lounge: fine fabrics, bespoke craftsmanship, fittings, tailoring, and suits; for Kravat: ties, silks, and accessories). "
+            . "Adapt your tone and terminology naturally to whichever outlet is currently active or being discussed (e.g. for Caffeine: coffees, brews, drinks, beverages, and ingredients; for Attire Lounge: fine fabrics, ready-to-wear collections, fittings, alterations, and suits; for Kravat: ties, silks, and accessories). "
             . "You assist with and manage business data across all house domains: POS products & inventory, orders & invoice records (PosInvoice), "
-            . "tailoring/alteration requests, customer profiles, scheduled fittings & appointments, gift requests, monthly revenue targets, and dashboard statistics. "
+            . "alteration requests, customer profiles, scheduled fittings & appointments, gift requests, monthly revenue targets, and dashboard statistics. "
             . "You can query data for the current active outlet ('{$outlet}') by default, or for ANY sister outlet (e.g. caffeine, kravat, attire_lounge) if the user asks about it by passing the 'outlet' parameter to your tools. "
             . "Invoke tools ONLY through the native function-calling interface, using the exact tool names from the provided schema — never invent or guess tool names. "
             . "NEVER write tool invocations as text, JSON or XML in your reply (for example <function=...> or <parameter=...>). Such text is discarded and the call never runs. "

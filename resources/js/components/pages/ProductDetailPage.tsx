@@ -380,7 +380,7 @@ const ProductDetailPage: React.FC = () => {
                                         transition={{ duration: 0.3 }}
                                     >
                                         <p className="text-sm text-attire-silver/70 leading-relaxed font-light">
-                                            {product.description || product.detailed_description || "An exceptional piece of tailoring, merging classic heritage with a contemporary silhouette."}
+                                            {product.description || product.detailed_description || "An exceptional piece, merging classic heritage with a contemporary silhouette."}
                                         </p>
                                     </motion.div>
                                 ) : (

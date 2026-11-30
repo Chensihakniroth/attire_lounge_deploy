@@ -505,7 +505,7 @@ const ProductEditor = ({ isNew = false }) => {
                                 <Field label="Silhouette">
                                     <input type="text" value={formData.silhouette}
                                         onChange={e => updateField('silhouette', e.target.value)}
-                                        className={inputBase} placeholder="Modern Tailored" />
+                                        className={inputBase} placeholder="Modern Fit" />
                                 </Field>
                                 <Field label="Details">
                                     <input type="text" value={formData.details}

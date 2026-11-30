@@ -223,7 +223,7 @@ const AlteringRow = React.memo(({ altering, onDetailOpen, onEditOpen, selected, 
             {/* Garment / Specs */}
             <td className="px-4 py-3.5 max-w-[200px] hidden md:table-cell">
                 <span className="text-[12px] text-foreground/80 font-medium truncate block">
-                    {altering.product || 'Standard Tailoring'}
+                    {altering.product || 'Standard Alteration'}
                 </span>
                 {altering.remark && (
                     <span className="text-[10px] text-muted-foreground/60 truncate block italic mt-0.5">
@@ -632,10 +632,10 @@ export default function AlteringManager() {
                         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-attire-gold/10 text-attire-gold border border-attire-gold/20 shadow-xs">
                             <Scissors size={18} />
                         </span>
-                        Tailoring & Alterations
+                        Alterations
                     </h1>
                     <p className="mt-1 text-xs text-muted-foreground font-medium">
-                        Track garment fittings, tailoring progress, pickup schedules, and client alerts.
+                        Track garment fittings, alteration progress, pickup schedules, and client alerts.
                     </p>
                 </div>
 
@@ -854,7 +854,7 @@ export default function AlteringManager() {
                     </div>
                     <h3 className="text-sm font-bold text-foreground">No Alteration Records Found</h3>
                     <p className="text-xs text-muted-foreground mt-1 max-w-sm">
-                        {searchQuery ? `No results matching "${searchQuery}".` : 'Get started by creating your first tailoring log.'}
+                        {searchQuery ? `No results matching "${searchQuery}".` : 'Get started by creating your first alteration log.'}
                     </p>
                     {searchQuery ? (
                         <button
@@ -1044,7 +1044,7 @@ export default function AlteringManager() {
 
                             <div className="rounded-xl border border-border/70 bg-muted/40 p-3">
                                 <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">
-                                    Tailoring Cost
+                                    Alteration Cost
                                 </span>
                                 <p className="text-xs font-bold text-primary">
                                     ${parseFloat(selectedDetail.altering_cost || 0).toFixed(2)}
@@ -1084,7 +1084,7 @@ export default function AlteringManager() {
                             {selectedDetail.remark && (
                                 <div className="pt-2 border-t border-border/60">
                                     <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">
-                                        Tailor Notes
+                                        Alteration Notes
                                     </span>
                                     <p className="text-xs text-muted-foreground leading-relaxed italic">
                                         {selectedDetail.remark}
@@ -1151,7 +1151,7 @@ export default function AlteringManager() {
             </ModernModal>
 
             {/* ---- New Alteration Modal ---- */}
-            <ModernModal isOpen={isAdding} onClose={() => setIsAdding(false)} title="New Tailoring & Alteration">
+            <ModernModal isOpen={isAdding} onClose={() => setIsAdding(false)} title="New Alteration">
                 <form
                     onSubmit={(e) => {
                         e.preventDefault();
@@ -1353,7 +1353,7 @@ export default function AlteringManager() {
 
                         <div className="flex flex-col gap-1">
                             <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                Tailor Notes
+                                Alteration Notes
                             </label>
                             <textarea
                                 rows={2}
