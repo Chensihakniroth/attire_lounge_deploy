@@ -86,59 +86,62 @@
     --attire-navy: 195 67% 15%; /* #0d3542 */
     --attire-midnight: 215 33% 6%; /* #0d1117 */
 
-    /* Core Semantic Variables */
-    --background: 210 20% 98%;
-    --foreground: 222.2 47.4% 11.2%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 47.4% 11.2%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 47.4% 11.2%;
-    --primary: 195 67% 15%;
+    /* Core Semantic Variables — warm paper ramp for the light theme. */
+    --background: 40 20% 96%; /* #f7f4ee */
+    --foreground: 36 16% 11%; /* #1f1b16 */
+    --card: 40 33% 98%; /* #fdfbf7 */
+    --card-foreground: 36 16% 11%;
+    --popover: 40 33% 98%;
+    --popover-foreground: 36 16% 11%;
+    --primary: 195 67% 15%; /* brand navy */
     --primary-foreground: 210 40% 98%;
-    --secondary: 195 67% 15% / 0.08%;
-    --secondary-foreground: 195 67% 15%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 35%; /* Darkened for better contrast in light mode */
+    --secondary: 40 16% 92%;
+    --secondary-foreground: 36 16% 11%;
+    --muted: 40 16% 92%;
+    --muted-foreground: 36 10% 38%;
     --accent: 38 92% 54%;
-    --accent-foreground: 210 40% 98%;
+    --accent-foreground: 36 16% 11%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
+    --border: 38 12% 86%;
+    --input: 38 12% 86%;
     --ring: 195 67% 15%;
     --radius: 0.5rem;
     --chart-1: 195 67% 15.3%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
+    --chart-2: 36 10% 45%;
+    --chart-3: 36 8% 60%;
+    --chart-4: 36 8% 74%;
+    --chart-5: 38 12% 86%;
 }
 
 .dark {
-    --background: 0 0% 0%; /* Pure Black #000000 */
-    --foreground: 210 17% 82.7%; /* #c9d1d9 */
-    --card: 210 15% 10.6%; /* GitHub Card #161b22 */
-    --card-foreground: 210 17% 82.7%;
-    --popover: 210 15% 10.6%;
-    --popover-foreground: 210 17% 82.7%;
-    --primary: 38 92% 54%; /* Restored Attire Gold #f5a81c */
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 15% 15% / 0.1%; /* Darker wash */
-    --secondary-foreground: 38 92% 54%;
-    --muted: 210 15% 20%;
-    --muted-foreground: 210 10% 60%;
-    --accent: 38 92% 54%; /* Restored Attire Gold #f5a81c */
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 84% 44%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 210 10% 21.2%; /* GitHub Border #30363d */
-    --input: 210 10% 21.2%;
+    /* Warm ink-and-paper ramp: the shop floor before opening. Surfaces stay
+       neutral so the goods and the figures carry the colour. */
+    --background: 40 7% 8%; /* #161513 */
+    --foreground: 39 6% 90%; /* #efe9de */
+    --card: 40 8% 10%; /* #1c1a18 */
+    --card-foreground: 39 6% 90%;
+    --popover: 40 8% 10%;
+    --popover-foreground: 39 6% 90%;
+    --primary: 38 92% 54%; /* house gold, the one accent */
+    --primary-foreground: 40 30% 8%; /* dark ink on gold, 8.9:1 */
+    --secondary: 40 7% 14%; /* raised */
+    --secondary-foreground: 39 6% 90%;
+    --muted: 40 7% 14%;
+    --muted-foreground: 37 8% 62%; /* meta only, 4.6:1 on card */
+    --accent: 40 7% 14%;
+    --accent-foreground: 39 6% 90%;
+    --destructive: 0 62% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 38 8% 18%;
+    --input: 38 8% 18%;
     --ring: 38 92% 54%;
+    /* One accent per chart. The rest are steps of the same neutral. */
     --chart-1: 38 92% 54%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    --chart-2: 39 6% 62%;
+    --chart-3: 39 6% 42%;
+    --chart-4: 39 6% 30%;
+    --chart-5: 39 6% 22%;
 }
 
 @layer base {

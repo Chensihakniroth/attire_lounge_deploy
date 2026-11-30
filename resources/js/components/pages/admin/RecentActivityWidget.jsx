@@ -1,150 +1,135 @@
 import React from 'react';
 import { Activity, User, Calendar, ShoppingBag, Gift, ArrowRight } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useAdmin } from './AdminContext';
 import { useQuery } from '@tanstack/react-query';
 import API from '../../../api';
 
-const ActivityItem = React.forwardRef(({ item, type, isLast }, ref) => {
-    const getIcon = () => {
-        switch (type) {
-            case 'appointment': return <Calendar size={10} />;
-            case 'customer': return <User size={10} />;
-            case 'product': return <ShoppingBag size={10} />;
-            case 'gift': return <Gift size={10} />;
-            default: return <Activity size={10} />;
-        }
-    };
+const iconFor = (type) => {
+    switch (type) {
+        case 'appointment':
+            return Calendar;
+        case 'customer':
+            return User;
+        case 'product':
+            return ShoppingBag;
+        case 'gift':
+            return Gift;
+        default:
+            return Activity;
+    }
+};
 
-    const getColor = () => {
-        switch (type) {
-            case 'appointment': return 'text-blue-500';
-            case 'customer': return 'text-indigo-500';
-            case 'product': return 'text-emerald-500';
-            case 'gift': return 'text-rose-500';
-            default: return 'text-gray-500';
-        }
-    };
+const timeAgo = (dateString) => {
+    if (!dateString) return '';
+    const diffMs = new Date() - new Date(dateString);
+    const mins = Math.floor(diffMs / 60000);
+    if (mins < 1) return 'now';
+    if (mins < 60) return `${mins}m`;
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return `${hours}h`;
+    return `${Math.floor(hours / 24)}d`;
+};
 
-    const getTimeAgo = (dateString) => {
-        if (!dateString) return 'RECENT';
-        const date = new Date(dateString);
-        const now = new Date();
-        const diffMs = now - date;
-        const diffMins = Math.floor(diffMs / 60000);
-        const diffHours = Math.floor(diffMins / 60);
+/** One row of the appointment book: who, what, when. Nothing else. */
+const ActivityItem = ({ item, type }) => {
+    const Icon = iconFor(type);
 
-        if (diffMins < 1) return 'NOW';
-        if (diffMins < 60) return `${diffMins}M`;
-        if (diffHours < 24) return `${diffHours}H`;
-        return `${Math.floor(diffHours / 24)}D`;
-    };
+    const primaryText =
+        type === 'appointment'
+            ? item.service || item.appointment_type || 'Bespoke fitting'
+            : item.name || 'Client registration';
 
-    const primaryText = type === 'appointment' 
-        ? (item.service || item.appointment_type || 'Bespoke Fitting')
-        : (item.name || 'Client Registration');
-
-    const secondaryText = type === 'appointment'
-        ? (item.name ? `${item.name}${item.status ? ` • ${item.status}` : ''}` : (item.phone || item.email || 'Scheduled Booking'))
-        : (item.email || item.phone || item.nationality || 'New Client Profile');
+    const secondaryText =
+        type === 'appointment'
+            ? item.name
+                ? `${item.name}${item.status ? ` · ${item.status}` : ''}`
+                : item.phone || item.email || 'Scheduled booking'
+            : item.email || item.phone || item.nationality || 'New client profile';
 
     return (
-        <div className="relative flex gap-4 pr-2 group">
-            <div className="flex flex-col items-center">
-                <div className={`w-8 h-8 rounded-xl bg-black/[0.03] dark:bg-white/[0.03] flex items-center justify-center ${getColor()} border border-black/5 dark:border-white/5 transition-all duration-300 group-hover:scale-110`}>
-                    {getIcon()}
-                </div>
-                {!isLast && <div className="w-[1px] h-full bg-black/[0.05] dark:bg-white/[0.05] mt-2" />}
+        <div className="flex gap-3">
+            <Icon
+                size={14}
+                strokeWidth={1.5}
+                className="mt-0.5 shrink-0 text-muted-foreground"
+            />
+            <div className="min-w-0 flex-1">
+                <p className="truncate text-[13px] text-foreground">{primaryText}</p>
+                <p className="truncate text-[12px] text-muted-foreground">{secondaryText}</p>
             </div>
-
-            <div className="flex-grow pt-1 min-w-0">
-                <div className="flex items-center justify-between gap-2">
-                    <p className="text-[10px] font-black text-gray-900 dark:text-white uppercase tracking-wider truncate">
-                        {primaryText}
-                    </p>
-                    <span className="text-[8px] font-mono font-black text-gray-400 dark:text-[#8b949e]/30 shrink-0">
-                        {getTimeAgo(item.created_at)}
-                    </span>
-                </div>
-                <p className="text-[9px] text-gray-400 dark:text-[#8b949e]/50 uppercase tracking-widest mt-0.5 truncate italic">
-                    {secondaryText}
-                </p>
-            </div>
+            <span className="shrink-0 text-[12px] tabular-nums text-muted-foreground">
+                {timeAgo(item.created_at)}
+            </span>
         </div>
     );
-});
+};
 
-const RecentActivityWidget = ({ loading: appointmentsLoading }) => {
-    const { performanceMode, activeOutlet } = useAdmin() || {};
+const RecentActivityWidget = () => {
+    const { activeOutlet } = useAdmin() || {};
 
     const { data: recentActivities = [] } = useQuery({
         queryKey: ['admin-recent-activities', activeOutlet],
         queryFn: async () => {
             const [appointments, customers] = await Promise.all([
                 API.getAdminAppointments({ per_page: 5 }).catch(() => ({ data: [] })),
-                API.getAdminCustomers({ per_page: 5 }).catch(() => ({ data: [] }))
+                API.getAdminCustomers({ per_page: 5 }).catch(() => ({ data: [] })),
             ]);
 
             const appList = Array.isArray(appointments)
                 ? appointments
-                : (Array.isArray(appointments?.data) ? appointments.data : []);
+                : Array.isArray(appointments?.data)
+                  ? appointments.data
+                  : [];
 
             const custList = Array.isArray(customers)
                 ? customers
-                : (Array.isArray(customers?.data) ? customers.data : []);
+                : Array.isArray(customers?.data)
+                  ? customers.data
+                  : [];
 
             return [
-                ...appList.map(item => ({ ...item, type: 'appointment' })),
-                ...custList.map(item => ({ ...item, type: 'customer' }))
-            ].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)).slice(0, 6);
+                ...appList.map((item) => ({ ...item, type: 'appointment' })),
+                ...custList.map((item) => ({ ...item, type: 'customer' })),
+            ]
+                .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))
+                .slice(0, 6);
         },
-        staleTime: 60000
+        staleTime: 60000,
     });
 
     return (
-        <motion.div
-            initial={performanceMode ? { opacity: 0 } : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="h-full flex flex-col pt-2"
-        >
-            <div className="flex items-center justify-between mb-10">
-                <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-500">
-                        <Activity size={18} strokeWidth={2.5} />
-                    </div>
-                    <div>
-                        <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-wider">Activity</h3>
-                        <p className="text-[9px] text-gray-400 dark:text-[#8b949e]/40 uppercase tracking-[0.2em] font-medium">Events</p>
-                    </div>
-                </div>
-                <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/5 border border-emerald-500/10">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    <span className="text-[9px] font-black uppercase tracking-widest text-emerald-500">Live</span>
-                </div>
-            </div>
+        <div className="flex h-full flex-col">
+            <h2 className="text-[13px] font-medium text-foreground">Recent activity</h2>
 
-            <div className="flex-grow space-y-6 overflow-y-auto custom-scrollbar pr-2 mb-6">
-                <AnimatePresence mode="popLayout">
-                    {recentActivities.map((item, index) => (
+            <div className="mt-4 flex-1 space-y-3.5 overflow-y-auto pr-1">
+                {recentActivities.length === 0 ? (
+                    <p className="py-6 text-[13px] text-muted-foreground">
+                        Nothing booked or registered yet
+                    </p>
+                ) : (
+                    recentActivities.map((item) => (
                         <ActivityItem
                             key={`${item.type}-${item.id}`}
                             item={item}
                             type={item.type}
-                            isLast={index === recentActivities.length - 1}
                         />
-                    ))}
-                </AnimatePresence>
+                    ))
+                )}
             </div>
 
             <Link
                 to="/admin/appointments"
-                className="mt-auto w-full py-3 bg-black/[0.02] dark:bg-white/[0.02] border border-black/5 dark:border-white/5 rounded-2xl flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest text-gray-400 hover:text-indigo-500 hover:border-indigo-500/20 transition-all group"
+                className="group mt-4 flex items-center gap-1.5 text-[13px] text-muted-foreground transition-colors duration-150 hover:text-foreground"
             >
-                See All
-                <ArrowRight size={12} className="group-hover:translate-x-1 transition-transform" />
+                All appointments
+                <ArrowRight
+                    size={13}
+                    strokeWidth={1.5}
+                    className="transition-transform duration-150 group-hover:translate-x-0.5"
+                />
             </Link>
-        </motion.div>
+        </div>
     );
 };
 

@@ -1,13 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Lock, User as UserIcon, ShieldCheck, ArrowRight, Check, AlertTriangle, Loader2 } from 'lucide-react';
-import { motion } from 'framer-motion';
-import axios from 'axios';
-import minioBaseUrl from '../../../config';
-import { useAdmin } from './AdminContext'; // Import useAdmin
-import { isSafari } from '../../../helpers/browserUtils.js';
+import { AlertCircle, ArrowRight, Check, Loader2 } from 'lucide-react';
+import { useAdmin } from './AdminContext';
 import API from '../../../api';
 
+const LOGO_URL = 'https://bucket-production-4ca0.up.railway.app/product-assets/uploads/asset/ALO.png';
+
+/**
+ * The house signs in the way it opens the shop: quietly. One column, one
+ * action. The only ornament is the day's date over a bronze rule, the same
+ * mark this back office puts under every day it names.
+ */
 const AdminLogin = () => {
     const [login, setLogin] = useState('');
     const [password, setPassword] = useState('');
@@ -16,15 +19,15 @@ const AdminLogin = () => {
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
     const { setUserData, adminToken, userRoles } = useAdmin();
-    const [isSafariBrowser, setIsSafariBrowser] = useState(false);
 
-    useEffect(() => {
-        setIsSafariBrowser(isSafari());
-    }, []);
+    const today = new Date().toLocaleDateString('en-GB', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    });
 
-    const logoUrl = "https://bucket-production-4ca0.up.railway.app/product-assets/uploads/asset/ALO.png";
-
-    // Redirect if already logged in and has roles
+    // Already signed in: straight through.
     useEffect(() => {
         if (adminToken && userRoles.length > 0) {
             navigate('/admin');
@@ -37,7 +40,6 @@ const AdminLogin = () => {
         setLoading(true);
 
         try {
-            // Use the centralized API method
             const response = await API.adminLogin({ login, password });
             const responseData = response?.data?.data ?? response?.data ?? response;
 
@@ -45,14 +47,11 @@ const AdminLogin = () => {
                 throw new Error('Invalid response from server');
             }
 
-            // Set user data in context (handles persistence internally)
+            // Context persists the token; give it a beat before routing.
             setUserData(responseData);
-
-            // Give context a tiny moment to update before navigating
             setTimeout(() => navigate('/admin'), 100);
         } catch (err) {
-            console.error('Login error:', err);
-            setError(err.response?.data?.message || err.message || 'Invalid credentials or server error.');
+            setError(err.response?.data?.message || err.message || 'Could not sign in. Try again.');
             setPassword('');
         } finally {
             setLoading(false);
@@ -60,173 +59,111 @@ const AdminLogin = () => {
     };
 
     return (
-        <div className="relative min-h-screen flex font-sans overflow-hidden bg-[#0d1117] text-white selection:bg-[#58a6ff] selection:text-black">
-            {/* Left Column: Visual Branding */}
-            <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-black border-r border-white/5">
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 0.4 }}
-                    transition={{ duration: 2 }}
-                    className="absolute inset-0 z-0"
-                >
-                    <video
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        className="w-full h-full object-cover grayscale opacity-30 brightness-50 contrast-125"
-                    >
-                        <source src={`${minioBaseUrl}/uploads/asset/hero-background1.mp4`} type="video/mp4" />
-                    </video>
-                    <div className="absolute inset-0 bg-gradient-to-r from-[#0d1117] via-transparent to-[#0d1117]/20" />
-                </motion.div>
+        <div className="flex min-h-dvh items-center justify-center bg-background px-6 py-16 font-sans text-foreground">
+            <div className="w-full max-w-[384px]">
 
-                {/* Branding Content */}
-                <div className="relative z-10 flex flex-col justify-between p-16 w-full">
-                    <motion.div
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.5, duration: 0.8 }}
-                    >
-                        <h1 className="text-6xl font-serif leading-tight tracking-tighter mt-12">
-                            Attire Lounge Official <br />
-                            <span className="text-white/30 italic font-light">Styling House</span>
-                        </h1>
-                    </motion.div>
-
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.8, duration: 0.8 }}
-                        className="space-y-6"
-                    >
-                        <div className="h-px w-24 bg-attire-accent/40" />
-                        <p className="text-sm text-attire-silver/60 max-w-sm leading-relaxed tracking-wide font-light">
-                            Secured administrative access for curated excellence.
-                            Manage collections, appointments, and styling house operations from your master console.
-                        </p>
-                        <div className="flex items-center gap-4 text-[9px] font-bold uppercase tracking-[0.3em] text-white/20">
-                            <span>Phnom Penh</span>
-                            <div className="w-1 h-1 bg-white/10 rounded-full" />
-                            <span>Encrypted Session</span>
-                        </div>
-                    </motion.div>
+                <div className="flex items-center gap-3">
+                    <img src={LOGO_URL} alt="" className="h-10 w-auto object-contain" />
+                    <span className="font-serif text-[17px] leading-none text-foreground">
+                        Attire Lounge Official
+                    </span>
                 </div>
-            </div>
+                <p className="mt-3 text-[13px] text-muted-foreground">
+                    Styling house, Phnom Penh
+                </p>
 
-            {/* Right Column: Clean Login Form */}
-            <div className="flex-1 flex items-center justify-center p-8 bg-[#0d1117] relative">
+                <div className="mt-6">
+                    <p className="text-[12px] tabular-nums text-muted-foreground">{today}</p>
+                    <div className="mt-2 h-px w-12 bg-primary/60" />
+                </div>
 
+                <h1 className="mt-8 text-[28px] font-medium leading-tight text-foreground">
+                    Sign in
+                </h1>
 
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                    className="w-full max-w-[400px] relative z-10"
-                >
-                    {/* Centered Logo & Header */}
-                    <div className="text-center mb-12 flex flex-col items-center">
-                        <motion.div
-                            initial={{ scale: 0.8, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            transition={{ delay: 0.3, duration: 0.8 }}
-                            className="mb-8"
+                <form onSubmit={handleLogin} className="mt-6 space-y-5">
+                    <div className="space-y-2">
+                        <label
+                            htmlFor="admin-login-identity"
+                            className="block text-[12px] text-muted-foreground"
                         >
-                            <img
-                                src={logoUrl}
-                                alt="Attire Lounge Official Logo"
-                                className="w-24 h-auto object-contain brightness-110 drop-shadow-[0_0_15px_rgba(255,255,255,0.1)]"
-                            />
-                        </motion.div>
-
-                        <h3 className="text-2xl font-serif text-white mb-2 tracking-tight">Master Console</h3>
-                        <div className="flex items-center justify-center gap-3">
-                            <div className="h-px w-4 bg-attire-accent/30" />
-                            <p className="text-[10px] text-attire-silver/40 uppercase tracking-[0.4em] font-bold">Authorized Only</p>
-                            <div className="h-px w-4 bg-attire-accent/30" />
-                        </div>
+                            Username or email
+                        </label>
+                        <input
+                            id="admin-login-identity"
+                            type="text"
+                            autoComplete="username"
+                            value={login}
+                            onChange={(e) => setLogin(e.target.value)}
+                            className="h-11 w-full rounded-[10px] border border-input bg-card px-3.5 text-[14px] text-foreground placeholder:text-muted-foreground/60 transition-colors duration-150 focus:border-primary/50 focus:outline-none"
+                            placeholder="Username or email"
+                            required
+                        />
                     </div>
 
-                    <form onSubmit={handleLogin} className="space-y-8">
-                        <div className="space-y-3">
-                            <label className="text-[10px] font-bold text-[#8b949e] uppercase tracking-[0.2em] ml-1">Identity</label>
-                            <input
-                                type="text"
-                                value={login}
-                                onChange={(e) => setLogin(e.target.value)}
-                                className="w-full bg-[#161b22] border border-[#30363d] rounded-xl py-4 px-5 text-white text-sm outline-none transition-all duration-500 focus:bg-[#0d1117] focus:border-[#58a6ff]/50 placeholder:text-white/5"
-                                placeholder="Username or Email"
-                                required
-                            />
-                        </div>
+                    <div className="space-y-2">
+                        <label
+                            htmlFor="admin-login-password"
+                            className="block text-[12px] text-muted-foreground"
+                        >
+                            Password
+                        </label>
+                        <input
+                            id="admin-login-password"
+                            type="password"
+                            autoComplete="current-password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            className="h-11 w-full rounded-[10px] border border-input bg-card px-3.5 text-[14px] text-foreground placeholder:text-muted-foreground/60 transition-colors duration-150 focus:border-primary/50 focus:outline-none"
+                            placeholder="Password"
+                            required
+                        />
+                    </div>
 
-                        <div className="space-y-3">
-                            <label className="text-[10px] font-bold text-[#8b949e] uppercase tracking-[0.2em] ml-1">Access Key</label>
-                            <input
-                                type="password"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                className="w-full bg-[#161b22] border border-[#30363d] rounded-xl py-4 px-5 text-white text-sm outline-none transition-all duration-500 focus:bg-[#0d1117] focus:border-[#58a6ff]/50 placeholder:text-white/5"
-                                placeholder="••••••••"
-                                required
-                            />
-                        </div>
+                    <label className="flex w-fit cursor-pointer items-center gap-2.5 text-[13px] text-muted-foreground">
+                        <input
+                            type="checkbox"
+                            checked={rememberMe}
+                            onChange={(e) => setRememberMe(e.target.checked)}
+                            className="peer sr-only"
+                        />
+                        <span className="grid h-4 w-4 place-items-center rounded-[4px] border border-input bg-card transition-colors duration-150 peer-checked:border-primary peer-checked:bg-primary peer-focus-visible:border-primary">
+                            {rememberMe && (
+                                <Check size={11} strokeWidth={3} className="text-primary-foreground" />
+                            )}
+                        </span>
+                        Remember me
+                    </label>
 
-                        <div className="flex items-center justify-between px-1">
-                            <label className="flex items-center cursor-pointer group w-fit">
-                                <input
-                                    type="checkbox"
-                                    checked={rememberMe}
-                                    onChange={(e) => setRememberMe(e.target.checked)}
-                                    className="hidden"
-                                />
-                                <div className={`w-4 h-4 rounded-md border transition-all duration-500 flex items-center justify-center ${rememberMe ? 'bg-attire-accent border-attire-accent' : 'bg-white/5 border-white/10 group-hover:border-white/20'}`}>
-                                    {rememberMe && <Check size={10} className="text-black stroke-[4]" />}
-                                </div>
-                                <span className="ml-3 text-[11px] text-attire-silver/50 group-hover:text-white transition-colors duration-500 tracking-wide font-medium">Remember Me</span>
-                            </label>
+                    {error && (
+                        <div className="flex items-start gap-2 text-[13px] text-destructive">
+                            <AlertCircle size={15} strokeWidth={1.5} className="mt-0.5 shrink-0" />
+                            <p>{error}</p>
                         </div>
+                    )}
 
-                        {error && (
-                            <motion.div
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                className="flex items-center gap-3 p-4 bg-red-500/5 border border-red-500/10 rounded-xl"
-                            >
-                                <AlertTriangle size={14} className="text-red-400 shrink-0" />
-                                <p className="text-red-400 text-[10px] font-bold uppercase tracking-wider">{error}</p>
-                            </motion.div>
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className="flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-primary text-[14px] font-medium text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-primary/90 active:scale-[0.99] disabled:opacity-60"
+                    >
+                        {loading ? (
+                            <>
+                                <Loader2 size={16} className="animate-spin" />
+                                Signing in
+                            </>
+                        ) : (
+                            <>
+                                Sign in
+                                <ArrowRight size={16} strokeWidth={1.5} />
+                            </>
                         )}
+                    </button>
+                </form>
 
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="group relative w-full h-[60px] bg-white text-black font-black uppercase tracking-[0.4em] text-[10px] rounded-xl overflow-hidden transition-all duration-700 hover:bg-[#58a6ff] disabled:opacity-50"
-                        >
-                            <span className="relative z-10 flex items-center justify-center gap-3">
-                                {loading ? (
-                                    <>
-                                        <Loader2 className="animate-spin" size={16} />
-                                        Verifying
-                                    </>
-                                ) : (
-                                    <>
-                                        Authorize Access
-                                        <ArrowRight className="w-4 h-4 group-hover:translate-x-2 transition-transform duration-700" />
-                                    </>
-                                )}
-                            </span>
-                            <div className="absolute inset-0 bg-[#58a6ff] translate-y-full group-hover:translate-y-0 transition-transform duration-700" />
-                        </button>
-                    </form>
-
-                    {/* Minimal Footer */}
-                    <div className="mt-20 pt-8 border-t border-white/5 text-center lg:text-left">
-                        <p className="text-attire-silver/20 text-[8px] font-bold uppercase tracking-[0.5em]">
-                            Admin Unit v2.4.0 &copy; 2026
-                        </p>
-                    </div>
-                </motion.div>
+                <p className="mt-10 text-[12px] text-muted-foreground">
+                    © 2026 Attire Lounge Official
+                </p>
             </div>
         </div>
     );

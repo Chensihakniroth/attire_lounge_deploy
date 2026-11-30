@@ -3,9 +3,11 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Bot } from 'lucide-react';
 
 /**
- * Floating action button that opens the AI data assistant.
- * Only renders while the admin is authenticated and browsing admin routes
- * (not on the login page or the AI chat page itself).
+ * Opens the AI data assistant. Only renders while the admin is authenticated
+ * and browsing admin routes (not on the login page or the chat itself).
+ *
+ * The button is an action, not a status light: no pulsing dot, no gradient,
+ * no glow. It sits in the chrome like every other control.
  */
 export default function AiAgentFab({ variant = 'fab' }) {
     const navigate = useNavigate();
@@ -35,16 +37,12 @@ export default function AiAgentFab({ variant = 'fab' }) {
             <button
                 type="button"
                 onClick={() => navigate('/admin/ai')}
-                aria-label="AI Assistant"
+                aria-label="Open the AI assistant"
                 title="Ask Attire AI"
-                className="group relative flex items-center gap-2 px-2.5 sm:px-4 py-2 bg-white/10 border border-white/20 rounded-xl hover:bg-white hover:text-attire-navy transition-all"
+                className="group flex items-center gap-2 rounded-[8px] border border-border bg-secondary px-2.5 py-2 transition-colors duration-150 hover:bg-white/[0.07] sm:px-3"
             >
-                <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
-                </span>
-                <Bot size={16} className="text-white group-hover:text-attire-navy transition-colors" />
-                <span className="text-xs font-bold uppercase tracking-widest text-white group-hover:text-attire-navy hidden sm:block transition-colors">
+                <Bot size={15} strokeWidth={1.5} className="text-muted-foreground group-hover:text-foreground" />
+                <span className="hidden text-[12px] font-medium text-foreground sm:block">
                     AI
                 </span>
             </button>
@@ -52,21 +50,16 @@ export default function AiAgentFab({ variant = 'fab' }) {
     }
 
     return (
-        <div className="fixed bottom-6 right-6 z-[1000] flex items-center gap-2">
+        <div className="fixed bottom-6 right-6 z-[1000]">
             <button
                 type="button"
                 onClick={() => navigate('/admin/ai')}
-                aria-label="AI Assistant"
-                className="group relative flex h-13 w-13 items-center justify-center rounded-full bg-gradient-to-tr from-primary to-primary/85 text-primary-foreground shadow-[0_8px_25px_hsl(var(--primary)/0.4)] ring-2 ring-background transition-all duration-300 hover:scale-110 active:scale-95"
+                aria-label="Open the AI assistant"
+                className="group relative flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-black/25 transition-[background-color,transform] duration-150 hover:bg-primary/90 active:scale-[0.97]"
             >
-                <Bot size={24} className="transition-transform group-hover:rotate-6" />
-                <span className="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                    <span className="relative inline-flex h-3.5 w-3.5 rounded-full bg-emerald-500 border-2 border-background"></span>
-                </span>
-                {/* Floating Tooltip */}
-                <span className="pointer-events-none absolute right-15 whitespace-nowrap rounded-xl border border-border/70 bg-card/95 px-3 py-1.5 text-xs font-semibold text-foreground opacity-0 shadow-xl backdrop-blur-md transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0 translate-x-2">
-                    ✨ Ask Attire AI
+                <Bot size={20} strokeWidth={1.5} />
+                <span className="pointer-events-none absolute bottom-full right-0 mb-2 whitespace-nowrap rounded-[8px] border border-border bg-card px-2.5 py-1.5 text-[12px] text-foreground opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
+                    Ask Attire AI
                 </span>
             </button>
         </div>
