@@ -118,7 +118,9 @@ const Layout: React.FC<LayoutProps> = ({ children, includeHeader = true, include
         <PageTransition>
             <div className="min-h-screen flex flex-col bg-black">
                 {includeHeader && <Navigation />}
-                <main className={`flex-grow ${includePadding ? 'pt-24 md:pt-0' : ''}`}>
+                {/* pt-16 matches the navbar's h-16 exactly, both rem-based, so no
+                    strip of the layout's black can show between them on mobile. */}
+                <main className={`flex-grow ${includePadding ? 'pt-16 md:pt-0' : ''}`}>
                     {children}
                 </main>
                 {includeFooter && <Footer />}
