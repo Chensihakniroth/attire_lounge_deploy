@@ -93,7 +93,7 @@ export function ConfirmProvider({ children }) {
                             <button
                                 type="button"
                                 onClick={() => settle(false)}
-                                className="h-10 px-5 rounded-lg border border-black/10 dark:border-white/10 text-gray-500 dark:text-muted-foreground text-[11px] font-bold uppercase tracking-widest hover:bg-black/5 dark:hover:bg-white/5 transition-all"
+                                className="h-10 px-5 rounded-lg border border-black/10 dark:border-[#0d3542]/12 text-gray-500 dark:text-muted-foreground text-[11px] font-bold uppercase tracking-widest hover:bg-black/5 dark:hover:bg-white/5 transition-all"
                             >
                                 {state.cancelLabel}
                             </button>

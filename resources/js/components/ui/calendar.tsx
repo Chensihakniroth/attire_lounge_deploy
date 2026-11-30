@@ -42,11 +42,11 @@ function Calendar({
         dropdown_year: "shrink-0",
         button_previous: cn(
           buttonClassNames,
-          "z-10 bg-transparent text-gray-400 hover:text-gray-900 dark:text-[#0d3542]/40 dark:hover:text-[#0d3542]"
+          "z-10 bg-transparent text-gray-400 hover:text-gray-900 dark:text-[#0d3542]/70 dark:hover:text-[#0d3542]"
         ),
         button_next: cn(
           buttonClassNames,
-          "z-10 bg-transparent text-gray-400 hover:text-gray-900 dark:text-[#0d3542]/40 dark:hover:text-[#0d3542]"
+          "z-10 bg-transparent text-gray-400 hover:text-gray-900 dark:text-[#0d3542]/70 dark:hover:text-[#0d3542]"
         ),
         month_grid: "mx-auto border-collapse",
         weekdays: "flex justify-center",

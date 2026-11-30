@@ -14,7 +14,7 @@ const LookbookHeader = memo(() => {
                 <h1 className="font-serif text-4xl md:text-6xl leading-tight text-[#0d3542] mb-6">
                     Lookbook
                 </h1>
-                <p className="text-[#0d3542]/50 text-sm md:text-base font-light max-w-md mx-auto leading-relaxed">
+                <p className="text-[#0d3542]/70 text-sm md:text-base font-light max-w-md mx-auto leading-relaxed">
                     Curated styles and editorial looks from Attire Lounge. Discover our latest collections and styling inspiration.
                 </p>
             </motion.div>

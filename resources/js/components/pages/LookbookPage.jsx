@@ -165,7 +165,7 @@ const LookbookPage = () => {
                                         strokeWidth={0.5}
                                     />
                                 </div>
-                                <p className="text-[#0d3542]/60 text-[10px] uppercase tracking-[0.6em] font-black">
+                                <p className="text-[#0d3542]/70 text-[10px] uppercase tracking-[0.6em] font-black">
                                     Developing Visuals
                                 </p>
                             </motion.div>
@@ -194,7 +194,7 @@ const LookbookPage = () => {
                                     >
                                         <div className="flex items-center gap-6">
                                             <div className="h-px w-16 bg-white/10" />
-                                            <span className="text-[10px] font-black uppercase tracking-[0.4em] text-[#0d3542]/30 italic">
+                                            <span className="text-[10px] font-black uppercase tracking-[0.4em] text-[#0d3542]/70 italic">
                                                 Archive Segment {currentPage} of{' '}
                                                 {totalPages}
                                             </span>

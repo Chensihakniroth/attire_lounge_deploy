@@ -5,7 +5,7 @@ import { FileText, Database, Share2, Shield, Mail, Phone, CheckCircle } from 'lu
 
 const InfoSection = ({ icon: Icon, title, children }) => (
     <motion.div 
-        className="bg-black/20 border border-white/5 rounded-3xl p-8 transition-all duration-300 hover:border-white/10 hover:bg-black/30"
+        className="bg-black/20 border border-[#0d3542]/10 rounded-3xl p-8 transition-all duration-300 hover:border-[#0d3542]/12 hover:bg-black/30"
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
@@ -79,17 +79,17 @@ const PrivacyPolicyPage = () => {
                 </div>
             </div>
 
-            <div className="mt-20 pt-12 border-t border-white/10 text-center">
+            <div className="mt-20 pt-12 border-t border-[#0d3542]/12 text-center">
                 <h3 className="text-2xl font-serif mb-4">Contacting Us</h3>
-                <p className="max-w-xl mx-auto text-[#35505a]/70 mb-8">
+                <p className="max-w-xl mx-auto text-[#35505a]/80 mb-8">
                     If you have any questions regarding this privacy policy, you may contact us using the information below.
                 </p>
                 <div className="inline-flex flex-col md:flex-row items-center gap-6 mt-6">
-                    <a href="mailto:attireloungekh@gmail.com" className="w-full md:w-auto group flex items-center justify-center gap-4 px-6 py-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl transition-all duration-300">
+                    <a href="mailto:attireloungekh@gmail.com" className="w-full md:w-auto group flex items-center justify-center gap-4 px-6 py-4 bg-white/5 hover:bg-white/10 border border-[#0d3542]/12 rounded-2xl transition-all duration-300">
                         <Mail className="w-5 h-5 text-attire-bronze" />
                         <span className="text-sm font-medium text-[#0d3542]">attireloungekh@gmail.com</span>
                     </a>
-                    <a href="tel:+85569256369" className="w-full md:w-auto group flex items-center justify-center gap-4 px-6 py-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl transition-all duration-300">
+                    <a href="tel:+85569256369" className="w-full md:w-auto group flex items-center justify-center gap-4 px-6 py-4 bg-white/5 hover:bg-white/10 border border-[#0d3542]/12 rounded-2xl transition-all duration-300">
                         <Phone className="w-5 h-5 text-attire-bronze" />
                         <span className="text-sm font-medium text-[#0d3542]">(+855) 69-25-63-69</span>
                     </a>

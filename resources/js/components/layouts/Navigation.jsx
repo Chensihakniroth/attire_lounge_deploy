@@ -170,7 +170,7 @@ const Navigation = () => {
                 <button
                   onClick={() => setIsMenuOpen(false)}
                   aria-label="Close menu"
-                  className="-mr-2 rounded-md p-2 text-[#0d3542]/60 transition-colors hover:bg-white/10 hover:text-[#0d3542] active:scale-95"
+                  className="-mr-2 rounded-md p-2 text-[#0d3542]/70 transition-colors hover:bg-white/10 hover:text-[#0d3542] active:scale-95"
                 >
                   <X size={18} />
                 </button>
@@ -207,7 +207,7 @@ const Navigation = () => {
                   Book an appointment
                   <ArrowRight size={12} />
                 </Link>
-                <p className="mt-6 text-[10px] uppercase tracking-[0.22em] text-[#0d3542]/30">
+                <p className="mt-6 text-[10px] uppercase tracking-[0.22em] text-[#0d3542]/70">
                   Phnom Penh
                 </p>
               </div>

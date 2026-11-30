@@ -6,7 +6,7 @@ import OptimizedImage from '../../common/OptimizedImage.jsx';
 const CollectionCard = ({ collection }) => {
     return (
         <motion.div
-            className="group relative h-[24rem] rounded-2xl overflow-hidden shadow-xl border border-white/5 bg-attire-dark"
+            className="group relative h-[24rem] rounded-2xl overflow-hidden shadow-xl border border-[#0d3542]/10 bg-attire-dark"
         >
             {/* Background Image */}
             <div className="absolute inset-0">
@@ -45,7 +45,7 @@ const CollectionCard = ({ collection }) => {
             {/* Item Count Badge */}
             {(collection.is_new || collection.itemsCount) && (
                 <div className="absolute top-4 right-4 z-20">
-                    <span className="px-3 py-1 bg-black/40 backdrop-blur-md border border-white/10 rounded-full text-[10px] uppercase tracking-tighter text-white/80 font-medium">
+                    <span className="px-3 py-1 bg-black/40 backdrop-blur-md border border-[#0d3542]/12 rounded-full text-[10px] uppercase tracking-tighter text-white/80 font-medium">
                         {collection.itemsCount || 'New'} Collection
                     </span>
                 </div>

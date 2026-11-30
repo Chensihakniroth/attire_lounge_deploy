@@ -9,7 +9,7 @@ const InfoSection = ({ icon: Icon, title, children, highlighted = false }) => (
         className={`border rounded-3xl p-8 transition-all duration-300 ${
             highlighted 
                 ? 'bg-attire-accent/5 border-attire-accent/20' 
-                : 'bg-black/20 border-white/5 hover:border-white/10 hover:bg-black/30'
+                : 'bg-black/20 border-[#0d3542]/10 hover:border-[#0d3542]/12 hover:bg-black/30'
         }`}
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -20,7 +20,7 @@ const InfoSection = ({ icon: Icon, title, children, highlighted = false }) => (
             <div className={`w-12 h-12 rounded-xl flex items-center justify-center border ${
                 highlighted 
                     ? 'bg-attire-accent/10 border-attire-accent/20' 
-                    : 'bg-white/5 border-white/10'
+                    : 'bg-white/5 border-[#0d3542]/12'
             }`}>
                 <Icon className={`w-6 h-6 ${highlighted ? 'text-attire-bronze' : 'text-[#35505a]'}`} />
             </div>

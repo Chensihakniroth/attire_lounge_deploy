@@ -38,7 +38,7 @@ const PolicyLayout = ({ title, lastUpdated, children }) => {
                             {title}
                         </h1>
                         {lastUpdated && (
-                            <div className="inline-block px-4 py-2 rounded-full border border-white/10 bg-white/5">
+                            <div className="inline-block px-4 py-2 rounded-full border border-[#0d3542]/12 bg-white/5">
                                 <span className="text-sm text-[#35505a]/80">Last Updated: <span className="text-attire-bronze font-medium">{lastUpdated}</span></span>
                             </div>
                         )}
@@ -51,7 +51,7 @@ const PolicyLayout = ({ title, lastUpdated, children }) => {
                         transition={{ duration: 0.8, delay: 0.2 }}
                         className="relative"
                     >
-                        <div className="relative bg-black/40 border border-white/10 rounded-[2rem] p-8 md:p-16 shadow-2xl overflow-hidden">
+                        <div className="relative bg-black/40 border border-[#0d3542]/12 rounded-[2rem] p-8 md:p-16 shadow-2xl overflow-hidden">
                             {/* Decorative Line */}
                             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-1 bg-gradient-to-r from-transparent via-attire-accent to-transparent opacity-50" />
                             

@@ -126,7 +126,7 @@ const ProductListPage: React.FC = () => {
                     </h1>
 
                     <div className="flex items-center justify-center">
-                        <Link to="/collections" className="group flex items-center gap-3 text-[10px] uppercase tracking-[0.3em] font-bold text-[#0d3542]/40 hover:text-attire-bronze transition-colors duration-500">
+                        <Link to="/collections" className="group flex items-center gap-3 text-[10px] uppercase tracking-[0.3em] font-bold text-[#0d3542]/70 hover:text-attire-bronze transition-colors duration-500">
                             <ChevronLeft size={14} className="group-hover:-translate-x-2 transition-transform duration-500" />
                             Back to Gallery
                         </Link>
@@ -173,7 +173,7 @@ const ProductListPage: React.FC = () => {
                             exit={{ opacity: 0 }}
                         >
                             <Loader2 className="w-12 h-12 text-attire-bronze animate-spin mb-4" />
-                            <p className="text-[#35505a]/60 text-xs uppercase tracking-widest">Gathering Excellence...</p>
+                            <p className="text-[#35505a]/80 text-xs uppercase tracking-widest">Gathering Excellence...</p>
                         </m.div>
                     ) : allLoadedProducts.length > 0 ? (
                         <div

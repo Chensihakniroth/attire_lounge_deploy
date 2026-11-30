@@ -58,7 +58,7 @@ export default function DatePicker({
     return (
         <div className={cn("relative flex flex-col gap-1", className)} ref={containerRef}>
             {label && (
-                <label className="text-[10px] font-semibold text-gray-500 dark:text-[#0d3542]/50 uppercase tracking-wider ml-0.5">
+                <label className="text-[10px] font-semibold text-gray-500 dark:text-[#0d3542]/70 uppercase tracking-wider ml-0.5">
                     {label} {required && <span className="text-red-400">*</span>}
                 </label>
             )}
@@ -69,8 +69,8 @@ export default function DatePicker({
                     onClick={() => setIsOpen(true)}
                     className={cn(
                         "w-full bg-black/[0.03] dark:bg-white/[0.04] border rounded-xl py-2 px-3 text-left transition-all duration-200 flex items-center justify-between gap-2",
-                        "border-black/8 dark:border-white/8 hover:border-black/15 dark:hover:border-white/15",
-                        isOpen ? "border-[#0d3542]/30 dark:border-white/20 bg-black/[0.05] dark:bg-white/[0.06]" : "",
+                        "border-black/8 dark:border-white/8 hover:border-black/15 dark:hover:border-[#0d3542]/14",
+                        isOpen ? "border-[#0d3542]/30 dark:border-[#0d3542]/18 bg-black/[0.05] dark:bg-white/[0.06]" : "",
                         error ? "border-red-400/50" : "",
                         inputClassName
                     )}
@@ -81,13 +81,13 @@ export default function DatePicker({
                                 size={13} 
                                 className={cn(
                                     "shrink-0 transition-colors duration-200",
-                                    isOpen ? "text-[#0d3542] dark:text-[#0d3542]" : "text-gray-400 dark:text-[#0d3542]/30 group-hover:text-gray-600 dark:group-hover:text-[#0d3542]/50"
+                                    isOpen ? "text-[#0d3542] dark:text-[#0d3542]" : "text-gray-400 dark:text-[#0d3542]/70 group-hover:text-gray-600 dark:group-hover:text-[#0d3542]/70"
                                 )} 
                             />
                         )}
                         <span className={cn(
                             "text-xs font-semibold tracking-wide truncate",
-                            value ? "text-gray-900 dark:text-[#0d3542]" : "text-gray-400 dark:text-[#0d3542]/40"
+                            value ? "text-gray-900 dark:text-[#0d3542]" : "text-gray-400 dark:text-[#0d3542]/70"
                         )}>
                             {displayDate || placeholder}
                         </span>
@@ -97,7 +97,7 @@ export default function DatePicker({
                         <ChevronDown 
                             size={12} 
                             className={cn(
-                                "shrink-0 text-gray-400 dark:text-[#0d3542]/30 transition-transform duration-200",
+                                "shrink-0 text-gray-400 dark:text-[#0d3542]/70 transition-transform duration-200",
                                 isOpen ? "rotate-180 text-[#0d3542] dark:text-[#0d3542]" : ""
                             )} 
                         />
@@ -128,14 +128,14 @@ export default function DatePicker({
                                 animate={{ opacity: 1, scale: 1, y: 0 }}
                                 exit={{ opacity: 0, scale: 0.95, y: 8 }}
                                 transition={{ type: 'spring', damping: 30, stiffness: 500 }}
-                                className="relative bg-white dark:bg-[#161b22] rounded-2xl border border-black/8 dark:border-white/10 shadow-2xl p-5 w-full max-w-[340px]"
+                                className="relative bg-white dark:bg-[#161b22] rounded-2xl border border-black/8 dark:border-[#0d3542]/12 shadow-2xl p-5 w-full max-w-[340px]"
                             >
                                 {/* Header */}
                                 <div className="flex justify-between items-center mb-4">
                                     <div>
                                         <p className="text-xs font-bold text-gray-900 dark:text-[#0d3542]">Pick a date</p>
                                         {value && (
-                                            <p className="text-[10px] text-gray-400 dark:text-[#0d3542]/40 mt-0.5 font-medium">
+                                            <p className="text-[10px] text-gray-400 dark:text-[#0d3542]/70 mt-0.5 font-medium">
                                                 Selected: {new Date(value + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
                                             </p>
                                         )}
@@ -158,13 +158,13 @@ export default function DatePicker({
                                 />
 
                                 {/* Today shortcut */}
-                                <div className="mt-3 pt-3 border-t border-black/5 dark:border-white/5 flex justify-center">
+                                <div className="mt-3 pt-3 border-t border-black/5 dark:border-[#0d3542]/10 flex justify-center">
                                     <button
                                         onClick={() => {
                                             const now = new Date();
                                             handleSelect(now);
                                         }}
-                                        className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-[#0d3542]/50 hover:text-[#0d3542] dark:hover:text-[#0d3542] bg-black/[0.03] dark:bg-white/[0.04] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] rounded-lg transition-all"
+                                        className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-[#0d3542]/70 hover:text-[#0d3542] dark:hover:text-[#0d3542] bg-black/[0.03] dark:bg-white/[0.04] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] rounded-lg transition-all"
                                     >
                                         Today
                                     </button>

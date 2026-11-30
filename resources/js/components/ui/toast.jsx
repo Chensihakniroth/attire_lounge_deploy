@@ -117,7 +117,7 @@ export function ToastProvider({ children }) {
                                             transition: { duration: 0.16 }
                                         }}
                                         transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-                                        className="pointer-events-auto group relative overflow-hidden rounded-2xl border border-black/10 dark:border-white/10 bg-white/95 dark:bg-card/95 backdrop-blur-2xl shadow-[0_12px_36px_rgba(0,0,0,0.18)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)] flex items-center gap-3 px-4 py-3 min-w-[280px] max-w-sm transition-colors"
+                                        className="pointer-events-auto group relative overflow-hidden rounded-2xl border border-black/10 dark:border-[#0d3542]/12 bg-white/95 dark:bg-card/95 backdrop-blur-2xl shadow-[0_12px_36px_rgba(0,0,0,0.18)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)] flex items-center gap-3 px-4 py-3 min-w-[280px] max-w-sm transition-colors"
                                     >
                                         {/* Status Icon Badge */}
                                         <span className={`w-7 h-7 shrink-0 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105 ${meta.chipClass}`}>
@@ -130,7 +130,7 @@ export function ToastProvider({ children }) {
                                                 {t.title}
                                             </p>
                                             {t.description && (
-                                                <p className="text-[11.5px] leading-relaxed text-gray-500 dark:text-[#0d3542]/60 mt-0.5">
+                                                <p className="text-[11.5px] leading-relaxed text-gray-500 dark:text-[#0d3542]/70 mt-0.5">
                                                     {t.description}
                                                 </p>
                                             )}
@@ -141,7 +141,7 @@ export function ToastProvider({ children }) {
                                             type="button"
                                             onClick={() => dismiss(t.id)}
                                             aria-label="Dismiss notification"
-                                            className="shrink-0 p-1 rounded-lg text-gray-400 hover:text-gray-700 dark:text-[#0d3542]/40 dark:hover:text-[#0d3542] hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                                            className="shrink-0 p-1 rounded-lg text-gray-400 hover:text-gray-700 dark:text-[#0d3542]/70 dark:hover:text-[#0d3542] hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
                                         >
                                             <X size={13} />
                                         </button>

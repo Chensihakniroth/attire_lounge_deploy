@@ -125,7 +125,7 @@ const CollectionsPage = () => {
                                         className="h-full"
                                     >
                                         {collection.id === 0 ? (
-                                            <div className="group relative h-[24rem] rounded-2xl overflow-hidden shadow-xl border border-white/5">
+                                            <div className="group relative h-[24rem] rounded-2xl overflow-hidden shadow-xl border border-[#0d3542]/10">
                                             {/* Background Image */}
                                             <div className="absolute inset-0">
                                                 <OptimizedImage
@@ -134,8 +134,8 @@ const CollectionsPage = () => {
                                                     containerClassName="w-full h-full"
                                                     className="w-full h-full transition-transform duration-700 group-hover:scale-105"
                                                 />
-                                                <div className="absolute inset-0 bg-attire-accent/90 mix-blend-multiply opacity-90 transition-opacity duration-500" />
-                                                <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors duration-500" />
+                                                <div className="absolute inset-0 bg-attire-accent" />
+                                                <div className="absolute inset-0 bg-transparent" />
                                             </div>
 
                                             {/* Content */}
@@ -143,7 +143,7 @@ const CollectionsPage = () => {
                                                 <h3 className="text-4xl font-serif text-[#0d3542] mb-4 transform group-hover:-translate-y-2 transition-transform duration-500">
                                                     {collection.title}
                                                 </h3>
-                                                <p className="text-[#0d3542]/80 max-w-xs mb-8 opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 delay-100">
+                                                <p className="text-[#0d3542] max-w-xs mb-8 opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 delay-100">
                                                     {collection.description}
                                                 </p>
                                                 <span className="inline-flex items-center gap-2 text-[#0d3542] font-medium border-b border-white/30 pb-1 group-hover:border-white transition-colors">

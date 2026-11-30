@@ -8,7 +8,7 @@ const InfoSection = ({ icon: Icon, title, children, highlighted = false }) => (
         className={`border rounded-3xl p-8 transition-all duration-300 ${
             highlighted 
                 ? 'bg-attire-accent/5 border-attire-accent/20' 
-                : 'bg-black/20 border-white/5 hover:border-white/10 hover:bg-black/30'
+                : 'bg-black/20 border-[#0d3542]/10 hover:border-[#0d3542]/12 hover:bg-black/30'
         }`}
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -19,7 +19,7 @@ const InfoSection = ({ icon: Icon, title, children, highlighted = false }) => (
             <div className={`w-12 h-12 rounded-xl flex items-center justify-center border ${
                 highlighted 
                     ? 'bg-attire-accent/10 border-attire-accent/20' 
-                    : 'bg-white/5 border-white/10'
+                    : 'bg-white/5 border-[#0d3542]/12'
             }`}>
                 <Icon className={`w-6 h-6 ${highlighted ? 'text-attire-bronze' : 'text-[#35505a]'}`} />
             </div>
@@ -84,14 +84,14 @@ const ReturnPolicyPage = () => {
                 transition={{ duration: 0.6 }}
             >
                 <h3 className="text-2xl font-serif mb-6">Start a Return</h3>
-                <p className="mb-8 max-w-lg mx-auto text-[#35505a]/70">To initiate a return for an eligible order, please visit our store in Phnom Penh or contact our support team.</p>
+                <p className="mb-8 max-w-lg mx-auto text-[#35505a]/80">To initiate a return for an eligible order, please visit our store in Phnom Penh or contact our support team.</p>
                 
                 <div className="inline-flex flex-col md:flex-row items-center gap-6">
                     <a href="mailto:attireloungekh@gmail.com" className="w-full md:w-auto group flex items-center justify-center gap-4 px-8 py-4 bg-attire-accent hover:bg-white text-black font-semibold rounded-full transition-all duration-300">
                         <Mail className="w-5 h-5" />
                         Email Support
                     </a>
-                    <a href="tel:+85569256369" className="w-full md:w-auto group flex items-center justify-center gap-4 px-8 py-4 border border-white/20 hover:bg-white/10 rounded-full transition-colors duration-300">
+                    <a href="tel:+85569256369" className="w-full md:w-auto group flex items-center justify-center gap-4 px-8 py-4 border border-[#0d3542]/18 hover:bg-white/10 rounded-full transition-colors duration-300">
                         <Phone className="w-5 h-5 text-[#0d3542] group-hover:text-attire-bronze transition-colors" />
                         Call Us
                     </a>

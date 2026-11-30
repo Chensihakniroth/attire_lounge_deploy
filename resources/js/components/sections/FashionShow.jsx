@@ -54,7 +54,7 @@ const FashionShow = memo(forwardRef((props, ref) => {
               </motion.div>
 
               <motion.div variants={itemVariants} className="max-w-md mx-auto lg:mx-0">
-                <p className="text-[#35505a] text-sm lg:text-lg font-normal leading-relaxed border-l-0 lg:border-l border-white/20 lg:pl-8 py-1 lg:py-2">
+                <p className="text-[#35505a] text-sm lg:text-lg font-normal leading-relaxed border-l-0 lg:border-l border-[#0d3542]/18 lg:pl-8 py-1 lg:py-2">
                   An exclusive evening where traditional craftsmanship met contemporary street refinement, setting a new standard for Cambodia.
                 </p>
               </motion.div>
@@ -62,7 +62,7 @@ const FashionShow = memo(forwardRef((props, ref) => {
               <motion.div variants={itemVariants} className="pt-4 lg:pt-6">
                 <Link 
                   to="/fashion-show" 
-                  className="group inline-flex items-center gap-6 lg:gap-8 py-4 lg:py-5 px-8 lg:px-10 border border-white/10 bg-white/[0.02] hover:bg-white hover:text-black transition-all duration-700 rounded-full"
+                  className="group inline-flex items-center gap-6 lg:gap-8 py-4 lg:py-5 px-8 lg:px-10 border border-[#0d3542]/12 bg-white/[0.02] hover:bg-white hover:text-black transition-all duration-700 rounded-full"
                 >
                   <span className="text-[8px] lg:text-[10px] font-bold uppercase tracking-[0.4em]">View Event Report</span>
                   <div className="w-8 lg:w-10 h-8 lg:h-10 rounded-full border border-current flex items-center justify-center group-hover:bg-[#faf8f3] group-hover:text-[#0d3542] transition-all duration-500">
@@ -96,11 +96,11 @@ const FashionShow = memo(forwardRef((props, ref) => {
                 <div className="absolute bottom-0 left-0 p-6 lg:p-12 w-full bg-gradient-to-t from-black/80 via-black/40 to-transparent">
                   <div className="flex justify-between items-end">
                     <div className="space-y-1 lg:space-y-2 text-left">
-                      <p className="text-[#0d3542]/40 text-[8px] lg:text-[9px] tracking-[0.3em] uppercase">The Highlight</p>
-                      <h4 className="text-[#0d3542] font-serif text-xl lg:text-2xl italic tracking-wide">Street Sartorial</h4>
+                      <p className="text-white/80 text-[8px] lg:text-[9px] tracking-[0.3em] uppercase">The Highlight</p>
+                      <h4 className="text-white font-serif text-xl lg:text-2xl italic tracking-wide">Street Sartorial</h4>
                     </div>
                     <div className="hidden md:block">
-                      <ExternalLink className="text-attire-bronze opacity-50" size={20} />
+                      <ExternalLink className="text-white/70" size={20} />
                     </div>
                   </div>
                 </div>

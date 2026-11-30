@@ -202,7 +202,7 @@ export function TimePicker({
           role="combobox"
           aria-expanded={open}
           className={cn(
-            'flex w-full px-4 items-center justify-between cursor-pointer font-semibold border border-black/5 dark:border-white/10 rounded-2xl text-sm shadow-xs bg-black/[0.03] dark:bg-white/[0.05] transition-all hover:bg-black/[0.05] dark:hover:bg-white/[0.08] focus:border-[#0d3542] dark:focus:border-[#f5a81c] outline-none group',
+            'flex w-full px-4 items-center justify-between cursor-pointer font-semibold border border-black/5 dark:border-[#0d3542]/12 rounded-2xl text-sm shadow-xs bg-black/[0.03] dark:bg-white/[0.05] transition-all hover:bg-black/[0.05] dark:hover:bg-white/[0.08] focus:border-[#0d3542] dark:focus:border-[#f5a81c] outline-none group',
             disabled && 'opacity-50 cursor-not-allowed',
             hasError && 'border-destructive',
             className
@@ -214,9 +214,9 @@ export function TimePicker({
         </button>
       </PopoverTrigger>
       <PopoverContent className="p-0 z-[100001] border-0 bg-transparent shadow-none" side="top" align="start">
-        <div className="flex flex-col p-1.5 bg-white/95 dark:bg-[#0d1117]/95 backdrop-blur-xl border border-black/10 dark:border-white/10 rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.2)] overflow-hidden">
+        <div className="flex flex-col p-1.5 bg-white/95 dark:bg-[#0d1117]/95 backdrop-blur-xl border border-black/10 dark:border-[#0d3542]/12 rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.2)] overflow-hidden">
           <div className="flex h-64">
-            <ScrollArea className="h-full grow border-r border-black/5 dark:border-white/5">
+            <ScrollArea className="h-full grow border-r border-black/5 dark:border-[#0d3542]/10">
               <div className="flex flex-col p-1">
                 {hours.map((v) => (
                   <div ref={v.value === hour ? hourRef : undefined} key={v.value}>
@@ -230,7 +230,7 @@ export function TimePicker({
                 ))}
               </div>
             </ScrollArea>
-            <ScrollArea className="h-full grow border-r border-black/5 dark:border-white/5">
+            <ScrollArea className="h-full grow border-r border-black/5 dark:border-[#0d3542]/10">
               <div className="flex flex-col p-1">
                 {minutes.map((v) => (
                   <div ref={v.value === minute ? minuteRef : undefined} key={v.value}>
@@ -260,7 +260,7 @@ export function TimePicker({
               </ScrollArea>
             )}
           </div>
-          <div className="p-3 border-t border-black/5 dark:border-white/5 flex justify-end bg-black/[0.01] dark:bg-white/[0.01]">
+          <div className="p-3 border-t border-black/5 dark:border-[#0d3542]/10 flex justify-end bg-black/[0.01] dark:bg-white/[0.01]">
              <Button 
                 variant="ghost"
                 size="sm" 

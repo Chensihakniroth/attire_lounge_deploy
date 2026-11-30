@@ -26,12 +26,12 @@ const StepIndicator = ({ currentStep }) => {
                     <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold transition-all duration-300 ${
                         currentStep >= i + 1
                             ? 'bg-[#f5a81c] text-black'
-                            : 'bg-white/10 text-[#0d3542]/40'
+                            : 'bg-white/10 text-[#0d3542]/70'
                     }`}>
                         {currentStep > i + 1 ? <Check size={12} strokeWidth={3} /> : i + 1}
                     </div>
                     <span className={`text-[10px] uppercase tracking-[0.2em] font-bold transition-colors duration-300 ${
-                        currentStep === i + 1 ? 'text-[#0d3542]' : 'text-[#0d3542]/40'
+                        currentStep === i + 1 ? 'text-[#0d3542]' : 'text-[#0d3542]/70'
                     }`}>
                         {s}
                     </span>
@@ -53,7 +53,7 @@ const SelectionCard = ({ item, isSelected, onSelect, isOutOfStock }) => {
             className={`relative group cursor-pointer ${isOutOfStock ? 'opacity-30 grayscale pointer-events-none' : ''}`}
         >
             <div className={`aspect-[3/4] rounded-lg overflow-hidden transition-all duration-300 border-2 ${
-                isSelected ? 'border-[#f5a81c]' : 'border-white/10 hover:border-white/20'
+                isSelected ? 'border-[#f5a81c]' : 'border-[#0d3542]/15 hover:border-[#0d3542]/30'
             }`}>
                 <img
                     src={item.image}
@@ -64,10 +64,10 @@ const SelectionCard = ({ item, isSelected, onSelect, isOutOfStock }) => {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute bottom-3 left-3 right-3">
-                    <p className="text-[9px] font-bold text-[#8b6b4d] uppercase tracking-[0.2em] mb-0.5">
+                    <p className="text-[9px] font-bold text-[#f5a81c] uppercase tracking-[0.2em] mb-0.5">
                         {item.color || 'Signature'}
                     </p>
-                    <h4 className="text-sm font-serif text-[#0d3542] leading-tight">{item.name}</h4>
+                    <h4 className="text-sm font-serif text-white leading-tight">{item.name}</h4>
                 </div>
             </div>
             {isSelected && (
@@ -85,16 +85,16 @@ const SelectionCard = ({ item, isSelected, onSelect, isOutOfStock }) => {
 
 const CustomInput = ({ label, icon: Icon, error, ...props }) => (
     <div className="space-y-1.5">
-        <label className="text-[10px] font-bold text-[#0d3542]/60 uppercase tracking-[0.2em]">{label}</label>
+        <label className="text-[10px] font-bold text-[#0d3542]/70 uppercase tracking-[0.2em]">{label}</label>
         <div className="relative">
             {Icon && (
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#0d3542]/30">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#0d3542]/70">
                     <Icon size={14} />
                 </div>
             )}
             <input
                 {...props}
-                className={`w-full bg-white/[0.02] border ${error ? 'border-red-500/30' : 'border-white/10'} hover:border-white/20 focus:border-[#f5a81c]/50 focus:bg-white/[0.04] rounded-lg py-3 ${Icon ? 'pl-10' : 'pl-3.5'} pr-3.5 text-[#0d3542] text-sm outline-none transition-all duration-300 [color-scheme:dark]`}
+                className={`w-full bg-white/[0.02] border ${error ? 'border-red-500/30' : 'border-[#0d3542]/12'} hover:border-[#0d3542]/18 focus:border-[#f5a81c]/50 focus:bg-white/[0.04] rounded-lg py-3 ${Icon ? 'pl-10' : 'pl-3.5'} pr-3.5 text-[#0d3542] text-sm outline-none transition-all duration-300 [color-scheme:dark]`}
             />
         </div>
         {error && (
@@ -244,7 +244,7 @@ const CustomizeGiftPage = () => {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         transition={{ delay: 0.1 }}
-                        className="text-[#0d3542]/50 text-sm md:text-base font-light max-w-md mx-auto leading-relaxed"
+                        className="text-[#0d3542]/70 text-sm md:text-base font-light max-w-md mx-auto leading-relaxed"
                     >
                         Curate a gift set for someone special. Select a tie, pocket square, and presentation box.
                     </motion.p>
@@ -270,9 +270,9 @@ const CustomizeGiftPage = () => {
                                     <div className="space-y-10 pb-12">
                                         {/* Neckwear */}
                                         <div>
-                                            <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-6">
+                                            <div className="flex items-center justify-between border-b border-[#0d3542]/12 pb-3 mb-6">
                                                 <h3 className="text-lg font-serif text-[#0d3542]">Select Neckwear</h3>
-                                                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/40">
+                                                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/70">
                                                     {selectedTie ? 'Selected' : 'Choose one'}
                                                 </span>
                                             </div>
@@ -291,9 +291,9 @@ const CustomizeGiftPage = () => {
 
                                         {/* Pocket Square */}
                                         <div>
-                                            <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-6">
+                                            <div className="flex items-center justify-between border-b border-[#0d3542]/12 pb-3 mb-6">
                                                 <h3 className="text-lg font-serif text-[#0d3542]">Select Pocket Square</h3>
-                                                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/40">
+                                                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/70">
                                                     {selectedPocketSquare ? 'Selected' : 'Choose one'}
                                                 </span>
                                             </div>
@@ -313,9 +313,9 @@ const CustomizeGiftPage = () => {
                                         {/* Box */}
                                         {availableBoxes.length > 0 && (
                                             <div>
-                                                <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-6">
+                                                <div className="flex items-center justify-between border-b border-[#0d3542]/12 pb-3 mb-6">
                                                     <h3 className="text-lg font-serif text-[#0d3542]">Select Box</h3>
-                                                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/40">
+                                                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/70">
                                                         {selectedBox ? 'Selected' : 'Choose one'}
                                                     </span>
                                                 </div>
@@ -351,7 +351,7 @@ const CustomizeGiftPage = () => {
                                     <div className="space-y-8">
                                         <button
                                             onClick={() => setStep(1)}
-                                            className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/40 hover:text-[#8b6b4d] transition-colors"
+                                            className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/70 hover:text-[#8b6b4d] transition-colors"
                                         >
                                             <ArrowLeft size={12} />
                                             Back
@@ -359,7 +359,7 @@ const CustomizeGiftPage = () => {
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                                             <section className="space-y-5">
                                                 <div className="flex items-center gap-3">
-                                                    <span className="text-xl font-serif text-[#0d3542]/30">01</span>
+                                                    <span className="text-xl font-serif text-[#0d3542]/70">01</span>
                                                     <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-[#8b6b4d]">Your Details</h3>
                                                 </div>
                                                 <CustomInput label="Name" icon={User} placeholder="Your name" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} error={formErrors.name} />
@@ -370,12 +370,12 @@ const CustomizeGiftPage = () => {
                                             </section>
                                             <section className="space-y-5">
                                                 <div className="flex items-center gap-3">
-                                                    <span className="text-xl font-serif text-[#0d3542]/30">02</span>
-                                                    <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-[#0d3542]/60">Recipient</h3>
+                                                    <span className="text-xl font-serif text-[#0d3542]/70">02</span>
+                                                    <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-[#0d3542]/70">Recipient</h3>
                                                 </div>
                                                 <CustomInput label="Recipient Name" icon={Heart} placeholder="Their name" value={formData.recipient_name} onChange={e => setFormData({...formData, recipient_name: e.target.value})} error={formErrors.recipient_name} />
                                                 <div className="space-y-1.5">
-                                                    <label className="text-[10px] font-bold text-[#0d3542]/60 uppercase tracking-[0.2em]">Title</label>
+                                                    <label className="text-[10px] font-bold text-[#0d3542]/70 uppercase tracking-[0.2em]">Title</label>
                                                     <div className="flex gap-3">
                                                         {['Mr', 'Mrs', 'Ms'].map((t) => (
                                                             <button
@@ -384,7 +384,7 @@ const CustomizeGiftPage = () => {
                                                                 className={`flex-1 py-2.5 rounded-lg text-[10px] font-bold uppercase tracking-widest border transition-all duration-300 ${
                                                                     formData.recipient_title === t
                                                                         ? 'bg-white text-black border-white'
-                                                                        : 'border-white/10 text-[#0d3542]/50 hover:border-white/30 hover:text-[#0d3542]'
+                                                                        : 'border-[#0d3542]/12 text-[#0d3542]/70 hover:border-white/30 hover:text-[#0d3542]'
                                                                 }`}
                                                             >
                                                                 {t}.
@@ -406,10 +406,10 @@ const CustomizeGiftPage = () => {
 
                                 {/* Step 3: Review */}
                                 {step === 3 && (
-                                    <div className="space-y-8 bg-white/[0.02] border border-white/10 p-6 md:p-10 rounded-xl">
+                                    <div className="space-y-8 bg-white/[0.02] border border-[#0d3542]/12 p-6 md:p-10 rounded-xl">
                                         <button
                                             onClick={() => setStep(2)}
-                                            className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/40 hover:text-[#8b6b4d] transition-colors"
+                                            className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/70 hover:text-[#8b6b4d] transition-colors"
                                         >
                                             <ArrowLeft size={12} />
                                             Back
@@ -421,39 +421,39 @@ const CustomizeGiftPage = () => {
                                             </div>
                                             <div>
                                                 <h2 className="text-xl font-serif text-[#0d3542]">Review Your Order</h2>
-                                                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/40">Confirm your selections</p>
+                                                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/70">Confirm your selections</p>
                                             </div>
                                         </div>
 
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 border-y border-white/10 py-8">
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 border-y border-[#0d3542]/12 py-8">
                                             <div className="space-y-4">
                                                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8b6b4d]">Details</p>
                                                 <div className="space-y-3 text-sm">
-                                                    <div className="flex justify-between"><span className="text-[#0d3542]/50">From:</span><span>{formData.name}</span></div>
-                                                    <div className="flex justify-between"><span className="text-[#0d3542]/50">For:</span><span>{formData.recipient_title}. {formData.recipient_name}</span></div>
-                                                    <div className="flex justify-between"><span className="text-[#0d3542]/50">Phone:</span><span>{formData.phone}</span></div>
+                                                    <div className="flex justify-between"><span className="text-[#0d3542]/70">From:</span><span>{formData.name}</span></div>
+                                                    <div className="flex justify-between"><span className="text-[#0d3542]/70">For:</span><span>{formData.recipient_title}. {formData.recipient_name}</span></div>
+                                                    <div className="flex justify-between"><span className="text-[#0d3542]/70">Phone:</span><span>{formData.phone}</span></div>
                                                 </div>
                                             </div>
                                             <div className="space-y-4">
-                                                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/50">Selected Items</p>
+                                                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/70">Selected Items</p>
                                                 <div className="space-y-3 text-sm">
-                                                    <div className="flex justify-between"><span className="text-[#0d3542]/50">Tie:</span><span>{selectedTie?.name}</span></div>
-                                                    <div className="flex justify-between"><span className="text-[#0d3542]/50">Pocket Square:</span><span>{selectedPocketSquare?.name}</span></div>
-                                                    <div className="flex justify-between"><span className="text-[#0d3542]/50">Box:</span><span>{selectedBox?.name}</span></div>
+                                                    <div className="flex justify-between"><span className="text-[#0d3542]/70">Tie:</span><span>{selectedTie?.name}</span></div>
+                                                    <div className="flex justify-between"><span className="text-[#0d3542]/70">Pocket Square:</span><span>{selectedPocketSquare?.name}</span></div>
+                                                    <div className="flex justify-between"><span className="text-[#0d3542]/70">Box:</span><span>{selectedBox?.name}</span></div>
                                                 </div>
                                             </div>
                                         </div>
 
                                         {/* Promo Code */}
                                         <div className="space-y-3">
-                                            <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/50">Promo Code</label>
+                                            <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/70">Promo Code</label>
                                             <div className="flex gap-3">
                                                 <input
                                                     value={promoCode}
                                                     onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
                                                     disabled={appliedPromo || promoStatus.state === 'loading'}
                                                     placeholder="ENTER CODE"
-                                                    className="flex-1 bg-black/20 border border-white/10 rounded-lg p-3 text-sm font-mono tracking-widest outline-none focus:border-[#f5a81c]/30 text-[#0d3542] placeholder-white/20 uppercase"
+                                                    className="flex-1 bg-black/20 border border-[#0d3542]/12 rounded-lg p-3 text-sm font-mono tracking-widest outline-none focus:border-[#f5a81c]/30 text-[#0d3542] placeholder-white/20 uppercase"
                                                 />
                                                 {appliedPromo ? (
                                                     <button
@@ -479,12 +479,12 @@ const CustomizeGiftPage = () => {
 
                                         {/* Note */}
                                         <div className="space-y-3">
-                                            <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/50">Personal Note (Optional)</label>
+                                            <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/70">Personal Note (Optional)</label>
                                             <textarea
                                                 value={note}
                                                 onChange={(e) => setNote(e.target.value)}
                                                 placeholder="Add a message for the recipient..."
-                                                className="w-full bg-black/20 border border-white/10 rounded-lg p-4 text-sm outline-none focus:border-[#f5a81c]/30 transition-all resize-none text-[#0d3542] placeholder-white/20"
+                                                className="w-full bg-black/20 border border-[#0d3542]/12 rounded-lg p-4 text-sm outline-none focus:border-[#f5a81c]/30 transition-all resize-none text-[#0d3542] placeholder-white/20"
                                                 rows={3}
                                             />
                                         </div>
@@ -522,13 +522,13 @@ const CustomizeGiftPage = () => {
                                         </motion.div>
                                         <div>
                                             <h2 className="text-3xl font-serif text-[#0d3542] mb-3">Request Submitted</h2>
-                                            <p className="text-[#0d3542]/50 font-light max-w-sm mx-auto">
+                                            <p className="text-[#0d3542]/70 font-light max-w-sm mx-auto">
                                                 Thank you, {formData.name}. We will contact you shortly to confirm your gift set.
                                             </p>
                                         </div>
                                         <button
                                             onClick={resetForm}
-                                            className="px-8 py-3 rounded-lg border border-white/20 hover:bg-white hover:text-black transition-all duration-300 text-[10px] font-bold uppercase tracking-[0.3em]"
+                                            className="px-8 py-3 rounded-lg border border-[#0d3542]/18 hover:bg-white hover:text-black transition-all duration-300 text-[10px] font-bold uppercase tracking-[0.3em]"
                                         >
                                             New Order
                                         </button>
@@ -540,22 +540,22 @@ const CustomizeGiftPage = () => {
 
                     {/* Sidebar Preview */}
                     <div className="lg:col-span-5 xl:col-span-4 sticky top-32 space-y-6 hidden lg:block">
-                        <div className="bg-white/[0.02] border border-white/10 p-6 rounded-xl space-y-6">
-                            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                        <div className="bg-white/[0.02] border border-[#0d3542]/12 p-6 rounded-xl space-y-6">
+                            <div className="flex items-center justify-between border-b border-[#0d3542]/12 pb-4">
                                 <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#8b6b4d]">Your Selection</h4>
-                                <ShoppingBag size={14} className="text-[#0d3542]/30" />
+                                <ShoppingBag size={14} className="text-[#0d3542]/70" />
                             </div>
                             <div className="space-y-4">
                                 <PreviewItem label="Tie" item={selectedTie} />
                                 <PreviewItem label="Pocket Square" item={selectedPocketSquare} />
                                 <PreviewItem label="Box" item={selectedBox} />
                             </div>
-                            <div className="pt-6 border-t border-white/10 flex justify-between items-end">
+                            <div className="pt-6 border-t border-[#0d3542]/12 flex justify-between items-end">
                                 <div>
-                                    <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/40 mb-1">Total</p>
+                                    <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/70 mb-1">Total</p>
                                     <div className="flex items-center gap-2">
                                         {appliedPromo && (
-                                            <span className="text-sm text-[#0d3542]/30 line-through">${basePrice.toFixed(2)}</span>
+                                            <span className="text-sm text-[#0d3542]/70 line-through">${basePrice.toFixed(2)}</span>
                                         )}
                                         <span className="text-2xl font-mono text-[#0d3542] tracking-tight">${totalPrice.toFixed(2)}</span>
                                     </div>
@@ -574,12 +574,12 @@ const CustomizeGiftPage = () => {
 
 const PreviewItem = ({ label, item }) => (
     <div className="flex items-center gap-3">
-        <div className={`w-12 h-16 rounded-lg overflow-hidden bg-white/5 border border-white/10 transition-all duration-300 ${item ? '' : 'opacity-30'}`}>
+        <div className={`w-12 h-16 rounded-lg overflow-hidden bg-white/5 border border-[#0d3542]/12 transition-all duration-300 ${item ? '' : 'opacity-30'}`}>
             {item && <img src={item.image} className="w-full h-full object-cover" alt="" />}
         </div>
         <div>
-            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/40">{label}</p>
-            <p className={`text-sm font-serif transition-colors ${item ? 'text-[#0d3542]' : 'text-[#0d3542]/20 italic'}`}>
+            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/70">{label}</p>
+            <p className={`text-sm font-serif transition-colors ${item ? 'text-[#0d3542]' : 'text-[#0d3542]/70 italic'}`}>
                 {item ? item.name : 'Not selected'}
             </p>
             {item && <p className="text-[10px] font-mono text-[#8b6b4d]">${item.price}</p>}
