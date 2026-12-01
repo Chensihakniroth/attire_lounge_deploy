@@ -102,7 +102,16 @@ const CollectionsPage = () => {
                                     to={`/products?collection=${collection.slug}`}
                                     className="group block"
                                 >
-                                    <div className="relative aspect-[4/3] overflow-hidden bg-[#efece5]">
+                                    <div
+                                        className={`relative overflow-hidden bg-[#efece5] ${
+                                            index < 2
+                                                // The opening pair is uneven by width, so its height is
+                                                // fixed instead of following the aspect ratio — otherwise
+                                                // the narrower tile ends short of its neighbour.
+                                                ? 'aspect-[4/3] lg:aspect-auto lg:h-[clamp(360px,36vw,520px)]'
+                                                : 'aspect-[4/3]'
+                                        }`}
+                                    >
                                         <OptimizedImage
                                             src={collection.image}
                                             alt={collection.title}
@@ -122,11 +131,8 @@ const CollectionsPage = () => {
                                         ) : null}
                                     </div>
 
-                                    {collection.description ? (
-                                        <p className="mt-2 max-w-[46ch] text-[13.5px] font-light leading-[1.65] text-[#35505a]/85">
-                                            {collection.description}
-                                        </p>
-                                    ) : null}
+                                    {/* Name and season only: the descriptions are generic
+                                        and made the tiles' bottoms ragged. */}
                                 </Link>
                             </motion.div>
                         ))}
