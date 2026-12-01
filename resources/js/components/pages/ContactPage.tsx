@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, MapPin, Phone, Mail, Clock, Share2 } from 'lucide-react';
+import { Check, Mail, Instagram, Facebook, Send } from 'lucide-react';
 import HouseSelect from '../common/HouseSelect';
 import HouseDatePicker from '../common/HouseDatePicker';
 import HouseTimeSelect, { formatTime } from '../common/HouseTimeSelect';
@@ -158,43 +158,59 @@ const ContactPage: React.FC = () => {
                         <section>
                             <h2 className={labelClass}>The shop</h2>
                             <dl className="mt-5 border-t border-[#0d3542]/12">
-                                <ShopRow label="Visit" icon={<MapPin size={13} />}>
+                                <ShopRow label="Visit">
                                     <a href={SHOP.maps} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-[#8b6b4d]">
                                         {SHOP.address}
                                     </a>
                                 </ShopRow>
-                                <ShopRow label="Call" icon={<Phone size={13} />}>
+                                <ShopRow label="Call">
                                     <a href={SHOP.phoneHref} className="transition-colors hover:text-[#8b6b4d]">
                                         {SHOP.phone}
                                     </a>
                                 </ShopRow>
-                                <ShopRow label="Write" icon={<Mail size={13} />}>
-                                    <a href={`mailto:${SHOP.email}`} className="break-all transition-colors hover:text-[#8b6b4d]">
-                                        {SHOP.email}
+                                <ShopRow label="Write">
+                                    <a
+                                        href={`mailto:${SHOP.email}`}
+                                        className="group inline-flex items-start gap-2 transition-colors hover:text-[#8b6b4d]"
+                                    >
+                                        <Mail
+                                            size={14}
+                                            aria-hidden="true"
+                                            className="mt-[3px] shrink-0 text-[#8b6b4d] transition-colors group-hover:text-[#0d3542]"
+                                        />
+                                        <span className="break-all">{SHOP.email}</span>
                                     </a>
                                 </ShopRow>
-                                <ShopRow label="Hours" icon={<Clock size={13} />}>
+                                <ShopRow label="Hours">
                                     <span className="block">{SHOP.hours[0]}</span>
                                     <span className="block">{SHOP.hours[1]}</span>
                                 </ShopRow>
-                                <ShopRow label="Follow" icon={<Share2 size={13} />}>
-                                    <span className="flex flex-wrap gap-x-4 gap-y-1">
+                                <ShopRow label="Follow">
+                                    <div className="grid gap-2">
                                         {[
-                                            { label: 'Instagram', href: 'https://instagram.com/attireloungeofficial' },
-                                            { label: 'Facebook', href: 'https://facebook.com/attireloungeofficial' },
-                                            { label: 'Telegram', href: 'https://t.me/attireloungeofficial' },
-                                        ].map((social) => (
-                                            <a
-                                                key={social.label}
-                                                href={social.href}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="transition-colors hover:text-[#8b6b4d]"
-                                            >
-                                                {social.label}
-                                            </a>
-                                        ))}
-                                    </span>
+                                            { label: 'Instagram', href: 'https://instagram.com/attireloungeofficial', icon: Instagram },
+                                            { label: 'Facebook', href: 'https://facebook.com/attireloungeofficial', icon: Facebook },
+                                            { label: 'Telegram', href: 'https://t.me/attireloungeofficial', icon: Send },
+                                        ].map((social) => {
+                                            const Icon = social.icon;
+                                            return (
+                                                <a
+                                                    key={social.label}
+                                                    href={social.href}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="group inline-flex w-fit items-center gap-2 transition-colors hover:text-[#8b6b4d]"
+                                                >
+                                                    <Icon
+                                                        size={14}
+                                                        aria-hidden="true"
+                                                        className="shrink-0 text-[#8b6b4d] transition-colors group-hover:text-[#0d3542]"
+                                                    />
+                                                    <span>{social.label}</span>
+                                                </a>
+                                            );
+                                        })}
+                                    </div>
                                 </ShopRow>
                             </dl>
                         </section>
@@ -403,14 +419,9 @@ const ContactPage: React.FC = () => {
     );
 };
 
-const ShopRow: React.FC<{ label: string; icon: React.ReactNode; children: React.ReactNode }> = ({ label, icon, children }) => (
-    <div className="flex gap-5 border-b border-[#0d3542]/12 py-3.5">
-        <dt className="flex w-[96px] shrink-0 items-start gap-2 text-[10.5px] uppercase tracking-[0.16em] text-[#35505a]/85">
-            <span className="mt-[1px] text-[#8b6b4d]" aria-hidden="true">
-                {icon}
-            </span>
-            {label}
-        </dt>
+const ShopRow: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+    <div className="flex gap-6 border-b border-[#0d3542]/12 py-3.5">
+        <dt className="w-[68px] shrink-0 pt-[1px] text-[10.5px] uppercase tracking-[0.16em] text-[#35505a]/85">{label}</dt>
         <dd className="text-[14px] font-light leading-[1.6] text-[#0d3542]">{children}</dd>
     </div>
 );
