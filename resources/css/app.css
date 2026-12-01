@@ -1215,24 +1215,23 @@ html.dark .admin-theme,
 }
 
 /* ============ STOREFRONT NAVIGATION GLASS ============ */
-/* Clear glass, not a coloured band: the bar is almost fully transparent and
-   only frosts what passes under it. No border, no tint strong enough to read
-   as a strip, so it never looks pasted on.
+/* Navy tint, not paper: the bar is a band of house ink that the page passes
+   under. Cream ink on it measures 13:1, so the wordmark and the icons hold at
+   any scroll position without a shadow, and the gold hairlines under it read as
+   the same brass rule the rest of the page uses.
 
    Cost budget: one 12px blur on a 78px strip, never the viewport; the filter
    is written once and never transitioned; only background-color animates. */
 .site-nav-glass {
-    --nav-ink: #0d3542;
-    --nav-ink-soft: rgba(13, 53, 66, 0.78);
-    --nav-hover: #8b6b4d;
-    --nav-hover-bg: rgba(13, 53, 66, 0.07);
+    --nav-ink: #faf8f3;
+    --nav-ink-soft: rgba(250, 248, 243, 0.78);
+    --nav-hover: #f5a81c;
+    --nav-hover-bg: rgba(250, 248, 243, 0.10);
 
-    /* Paper tint. On flat cream it is invisible (0.82 cream over cream), so
-       there is still no band; over a photograph it lifts the backdrop enough
-       for navy ink to stay readable. Clear-only glass failed here: navy type
-       on a blurred photo measured unreadable. */
-    background-color: rgba(250, 248, 243, 0.82);
-    border-bottom: 1px solid rgba(13, 53, 66, 0.08);
+    /* 0.90 so a photograph under the band still ghosts through a little: it
+       reads as tinted glass rather than a slab glued to the viewport. */
+    background-color: rgba(13, 53, 66, 0.90);
+    border-bottom: 1px solid rgba(245, 168, 28, 0.28);
     -webkit-backdrop-filter: blur(12px) saturate(1.04);
     backdrop-filter: blur(12px) saturate(1.04);
     transform: translateZ(0);
@@ -1298,26 +1297,26 @@ html.dark .admin-theme,
     color: var(--nav-hover);
 }
 
-/* No backdrop-filter: fall back to a denser paper scrim. The bar sits on cream
-   now, so a dark scrim here would put navy ink on a near-black band. */
+/* No backdrop-filter: fall back to a denser navy scrim. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .site-nav-glass {
-        background-color: rgba(250, 248, 243, 0.94);
+        background-color: rgba(13, 53, 66, 0.97);
     }
 }
 
-/* Low-memory / few-core machines: drop the blur, keep a light scrim. */
+/* Low-memory / few-core machines: drop the blur, keep the navy solid enough
+   that the cream ink never sits on a moving photograph. */
 .site-nav-noblur .site-nav-glass {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    background-color: rgba(250, 248, 243, 0.92);
+    background-color: rgba(13, 53, 66, 0.97);
 }
 
-/* Users who ask for more contrast get an opaque band rather than clear glass. */
+/* Users who ask for more contrast get an opaque band rather than tinted glass. */
 @media (prefers-contrast: more) {
     .site-nav-glass {
-        background-color: #faf8f3;
-        border-bottom-color: rgba(13, 53, 66, 0.32);
+        background-color: #0d3542;
+        border-bottom-color: rgba(245, 168, 28, 0.55);
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
     }
