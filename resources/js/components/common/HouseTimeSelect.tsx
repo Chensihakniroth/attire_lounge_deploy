@@ -24,6 +24,15 @@ const toLabel = (minutes: number) => {
     return `${String(hours).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 };
 
+/** The shop speaks in twelve-hour time: 14:30 is "2:30 PM". */
+export const formatTime = (time: string) => {
+    const [rawHours, rawMinutes] = time.split(':').map(Number);
+    if (Number.isNaN(rawHours) || Number.isNaN(rawMinutes)) return time;
+    const suffix = rawHours >= 12 ? 'PM' : 'AM';
+    const hours = rawHours % 12 === 0 ? 12 : rawHours % 12;
+    return `${hours}:${String(rawMinutes).padStart(2, '0')} ${suffix}`;
+};
+
 /** Times are the shop's opening hours, not a free 24-hour clock: slots run
  *  every half hour between opening and closing, in a paper panel. */
 const HouseTimeSelect: React.FC<HouseTimeSelectProps> = ({
@@ -85,7 +94,7 @@ const HouseTimeSelect: React.FC<HouseTimeSelectProps> = ({
                 className={triggerClass}
             >
                 <span className={value ? 'text-[#0d3542]' : 'text-[#35505a]/85'}>
-                    {value || placeholder}
+                    {value ? formatTime(value) : placeholder}
                 </span>
                 <Clock size={14} className="shrink-0 text-[#35505a]/85" />
             </button>
@@ -115,14 +124,14 @@ const HouseTimeSelect: React.FC<HouseTimeSelectProps> = ({
                                                 : 'text-[#35505a] hover:bg-[#0d3542]/10 hover:text-[#0d3542]'
                                         }`}
                                     >
-                                        {slot}
+                                        {formatTime(slot)}
                                     </button>
                                 );
                             })}
                         </div>
                     </div>
                     <p className="mt-2 border-t border-[#0d3542]/10 pt-2 text-[10px] uppercase tracking-[0.16em] text-[#35505a]/70">
-                        {start} to {end}, every {stepMinutes} minutes
+                        {formatTime(start)} to {formatTime(end)}, every {stepMinutes} minutes
                     </p>
                 </div>
             ) : null}

@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Check } from 'lucide-react';
 import HouseSelect from '../common/HouseSelect';
 import HouseDatePicker from '../common/HouseDatePicker';
-import HouseTimeSelect from '../common/HouseTimeSelect';
+import HouseTimeSelect, { formatTime } from '../common/HouseTimeSelect';
 import { useFavorites } from '../../context/FavoritesContext';
 import API from '../../api';
 import OptimizedImage from '../common/OptimizedImage.jsx';
@@ -28,7 +28,7 @@ const SHOP = {
     phone: '(+855) 69 25 63 69',
     phoneHref: 'tel:+855****6369',
     email: 'attireloungekh@gmail.com',
-    hours: ['Monday to Sunday', '10:00 to 19:00'],
+    hours: ['Monday to Sunday', '10:00 AM to 7:00 PM'],
 };
 
 const labelClass = 'block text-[10.5px] uppercase tracking-[0.18em] text-[#35505a]/85';
@@ -132,7 +132,7 @@ const ContactPage: React.FC = () => {
         <div className="bg-[#faf8f3] text-[#0d3542]">
             <SEO
                 title="Book an appointment | Attire Lounge"
-                description="Book a styling appointment at Attire Lounge, 10 E0 Street 03, Phnom Penh. Open Monday to Sunday, 10:00 to 19:00."
+                description="Book a styling appointment at Attire Lounge, 10 E0 Street 03, Phnom Penh. Open Monday to Sunday, 10:00 AM to 7:00 PM."
             />
 
             <div className="mx-auto max-w-[1400px] px-6 pb-24 pt-9 md:px-10 md:pb-32 md:pt-[132px]">
@@ -212,7 +212,7 @@ const ContactPage: React.FC = () => {
                                         {formData.name.trim() ? `Thank you, ${formData.name.trim()}. ` : 'Thank you. '}
                                         We have your {APPOINTMENT_TYPES.find((t) => t.value === formData.service)?.label.toLowerCase()} on{' '}
                                         {prettyDate(formData.date)}
-                                        {formData.time ? `, at ${formData.time}` : ''}. Someone from the shop will call{' '}
+                                        {formData.time ? `, at ${formatTime(formData.time)}` : ''}. Someone from the shop will call{' '}
                                         {formData.phone ? formData.phone : 'you'} to confirm.
                                     </p>
                                     <button
