@@ -121,12 +121,12 @@ const Navigation = () => {
                   Find the house
                 </a>
                 <a
-                  href="https://wa.me/85569256369"
+                  href="https://t.me/attireloungeofficial"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="whitespace-nowrap text-[10px] uppercase tracking-[0.13em] transition-colors duration-300 hover:text-white"
                 >
-                  WhatsApp
+                  Telegram
                 </a>
               </div>
             </div>

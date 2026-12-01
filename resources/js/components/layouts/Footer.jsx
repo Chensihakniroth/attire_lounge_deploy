@@ -12,7 +12,7 @@ const SHOP = [
 
 const VISIT = [
   { name: '10 E0, Street 03, Phnom Penh', href: 'https://maps.app.goo.gl/vZbPnCNMmmiKcR9g7' },
-  { name: 'WhatsApp', href: 'https://wa.me/85569256369' },
+  { name: 'Telegram', href: 'https://t.me/attireloungeofficial' },
   { name: 'Email us', href: 'mailto:attireloungekh@gmail.com' },
   { name: 'Opening hours', path: '/contact' },
 ];

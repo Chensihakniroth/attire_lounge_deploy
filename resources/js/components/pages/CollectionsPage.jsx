@@ -77,7 +77,7 @@ const CollectionsPage = () => {
                     <SkeletonGrid />
                 ) : isError ? (
                     <p className="border-t border-[#0d3542]/12 pt-8 text-[14px] font-light leading-[1.7] text-[#35505a]/85">
-                        The collections could not be loaded. Refresh the page, or write to us on WhatsApp and we will send the lookbook.
+                        The collections could not be loaded. Refresh the page, or write to us on Telegram and we will send the lookbook.
                     </p>
                 ) : collections.length === 0 ? (
                     <p className="border-t border-[#0d3542]/12 pt-8 text-[14px] font-light text-[#35505a]/85">
