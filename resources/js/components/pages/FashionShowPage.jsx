@@ -1,474 +1,220 @@
-import React, { useEffect, useRef, useState, useMemo, memo } from 'react';
-import { motion, useAnimation } from 'framer-motion';
-import {
-    ExternalLink,
-    ArrowRight,
-    MapPin,
-    Calendar,
-    Users,
-    Star,
-    ChevronLeft,
-    ChevronRight,
-} from 'lucide-react';
+import React, { useMemo, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import { ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react';
 import minioBaseUrl from '../../config.js';
 import OptimizedImage from '../common/OptimizedImage.jsx';
-import GrainOverlay from '../common/GrainOverlay.jsx';
+import SEO from '../common/SEO';
 
-const fadeUp = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-        opacity: 1,
-        y: 0,
-        transition: { duration: 1.4, ease: [0.22, 1, 0.36, 1] },
-    },
-};
+const FALLBACK = 'https://images.unsplash.com/photo-1594932224030-940af6602380?q=80&w=2000';
 
-const fallback =
-    'https://images.unsplash.com/photo-1594932224030-940af6602380?q=80&w=2000';
+const actionClass =
+    'border border-[#0d3542]/80 px-[20px] py-[10px] text-[10.5px] uppercase tracking-[0.18em] text-[#0d3542] transition-colors duration-300 hover:bg-[#0d3542] hover:text-[#faf8f3] active:translate-y-px';
 
-const ActGallery = memo(
-    ({ act, title, description, images, isRight = false }) => {
-        const containerRef = useRef(null);
-        const controls = useAnimation();
-        const [constraints, setConstraints] = useState({ left: 0, right: 0 });
-        const [currentX, setCurrentX] = useState(0);
+const linkActionClass =
+    'text-[10.5px] uppercase tracking-[0.18em] text-[#35505a]/85 underline decoration-[#0d3542]/25 underline-offset-4 transition-colors hover:text-[#0d3542]';
 
-        useEffect(() => {
-            if (containerRef.current) {
-                const updateConstraints = () => {
-                    const scrollWidth = containerRef.current.scrollWidth;
-                    const offsetWidth = containerRef.current.offsetWidth;
-                    setConstraints({
-                        left: -(scrollWidth - offsetWidth),
-                        right: 0,
-                    });
-                };
+/**
+ * One act of the show: a heading on a hairline, then the walk photographed in
+ * a horizontal rail. The rail is native scroll with snap points, so a phone
+ * flick and a trackpad behave the same; the two buttons only nudge it.
+ */
+const ActSection = ({ label, title, body, images }) => {
+    const railRef = useRef(null);
 
-                const timer = setTimeout(updateConstraints, 800);
-                window.addEventListener('resize', updateConstraints);
-                return () => {
-                    clearTimeout(timer);
-                    window.removeEventListener('resize', updateConstraints);
-                };
-            }
-        }, [images]);
+    const nudge = (direction) => {
+        const rail = railRef.current;
+        if (!rail) return;
+        const card = rail.firstElementChild;
+        const step = card ? card.getBoundingClientRect().width + 20 : rail.clientWidth * 0.8;
+        rail.scrollBy({ left: direction * step, behavior: 'smooth' });
+    };
 
-        const handleScroll = (direction) => {
-            if (!containerRef.current) return;
+    return (
+        <section className="mx-auto max-w-[1400px] px-6 pt-[clamp(64px,8vw,124px)] md:px-10">
+            <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5 border-b border-[#0d3542]/12 pb-5">
+                <div>
+                    <p className="text-[10.5px] uppercase tracking-[0.18em] text-[#8b6b4d]">{label}</p>
+                    <h2 className="mt-3 max-w-[24ch] font-serif text-[clamp(28px,3.4vw,46px)] leading-[1.08] tracking-[-0.01em] text-[#0d3542]">
+                        {title}
+                    </h2>
+                </div>
 
-            // Calculate card width + gap
-            const card = containerRef.current.children[0];
-            const scrollAmount = card.offsetWidth + 24;
-
-            let nextX =
-                direction === 'left'
-                    ? currentX + scrollAmount
-                    : currentX - scrollAmount;
-
-            // Clamp to constraints
-            nextX = Math.max(constraints.left, Math.min(0, nextX));
-
-            setCurrentX(nextX);
-            controls.start({
-                x: nextX,
-                transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
-            });
-        };
-
-        return (
-            <section className="py-24 lg:py-40 container mx-auto px-8 lg:px-32 overflow-hidden">
-                <div
-                    className={`flex flex-col lg:flex-row gap-16 lg:gap-24 items-end mb-20 ${isRight ? 'lg:flex-row-reverse' : ''}`}
-                >
-                    <motion.div
-                        variants={fadeUp}
-                        initial="hidden"
-                        whileInView="visible"
-                        viewport={{ once: true }}
-                        className={`lg:w-1/2 ${isRight ? 'text-left lg:text-right' : 'text-left'}`}
+                <div className="flex items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={() => nudge(-1)}
+                        aria-label={`Back through ${label}`}
+                        className="flex h-10 w-10 items-center justify-center border border-[#0d3542]/25 text-[#0d3542] transition-colors duration-300 hover:border-[#0d3542] hover:bg-[#0d3542] hover:text-[#faf8f3]"
                     >
-                        <div
-                            className={`flex items-center gap-4 mb-8 ${isRight ? 'lg:flex-row-reverse' : ''}`}
-                        >
-                            <span className="font-serif italic text-xl text-attire-bronze opacity-50">
-                                {act.split(' ')[1]}
-                            </span>
-                            <div
-                                className={`h-px flex-1 bg-gradient-to-r ${isRight ? 'lg:from-transparent lg:to-attire-accent/20 from-attire-accent/20 to-transparent' : 'from-attire-accent/20 to-transparent'}`}
+                        <ChevronLeft size={16} strokeWidth={1.6} />
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => nudge(1)}
+                        aria-label={`Forward through ${label}`}
+                        className="flex h-10 w-10 items-center justify-center border border-[#0d3542]/25 text-[#0d3542] transition-colors duration-300 hover:border-[#0d3542] hover:bg-[#0d3542] hover:text-[#faf8f3]"
+                    >
+                        <ChevronRight size={16} strokeWidth={1.6} />
+                    </button>
+                </div>
+            </div>
+
+            <p className="mt-6 max-w-[58ch] text-[15px] font-light leading-[1.7] text-[#35505a]/85">{body}</p>
+
+            <div
+                ref={railRef}
+                className="-mx-6 mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-2 scrollbar-hide md:mx-0 md:px-0"
+            >
+                {images.map((src, i) => (
+                    <div
+                        key={src}
+                        className="w-[62vw] shrink-0 snap-start sm:w-[42vw] lg:w-[300px] xl:w-[336px]"
+                    >
+                        <div className="aspect-[3/4] overflow-hidden bg-[#efece5]">
+                            <OptimizedImage
+                                src={src}
+                                fallback={FALLBACK}
+                                alt={`${label}, look ${i + 1}`}
+                                containerClassName="h-full w-full"
+                                className="h-full w-full object-cover"
                             />
                         </div>
-                        <h3
-                            className="font-serif text-4xl md:text-6xl lg:text-7xl mb-10 tracking-tighter leading-[0.9] italic"
-                            dangerouslySetInnerHTML={{ __html: title }}
-                        />
-                        <div
-                            className={`flex gap-8 items-start ${isRight ? 'lg:flex-row-reverse' : ''}`}
-                        >
-                            <div className="w-10 h-px bg-attire-accent mt-3 shrink-0" />
-                            <p className="text-[#0d3542]/70 font-light text-sm md:text-base leading-relaxed max-w-sm">
-                                {description}
-                            </p>
-                        </div>
-                    </motion.div>
-
-                    <div
-                        className={`lg:w-1/2 flex flex-col gap-3 ${isRight ? 'lg:items-start' : 'lg:items-end'}`}
-                    >
-                        <span className="text-[9px] uppercase tracking-[0.6em] text-[#0d3542]/70 font-bold">
-                            Showcase Portfolio
-                        </span>
-                        <div className="flex gap-1.5">
-                            {[1, 2, 3].map((i) => (
-                                <Star
-                                    key={i}
-                                    size={7}
-                                    className="text-attire-bronze opacity-20"
-                                />
-                            ))}
-                        </div>
                     </div>
-                </div>
-
-                <div className="relative group overflow-visible">
-                    {/* Navigation Arrows ✨ */}
-                    <div className="absolute inset-y-0 -left-4 lg:-left-14 z-20 flex items-center">
-                        <button
-                            onClick={() => handleScroll('left')}
-                            disabled={currentX >= 0}
-                            className="
-              w-11 h-11 rounded-full flex items-center justify-center
-              bg-white/10 border border-white/25
-              text-[#0d3542]/70 hover:text-[#0d3542]
-              hover:bg-attire-accent/25 hover:border-attire-accent/70
-              hover:shadow-[0_0_20px_4px_rgba(180,140,100,0.45)]
-              transition-all duration-300 ease-out
-              disabled:opacity-0 disabled:pointer-events-none
-              opacity-50 hover:opacity-100
-            "
-                        >
-                            <ChevronLeft size={20} strokeWidth={2} />
-                        </button>
-                    </div>
-
-                    <div className="absolute inset-y-0 -right-4 lg:-right-14 z-20 flex items-center">
-                        <button
-                            onClick={() => handleScroll('right')}
-                            disabled={currentX <= constraints.left}
-                            className="
-              w-11 h-11 rounded-full flex items-center justify-center
-              bg-white/10 border border-white/25
-              text-[#0d3542]/70 hover:text-[#0d3542]
-              hover:bg-attire-accent/25 hover:border-attire-accent/70
-              hover:shadow-[0_0_20px_4px_rgba(180,140,100,0.45)]
-              transition-all duration-300 ease-out
-              disabled:opacity-0 disabled:pointer-events-none
-              opacity-50 hover:opacity-100
-            "
-                        >
-                            <ChevronRight size={20} strokeWidth={2} />
-                        </button>
-                    </div>
-
-                    <div className="relative overflow-hidden cursor-grab active:cursor-grabbing">
-                        <motion.div
-                            ref={containerRef}
-                            drag="x"
-                            animate={controls}
-                            dragConstraints={constraints}
-                            dragElastic={0.1}
-                            onDragStart={() => controls.stop()}
-                            onDragEnd={(e, info) => {
-                                // Keep our internal currentX state in sync with drag
-                                const transform = new WebKitCSSMatrix(
-                                    window.getComputedStyle(
-                                        containerRef.current
-                                    ).transform
-                                );
-                                setCurrentX(transform.m41);
-                            }}
-                            dragTransition={{
-                                power: 0.1,
-                                timeConstant: 400,
-                            }}
-                            whileDrag={{ scale: 0.998 }}
-                            className="flex gap-6 pb-12 will-change-transform"
-                            style={{ touchAction: 'none' }}
-                        >
-                            {images.map((src, i) => (
-                                <div
-                                    key={i}
-                                    className="flex-none w-[220px] md:w-[280px] lg:w-[340px] aspect-[3/4.2] rounded-[1px] shadow-xl border border-[#0d3542]/10 select-none overflow-hidden hover:border-[#0d3542]/18 transition-colors"
-                                >
-                                    <OptimizedImage
-                                        src={src}
-                                        alt={`${act} - Walk ${i + 1}`}
-                                        fallback={fallback}
-                                    />
-                                </div>
-                            ))}
-                            <div className="flex-none w-px md:w-32" />
-                        </motion.div>
-                    </div>
-
-                    <div className="flex items-center justify-center gap-4 opacity-20 mt-4">
-                        <div className="h-px w-16 bg-gradient-to-r from-transparent to-white" />
-                        <span className="text-[8px] uppercase tracking-[0.5em] font-bold italic">
-                            Explore Act
-                        </span>
-                        <div className="h-px w-16 bg-gradient-to-l from-transparent to-white" />
-                    </div>
-                </div>
-            </section>
-        );
-    }
-);
-
-ActGallery.displayName = 'ActGallery';
-
-// Prestige Logo Component for reliability
-const PrestigeLogo = () => (
-    <div className="flex items-baseline gap-1 select-none">
-        <span className="font-serif text-xl tracking-[0.2em] font-light text-[#0d3542]">
-            PRESTIGE
-        </span>
-        <div className="w-1 h-1 bg-attire-accent rounded-full mb-1" />
-    </div>
-);
+                ))}
+            </div>
+        </section>
+    );
+};
 
 const FashionShowPage = () => {
-    useEffect(() => {
-        window.scrollTo(0, 0);
-    }, []);
-
-    const act1Images = useMemo(
-        () =>
-            Array.from(
-                { length: 11 },
-                (_, i) => `${minioBaseUrl}/uploads/WALK_1/walk1_${i + 1}.webp`
-            ),
+    const actOneImages = useMemo(
+        () => Array.from({ length: 11 }, (_, i) => `${minioBaseUrl}/uploads/WALK_1/walk1_${i + 1}.webp`),
         []
     );
-
-    const act2Images = useMemo(
-        () =>
-            Array.from(
-                { length: 11 },
-                (_, i) => `${minioBaseUrl}/uploads/WALK_2/walk2_${i + 1}.webp`
-            ),
+    const actTwoImages = useMemo(
+        () => Array.from({ length: 11 }, (_, i) => `${minioBaseUrl}/uploads/WALK_2/walk2_${i + 1}.webp`),
         []
     );
 
     const heroImage =
         'https://images.prestigeonline.com/wp-content/uploads/sites/9/2026/02/02140813/Z629270-1353x900.jpg';
-    const logo =
-        'https://www.prestigeonline.com/wp-content/themes/prestige/assets/images/logo.png';
 
     return (
-        <div className="bg-[#faf8f3] text-[#0d3542] min-h-screen selection:bg-attire-accent selection:text-[#0d3542] font-sans leading-relaxed overflow-x-hidden">
-            <GrainOverlay opacity={0.02} />
+        <div className="min-h-[100dvh] bg-[#faf8f3] text-[#0d3542] selection:bg-[#0d3542] selection:text-[#faf8f3]">
+            <SEO
+                title="The first show | Attire Lounge"
+                description="Two acts at the Rosewood Phnom Penh, February 2025. The clothes, the cast and the room, photographed."
+            />
 
-            <section className="relative h-screen flex items-center justify-center text-center overflow-hidden">
-                <div className="absolute inset-0 z-0">
-                    <motion.img
-                        initial={{ scale: 1.15 }}
-                        animate={{ scale: 1 }}
-                        transition={{ duration: 10, ease: 'linear' }}
-                        src={heroImage}
-                        alt="Hero"
-                        className="w-full h-full object-cover opacity-40 lg:opacity-30"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-b from-[#0d3542]/50 via-transparent to-[#0d3542]" />
-                </div>
-
-                <div className="relative z-10 px-6 max-w-6xl mx-auto">
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 2, ease: [0.22, 1, 0.36, 1] }}
-                    >
-                        <span className="text-[9px] tracking-[1.2em] uppercase text-attire-bronze font-bold mb-10 block opacity-80">
-                            Vol. 01 • The Inaugural Showcase
-                        </span>
-                        <h1 className="font-serif text-[10vw] md:text-8xl lg:text-[9rem] font-light tracking-tighter italic mb-12 leading-[0.85] mix-blend-screen">
-                            Sartorial <br /> Manifesto
-                        </h1>
-
-                        <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-16 text-[9px] tracking-[0.4em] uppercase text-[#0d3542]/70 font-bold border-t border-[#0d3542]/10 pt-12">
-                            {[
-                                { Icon: MapPin, text: 'Rosewood PP' },
-                                { Icon: Users, text: '68 Guests' },
-                                { Icon: Calendar, text: 'Feb 2025' },
-                            ].map(({ Icon, text }, i) => (
-                                <span
-                                    key={i}
-                                    className="flex items-center gap-2.5 transition-colors hover:text-attire-bronze duration-500"
-                                >
-                                    <Icon
-                                        size={10}
-                                        className="text-attire-bronze"
-                                    />{' '}
-                                    {text}
-                                </span>
-                            ))}
-                        </div>
-                    </motion.div>
-                </div>
-
-                <motion.div
-                    animate={{ y: [0, 8, 0] }}
-                    transition={{ duration: 3, repeat: Infinity }}
-                    className="absolute bottom-12 left-1/2 -translate-x-1/2 opacity-20"
+            <header className="mx-auto max-w-[1400px] px-6 pt-9 md:px-10 md:pt-[132px]">
+                <Link
+                    to="/lookbook"
+                    className="text-[11px] uppercase tracking-[0.2em] text-[#8b6b4d] transition-colors hover:text-[#0d3542]"
                 >
-                    <div className="w-[1px] h-16 bg-gradient-to-b from-transparent to-white" />
-                </motion.div>
-            </section>
+                    The lookbook
+                </Link>
 
-            <ActGallery
-                act="Act I"
-                title="Shades of <br/> Elegance"
-                description="Formal elegance for gentlemen has typically been confined to the safety of black or midnight blue. Through ACT I, we chose to show you that gentlemen’s wardrobes can be as vibrant as their ambitions. We wanted to showcase how soft-textured accessories and subtle color hues can elevate formal, elegant attire for Cambodian gentlemen."
-                images={act1Images}
-            />
-            <ActGallery
-                act="Act II"
-                title="Street <br/> Sartorial"
-                description="The word ‘sartorial’ traditionally refers to refined, elegant menswear. We placed ‘street’ before it because elegance should have room to bend. It should allow space for self-expression, mixing and matching, whether it’s a quality piece from Attire Lounge Official, something thrifted, or even something borrowed from your family’s closet"
-                images={act2Images}
-                isRight={true}
-            />
+                <h1 className="mt-4 max-w-[22ch] font-serif text-[clamp(30px,4vw,52px)] leading-[1.1] tracking-[-0.01em] text-[#0d3542]">
+                    Sartorial <span className="text-[#c47f08]">manifesto</span>
+                </h1>
 
-            {/* Enhanced Press & CTA Section */}
-            <section className="py-32 lg:py-56 relative overflow-hidden">
-                {/* Top Fade Overlay */}
-                <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-[#0d3542] to-transparent z-10 pointer-events-none" />
+                <p className="mt-4 max-w-[56ch] text-[15px] font-light leading-[1.7] text-[#35505a]/85">
+                    The house&rsquo;s first show, in two acts. Formal cloth taken out of black, then street tailoring
+                    put back together by hand.
+                </p>
 
-                {/* Subtle Background Image */}
-                <div className="absolute inset-0 z-0 opacity-10 pointer-events-none select-none">
+                <p className="mt-3 text-[12px] uppercase tracking-[0.16em] text-[#35505a]/85">
+                    Rosewood Phnom Penh &middot; February 2025 &middot; 68 guests
+                </p>
+            </header>
+
+            {/* Full-bleed, and no type over it: the photograph is the statement. */}
+            <div className="mt-10 w-full overflow-hidden bg-[#efece5] md:mt-14">
+                <div className="aspect-[16/10] w-full md:aspect-[21/9]">
                     <OptimizedImage
-                        src={`https://bucket-production-4ca0.up.railway.app/product-assets/uploads/asset/fsb.webp`}
-                        alt="Fashion Show Background"
-                        objectFit="cover"
-                        containerClassName="w-full h-full"
-                        className="w-full h-full"
+                        src={heroImage}
+                        fallback={FALLBACK}
+                        alt="The Attire Lounge show at the Rosewood Phnom Penh"
+                        containerClassName="h-full w-full"
+                        className="h-full w-full object-cover"
                     />
                 </div>
+            </div>
 
-                <div className="container mx-auto px-8 lg:px-32 relative z-10">
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-24 lg:gap-12 items-center">
-                        {/* Left: Press Content (6/12) */}
-                        <motion.div
-                            variants={fadeUp}
-                            initial="hidden"
-                            whileInView="visible"
-                            viewport={{ once: true }}
-                            className="lg:col-span-6 relative"
-                        >
-                            <div className="mb-16 flex flex-col items-start">
-                                <div className="mb-8 opacity-60">
-                                    <PrestigeLogo />
-                                </div>
-                                <div className="flex items-center gap-4">
-                                    <span className="text-[10px] uppercase tracking-[0.6em] text-attire-bronze font-bold">
-                                        Featured In
-                                    </span>
-                                    <div className="h-px w-12 bg-attire-accent/30" />
-                                </div>
-                            </div>
+            <ActSection
+                label="Act one"
+                title="Shades of elegance"
+                body="Formal wear for gentlemen usually stops at black or midnight blue. The first act went the other way: soft textures and quiet colour, cut for men who do not dress to disappear."
+                images={actOneImages}
+            />
 
-                            <h2 className="font-serif text-4xl md:text-6xl italic text-[#0d3542]/90 leading-[1.1] mb-12 tracking-tighter">
-                                &ldquo;Fit, edit, and courage converge to
-                                inspire{' '}
-                                <span className="text-attire-bronze">
-                                    new possibilities.
-                                </span>
-                                &rdquo;
-                            </h2>
+            <ActSection
+                label="Act two"
+                title="Street sartorial"
+                body="Sartorial is a word for refined tailoring. Street goes in front of it because elegance has to bend: a piece from the house, something thrifted, something borrowed from a family closet."
+                images={actTwoImages}
+            />
 
+            <section className="mt-[clamp(72px,9vw,140px)] bg-[#0d3542] py-[clamp(64px,8vw,124px)] text-[#faf8f3]">
+                <div className="mx-auto max-w-[1400px] px-6 md:px-10">
+                    <div className="grid gap-12 lg:grid-cols-12 lg:gap-8">
+                        <div className="lg:col-span-7">
+                            <p className="text-[10.5px] uppercase tracking-[0.18em] text-[#f5a81c]">
+                                Featured in Prestige
+                            </p>
+                            <blockquote className="mt-6 max-w-[26ch] font-serif text-[clamp(24px,3vw,40px)] leading-[1.2] tracking-[-0.01em]">
+                                &ldquo;Fit, edit and courage converge to inspire{' '}
+                                <span className="text-[#f5a81c]">new possibilities</span>.&rdquo;
+                            </blockquote>
                             <a
                                 href="https://www.prestigeonline.com/kh/cambodia/attire-lounge-official-hosts-first-curated-gentlemens-fashion-showcase/"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="group inline-flex items-center gap-6"
+                                className="mt-9 inline-flex items-center gap-3 border border-[#faf8f3]/35 px-[20px] py-[11px] text-[10.5px] uppercase tracking-[0.18em] text-[#faf8f3] transition-colors duration-300 hover:border-[#faf8f3] hover:bg-[#faf8f3] hover:text-[#0d3542]"
                             >
-                                <div className="w-14 h-14 rounded-full border border-[#0d3542]/12 flex items-center justify-center group-hover:border-attire-accent group-hover:bg-attire-accent transition-all duration-700">
-                                    <ExternalLink
-                                        size={16}
-                                        className="text-[#0d3542] group-hover:scale-110 transition-transform"
-                                    />
-                                </div>
-                                <div className="flex flex-col">
-                                    <span className="text-[10px] uppercase tracking-[0.4em] font-bold text-[#0d3542]/70 group-hover:text-[#0d3542] transition-colors mb-1">
-                                        Press Release
-                                    </span>
-                                    <span className="text-[11px] text-[#0d3542]/70 font-light border-b border-[#0d3542]/10 group-hover:border-attire-accent transition-colors">
-                                        View Full Article
-                                    </span>
-                                </div>
+                                Read the article
+                                <ArrowUpRight size={13} strokeWidth={1.6} />
                             </a>
-                        </motion.div>
+                        </div>
 
-                        {/* Right: CTA Card (5/12 offset 1) */}
-                        <motion.div
-                            variants={fadeUp}
-                            initial="hidden"
-                            whileInView="visible"
-                            viewport={{ once: true }}
-                            className="lg:col-span-5 lg:col-start-8"
-                        >
-                            <div className="relative p-12 lg:p-20 bg-white/[0.02] border border-[#0d3542]/10 shadow-2xl">
-                                {/* Decorative Elements */}
-                                <div className="absolute -top-px -left-px w-12 h-12 border-t border-l border-attire-accent/40" />
-                                <div className="absolute -bottom-px -right-px w-12 h-12 border-b border-r border-attire-accent/40" />
-
-                                <div className="mb-12">
-                                    <span className="text-[9px] tracking-[0.8em] uppercase text-[#0d3542]/70 mb-2 block font-bold">
-                                        The Experience
-                                    </span>
-                                    <div className="flex gap-1.5">
-                                        {[1, 2, 3].map((i) => (
-                                            <Star
-                                                key={i}
-                                                size={8}
-                                                className="text-attire-bronze/30"
-                                                fill="currentColor"
-                                            />
-                                        ))}
+                        <div className="lg:col-span-4 lg:col-start-9">
+                            <dl className="text-[13.5px] font-light text-[#faf8f3]/85">
+                                {[
+                                    ['Venue', 'Rosewood Phnom Penh'],
+                                    ['Month', 'February 2025'],
+                                    ['Guests', '68'],
+                                    ['Acts', 'Two'],
+                                ].map(([label, value], i) => (
+                                    <div
+                                        key={label}
+                                        className={`flex items-baseline justify-between gap-6 py-3 ${
+                                            i ? 'border-t border-[#faf8f3]/15' : ''
+                                        }`}
+                                    >
+                                        <dt className="text-[10.5px] uppercase tracking-[0.16em] text-[#faf8f3]/60">
+                                            {label}
+                                        </dt>
+                                        <dd className="text-right">{value}</dd>
                                     </div>
-                                </div>
+                                ))}
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-                                <h3 className="font-serif text-4xl lg:text-5xl italic font-light mb-12 tracking-tighter leading-none text-[#0d3542]">
-                                    Define Your <br />{' '}
-                                    <span className="text-attire-bronze opacity-80">
-                                        Own
-                                    </span>{' '}
-                                    Standard
-                                </h3>
-
-                                <p className="text-[#0d3542]/70 text-sm font-light leading-relaxed mb-16 max-w-xs">
-                                    Experience the pinnacle of styling
-                                    excellence. Join us for a private
-                                    consultation in our Phnom Penh atelier.
-                                </p>
-
-                                <a
-                                    href="/contact"
-                                    className="group flex items-center justify-between w-full py-8 border-t border-[#0d3542]/12 hover:border-attire-accent transition-colors duration-700"
-                                >
-                                    <span className="text-[12px] uppercase tracking-[0.6em] font-bold text-[#0d3542] group-hover:text-attire-bronze transition-colors">
-                                        Book Now
-                                    </span>
-                                    <div className="flex items-center gap-4">
-                                        <span className="text-[9px] uppercase tracking-[0.2em] text-[#0d3542]/70 group-hover:text-[#0d3542]/70 transition-colors">
-                                            Consultation
-                                        </span>
-                                        <ArrowRight
-                                            size={20}
-                                            className="text-attire-bronze transform group-hover:translate-x-4 transition-transform duration-700 ease-out"
-                                        />
-                                    </div>
-                                </a>
-                            </div>
-                        </motion.div>
+            <section className="mx-auto max-w-[1400px] px-6 py-[clamp(64px,8vw,124px)] md:px-10">
+                <div className="border-t border-[#0d3542]/12 pt-10">
+                    <h2 className="max-w-[26ch] font-serif text-[clamp(26px,3.2vw,42px)] leading-[1.12] tracking-[-0.01em] text-[#0d3542]">
+                        The pieces from the show are in the atelier.
+                    </h2>
+                    <div className="mt-8 flex flex-wrap items-center gap-4">
+                        <Link to="/contact" className={actionClass}>
+                            Book an appointment
+                        </Link>
+                        <Link to="/lookbook" className={linkActionClass}>
+                            Browse the lookbook
+                        </Link>
                     </div>
                 </div>
             </section>
