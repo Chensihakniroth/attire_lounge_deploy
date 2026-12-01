@@ -5,6 +5,7 @@ import { useProduct, useProducts } from '../../hooks/useProducts';
 import SEO from '../common/SEO';
 import OptimizedImage from '../common/OptimizedImage.jsx';
 import ItemCard from './collections/ItemCard';
+import { useFavorites } from '../../context/FavoritesContext';
 import { Product } from '../../types';
 
 // framer-motion's prop types do not resolve under this TS config.
@@ -38,6 +39,8 @@ const ProductDetailPage: React.FC = () => {
     const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
 
     const { data: product, isLoading, isError } = useProduct(productId || '');
+    const { isFavorited, toggleFavorite } = useFavorites();
+    const saved = !!(product && product.slug && isFavorited(product.slug));
 
     useEffect(() => {
         if (product) {
@@ -287,9 +290,23 @@ const ProductDetailPage: React.FC = () => {
                             >
                                 Book an appointment
                             </button>
-                            <p className="mt-3 text-[12px] font-light leading-[1.6] text-[#35505a]/85">
-                                Complimentary alterations, and the stylist sees it on you before you commit.
-                            </p>
+                            <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
+                                <p className="max-w-[42ch] text-[12px] font-light leading-[1.6] text-[#35505a]/85">
+                                    Complimentary alterations, and the stylist sees it on you before you commit.
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={() => toggleFavorite(product.slug)}
+                                    aria-pressed={saved}
+                                    className={`text-[10.5px] uppercase tracking-[0.18em] underline underline-offset-4 transition-colors duration-300 ${
+                                        saved
+                                            ? 'text-[#c47f08] decoration-[#c47f08]/40 hover:text-[#8b6b4d]'
+                                            : 'text-[#8b6b4d] decoration-[#0d3542]/25 hover:text-[#0d3542]'
+                                    }`}
+                                >
+                                    {saved ? 'Saved to your list' : 'Save this piece'}
+                                </button>
+                            </div>
                         </div>
 
                         <div className="mt-10">

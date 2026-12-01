@@ -177,15 +177,7 @@ const FavoritesPage = () => {
                         >
                             {savedPieces.map((item) => (
                                 <div key={item.id ?? item.slug}>
-                                    <ItemCard product={item} />
-                                    <button
-                                        type="button"
-                                        onClick={() => removePiece(item.slug)}
-                                        className="mt-2 text-[10px] uppercase tracking-[0.16em] text-[#8b6b4d] transition-colors duration-300 hover:text-[#8c2f2f]"
-                                        aria-label={`Remove ${item.name} from saved pieces`}
-                                    >
-                                        Remove
-                                    </button>
+                                    <ItemCard product={item} onToggle={removePiece} />
                                 </div>
                             ))}
                         </MDiv>
