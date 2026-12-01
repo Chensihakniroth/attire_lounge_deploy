@@ -23,16 +23,14 @@ const SkeletonGrid = () => (
     </div>
 );
 
-/** The quiet page: a serif line, one sentence, one way forward. Used for both
- *  "nothing saved" and "everything saved has gone", so they read the same. */
-const QuietBlock = ({ heading, body, children }) => (
+/** The quiet page: one serif line, one way forward, and nothing else. A second
+ *  paragraph under a heading that already says the thing read as clutter, so
+ *  the instruction went into the line itself. Used for both dead ends. */
+const QuietBlock = ({ heading, children }) => (
     <div className="mt-10 border-t border-[#0d3542]/12 py-[clamp(44px,6vw,80px)]">
-        <h2 className="max-w-[24ch] font-serif text-[clamp(22px,2.4vw,30px)] leading-[1.2] tracking-[-0.005em] text-[#0d3542]">
+        <h2 className="max-w-[42ch] font-serif text-[clamp(22px,2.4vw,30px)] leading-[1.25] tracking-[-0.005em] text-[#0d3542]">
             {heading}
         </h2>
-        <p className="mt-4 max-w-[46ch] text-[15px] font-light leading-[1.7] text-[#35505a]/85">
-            {body}
-        </p>
         <div className="mt-8">{children}</div>
     </div>
 );
@@ -199,19 +197,13 @@ const FavoritesPage = () => {
                             exit={{ opacity: 0 }}
                         >
                             {allMissing ? (
-                                <QuietBlock
-                                    heading="These pieces have left the catalogue."
-                                    body="They were saved before the line changed. Everything else you keep is still here."
-                                >
+                                <QuietBlock heading="Those pieces have left the catalogue.">
                                     <button type="button" onClick={clear} className={actionClass}>
                                         Clear the list
                                     </button>
                                 </QuietBlock>
                             ) : (
-                                <QuietBlock
-                                    heading="Nothing saved yet."
-                                    body="The heart on any piece keeps it here, until you come in to try it on."
-                                >
+                                <QuietBlock heading="Nothing saved yet.">
                                     <Link to="/collections" className={actionClass}>
                                         Browse the collections
                                     </Link>
