@@ -35,6 +35,14 @@ interface HomePageData {
 
 // --- Copy and content -------------------------------------------------------
 
+// The house palette, in code: every drawn mark reaches for these.
+const INK = '#0d3542';
+const SLATE = '#16323d';
+const BRONZE = '#8b6b4d';
+const BRONZE_MID = '#c9a683';
+const BRONZE_LIGHT = '#e3cbb2';
+const BONE = '#efece5';
+
 const homePageData: HomePageData = {
   services: [
     {
@@ -75,10 +83,11 @@ const homePageData: HomePageData = {
   ],
 };
 
+// Each tier is a step darker in bronze, so the ladder reads without a sentence.
 const clubTiers = [
-  { spend: '$500 to $1,000', discount: '8% off' },
-  { spend: '$1,001 to $1,500', discount: '10% off' },
-  { spend: '$1,500 and above', discount: '15% off' },
+  { spend: '$500 to $1,000', discount: '8', chip: BRONZE_LIGHT, onDark: false },
+  { spend: '$1,001 to $1,500', discount: '10', chip: BRONZE_MID, onDark: false },
+  { spend: '$1,500 and above', discount: '15', chip: BRONZE, onDark: true },
 ];
 
 // --- Shared primitives ------------------------------------------------------
@@ -121,13 +130,6 @@ const TextLink = ({ to, children, tone = 'ink' }: { to: string; children: React.
 // --- Drawn colour -----------------------------------------------------------
 // The palette as marks rather than sentences. Everything here is decorative:
 // aria-hidden, no labels, no letters. Colour is the content.
-
-const INK = '#0d3542';
-const SLATE = '#16323d';
-const BRONZE = '#8b6b4d';
-const BRONZE_MID = '#c9a683';
-const BRONZE_LIGHT = '#e3cbb2';
-const BONE = '#efece5';
 
 /** The palette itself, as a swatch card: six ruled bars. */
 const SwatchStrip = ({ tone = 'paper', className = '' }: { tone?: 'paper' | 'light'; className?: string }) => (
@@ -397,7 +399,7 @@ const ClubSection = memo(forwardRef<HTMLElement>((_props, ref) => (
             <SectionMark className="mb-6" />
             <Micro className="text-[#8b6b4d]">The Attire Club</Micro>
             <h2 className="mt-5 max-w-[18ch] font-serif text-[clamp(29px,3.3vw,44px)] leading-[1.16] text-[#0d3542]">
-              Privileged pricing, quietly applied.
+              Privileged pricing, <em className="italic text-[#8b6b4d]">quietly applied</em>.
             </h2>
             <p className="mt-4 max-w-[48ch] text-[16.5px] font-light leading-[1.7] text-[#35505a]/85">
               Spend through the year. The card starts working.
@@ -405,14 +407,28 @@ const ClubSection = memo(forwardRef<HTMLElement>((_props, ref) => (
           </Reveal>
 
           <Reveal delay={0.1}>
-            <ul className="mt-10">
+            <ul className="mt-10 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3">
               {clubTiers.map((tier) => (
-                <li
-                  key={tier.spend}
-                  className="flex items-baseline justify-between gap-6 border-t border-[#0d3542]/12 py-5"
-                >
-                  <span className="text-[15.5px] font-light tabular-nums text-[#35505a]/85">{tier.spend}</span>
-                  <span className="font-serif text-[21px] text-[#8b6b4d]">{tier.discount}</span>
+                <li key={tier.spend}>
+                  <div className="relative h-[clamp(64px,6vw,84px)] w-full">
+                    <svg
+                      className="absolute inset-0 h-full w-full"
+                      viewBox="0 0 200 84"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                    >
+                      <rect x="0.5" y="0.5" width="199" height="83" fill={tier.chip} stroke="rgba(13,53,66,0.2)" />
+                    </svg>
+                    <span
+                      className={`absolute inset-0 flex items-center justify-center font-serif text-[clamp(26px,2.6vw,34px)] tabular-nums ${
+                        tier.onDark ? 'text-[#faf8f3]' : 'text-[#0d3542]'
+                      }`}
+                    >
+                      {tier.discount}
+                      <span className="ml-0.5 text-[0.5em] leading-none">%</span>
+                    </span>
+                  </div>
+                  <Micro className="mt-3 block text-[#7a5c40]">{tier.spend}</Micro>
                 </li>
               ))}
             </ul>
@@ -494,7 +510,7 @@ const JournalSection = memo(forwardRef<HTMLElement, { tipsAndTricks: Tip[] }>(
           <Reveal>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <h2 className="max-w-[18ch] font-serif text-[clamp(29px,3.3vw,44px)] leading-[1.16] text-[#0d3542]">
-                Three ways to style the jacket
+                Three ways to style <em className="italic text-[#8b6b4d]">the jacket</em>
               </h2>
               <a
                 href="https://instagram.com/attireloungeofficial"
@@ -508,7 +524,9 @@ const JournalSection = memo(forwardRef<HTMLElement, { tipsAndTricks: Tip[] }>(
             </div>
           </Reveal>
 
-          <div className="mt-12 grid gap-6 lg:grid-cols-12">
+          <StitchRule className="mt-10" />
+
+          <div className="mt-10 grid gap-6 lg:grid-cols-12">
             {lead && (
               <Reveal className="lg:col-span-6">
                 <a
@@ -560,9 +578,6 @@ const JournalSection = memo(forwardRef<HTMLElement, { tipsAndTricks: Tip[] }>(
                       <h3 className="max-w-[22ch] font-serif text-[19px] leading-snug text-white transition-colors group-hover:text-[#e3cbb2]">
                         {tip.title}
                       </h3>
-                      <p className="mt-1.5 line-clamp-2 max-w-[28ch] text-[13px] font-light leading-[1.5] text-white/75">
-                        {tip.description}
-                      </p>
                     </div>
                   </a>
                 </Reveal>
