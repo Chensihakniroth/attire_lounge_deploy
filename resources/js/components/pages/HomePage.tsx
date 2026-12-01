@@ -39,17 +39,17 @@ const homePageData: HomePageData = {
   services: [
     {
       name: 'Milan-certified styling',
-      description: 'A free session with a stylist who will build the look around you, not around the rail.',
+      description: 'A stylist builds the look around you.',
       meta: 'Complimentary',
     },
     {
       name: 'The perfect fit',
-      description: 'Diverse sizing plus in-house alterations, so the garment answers to you.',
+      description: 'Sizing, and alterations in house.',
       meta: 'In house',
     },
     {
       name: 'A slower appointment',
-      description: 'A quiet room and something to drink while you decide. No queue, no pressure.',
+      description: 'A quiet room, and time to decide.',
       meta: 'By request',
     },
   ],
@@ -118,6 +118,66 @@ const TextLink = ({ to, children, tone = 'ink' }: { to: string; children: React.
   </Link>
 );
 
+// --- Drawn colour -----------------------------------------------------------
+// The palette as marks rather than sentences. Everything here is decorative:
+// aria-hidden, no labels, no letters. Colour is the content.
+
+const INK = '#0d3542';
+const SLATE = '#16323d';
+const BRONZE = '#8b6b4d';
+const BRONZE_MID = '#c9a683';
+const BRONZE_LIGHT = '#e3cbb2';
+const BONE = '#efece5';
+
+/** The palette itself, as a swatch card: six ruled bars. */
+const SwatchStrip = ({ tone = 'paper', className = '' }: { tone?: 'paper' | 'light'; className?: string }) => (
+  <div className={`flex ${className}`} aria-hidden="true">
+    {[INK, SLATE, BRONZE, BRONZE_MID, BRONZE_LIGHT, BONE].map((c, i) => (
+      <svg key={c} width="30" height="14" viewBox="0 0 30 14" className="block" style={{ marginLeft: i === 0 ? 0 : -1 }}>
+        <rect
+          x="0.5"
+          y="0.5"
+          width="29"
+          height="13"
+          fill={c}
+          stroke={tone === 'light' ? 'rgba(250,248,243,0.42)' : 'rgba(13,53,66,0.2)'}
+        />
+      </svg>
+    ))}
+  </div>
+);
+
+/** A run of bronze stitching, laid where two sections meet. */
+const StitchRule = ({ className = '' }: { className?: string }) => (
+  <svg className={className} width="100%" height="6" viewBox="0 0 1200 6" preserveAspectRatio="none" aria-hidden="true">
+    <line x1="0" y1="3" x2="1200" y2="3" stroke={BRONZE} strokeWidth="1" strokeDasharray="2 7" strokeOpacity="0.55" />
+  </svg>
+);
+
+/** Concentric bronze rings for the navy band: colour that needs no caption. */
+const FabricArc = () => (
+  <svg
+    className="pointer-events-none absolute right-[-190px] top-1/2 h-[300px] w-[300px] -translate-y-1/2 opacity-50 sm:right-[-150px] sm:h-[400px] sm:w-[400px] md:right-[-80px] md:h-[540px] md:w-[540px] md:opacity-100"
+    viewBox="0 0 540 540"
+    aria-hidden="true"
+  >
+    <circle cx="270" cy="270" r="268" fill="none" stroke={BRONZE} strokeOpacity="0.5" />
+    <circle cx="270" cy="270" r="204" fill="none" stroke={BRONZE_MID} strokeOpacity="0.3" />
+    <circle cx="270" cy="270" r="140" fill="none" stroke={BRONZE_LIGHT} strokeOpacity="0.2" />
+    <circle cx="270" cy="270" r="76" fill="none" stroke={BRONZE_LIGHT} strokeOpacity="0.13" />
+    <rect x="262" y="2" width="16" height="16" fill={BRONZE_MID} fillOpacity="0.6" />
+  </svg>
+);
+
+/** A small bronze lozenge where caps on their own read bare. */
+const SectionMark = ({ className = '' }: { className?: string }) => (
+  <svg className={`block ${className}`} width="52" height="10" viewBox="0 0 52 10" aria-hidden="true">
+    <path d="M0 5h18M34 5h18" stroke={BRONZE} strokeWidth="1" strokeOpacity="0.75" />
+    <path d="M26 1l3.6 4L26 9l-3.6-4z" fill="none" stroke={BRONZE} strokeWidth="1" />
+    <circle cx="26" cy="5" r="1.2" fill={BRONZE} />
+  </svg>
+);
+
 // --- Sections ---------------------------------------------------------------
 
 /** Hero: campaign film full bleed, copy anchored bottom left, one primary CTA
@@ -155,7 +215,7 @@ const HeroSection = memo(forwardRef<HTMLElement>((_props, ref) => {
             A Styling House for <em className="italic text-[#e3cbb2]">Every Occasion.</em>
           </h1>
           <p className="mt-[22px] max-w-[46ch] text-[16.5px] font-light leading-[1.65] text-white/80">
-            We help you create the right outfit for any special occasion and everyday wear.
+            Right for the occasion, and for the ordinary day.
           </p>
           <div className="mt-[34px] flex flex-wrap items-center gap-x-8 gap-y-5">
             <Link
@@ -166,6 +226,7 @@ const HeroSection = memo(forwardRef<HTMLElement>((_props, ref) => {
             </Link>
             <TextLink to="/collections" tone="light">Browse the collection</TextLink>
           </div>
+          <SwatchStrip tone="light" className="mt-[30px]" />
         </motion.div>
       </div>
     </section>
@@ -178,11 +239,12 @@ const StatementSection = memo(forwardRef<HTMLElement>((_props, ref) => (
   <section ref={ref} className="bg-[#faf8f3] py-20 md:py-28">
     <div className="mx-auto max-w-[1400px] px-6 md:px-10">
       <Reveal>
+        <StitchRule className="mb-9" />
         <h2 className="max-w-[22ch] font-serif text-[clamp(31px,4vw,53px)] leading-[1.12] text-[#0d3542]">
           Ready-to-wear, cut for <em className="italic text-[#8b6b4d]">the life you actually lead</em>.
         </h2>
         <p className="mt-6 max-w-[62ch] text-[16.5px] font-light leading-[1.75] text-[#35505a]/85">
-          From the precision of our Office line to the Groom collections, each piece is chosen to work across the week rather than for a single evening.
+          Office, Groom, Havana. One wardrobe across the week.
         </p>
       </Reveal>
     </div>
@@ -193,8 +255,9 @@ StatementSection.displayName = 'StatementSection';
 /** Navy pause between the runway and the service band. Draft's manifesto
  *  block, kept as a house line: no attribution invented for it. */
 const HouseStatement = memo(() => (
-  <section className="bg-[#0d3542] py-[clamp(64px,7vw,104px)]">
-    <div className="mx-auto max-w-[1400px] px-6 md:px-10">
+  <section className="relative overflow-hidden bg-[#0d3542] py-[clamp(64px,7vw,104px)]">
+    <FabricArc />
+    <div className="relative mx-auto max-w-[1400px] px-6 md:px-10">
       <Reveal>
         <p className="mx-auto max-w-[26ch] text-center font-serif text-[clamp(25px,3.4vw,46px)] leading-[1.32] tracking-[-0.004em] text-[#f4f1ec]">
           We help you build a wardrobe <em className="italic text-[#c9a683]">that stays with you</em>.
@@ -281,15 +344,17 @@ const ServicesSection = memo(forwardRef<HTMLElement, { services: ServiceEntry[] 
 
           <div className="lg:col-span-7">
             <Reveal>
+              <SectionMark className="mb-7" />
               <h2 className="font-serif text-[clamp(29px,3.3vw,44px)] leading-[1.16] text-[#0d3542]">
                 At your service
               </h2>
               <p className="mt-4 max-w-[52ch] text-[16.5px] font-light leading-[1.7] text-[#35505a]/85">
-                Three things that come with every purchase, whether it is a full wardrobe or a single shirt.
+                Three things that come with every purchase.
               </p>
             </Reveal>
 
             <Reveal delay={0.1}>
+              <StitchRule className="mt-12" />
               <ul className="mt-10">
                 {services.map((service) => (
                   <li
@@ -329,12 +394,13 @@ const ClubSection = memo(forwardRef<HTMLElement>((_props, ref) => (
       <div className="grid items-stretch gap-10 lg:grid-cols-12 lg:gap-14">
         <div className="lg:col-span-7">
           <Reveal>
+            <SectionMark className="mb-6" />
             <Micro className="text-[#8b6b4d]">The Attire Club</Micro>
             <h2 className="mt-5 max-w-[18ch] font-serif text-[clamp(29px,3.3vw,44px)] leading-[1.16] text-[#0d3542]">
               Privileged pricing, quietly applied.
             </h2>
             <p className="mt-4 max-w-[48ch] text-[16.5px] font-light leading-[1.7] text-[#35505a]/85">
-              Spend across the year and the card starts working for you. No points to collect, no app to open.
+              Spend through the year. The card starts working.
             </p>
           </Reveal>
 
@@ -407,7 +473,7 @@ const LookbookSection = memo(forwardRef<HTMLElement>((_props, ref) => (
           The lookbook <em className="italic text-[#e3cbb2]">archives</em>
         </h2>
         <p className="mt-4 max-w-[42ch] text-[15.5px] font-light leading-[1.65] text-white/85">
-          Every collection since we opened, photographed the way it is worn.
+          Every collection since we opened.
         </p>
         <div className="mt-8">
           <TextLink to="/lookbook" tone="light">Open the lookbook</TextLink>
@@ -561,7 +627,7 @@ const HouseLetterSection = memo(() => {
               The house <em className="italic text-[#8b6b4d]">letter</em>
             </h2>
             <p className="mt-[14px] max-w-[42ch] text-[16px] leading-[1.7] text-[#0d3542]/70">
-              One note a month: new arrivals, styling notes, and the appointments opening up first.
+              One note a month. No resale of your details.
             </p>
           </div>
 
