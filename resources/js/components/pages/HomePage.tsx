@@ -36,6 +36,7 @@ interface HomePageData {
 // --- Copy and content -------------------------------------------------------
 
 // The house palette, in code: every drawn mark reaches for these.
+const INK = '#0d3542';
 // Gold is the brand's own --attire-gold (#f5a81c, hsl 38 92% 54%); on paper
 // it only reaches 1.9:1, so the same hue is deepened for light grounds.
 const GOLD = '#f5a81c';
@@ -161,6 +162,22 @@ const PaperArc = ({ side = 'right', className = '' }: { side?: 'left' | 'right';
   </svg>
 );
 
+/** A navy plate in the corner of a panel, gold hairline inset: the house stamp. */
+const NavyCorner = ({ className = '' }: { className?: string }) => (
+  <svg
+    className={`pointer-events-none absolute h-[clamp(48px,4.4vw,64px)] w-[clamp(48px,4.4vw,64px)] ${className}`}
+    viewBox="0 0 64 64"
+    aria-hidden="true"
+  >
+    <rect width="64" height="64" fill={INK} />
+    <rect x="8.5" y="8.5" width="47" height="47" fill="none" stroke={GOLD} strokeOpacity="0.55" />
+    <path d="M32 25l5 7-5 7-5-7z" fill="none" stroke={GOLD} strokeWidth="1.1" />
+  </svg>
+);
+
+/** A full-bleed navy strip: the brand showing its edge between cream sections. */
+const NavyRule = () => <div className="h-[10px] w-full bg-[#0d3542]" aria-hidden="true" />;
+
 /** Crop marks: two hairlines meeting at a corner. */
 const CornerMark = ({ className = '' }: { className?: string }) => (
   <svg
@@ -242,6 +259,7 @@ HeroSection.displayName = 'HeroSection';
 /** One message, stacked: headline then body over 62ch. No split header. */
 const StatementSection = memo(forwardRef<HTMLElement>((_props, ref) => (
   <section ref={ref} className="relative overflow-hidden bg-[#faf8f3] py-20 md:py-28">
+    <NavyRule />
     <PaperArc side="right" />
     <div className="relative mx-auto max-w-[1400px] px-6 md:px-10">
       <Reveal>
@@ -337,6 +355,7 @@ const ServicesSection = memo(forwardRef<HTMLElement, { services: ServiceEntry[] 
         <div className="grid items-stretch gap-10 lg:grid-cols-12 lg:gap-14">
           <Reveal className="lg:col-span-5">
             <div className="relative h-full min-h-[380px] w-full overflow-hidden bg-[#faf8f3]">
+              <NavyCorner className="bottom-0 left-0" />
               <OptimizedImage
                 src={`${minioBaseUrl}/uploads/collections/default/both.jpg?v=new`}
                 alt="Inside the house"
@@ -459,6 +478,7 @@ const ClubSection = memo(forwardRef<HTMLElement>((_props, ref) => (
 
         <Reveal delay={0.1} className="lg:col-span-5">
           <div className="relative h-full min-h-[340px] w-full overflow-hidden bg-[#f2ede4]">
+            <NavyCorner className="bottom-0 left-0" />
             <OptimizedImage
               src={`${minioBaseUrl}/uploads/collections/default/vc.jpg?v=new`}
               alt="Attire Club membership"
@@ -508,6 +528,7 @@ const JournalSection = memo(forwardRef<HTMLElement, { tipsAndTricks: Tip[] }>(
 
     return (
       <section ref={ref} className="relative overflow-hidden bg-[#faf8f3] py-20 md:py-28">
+        <NavyRule />
         <CornerMark className="right-5 top-0 md:right-8" />
         <div className="relative mx-auto max-w-[1400px] px-6 md:px-10">
           <Reveal>
@@ -636,6 +657,7 @@ const HouseLetterSection = memo(() => {
 
   return (
     <section className="relative overflow-hidden border-b border-[#0d3542]/12 bg-[#faf8f3] py-[clamp(52px,5.5vw,84px)]">
+      <NavyRule />
       <CornerMark className="bottom-0 left-5 hidden rotate-180 min-[821px]:block md:left-8" />
       <div className="relative mx-auto max-w-[1400px] px-6 md:px-10">
         <div className="grid items-start gap-[34px] min-[821px]:grid-cols-2 min-[821px]:gap-[56px]">
