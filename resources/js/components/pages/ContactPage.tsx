@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Check } from 'lucide-react';
+import { Check } from 'lucide-react';
+import HouseSelect from '../common/HouseSelect';
 import { useFavorites } from '../../context/FavoritesContext';
 import API from '../../api';
 import OptimizedImage from '../common/OptimizedImage.jsx';
@@ -265,25 +266,13 @@ const ContactPage: React.FC = () => {
                                         </Field>
 
                                         <Field id="service" label="Service">
-                                            <div className="relative">
-                                                <select
-                                                    id="service"
-                                                    name="service"
-                                                    value={formData.service}
-                                                    onChange={(e) => setField('service', e.target.value)}
-                                                    className={`${fieldClass} appearance-none pr-8`}
-                                                >
-                                                    {APPOINTMENT_TYPES.map((type) => (
-                                                        <option key={type.value} value={type.value}>
-                                                            {type.label}
-                                                        </option>
-                                                    ))}
-                                                </select>
-                                                <ChevronDown
-                                                    size={14}
-                                                    className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-[#35505a]/85"
-                                                />
-                                            </div>
+                                            <HouseSelect
+                                                id="service"
+                                                ariaLabel="Service"
+                                                options={APPOINTMENT_TYPES}
+                                                value={formData.service}
+                                                onChange={(next: string) => setField('service', next)}
+                                            />
                                         </Field>
 
                                         <div className="grid grid-cols-2 gap-x-8">

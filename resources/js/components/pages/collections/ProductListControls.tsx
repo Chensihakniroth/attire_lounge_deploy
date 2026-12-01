@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search as SearchIcon, SlidersHorizontal, ChevronDown, X } from 'lucide-react';
+import HouseSelect from '../../common/HouseSelect';
 
 // framer-motion's prop types do not resolve under this TS config.
 const MotionDiv = motion.div as any;
@@ -68,7 +69,14 @@ export const ProductListControls: React.FC<ControlsProps> = memo(({
                     selectedCollections={selectedCollections}
                     handleCollectionToggle={handleCollectionToggle}
                 />
-                <FilterSortDropdown sortOrder={sortOrder} setSortOrder={setSortOrder} />
+                <HouseSelect
+                    variant="boxed"
+                    ariaLabel="Sort"
+                    options={sortOptions}
+                    value={sortOrder}
+                    onChange={setSortOrder}
+                    className="flex-1 md:flex-none md:min-w-[190px]"
+                />
             </div>
         </div>
 
@@ -163,71 +171,6 @@ const CollectionDropdown: React.FC<{ collections: any[]; selectedCollections: st
                                     </button>
                                 );
                             })}
-                        </div>
-                    </MotionDiv>
-                ) : null}
-            </AnimatePresence>
-        </div>
-    );
-});
-
-const FilterSortDropdown: React.FC<{ sortOrder: string; setSortOrder: (order: string) => void }> = memo(({ sortOrder, setSortOrder }) => {
-    const [isOpen, setIsOpen] = useState(false);
-    const dropdownRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-                setIsOpen(false);
-            }
-        };
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, []);
-
-    const current = sortOptions.find((option) => option.value === sortOrder)?.label ?? 'Sort';
-
-    return (
-        <div ref={dropdownRef} className="relative flex-1 md:flex-none md:min-w-[190px]">
-            <button
-                type="button"
-                onClick={() => setIsOpen(!isOpen)}
-                aria-expanded={isOpen}
-                aria-haspopup="true"
-                className={`${triggerClass} border border-[#0d3542]/25 ${isOpen ? 'text-[#0d3542]' : 'text-[#35505a]/85'} hover:border-[#0d3542]/50`}
-            >
-                <span className="truncate">{current}</span>
-                <ChevronDown size={13} className={`shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
-            </button>
-
-            <AnimatePresence>
-                {isOpen ? (
-                    <MotionDiv
-                        initial={{ opacity: 0, y: -4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.18 }}
-                        className={`${panelClass} md:left-auto md:right-0 md:w-[240px]`}
-                    >
-                        <div className="divide-y divide-[#0d3542]/10">
-                            {sortOptions.map((option) => (
-                                <button
-                                    key={option.value}
-                                    type="button"
-                                    onClick={() => {
-                                        setSortOrder(option.value);
-                                        setIsOpen(false);
-                                    }}
-                                    aria-pressed={sortOrder === option.value}
-                                    className={`block w-full py-2.5 text-left text-[12.5px] leading-[1.4] transition-colors duration-200 ${
-                                        sortOrder === option.value
-                                            ? 'text-[#0d3542]'
-                                            : 'text-[#35505a]/85 hover:text-[#0d3542]'
-                                    }`}
-                                >
-                                    {option.label}
-                                </button>
-                            ))}
                         </div>
                     </MotionDiv>
                 ) : null}

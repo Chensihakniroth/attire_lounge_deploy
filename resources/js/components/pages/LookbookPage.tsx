@@ -5,6 +5,7 @@ import { ChevronDown } from 'lucide-react';
 import { useLookbook } from '../../hooks/useProducts';
 import { LOOKBOOK_CATEGORIES } from '../../data/lookbook.js';
 import OptimizedImage from '../common/OptimizedImage.jsx';
+import HouseSelect from '../common/HouseSelect';
 import SEO from '../common/SEO';
 
 // framer-motion's prop types do not resolve under this TS config.
@@ -19,10 +20,10 @@ const GRID_CONFIG: Record<string, string> = {
 };
 
 const SORT_OPTIONS = [
-    { id: 'newest', name: 'Newest first' },
-    { id: 'oldest', name: 'Oldest first' },
-    { id: 'a-z', name: 'A to Z' },
-    { id: 'z-a', name: 'Z to A' },
+    { value: 'newest', label: 'Newest first' },
+    { value: 'oldest', label: 'Oldest first' },
+    { value: 'a-z', label: 'A to Z' },
+    { value: 'z-a', label: 'Z to A' },
 ];
 
 /** Two, three or four to a row. Numerals rather than icons: the row count is
@@ -156,7 +157,14 @@ const LookbookPage: React.FC = () => {
                             })}
                         </div>
 
-                        <SortDropdown current={sort} onChange={(value) => updateParams('sort', value)} />
+                        <HouseSelect
+                            variant="inline"
+                            prefix="Sort:"
+                            ariaLabel="Sort"
+                            options={SORT_OPTIONS}
+                            value={sort}
+                            onChange={(next: string) => updateParams('sort', next)}
+                        />
                     </div>
                 </div>
 
@@ -266,67 +274,6 @@ const LookTile: React.FC<{ look: any }> = ({ look }) => {
                 <h3 className="mt-1 font-serif text-[15px] leading-[1.3] text-[#0d3542]">{name}</h3>
             </div>
         </Link>
-    );
-};
-
-const SortDropdown: React.FC<{ current: string; onChange: (value: string) => void }> = ({ current, onChange }) => {
-    const [isOpen, setIsOpen] = useState(false);
-    const ref = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (ref.current && !ref.current.contains(event.target as Node)) setIsOpen(false);
-        };
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, []);
-
-    const active = SORT_OPTIONS.find((option) => option.id === current) || SORT_OPTIONS[0];
-
-    return (
-        <div ref={ref} className="relative">
-            <button
-                type="button"
-                onClick={() => setIsOpen(!isOpen)}
-                aria-expanded={isOpen}
-                aria-haspopup="true"
-                className="flex items-center gap-2 whitespace-nowrap border-b border-transparent pb-1.5 text-[11px] uppercase tracking-[0.18em] text-[#35505a]/85 transition-colors duration-300 hover:text-[#0d3542]"
-            >
-                Sort: <span className="text-[#0d3542]">{active.name}</span>
-                <ChevronDown size={12} className={`transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
-            </button>
-
-            <AnimatePresence>
-                {isOpen ? (
-                    <MotionDiv
-                        initial={{ opacity: 0, y: -4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.18 }}
-                        className="absolute right-0 z-30 mt-2 w-[220px] border border-[#0d3542]/15 bg-[#faf8f3] p-3 shadow-[0_24px_48px_-32px_rgba(13,53,66,0.45)]"
-                    >
-                        <div className="divide-y divide-[#0d3542]/10">
-                            {SORT_OPTIONS.map((option) => (
-                                <button
-                                    key={option.id}
-                                    type="button"
-                                    onClick={() => {
-                                        onChange(option.id);
-                                        setIsOpen(false);
-                                    }}
-                                    aria-pressed={current === option.id}
-                                    className={`block w-full py-2.5 text-left text-[12.5px] leading-[1.4] transition-colors duration-200 ${
-                                        current === option.id ? 'text-[#0d3542]' : 'text-[#35505a]/85 hover:text-[#0d3542]'
-                                    }`}
-                                >
-                                    {option.name}
-                                </button>
-                            ))}
-                        </div>
-                    </MotionDiv>
-                ) : null}
-            </AnimatePresence>
-        </div>
     );
 };
 
