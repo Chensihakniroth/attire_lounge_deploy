@@ -147,21 +147,6 @@ const FabricArc = () => (
   </svg>
 );
 
-/** One hairline arc bleeding off a cream edge. Paper needs a little linework. */
-const PaperArc = ({ side = 'right', className = '' }: { side?: 'left' | 'right'; className?: string }) => (
-  <svg
-    className={`pointer-events-none absolute top-1/2 hidden -translate-y-1/2 lg:block lg:h-[460px] lg:w-[460px] ${
-      side === 'right' ? 'lg:-right-[150px]' : 'lg:-left-[150px]'
-    } ${className}`}
-    viewBox="0 0 460 460"
-    aria-hidden="true"
-  >
-    <circle cx="230" cy="230" r="228" fill="none" stroke={GOLD_DEEP} strokeOpacity="0.16" />
-    <circle cx="230" cy="230" r="170" fill="none" stroke={GOLD_DEEP} strokeOpacity="0.1" />
-    <circle cx="230" cy="230" r="112" fill="none" stroke={GOLD_DEEP} strokeOpacity="0.07" />
-  </svg>
-);
-
 /** A navy plate in the corner of a panel, gold hairline inset: the house stamp. */
 const NavyCorner = ({ className = '' }: { className?: string }) => (
   <svg
@@ -242,7 +227,6 @@ HeroSection.displayName = 'HeroSection';
 /** One message, stacked: headline then body over 62ch. No split header. */
 const StatementSection = memo(forwardRef<HTMLElement>((_props, ref) => (
   <section ref={ref} className="relative overflow-hidden bg-[#faf8f3] py-[clamp(96px,11vw,172px)]">
-    <PaperArc side="right" />
     <div className="relative mx-auto max-w-[1400px] px-6 md:px-10">
       <Reveal>
         <h2 className="max-w-[22ch] font-serif text-[clamp(31px,4vw,53px)] leading-[1.12] text-[#0d3542]">
