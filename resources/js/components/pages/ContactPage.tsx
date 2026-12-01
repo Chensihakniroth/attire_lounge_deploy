@@ -61,6 +61,7 @@ const ContactPage: React.FC = () => {
     const [formData, setFormData] = useState({
         name: '',
         phone: '',
+        email: '',
         service: 'sartorial',
         date: '',
         time: '11:00',
@@ -88,6 +89,10 @@ const ContactPage: React.FC = () => {
         const next: Record<string, string> = {};
         if (!formData.name.trim()) next.name = 'Please tell us your name';
         if (!formData.phone.trim()) next.phone = 'A number we can reach you on';
+        // optional, but if it is there it has to be an address
+        if (formData.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(formData.email.trim())) {
+            next.email = 'That does not look like an email address';
+        }
         if (!formData.date) next.date = 'Pick a day';
         if (!formData.message.trim()) next.message = 'Tell us what you need';
         setErrors(next);
@@ -110,6 +115,7 @@ const ContactPage: React.FC = () => {
 
             await API.bookAppointment({
                 ...formData,
+                email: formData.email.trim() || undefined,
                 preferred_date: formData.date,
                 preferred_time: formData.time,
                 favorite_item_image_url: favoriteItems,
@@ -219,7 +225,7 @@ const ContactPage: React.FC = () => {
                                         type="button"
                                         onClick={() => {
                                             setSubmitted(false);
-                                            setFormData({ name: '', phone: '', service: 'sartorial', date: '', time: '11:00', message: '' });
+                                            setFormData({ name: '', phone: '', email: '', service: 'sartorial', date: '', time: '11:00', message: '' });
                                             setSelectedFavorites([]);
                                         }}
                                         className="mt-8 border border-[#0d3542]/80 px-[24px] py-[13px] text-[10.5px] uppercase tracking-[0.18em] text-[#0d3542] transition-colors duration-300 hover:bg-[#0d3542] hover:text-[#faf8f3] active:translate-y-px"
@@ -274,6 +280,21 @@ const ContactPage: React.FC = () => {
                                                 options={APPOINTMENT_TYPES}
                                                 value={formData.service}
                                                 onChange={(next: string) => setField('service', next)}
+                                            />
+                                        </Field>
+
+                                        <Field id="email" label="Email (optional)" error={errors.email}>
+                                            <input
+                                                id="email"
+                                                name="email"
+                                                type="email"
+                                                inputMode="email"
+                                                autoComplete="email"
+                                                value={formData.email}
+                                                onChange={(e) => setField('email', e.target.value)}
+                                                aria-invalid={Boolean(errors.email)}
+                                                placeholder="you@example.com"
+                                                className={fieldClass}
                                             />
                                         </Field>
 
