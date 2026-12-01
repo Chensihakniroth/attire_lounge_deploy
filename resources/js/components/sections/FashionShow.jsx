@@ -1,134 +1,59 @@
-import React, { memo, forwardRef, useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowRight, ExternalLink } from 'lucide-react';
+import React, { memo, forwardRef } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import OptimizedImage from '../common/OptimizedImage.jsx';
-import { isSafari } from '../../helpers/browserUtils.js';
 
-const containerVariants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.2, delayChildren: 0.2 } }
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } }
-};
+/* Runway / event band. Follows the storefront draft: one full-bleed photograph,
+   caption below on the paper ground, hairline underneath. No pill button, no
+   label pinned on the image, no decorative frame, no section numbering. */
 
 const FashionShow = memo(forwardRef((props, ref) => {
+  const reduce = useReducedMotion();
+
   return (
-    <section 
-      className="relative snap-section min-h-screen w-full bg-[#faf8f3] overflow-hidden flex items-center" 
-      ref={ref}
-    >
-      {/* Dynamic Background Color Layer - Filtered via CSS on Safari */}
-      <div className="absolute inset-0 z-0">
-        <div className="absolute inset-0 bg-[#faf8f3]" />
+    <section ref={ref} className="bg-[#faf8f3]">
+      <div className="relative h-[clamp(300px,44vw,560px)] w-full overflow-hidden bg-[#e7e2da]">
+        <OptimizedImage
+          src="https://images.prestigeonline.com/wp-content/uploads/sites/9/2026/02/02140813/Z629270-1353x900.jpg"
+          alt="Attire Lounge showing the spring collection at Rosewood Phnom Penh"
+          containerClassName="absolute inset-0 h-full w-full"
+          className="h-full w-full object-cover"
+          objectFit="cover"
+          loading="lazy"
+        />
       </div>
 
-      <div className="container mx-auto px-6 md:px-12 lg:px-20 relative z-10 py-20 lg:py-0">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-20 items-center">
-          
-          {/* Left Content Column */}
-          <div className="lg:col-span-5 order-2 lg:order-1 text-center lg:text-left">
-            <motion.div
-              variants={containerVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.3 }}
-              className="space-y-6 lg:space-y-8"
+      <div className="mx-auto max-w-[1400px] px-6 md:px-10">
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.4 }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col gap-6 border-b border-[#0d3542]/12 py-10 md:flex-row md:items-end md:justify-between md:gap-12"
+        >
+          <div>
+            <h2 className="max-w-[24ch] font-serif text-[clamp(24px,2.8vw,36px)] leading-[1.18] text-[#0d3542]">
+              The house at Rosewood Phnom Penh
+            </h2>
+            <p className="mt-3 max-w-[54ch] text-[14px] font-light leading-[1.7] text-[#35505a]/80">
+              A season shown on the runway, with the atelier open backstage and the cloth that made it up close.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-6 md:flex-col md:items-end md:gap-3">
+            <span className="whitespace-nowrap text-[10px] uppercase tracking-[0.2em] text-[#8b6b4d]">
+              February 2025
+            </span>
+            <Link
+              to="/fashion-show"
+              className="group inline-flex items-center gap-2.5 whitespace-nowrap border-b border-[#0d3542]/15 pb-1 text-[10.5px] uppercase tracking-[0.18em] text-[#0d3542]/80 transition-colors hover:border-[#8b6b4d] hover:text-[#8b6b4d]"
             >
-              <motion.div variants={itemVariants} className="flex items-center justify-center lg:justify-start gap-4">
-                <span className="w-8 lg:w-12 h-[1px] bg-attire-accent"></span>
-                <span className="text-attire-bronze text-[8px] lg:text-[10px] tracking-[0.5em] uppercase font-bold drop-shadow-sm">Inaugural Event</span>
-              </motion.div>
-
-              <motion.div variants={itemVariants} className="space-y-3 lg:space-y-4">
-                <h2 className="font-serif text-4xl md:text-7xl lg:text-8xl text-[#0d3542] leading-[0.9] tracking-tighter drop-shadow-md">
-                  Sartorial <br />
-                  <span className="text-attire-bronze italic">Excellence</span>
-                </h2>
-                <p className="text-[#35505a]/80 text-[10px] lg:text-sm tracking-[0.2em] uppercase font-medium">
-                  Rosewood Phnom Penh • Feb 2025
-                </p>
-              </motion.div>
-
-              <motion.div variants={itemVariants} className="max-w-md mx-auto lg:mx-0">
-                <p className="text-[#35505a] text-sm lg:text-lg font-normal leading-relaxed border-l-0 lg:border-l border-[#0d3542]/18 lg:pl-8 py-1 lg:py-2">
-                  An exclusive evening where traditional craftsmanship met contemporary street refinement, setting a new standard for Cambodia.
-                </p>
-              </motion.div>
-
-              <motion.div variants={itemVariants} className="pt-4 lg:pt-6">
-                <Link 
-                  to="/fashion-show" 
-                  className="group inline-flex items-center gap-6 lg:gap-8 py-4 lg:py-5 px-8 lg:px-10 border border-[#0d3542]/12 bg-white/[0.02] hover:bg-white hover:text-black transition-all duration-700 rounded-full"
-                >
-                  <span className="text-[8px] lg:text-[10px] font-bold uppercase tracking-[0.4em]">View Event Report</span>
-                  <div className="w-8 lg:w-10 h-8 lg:h-10 rounded-full border border-current flex items-center justify-center group-hover:bg-[#faf8f3] group-hover:text-[#0d3542] transition-all duration-500">
-                    <ArrowRight size={14} lg:size={16} />
-                  </div>
-                </Link>
-              </motion.div>
-            </motion.div>
+              Read the event report
+              <ArrowRight size={13} className="transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
           </div>
-
-          {/* Right Image Column */}
-          <div className="lg:col-span-7 order-1 lg:order-2">
-            <div className="relative group max-w-lg mx-auto lg:max-w-none">
-              {/* Main Image Frame - Adjusted aspect ratio for mobile to feel less zoomed */}
-              <motion.div 
-                initial={{ opacity: 0, scale: 0.95, x: 20 }}
-                whileInView={{ opacity: 1, scale: 1, x: 0 }}
-                transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-                viewport={{ once: true }}
-                className="relative z-10 aspect-[3/2] md:aspect-[16/10] lg:aspect-[4/3] overflow-hidden rounded-sm shadow-2xl"
-              >
-                <OptimizedImage 
-                  src="https://images.prestigeonline.com/wp-content/uploads/sites/9/2026/02/02140813/Z629270-1353x900.jpg" 
-                  alt="Rosewood Fashion Event" 
-                  containerClassName="w-full h-full"
-                  className="w-full h-full object-cover transition-transform duration-[2000ms] group-hover:scale-105"
-                  objectFit="cover"
-                />
-                
-                {/* Floating Info Card - Scaled for mobile */}
-                <div className="absolute bottom-0 left-0 p-6 lg:p-12 w-full bg-gradient-to-t from-black/80 via-black/40 to-transparent">
-                  <div className="flex justify-between items-end">
-                    <div className="space-y-1 lg:space-y-2 text-left">
-                      <p className="text-white/80 text-[8px] lg:text-[9px] tracking-[0.3em] uppercase">The Highlight</p>
-                      <h4 className="text-white font-serif text-xl lg:text-2xl italic tracking-wide">Street Sartorial</h4>
-                    </div>
-                    <div className="hidden md:block">
-                      <ExternalLink className="text-white/70" size={20} />
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* Decorative Secondary Element - Scaled for mobile */}
-              <motion.div
-                initial={{ opacity: 0, x: -15, y: 15 }}
-                whileInView={{ opacity: 1, x: 0, y: 0 }}
-                transition={{ delay: 0.4, duration: 1.2 }}
-                viewport={{ once: true }}
-                className="absolute -bottom-4 -left-4 lg:-bottom-10 lg:-left-10 w-2/3 h-2/3 border border-attire-accent/20 z-0 pointer-events-none rounded-sm"
-              />
-              
-              {/* Visual Accent */}
-            </div>
-          </div>
-        </div>
-      </div>
-      
-      {/* Bottom Progress/Status Bar */}
-      <div className="absolute bottom-10 left-0 w-full px-6 md:px-20 hidden lg:flex justify-between items-center opacity-30">
-        <div className="flex gap-4 items-center">
-            <span className="text-[9px] tracking-widest uppercase font-bold text-[#0d3542]">03</span>
-            <div className="w-20 h-px bg-white/20"></div>
-            <span className="text-[9px] tracking-widest uppercase font-bold text-[#0d3542]">Rosewood Event</span>
-        </div>
-        <div className="text-[9px] tracking-[0.5em] uppercase text-[#0d3542]">Attire Lounge Official</div>
+        </motion.div>
       </div>
     </section>
   );

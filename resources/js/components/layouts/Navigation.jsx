@@ -97,14 +97,50 @@ const Navigation = () => {
 
   const navContent = (
     <>
-      <motion.nav
-        ref={navRef}
-        initial="visible"
-        animate="visible"
-        variants={navVariants}
-        transition={navTransition}
-        className={`print:hidden fixed inset-x-0 top-0 z-50 ${isTransparentNav ? 'site-nav-clear' : 'site-nav-glass'}`}
+      {/* Utility strip and bar share one fixed block so the strip can slide
+          away on scroll without changing the bar's own height. Nothing is
+          animated but `transform`, so no layout work per frame. */}
+      <div
+        className={`print:hidden fixed inset-x-0 top-0 z-50 transition-transform duration-300 ease-out ${
+          isHomePage && isScrolled ? '-translate-y-[34px]' : 'translate-y-0'
+        }`}
       >
+        {isHomePage && (
+          <div className="bg-[#0d3542] text-white/[0.72]">
+            <div className="mx-auto flex h-[34px] max-w-[1400px] items-center justify-between gap-6 px-6 md:px-10">
+              <p className="hidden whitespace-nowrap text-[10px] uppercase tracking-[0.13em] min-[861px]:block">
+                Complimentary alterations on every purchase
+              </p>
+              <div className="flex w-full items-center justify-center gap-6 min-[861px]:w-auto min-[861px]:justify-end">
+                <a
+                  href="https://maps.app.goo.gl/vZbPnCNMmmiKcR9g7"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="whitespace-nowrap text-[10px] uppercase tracking-[0.13em] transition-colors duration-300 hover:text-white"
+                >
+                  Find the house
+                </a>
+                <a
+                  href="https://wa.me/85569256369"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="whitespace-nowrap text-[10px] uppercase tracking-[0.13em] transition-colors duration-300 hover:text-white"
+                >
+                  WhatsApp
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <motion.nav
+          ref={navRef}
+          initial="visible"
+          animate="visible"
+          variants={navVariants}
+          transition={navTransition}
+          className={`relative z-10 ${isTransparentNav ? 'site-nav-clear' : 'site-nav-glass'}`}
+        >
         <div className="mx-auto max-w-[1400px] px-6 md:px-10">
           <div className="relative flex h-16 items-center justify-between md:h-[78px]">
 
@@ -121,7 +157,7 @@ const Navigation = () => {
             <Link
               to="/"
               aria-label="Attire Lounge Official, home"
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 px-2"
+              className="site-nav-ink absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 px-2"
             >
               <span className="site-nav-ink site-nav-hover whitespace-nowrap font-serif text-[13px] uppercase tracking-[0.26em] sm:text-[15px] sm:tracking-[0.3em] md:text-[17px]">
                 Attire Lounge
@@ -146,6 +182,7 @@ const Navigation = () => {
           </div>
         </div>
       </motion.nav>
+      </div>
 
       <AnimatePresence>
         {isMenuOpen && (
@@ -165,12 +202,12 @@ const Navigation = () => {
               exit="closed"
               className="fixed bottom-0 left-0 top-0 z-50 flex w-full max-w-[420px] flex-col bg-[#faf8f3] shadow-2xl"
             >
-              <div className="flex h-16 flex-shrink-0 items-center justify-between border-b border-white/10 px-6 md:h-[78px] md:px-8">
+              <div className="flex h-16 flex-shrink-0 items-center justify-between border-b border-[#0d3542]/12 px-6 md:h-[78px] md:px-8">
                 <span className="text-[10px] uppercase tracking-[0.3em] text-[#0d3542]/45">Menu</span>
                 <button
                   onClick={() => setIsMenuOpen(false)}
                   aria-label="Close menu"
-                  className="-mr-2 rounded-md p-2 text-[#0d3542]/70 transition-colors hover:bg-white/10 hover:text-[#0d3542] active:scale-95"
+                  className="-mr-2 rounded-md p-2 text-[#0d3542]/70 transition-colors hover:bg-[#0d3542]/[0.06] hover:text-[#0d3542] active:scale-95"
                 >
                   <X size={18} />
                 </button>
@@ -179,7 +216,7 @@ const Navigation = () => {
               <nav aria-label="Full menu" className="flex-1 overflow-y-auto px-6 md:px-8">
                 <motion.ul variants={listVariants}>
                   {MENU_ITEMS.map((item) => (
-                    <motion.li key={item.path} variants={itemVariants} className="border-b border-white/[0.07]">
+                    <motion.li key={item.path} variants={itemVariants} className="border-b border-[#0d3542]/10">
                       <Link
                         to={item.path}
                         onClick={() => setIsMenuOpen(false)}
@@ -198,11 +235,11 @@ const Navigation = () => {
                 </motion.ul>
               </nav>
 
-              <div className="flex-shrink-0 border-t border-white/10 px-6 py-6 md:px-8">
+              <div className="flex-shrink-0 border-t border-[#0d3542]/12 px-6 py-6 md:px-8">
                 <Link
                   to="/contact"
                   onClick={() => setIsMenuOpen(false)}
-                  className="inline-flex items-center gap-2 border-b border-white/25 pb-1 text-[10.5px] uppercase tracking-[0.18em] text-[#0d3542]/80 transition-colors hover:border-[#f5a81c] hover:text-[#8b6b4d]"
+                  className="inline-flex items-center gap-2 border-b border-[#0d3542]/25 pb-1 text-[10.5px] uppercase tracking-[0.18em] text-[#0d3542]/80 transition-colors hover:border-[#8b6b4d] hover:text-[#8b6b4d]"
                 >
                   Book an appointment
                   <ArrowRight size={12} />

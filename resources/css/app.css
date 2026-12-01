@@ -1,4 +1,33 @@
 @import "tailwindcss";
+
+/* Self-hosted so the storefront does not wait on fonts.googleapis.com.
+   Both files are variable: one request covers every weight in use. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url('/fonts/playfair-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/playfair-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
@@ -34,6 +63,10 @@
   /* Attire Lounge Palette */
   --color-attire-charcoal: hsl(var(--attire-charcoal));
   --color-attire-stone: hsl(var(--attire-stone));
+  /* Bronze is the storefront's single accent. It was referenced by ~44
+     `text-attire-bronze` call sites that Tailwind could never emit, so those
+     accents silently inherited the body colour. One token fixes them all. */
+  --color-attire-bronze: hsl(var(--attire-stone));
   --color-attire-silver: hsl(var(--attire-silver));
   --color-attire-cream: hsl(var(--attire-cream));
   --color-attire-light: hsl(var(--attire-cream));
@@ -1265,11 +1298,11 @@ html.dark .admin-theme,
     color: var(--nav-hover);
 }
 
-/* No backdrop-filter: fall back to a soft scrim so the cream ink keeps a floor
-   of contrast instead of sitting on raw content. */
+/* No backdrop-filter: fall back to a denser paper scrim. The bar sits on cream
+   now, so a dark scrim here would put navy ink on a near-black band. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .site-nav-glass {
-        background-color: rgba(8, 8, 8, 0.55);
+        background-color: rgba(250, 248, 243, 0.94);
     }
 }
 
@@ -1277,13 +1310,14 @@ html.dark .admin-theme,
 .site-nav-noblur .site-nav-glass {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    background-color: rgba(8, 8, 8, 0.45);
+    background-color: rgba(250, 248, 243, 0.92);
 }
 
 /* Users who ask for more contrast get an opaque band rather than clear glass. */
 @media (prefers-contrast: more) {
     .site-nav-glass {
-        background-color: #0b0b0b;
+        background-color: #faf8f3;
+        border-bottom-color: rgba(13, 53, 66, 0.32);
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
     }

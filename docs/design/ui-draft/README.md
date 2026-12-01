@@ -124,3 +124,36 @@ Admin: product thumbnails at 34x34 in the Products table.
 2. **Fonts.** The drafts load Playfair Display and Inter from Google Fonts for convenience.
    Self host them, and consider a licensed grotesque (Founders Grotesk, Sohne) in place of
    Inter. That single swap gets most of the way to the RL voice.
+
+---
+
+## Status on `feat/storefront-admin-redesign`
+
+Both decisions above are settled in the build:
+
+- **Theme.** `.dark` now carries the storefront's paper ramp (`#faf8f3` ground, `#0d3542` ink),
+  so the `class="dark"` root renders the light storefront. The admin redeclares its own ramp
+  inside `.admin-theme` and is unaffected.
+- **Fonts.** Inter and Playfair Display are self hosted from `public/fonts` (three variable
+  woff2 files, preloaded). No request to `fonts.googleapis.com`. The Khmer and Open Sans
+  families were loaded but never applied by any component, so they were dropped.
+
+What landed from the draft:
+
+| Draft | Shipped |
+|---|---|
+| Utility bar | Navy strip on the home page, slides away on scroll via `transform` |
+| Nav: wordmark centred, single line | Same bar, but every destination lives in the drawer only (no duplicated list) |
+| Hero: copy bottom left, one CTA + text link | Video kept as the campaign asset, same composition |
+| Two editorial tiles | `CollectionsSection`, 7/5 at equal height |
+| Services 5/7 with hairline rows | Same, icons removed so the rows read as text |
+| Manifesto band on navy | `HouseStatement`, one house line, no invented attribution |
+| Newsletter | Labels above inputs, helper text, bordered subscribe |
+| Footer | Mark plus Shop and Visit columns, hairline legal row |
+
+Deliberate deviations: the "New arrivals" product bento is not on the home page yet (the
+collections page owns the catalogue); the section rail stays, restyled for the light theme;
+runway and journal keep their real photography instead of placeholder slots.
+
+Still open: a licensed grotesque to replace Inter, and a home-page product bento once the
+catalogue has stock worth showing.

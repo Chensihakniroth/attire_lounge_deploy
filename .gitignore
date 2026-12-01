@@ -19,6 +19,8 @@
 !/public/robots.txt
 !/public/favicon.ico
 !/public/js/admin-head.js
+!/public/fonts/
+!/public/fonts/*.woff2
 /storage/*.key
 /storage/pail
 /vendor
