@@ -146,7 +146,36 @@ const FabricArc = () => (
   </svg>
 );
 
-/** A small bronze lozenge where caps on their own read bare. */
+/** One hairline arc bleeding off a cream edge. Paper needs a little linework. */
+const PaperArc = ({ side = 'right', className = '' }: { side?: 'left' | 'right'; className?: string }) => (
+  <svg
+    className={`pointer-events-none absolute top-1/2 hidden -translate-y-1/2 lg:block lg:h-[460px] lg:w-[460px] ${
+      side === 'right' ? 'lg:-right-[150px]' : 'lg:-left-[150px]'
+    } ${className}`}
+    viewBox="0 0 460 460"
+    aria-hidden="true"
+  >
+    <circle cx="230" cy="230" r="228" fill="none" stroke={GOLD_DEEP} strokeOpacity="0.16" />
+    <circle cx="230" cy="230" r="170" fill="none" stroke={GOLD_DEEP} strokeOpacity="0.1" />
+    <circle cx="230" cy="230" r="112" fill="none" stroke={GOLD_DEEP} strokeOpacity="0.07" />
+  </svg>
+);
+
+/** Crop marks: two hairlines meeting at a corner. */
+const CornerMark = ({ className = '' }: { className?: string }) => (
+  <svg
+    className={`pointer-events-none absolute ${className}`}
+    width="76"
+    height="76"
+    viewBox="0 0 76 76"
+    fill="none"
+    aria-hidden="true"
+  >
+    <path d="M75 1v44M75 1H31" stroke={GOLD_DEEP} strokeWidth="1" strokeOpacity="0.5" />
+  </svg>
+);
+
+/** A small gold lozenge where caps on their own read bare. */
 const SectionMark = ({ className = '' }: { className?: string }) => (
   <svg className={`block ${className}`} width="52" height="10" viewBox="0 0 52 10" aria-hidden="true">
     <path d="M0 5h18M34 5h18" stroke={GOLD_DEEP} strokeWidth="1" strokeOpacity="0.85" />
@@ -212,8 +241,9 @@ HeroSection.displayName = 'HeroSection';
 
 /** One message, stacked: headline then body over 62ch. No split header. */
 const StatementSection = memo(forwardRef<HTMLElement>((_props, ref) => (
-  <section ref={ref} className="bg-[#faf8f3] py-20 md:py-28">
-    <div className="mx-auto max-w-[1400px] px-6 md:px-10">
+  <section ref={ref} className="relative overflow-hidden bg-[#faf8f3] py-20 md:py-28">
+    <PaperArc side="right" />
+    <div className="relative mx-auto max-w-[1400px] px-6 md:px-10">
       <Reveal>
         <h2 className="max-w-[22ch] font-serif text-[clamp(31px,4vw,53px)] leading-[1.12] text-[#0d3542]">
           Ready-to-wear, cut for <span className="text-[#c47f08]">the life you actually lead</span>.
@@ -301,8 +331,9 @@ CollectionsSection.displayName = 'CollectionsSection';
 
 const ServicesSection = memo(forwardRef<HTMLElement, { services: ServiceEntry[] }>(
   ({ services }, ref) => (
-    <section ref={ref} className="bg-[#f2ede4] py-20 md:py-28">
-      <div className="mx-auto max-w-[1400px] px-6 md:px-10">
+    <section ref={ref} className="relative overflow-hidden bg-[#f2ede4] py-20 md:py-28">
+      <CornerMark className="right-5 top-0 md:right-8" />
+      <div className="relative mx-auto max-w-[1400px] px-6 md:px-10">
         <div className="grid items-stretch gap-10 lg:grid-cols-12 lg:gap-14">
           <Reveal className="lg:col-span-5">
             <div className="relative h-full min-h-[380px] w-full overflow-hidden bg-[#faf8f3]">
@@ -363,8 +394,9 @@ const ServicesSection = memo(forwardRef<HTMLElement, { services: ServiceEntry[] 
 ServicesSection.displayName = 'ServicesSection';
 
 const ClubSection = memo(forwardRef<HTMLElement>((_props, ref) => (
-  <section ref={ref} className="bg-[#faf8f3] py-20 md:py-28">
-    <div className="mx-auto max-w-[1400px] px-6 md:px-10">
+  <section ref={ref} className="relative overflow-hidden bg-[#faf8f3] py-20 md:py-28">
+    <CornerMark className="right-5 top-0 md:right-8" />
+    <div className="relative mx-auto max-w-[1400px] px-6 md:px-10">
       <div className="grid items-stretch gap-10 lg:grid-cols-12 lg:gap-14">
         <div className="lg:col-span-7">
           <Reveal>
@@ -475,8 +507,9 @@ const JournalSection = memo(forwardRef<HTMLElement, { tipsAndTricks: Tip[] }>(
     const [lead, ...rest] = tipsAndTricks;
 
     return (
-      <section ref={ref} className="bg-[#faf8f3] py-20 md:py-28">
-        <div className="mx-auto max-w-[1400px] px-6 md:px-10">
+      <section ref={ref} className="relative overflow-hidden bg-[#faf8f3] py-20 md:py-28">
+        <CornerMark className="right-5 top-0 md:right-8" />
+        <div className="relative mx-auto max-w-[1400px] px-6 md:px-10">
           <Reveal>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <h2 className="max-w-[18ch] font-serif text-[clamp(29px,3.3vw,44px)] leading-[1.16] text-[#0d3542]">
@@ -602,8 +635,9 @@ const HouseLetterSection = memo(() => {
   const labelClass = 'mb-[9px] block text-[10.5px] uppercase tracking-[0.16em] text-[#0d3542]/70';
 
   return (
-    <section className="border-b border-[#0d3542]/12 bg-[#faf8f3] py-[clamp(52px,5.5vw,84px)]">
-      <div className="mx-auto max-w-[1400px] px-6 md:px-10">
+    <section className="relative overflow-hidden border-b border-[#0d3542]/12 bg-[#faf8f3] py-[clamp(52px,5.5vw,84px)]">
+      <CornerMark className="bottom-0 left-5 hidden rotate-180 min-[821px]:block md:left-8" />
+      <div className="relative mx-auto max-w-[1400px] px-6 md:px-10">
         <div className="grid items-start gap-[34px] min-[821px]:grid-cols-2 min-[821px]:gap-[56px]">
           <div>
             <h2 className="font-serif text-[clamp(26px,2.9vw,37px)] leading-[1.22] text-[#0d3542]">
