@@ -129,8 +129,11 @@ class PosInvoiceSeeder extends Seeder
                 $status = $statuses[array_rand($statuses)];
                 $paymentStatus = $status === 'completed' ? 'paid' : ($status === 'active' ? 'pending' : 'pending');
 
-                // Create invoice (let booted() auto-generate invoice_number)
+                // DatabaseSeeder runs with WithoutModelEvents, so the model's
+                // creating() hook never fires here. Generate the number up
+                // front instead of relying on it.
                 $invoice = PosInvoice::create([
+                    'invoice_number'      => PosInvoice::generateInvoiceNumber(),
                     'customer_profile_id' => $customer?->id,
                     'cashier_id'          => $cashier->id,
                     'date'                => $date->toDateString(),
