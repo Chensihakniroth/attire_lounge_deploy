@@ -1,0 +1,133 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Clock } from 'lucide-react';
+
+interface HouseTimeSelectProps {
+    value: string;
+    onChange: (value: string) => void;
+    /** Shop hours, "HH:MM". Slots run from open to just before close. */
+    start?: string;
+    end?: string;
+    stepMinutes?: number;
+    id?: string;
+    placeholder?: string;
+    className?: string;
+    ariaLabel?: string;
+}
+
+const toMinutes = (time: string) => {
+    const [hours, minutes] = time.split(':').map(Number);
+    return hours * 60 + minutes;
+};
+
+const toLabel = (minutes: number) => {
+    const hours = Math.floor(minutes / 60);
+    return `${String(hours).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+};
+
+/** Times are the shop's opening hours, not a free 24-hour clock: slots run
+ *  every half hour between opening and closing, in a paper panel. */
+const HouseTimeSelect: React.FC<HouseTimeSelectProps> = ({
+    value,
+    onChange,
+    start = '10:00',
+    end = '19:00',
+    stepMinutes = 30,
+    id,
+    placeholder = 'Select a time',
+    className = '',
+    ariaLabel = 'Time',
+}) => {
+    const [isOpen, setIsOpen] = useState(false);
+    const rootRef = useRef<HTMLDivElement>(null);
+    const triggerRef = useRef<HTMLButtonElement>(null);
+
+    const slots = useMemo(() => {
+        const from = toMinutes(start);
+        const to = toMinutes(end);
+        const out: string[] = [];
+        for (let minutes = from; minutes < to; minutes += stepMinutes) out.push(toLabel(minutes));
+        return out;
+    }, [start, end, stepMinutes]);
+
+    const close = useCallback((refocus = false) => {
+        setIsOpen(false);
+        if (refocus) triggerRef.current?.focus();
+    }, []);
+
+    useEffect(() => {
+        if (!isOpen) return undefined;
+        const onPointerDown = (event: MouseEvent) => {
+            if (rootRef.current && !rootRef.current.contains(event.target as Node)) close();
+        };
+        const onKey = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') close(true);
+        };
+        document.addEventListener('mousedown', onPointerDown);
+        document.addEventListener('keydown', onKey);
+        return () => {
+            document.removeEventListener('mousedown', onPointerDown);
+            document.removeEventListener('keydown', onKey);
+        };
+    }, [isOpen, close]);
+
+    const triggerClass = `flex w-full items-center justify-between gap-3 border-b border-[#0d3542]/20 bg-transparent py-3 text-left text-[15px] font-light text-[#0d3542] transition-colors duration-300 hover:border-[#0d3542]/40 focus:border-[#0d3542] focus:outline-none ${className}`;
+
+    return (
+        <div ref={rootRef} className="relative">
+            <button
+                ref={triggerRef}
+                id={id}
+                type="button"
+                aria-haspopup="dialog"
+                aria-expanded={isOpen}
+                aria-label={ariaLabel}
+                onClick={() => setIsOpen((open) => !open)}
+                className={triggerClass}
+            >
+                <span className={value ? 'text-[#0d3542]' : 'text-[#35505a]/85'}>
+                    {value || placeholder}
+                </span>
+                <Clock size={14} className="shrink-0 text-[#35505a]/85" />
+            </button>
+
+            {isOpen ? (
+                <div
+                    role="dialog"
+                    aria-label={`${ariaLabel} picker`}
+                    className="absolute left-0 right-0 z-40 mt-1 border border-[#0d3542]/15 bg-[#faf8f3] p-3 shadow-[0_24px_48px_-32px_rgba(13,53,66,0.45)]"
+                >
+                    <div className="max-h-[228px] overflow-y-auto">
+                        <div className="grid grid-cols-3 gap-px">
+                            {slots.map((slot) => {
+                                const isSelected = slot === value;
+                                return (
+                                    <button
+                                        key={slot}
+                                        type="button"
+                                        aria-pressed={isSelected}
+                                        onClick={() => {
+                                            onChange(slot);
+                                            close(true);
+                                        }}
+                                        className={`py-2 text-[12.5px] font-light transition-colors duration-200 ${
+                                            isSelected
+                                                ? 'bg-[#0d3542] text-[#faf8f3]'
+                                                : 'text-[#35505a] hover:bg-[#0d3542]/10 hover:text-[#0d3542]'
+                                        }`}
+                                    >
+                                        {slot}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+                    <p className="mt-2 border-t border-[#0d3542]/10 pt-2 text-[10px] uppercase tracking-[0.16em] text-[#35505a]/70">
+                        {start} to {end}, every {stepMinutes} minutes
+                    </p>
+                </div>
+            ) : null}
+        </div>
+    );
+};
+
+export default HouseTimeSelect;

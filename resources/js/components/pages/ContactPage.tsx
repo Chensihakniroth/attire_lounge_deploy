@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check } from 'lucide-react';
 import HouseSelect from '../common/HouseSelect';
+import HouseDatePicker from '../common/HouseDatePicker';
+import HouseTimeSelect from '../common/HouseTimeSelect';
 import { useFavorites } from '../../context/FavoritesContext';
 import API from '../../api';
 import OptimizedImage from '../common/OptimizedImage.jsx';
@@ -36,17 +38,6 @@ const fieldClass =
     'w-full border-b border-[#0d3542]/20 bg-transparent py-3 text-[15px] font-light text-[#0d3542] placeholder:text-[#35505a]/85 transition-colors duration-300 focus:border-[#0d3542] focus:outline-none [color-scheme:light]';
 
 const errorClass = 'mt-2 text-[11px] text-[#8c2f2f]';
-
-/** Native date and time inputs only open their picker from the little icon.
- *  showPicker() lets the whole field do it; browsers without it (or an odd
- *  security context) just focus the field like before. */
-const openPicker = (event: React.MouseEvent<HTMLInputElement>) => {
-    try {
-        (event.currentTarget as HTMLInputElement & { showPicker?: () => void }).showPicker?.();
-    } catch {
-        event.currentTarget.focus();
-    }
-};
 
 /** 2026-12-05 reads as 5 December 2026 in the confirmation. */
 const prettyDate = (iso: string) => {
@@ -286,29 +277,21 @@ const ContactPage: React.FC = () => {
                                             />
                                         </Field>
 
-                                        <div className="grid grid-cols-2 gap-x-8">
+                                        <div className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 md:col-span-2">
                                             <Field id="date" label="Date" error={errors.date}>
-                                                <input
+                                                <HouseDatePicker
                                                     id="date"
-                                                    name="date"
-                                                    type="date"
+                                                    ariaLabel="Date"
                                                     value={formData.date}
-                                                    min={new Date().toISOString().split('T')[0]}
-                                                    onChange={(e) => setField('date', e.target.value)}
-                                                    onClick={openPicker}
-                                                    aria-invalid={Boolean(errors.date)}
-                                                    className={fieldClass}
+                                                    onChange={(next: string) => setField('date', next)}
                                                 />
                                             </Field>
                                             <Field id="time" label="Time">
-                                                <input
+                                                <HouseTimeSelect
                                                     id="time"
-                                                    name="time"
-                                                    type="time"
+                                                    ariaLabel="Time"
                                                     value={formData.time}
-                                                    onChange={(e) => setField('time', e.target.value)}
-                                                    onClick={openPicker}
-                                                    className={fieldClass}
+                                                    onChange={(next: string) => setField('time', next)}
                                                 />
                                             </Field>
                                         </div>
