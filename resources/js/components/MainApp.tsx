@@ -82,7 +82,7 @@ const ProductListPage = lazyWithRetry(() => import('./pages/ProductListPage.tsx'
 const ProductDetailPage = lazyWithRetry(() => import('./pages/ProductDetailPage.tsx'));
 const LookbookPage = lazyWithRetry(() => import('./pages/LookbookPage'));
 const FashionShowPage = lazyWithRetry(() => import('./pages/FashionShowPage.jsx'));
-const ContactPage = lazyWithRetry(() => import('./pages/ContactPage.jsx'));
+const ContactPage = lazyWithRetry(() => import('./pages/ContactPage'));
 const CustomizeGiftPage = lazyWithRetry(() => import('./pages/CustomizeGiftPage.jsx'));
 const FavoritesPage = lazyWithRetry(() => import('./pages/FavoritesPage.jsx'));
 import { isSafari } from '../helpers/browserUtils.js';

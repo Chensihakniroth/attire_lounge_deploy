@@ -10,13 +10,14 @@ interface ProductApiResponse extends PaginatedResponse<Product> {
 }
 
 // Legacy single-page hook (kept for compatibility)
-export const useProducts = (filters: Record<string, any> = {}) => {
+export const useProducts = (filters: Record<string, any> = {}, enabled = true) => {
     return useQuery<ProductApiResponse>({
         queryKey: ['products', filters],
         queryFn: async () => {
             const { data } = await axios.get(`${API_BASE}/products`, { params: filters });
             return data;
         },
+        enabled,
     });
 };
 

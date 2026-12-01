@@ -41,7 +41,18 @@ class AppointmentService
 
             $appointment = $this->appointmentRepository->create($appointmentData);
 
-            event(new \App\Events\AppointmentCreated($appointment));
+            // The appointment is already saved at this point. Broadcasting to the
+            // admin dashboard is a notification, not part of the booking, so a
+            // Pusher outage must not turn a saved appointment into a 500 — the
+            // customer would see a failure, retry, and book twice.
+            try {
+                event(new \App\Events\AppointmentCreated($appointment));
+            } catch (Exception $e) {
+                Log::warning('AppointmentService: Broadcasting appointment.created failed.', [
+                    'id' => $appointment->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
 
             Log::info('AppointmentService: Created successfully.', ['id' => $appointment->id]);
 
