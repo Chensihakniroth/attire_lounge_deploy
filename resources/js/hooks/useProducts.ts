@@ -63,6 +63,17 @@ export const useFeaturedProducts = () => {
     });
 };
 
+export const useLookbook = () => {
+    return useQuery<Product[]>({
+        queryKey: ['lookbook'],
+        queryFn: async () => {
+            const { data } = await axios.get(`${API_BASE}/products/lookbook`);
+            return data.data;
+        },
+        staleTime: 5 * 60 * 1000,
+    });
+};
+
 export const useCollections = () => {
     return useQuery<any[]>({
         queryKey: ['collections'],

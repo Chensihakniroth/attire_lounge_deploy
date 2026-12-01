@@ -80,7 +80,7 @@ const HomePage = lazyWithRetry(() => import('./pages/HomePage.tsx'));
 const CollectionsPage = lazyWithRetry(() => import('./pages/CollectionsPage.jsx'));
 const ProductListPage = lazyWithRetry(() => import('./pages/ProductListPage.tsx'));
 const ProductDetailPage = lazyWithRetry(() => import('./pages/ProductDetailPage.tsx'));
-const LookbookPage = lazyWithRetry(() => import('./pages/LookbookPage.jsx'));
+const LookbookPage = lazyWithRetry(() => import('./pages/LookbookPage'));
 const FashionShowPage = lazyWithRetry(() => import('./pages/FashionShowPage.jsx'));
 const ContactPage = lazyWithRetry(() => import('./pages/ContactPage.jsx'));
 const CustomizeGiftPage = lazyWithRetry(() => import('./pages/CustomizeGiftPage.jsx'));
