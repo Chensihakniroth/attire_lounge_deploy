@@ -70,6 +70,11 @@ Route::prefix('v1')->group(function () {
     Route::get('/gift-items', [GiftItemController::class, 'index']);
     Route::get('/gift-items/out-of-stock', [GiftItemStockController::class, 'index']);
 
+    // Promo code check for the gift page. The controller method existed but was
+    // never routed, so every code came back as a 405 and no discount could be
+    // applied. Throttled: it is a public lookup by code.
+    Route::post('/promocodes/validate', [PromocodeController::class, 'validateCode'])->middleware('throttle:10,1');
+
     // ═══════════════════════════════════════════════════════════════════════
     // STOREFRONT PUBLIC API (products, collections, categories)
     // ═══════════════════════════════════════════════════════════════════════

@@ -1,106 +1,115 @@
-// resources/js/components/pages/CustomizeGiftPage.jsx - CLEAN GIFT CUSTOMIZATION
+// resources/js/components/pages/CustomizeGiftPage.jsx - the gift set, in the house's hand
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Send, Check, User, Mail, Phone, ArrowRight, Loader,
-    AlertTriangle, Gift, ChevronLeft, ArrowLeft,
-    ClipboardCheck, ShoppingBag, Heart,
-} from 'lucide-react';
-import api from '../../api';
-import Skeleton from '../common/Skeleton.jsx';
-import giftOptionsFallback from '../../data/giftOptions';
+import { Check, ArrowRight, ArrowLeft, Loader } from 'lucide-react';
 import axios from 'axios';
 import { useQuery } from '@tanstack/react-query';
+import api from '../../api';
+import giftOptionsFallback from '../../data/giftOptions';
+import SEO from '../common/SEO';
 
-const fadeUp = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
-};
+const STEPS = ['Selection', 'Details', 'Review'];
 
-const StepIndicator = ({ currentStep }) => {
-    const steps = ['Selection', 'Details', 'Review'];
-    return (
-        <div className="flex items-center justify-center gap-8 mb-12">
-            {steps.map((s, i) => (
-                <div key={i} className="flex items-center gap-3">
-                    <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold transition-all duration-300 ${
-                        currentStep >= i + 1
-                            ? 'bg-[#f5a81c] text-black'
-                            : 'bg-white/10 text-[#0d3542]/70'
-                    }`}>
-                        {currentStep > i + 1 ? <Check size={12} strokeWidth={3} /> : i + 1}
-                    </div>
-                    <span className={`text-[10px] uppercase tracking-[0.2em] font-bold transition-colors duration-300 ${
-                        currentStep === i + 1 ? 'text-[#0d3542]' : 'text-[#0d3542]/70'
-                    }`}>
-                        {s}
-                    </span>
-                    {i < steps.length - 1 && (
-                        <div className={`w-8 h-px transition-colors duration-300 ${currentStep > i + 1 ? 'bg-[#f5a81c]' : 'bg-white/10'}`} />
-                    )}
-                </div>
-            ))}
-        </div>
-    );
-};
+const labelClass = 'text-[10.5px] uppercase tracking-[0.18em] text-[#35505a]/85';
+const errorClass = 'mt-2 text-[11px] text-[#8c2f2f]';
+const fieldClass =
+    'w-full border-b border-[#0d3542]/20 bg-transparent py-3 text-[15px] font-light text-[#0d3542] placeholder:text-[#35505a]/85 transition-colors duration-300 focus:border-[#0d3542] focus:outline-none';
+const primaryButton =
+    'inline-flex w-full items-center justify-between gap-4 border border-[#0d3542]/80 px-[24px] py-[13px] text-[10.5px] uppercase tracking-[0.18em] text-[#0d3542] transition-colors duration-300 hover:bg-[#0d3542] hover:text-[#faf8f3] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[#0d3542]';
 
-const SelectionCard = ({ item, isSelected, onSelect, isOutOfStock }) => {
-    return (
-        <motion.div
-            layout
-            onClick={isOutOfStock ? null : onSelect}
-            whileHover={!isOutOfStock ? { y: -4 } : {}}
-            className={`relative group cursor-pointer ${isOutOfStock ? 'opacity-30 grayscale pointer-events-none' : ''}`}
-        >
-            <div className={`aspect-[3/4] rounded-lg overflow-hidden transition-all duration-300 border-2 ${
-                isSelected ? 'border-[#f5a81c]' : 'border-[#0d3542]/15 hover:border-[#0d3542]/30'
-            }`}>
-                <img
-                    src={item.image}
-                    alt={item.name}
-                    className={`w-full h-full object-cover transition-transform duration-500 ${
-                        isSelected ? 'scale-105' : 'group-hover:scale-105'
-                    }`}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                <div className="absolute bottom-3 left-3 right-3">
-                    <p className="text-[9px] font-bold text-[#f5a81c] uppercase tracking-[0.2em] mb-0.5">
-                        {item.color || 'Signature'}
-                    </p>
-                    <h4 className="text-sm font-serif text-white leading-tight">{item.name}</h4>
-                </div>
-            </div>
-            {isSelected && (
-                <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    className="absolute -top-1.5 -right-1.5 w-6 h-6 bg-[#f5a81c] text-black rounded-full flex items-center justify-center border-2 border-[#0d3542]"
-                >
-                    <Check size={10} strokeWidth={3} />
-                </motion.div>
-            )}
-        </motion.div>
-    );
-};
+const money = (value) => `$${Number(value || 0).toFixed(2)}`;
 
-const CustomInput = ({ label, icon: Icon, error, ...props }) => (
-    <div className="space-y-1.5">
-        <label className="text-[10px] font-bold text-[#0d3542]/70 uppercase tracking-[0.2em]">{label}</label>
-        <div className="relative">
-            {Icon && (
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#0d3542]/70">
-                    <Icon size={14} />
-                </div>
-            )}
-            <input
-                {...props}
-                className={`w-full bg-white/[0.02] border ${error ? 'border-red-500/30' : 'border-[#0d3542]/12'} hover:border-[#0d3542]/18 focus:border-[#f5a81c]/50 focus:bg-white/[0.04] rounded-lg py-3 ${Icon ? 'pl-10' : 'pl-3.5'} pr-3.5 text-[#0d3542] text-sm outline-none transition-all duration-300 [color-scheme:dark]`}
+const Steps = ({ current }) => (
+    <nav aria-label="Progress" className="mt-10 border-t border-[#0d3542]/12 pt-5">
+        <ol className="flex flex-wrap gap-x-10 gap-y-2">
+            {STEPS.map((step, index) => {
+                const number = index + 1;
+                const state = current === number ? 'current' : current > number ? 'done' : 'todo';
+                return (
+                    <li key={step} aria-current={state === 'current' ? 'step' : undefined}>
+                        <span
+                            className={`text-[10.5px] uppercase tracking-[0.18em] ${
+                                state === 'current'
+                                    ? 'text-[#0d3542]'
+                                    : state === 'done'
+                                      ? 'text-[#8b6b4d]'
+                                      : 'text-[#35505a]/50'
+                            }`}
+                        >
+                            {step}
+                        </span>
+                    </li>
+                );
+            })}
+        </ol>
+    </nav>
+);
+
+const PieceTile = ({ item, isSelected, onSelect, isOutOfStock }) => (
+    <button
+        type="button"
+        onClick={isOutOfStock ? undefined : onSelect}
+        disabled={isOutOfStock}
+        aria-pressed={isSelected}
+        className={`group block w-full text-left ${isOutOfStock ? 'cursor-not-allowed' : ''}`}
+    >
+        <div className={`relative aspect-[3/4] overflow-hidden bg-[#efece5] ${isOutOfStock ? 'opacity-40' : ''}`}>
+            <img
+                src={item.image}
+                alt={item.name}
+                loading="lazy"
+                className={`h-full w-full object-cover transition-transform duration-700 ${
+                    isSelected ? 'scale-[1.03]' : 'group-hover:scale-[1.03]'
+                }`}
             />
+            {isSelected ? (
+                <span className="absolute left-3 top-3 flex h-6 w-6 items-center justify-center bg-[#0d3542] text-[#faf8f3]">
+                    <Check size={12} strokeWidth={2.5} aria-hidden="true" />
+                </span>
+            ) : null}
         </div>
-        {error && (
-            <p className="text-red-400 text-[10px] font-bold">{error}</p>
-        )}
+        <div
+            className={`mt-3 flex items-baseline justify-between gap-3 border-t pt-2 transition-colors duration-300 ${
+                isSelected ? 'border-[#0d3542]' : 'border-[#0d3542]/12'
+            }`}
+        >
+            <span className={`text-[13px] leading-[1.4] ${isSelected ? 'text-[#0d3542]' : 'text-[#35505a]'}`}>
+                {item.name}
+            </span>
+            <span className="shrink-0 text-[10px] uppercase tracking-[0.16em] text-[#35505a]/70">
+                {isOutOfStock ? 'Unavailable' : item.color || 'Signature'}
+            </span>
+        </div>
+    </button>
+);
+
+const Field = ({ id, label, error, children }) => (
+    <div>
+        <label htmlFor={id} className={labelClass}>
+            {label}
+        </label>
+        <div className="mt-2">{children}</div>
+        {error ? (
+            <p className={errorClass} role="alert">
+                {error}
+            </p>
+        ) : null}
     </div>
+);
+
+const SummaryRow = ({ label, item }) => (
+    <li className="flex items-center gap-4 border-b border-[#0d3542]/12 py-3">
+        <div className="h-16 w-12 shrink-0 overflow-hidden bg-[#efece5]">
+            {item ? <img src={item.image} alt="" loading="lazy" className="h-full w-full object-cover" /> : null}
+        </div>
+        <div className="min-w-0 flex-1">
+            <p className="text-[10px] uppercase tracking-[0.16em] text-[#35505a]/70">{label}</p>
+            <p className={`truncate text-[13.5px] ${item ? 'text-[#0d3542]' : 'italic text-[#35505a]/60'}`}>
+                {item ? item.name : 'Not chosen'}
+            </p>
+        </div>
+        <span className="shrink-0 text-[12.5px] tabular-nums text-[#35505a]/85">{item ? money(item.price) : ''}</span>
+    </li>
 );
 
 const CustomizeGiftPage = () => {
@@ -122,7 +131,7 @@ const CustomizeGiftPage = () => {
 
     const { data: outOfStockItems = [] } = useQuery({
         queryKey: ['outOfStockItems'],
-        queryFn: () => api.getOutOfStockItems()
+        queryFn: () => api.getOutOfStockItems(),
     });
 
     // Catalog is DB-backed so admins can add items without a redeploy.
@@ -159,15 +168,11 @@ const CustomizeGiftPage = () => {
 
     const availableBoxes = useMemo(() => {
         if (!selectedTie && !selectedPocketSquare) return [];
-        if (selectedTie && !selectedPocketSquare)
-            return giftOptions.boxes.filter((box) => box.id !== 'box-designer');
+        if (selectedTie && !selectedPocketSquare) return giftOptions.boxes.filter((box) => box.id !== 'box-designer');
         return giftOptions.boxes;
-    }, [selectedTie, selectedPocketSquare]);
+    }, [selectedTie, selectedPocketSquare, giftOptions]);
 
-    const basePrice =
-        (selectedTie?.price || 0) +
-        (selectedPocketSquare?.price || 0) +
-        (selectedBox?.price || 0);
+    const basePrice = (selectedTie?.price || 0) + (selectedPocketSquare?.price || 0) + (selectedBox?.price || 0);
 
     const discountAmount = appliedPromo ? (basePrice * appliedPromo.discount_percentage) / 100 : 0;
     const totalPrice = basePrice - discountAmount;
@@ -178,7 +183,7 @@ const CustomizeGiftPage = () => {
         try {
             const data = await api.validatePromoCode(promoCode);
             setAppliedPromo({ code: promoCode, discount_percentage: data.discount_percentage });
-            setPromoStatus({ state: 'success', message: `${data.discount_percentage}% discount applied` });
+            setPromoStatus({ state: 'success', message: `${data.discount_percentage}% off, applied` });
         } catch (error) {
             setAppliedPromo(null);
             setPromoStatus({ state: 'error', message: error.response?.data?.message || 'Invalid or expired code' });
@@ -187,8 +192,8 @@ const CustomizeGiftPage = () => {
 
     const validateStep1 = () => {
         const errors = {};
-        if (!formData.name.trim()) errors.name = 'Please enter your name';
-        if (!formData.phone.trim()) errors.phone = 'Phone is required';
+        if (!formData.name.trim()) errors.name = 'Please tell us your name';
+        if (!formData.phone.trim()) errors.phone = 'A number we can reach you on';
         if (!formData.recipient_name.trim()) errors.recipient_name = 'Who is receiving this?';
         setFormErrors(errors);
         return Object.keys(errors).length === 0;
@@ -207,7 +212,7 @@ const CustomizeGiftPage = () => {
             setSubmissionStatus({ state: 'success' });
             setStep(4);
         } catch (e) {
-            setSubmissionStatus({ state: 'error', message: 'Unable to process your request. Please try again.' });
+            setSubmissionStatus({ state: 'error', message: 'Unable to send the request. Please try again.' });
         }
     };
 
@@ -228,309 +233,406 @@ const CustomizeGiftPage = () => {
         setPromoStatus({ state: 'idle', message: '' });
     };
 
+    const setField = (name, value) => setFormData((prev) => ({ ...prev, [name]: value }));
+
+    const readyForDetails = Boolean(selectedTie && selectedPocketSquare && selectedBox);
+
     return (
-        <div className="bg-[#faf8f3] text-[#0d3542] min-h-screen">
-            <div className="relative z-10 max-w-[1200px] mx-auto px-6 pt-24 md:pt-32 pb-24">
-                {/* Header */}
-                <header className="max-w-3xl mx-auto text-center mb-16">
-                    <motion.h1
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="font-serif text-4xl md:text-6xl leading-tight text-[#0d3542] mb-4"
-                    >
-                        Custom Gift Set
-                    </motion.h1>
-                    <motion.p
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 0.1 }}
-                        className="text-[#0d3542]/70 text-sm md:text-base font-light max-w-md mx-auto leading-relaxed"
-                    >
-                        Curate a gift set for someone special. Select a tie, pocket square, and presentation box.
-                    </motion.p>
+        <div className="bg-[#faf8f3] text-[#0d3542]">
+            <SEO
+                title="The gift set | Attire Lounge"
+                description="Choose a tie, a pocket square and the box they arrive in. Attire Lounge packs the set at the shop in Phnom Penh and calls to confirm."
+            />
+
+            <div className="mx-auto max-w-[1400px] px-6 pb-24 pt-9 md:px-10 md:pb-32 md:pt-[132px]">
+                <header className="max-w-[46rem]">
+                    <h1 className="font-serif text-[clamp(30px,4vw,52px)] leading-[1.1] tracking-[-0.01em] text-[#0d3542]">
+                        The gift set
+                    </h1>
+                    <p className="mt-4 max-w-[54ch] text-[15px] font-light leading-[1.7] text-[#35505a]/85">
+                        Three pieces chosen together: a tie, a pocket square and the box they arrive in. We pack it at
+                        the shop and call to confirm. Nothing is charged until you agree.
+                    </p>
                 </header>
 
-                <div id="step-indicator-area">
-                    {step < 4 && <StepIndicator currentStep={step} />}
-                </div>
+                <div id="step-indicator-area">{step < 4 ? <Steps current={step} /> : null}</div>
 
-                <div ref={contentRef} className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-                    {/* Main Content */}
-                    <div className="lg:col-span-7 xl:col-span-8" style={{ overflowAnchor: 'none' }}>
+                <div ref={contentRef} className="mt-12 grid grid-cols-1 gap-14 lg:mt-14 lg:grid-cols-12 lg:gap-16">
+                    <div className="lg:col-span-8" style={{ overflowAnchor: 'none' }}>
                         <AnimatePresence mode="wait">
                             <motion.div
                                 key={step}
-                                initial={{ opacity: 0, x: -20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                exit={{ opacity: 0, x: 20 }}
-                                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                                initial={{ opacity: 0, y: 12 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -8 }}
+                                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                             >
                                 {/* Step 1: Selection */}
                                 {step === 1 && (
-                                    <div className="space-y-10 pb-12">
-                                        {/* Neckwear */}
-                                        <div>
-                                            <div className="flex items-center justify-between border-b border-[#0d3542]/12 pb-3 mb-6">
-                                                <h3 className="text-lg font-serif text-[#0d3542]">Select Neckwear</h3>
-                                                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/70">
-                                                    {selectedTie ? 'Selected' : 'Choose one'}
+                                    <div className="space-y-12">
+                                        <section>
+                                            <div className="flex items-baseline justify-between gap-4 border-b border-[#0d3542]/12 pb-3">
+                                                <h2 className={labelClass}>Neckwear</h2>
+                                                <span className="text-[10.5px] tabular-nums text-[#35505a]/60">
+                                                    {giftOptions.ties.length} to choose from
                                                 </span>
                                             </div>
-                                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                                                {giftOptions.ties.map((t) => (
-                                                    <SelectionCard
-                                                        key={t.id}
-                                                        item={t}
-                                                        isSelected={selectedTie?.id === t.id}
-                                                        onSelect={() => setSelectedTie(t)}
-                                                        isOutOfStock={outOfStockItems.includes(t.id)}
+                                            <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-4">
+                                                {giftOptions.ties.map((tie) => (
+                                                    <PieceTile
+                                                        key={tie.id}
+                                                        item={tie}
+                                                        isSelected={selectedTie?.id === tie.id}
+                                                        onSelect={() => setSelectedTie(tie)}
+                                                        isOutOfStock={outOfStockItems.includes(tie.id)}
                                                     />
                                                 ))}
                                             </div>
-                                        </div>
+                                        </section>
 
-                                        {/* Pocket Square */}
-                                        <div>
-                                            <div className="flex items-center justify-between border-b border-[#0d3542]/12 pb-3 mb-6">
-                                                <h3 className="text-lg font-serif text-[#0d3542]">Select Pocket Square</h3>
-                                                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/70">
-                                                    {selectedPocketSquare ? 'Selected' : 'Choose one'}
+                                        <section>
+                                            <div className="flex items-baseline justify-between gap-4 border-b border-[#0d3542]/12 pb-3">
+                                                <h2 className={labelClass}>Pocket square</h2>
+                                                <span className="text-[10.5px] tabular-nums text-[#35505a]/60">
+                                                    {giftOptions.pocketSquares.length} to choose from
                                                 </span>
                                             </div>
-                                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                                                {giftOptions.pocketSquares.map((p) => (
-                                                    <SelectionCard
-                                                        key={p.id}
-                                                        item={p}
-                                                        isSelected={selectedPocketSquare?.id === p.id}
-                                                        onSelect={() => setSelectedPocketSquare(p)}
-                                                        isOutOfStock={outOfStockItems.includes(p.id)}
+                                            <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-4">
+                                                {giftOptions.pocketSquares.map((square) => (
+                                                    <PieceTile
+                                                        key={square.id}
+                                                        item={square}
+                                                        isSelected={selectedPocketSquare?.id === square.id}
+                                                        onSelect={() => setSelectedPocketSquare(square)}
+                                                        isOutOfStock={outOfStockItems.includes(square.id)}
                                                     />
                                                 ))}
                                             </div>
-                                        </div>
+                                        </section>
 
-                                        {/* Box */}
                                         {availableBoxes.length > 0 && (
-                                            <div>
-                                                <div className="flex items-center justify-between border-b border-[#0d3542]/12 pb-3 mb-6">
-                                                    <h3 className="text-lg font-serif text-[#0d3542]">Select Box</h3>
-                                                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/70">
-                                                        {selectedBox ? 'Selected' : 'Choose one'}
+                                            <section>
+                                                <div className="flex items-baseline justify-between gap-4 border-b border-[#0d3542]/12 pb-3">
+                                                    <h2 className={labelClass}>The box</h2>
+                                                    <span className="text-[10.5px] tabular-nums text-[#35505a]/60">
+                                                        {availableBoxes.length} to choose from
                                                     </span>
                                                 </div>
-                                                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                                                    {availableBoxes.map((b) => (
-                                                        <SelectionCard
-                                                            key={b.id}
-                                                            item={b}
-                                                            isSelected={selectedBox?.id === b.id}
-                                                            onSelect={() => setSelectedBox(b)}
-                                                            isOutOfStock={outOfStockItems.includes(b.id)}
+                                                <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3">
+                                                    {availableBoxes.map((box) => (
+                                                        <PieceTile
+                                                            key={box.id}
+                                                            item={box}
+                                                            isSelected={selectedBox?.id === box.id}
+                                                            onSelect={() => setSelectedBox(box)}
+                                                            isOutOfStock={outOfStockItems.includes(box.id)}
                                                         />
                                                     ))}
                                                 </div>
-                                            </div>
+                                            </section>
                                         )}
 
-                                        <div className="pt-6">
-                                            <button
-                                                onClick={() => setStep(2)}
-                                                disabled={!selectedTie || !selectedPocketSquare || !selectedBox}
-                                                className="w-full py-4 rounded-lg bg-white text-black font-bold text-[10px] uppercase tracking-[0.3em] disabled:opacity-20 disabled:cursor-not-allowed transition-all duration-300 flex items-center justify-center gap-3 hover:bg-[#f5a81c]"
-                                            >
-                                                Continue
-                                                <ArrowRight size={14} />
-                                            </button>
-                                        </div>
+                                        {availableBoxes.length === 0 && (
+                                            <p className="border-t border-[#0d3542]/12 pt-6 text-[13.5px] font-light text-[#35505a]/85">
+                                                Choose a tie or a pocket square and the boxes appear here.
+                                            </p>
+                                        )}
+
+                                        <button
+                                            type="button"
+                                            onClick={() => setStep(2)}
+                                            disabled={!readyForDetails}
+                                            className={primaryButton}
+                                        >
+                                            <span>{readyForDetails ? 'Continue to details' : 'Choose all three pieces'}</span>
+                                            <ArrowRight size={14} aria-hidden="true" />
+                                        </button>
                                     </div>
                                 )}
 
                                 {/* Step 2: Details */}
                                 {step === 2 && (
-                                    <div className="space-y-8">
+                                    <div className="space-y-12">
                                         <button
+                                            type="button"
                                             onClick={() => setStep(1)}
-                                            className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/70 hover:text-[#8b6b4d] transition-colors"
+                                            className="inline-flex items-center gap-2 text-[10.5px] uppercase tracking-[0.18em] text-[#35505a]/85 transition-colors hover:text-[#0d3542]"
                                         >
-                                            <ArrowLeft size={12} />
-                                            Back
+                                            <ArrowLeft size={12} aria-hidden="true" />
+                                            Back to the pieces
                                         </button>
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                            <section className="space-y-5">
-                                                <div className="flex items-center gap-3">
-                                                    <span className="text-xl font-serif text-[#0d3542]/70">01</span>
-                                                    <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-[#8b6b4d]">Your Details</h3>
-                                                </div>
-                                                <CustomInput label="Name" icon={User} placeholder="Your name" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} error={formErrors.name} />
-                                                <div className="grid grid-cols-2 gap-4">
-                                                    <CustomInput label="Phone" icon={Phone} placeholder="+855..." value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} error={formErrors.phone} />
-                                                    <CustomInput label="Age" type="number" placeholder="25" value={formData.sender_age} onChange={e => setFormData({...formData, sender_age: e.target.value})} />
+
+                                        <div className="grid grid-cols-1 gap-x-12 gap-y-12 border-t border-[#0d3542]/12 pt-8 md:grid-cols-2">
+                                            <section>
+                                                <h2 className={labelClass}>You</h2>
+                                                <div className="mt-6 space-y-6">
+                                                    <Field id="gift-name" label="Name" error={formErrors.name}>
+                                                        <input
+                                                            id="gift-name"
+                                                            value={formData.name}
+                                                            onChange={(e) => setField('name', e.target.value)}
+                                                            placeholder="Your name"
+                                                            autoComplete="name"
+                                                            className={fieldClass}
+                                                            aria-invalid={Boolean(formErrors.name)}
+                                                        />
+                                                    </Field>
+                                                    <div className="grid grid-cols-2 gap-x-6">
+                                                        <Field id="gift-phone" label="Phone" error={formErrors.phone}>
+                                                            <input
+                                                                id="gift-phone"
+                                                                type="tel"
+                                                                value={formData.phone}
+                                                                onChange={(e) => setField('phone', e.target.value)}
+                                                                placeholder="+855 ..."
+                                                                autoComplete="tel"
+                                                                className={fieldClass}
+                                                                aria-invalid={Boolean(formErrors.phone)}
+                                                            />
+                                                        </Field>
+                                                        <Field id="gift-age" label="Age (optional)">
+                                                            <input
+                                                                id="gift-age"
+                                                                type="number"
+                                                                inputMode="numeric"
+                                                                value={formData.sender_age}
+                                                                onChange={(e) => setField('sender_age', e.target.value)}
+                                                                placeholder="For the card"
+                                                                className={fieldClass}
+                                                            />
+                                                        </Field>
+                                                    </div>
                                                 </div>
                                             </section>
-                                            <section className="space-y-5">
-                                                <div className="flex items-center gap-3">
-                                                    <span className="text-xl font-serif text-[#0d3542]/70">02</span>
-                                                    <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-[#0d3542]/70">Recipient</h3>
-                                                </div>
-                                                <CustomInput label="Recipient Name" icon={Heart} placeholder="Their name" value={formData.recipient_name} onChange={e => setFormData({...formData, recipient_name: e.target.value})} error={formErrors.recipient_name} />
-                                                <div className="space-y-1.5">
-                                                    <label className="text-[10px] font-bold text-[#0d3542]/70 uppercase tracking-[0.2em]">Title</label>
-                                                    <div className="flex gap-3">
-                                                        {['Mr', 'Mrs', 'Ms'].map((t) => (
-                                                            <button
-                                                                key={t}
-                                                                onClick={() => setFormData({...formData, recipient_title: t})}
-                                                                className={`flex-1 py-2.5 rounded-lg text-[10px] font-bold uppercase tracking-widest border transition-all duration-300 ${
-                                                                    formData.recipient_title === t
-                                                                        ? 'bg-white text-black border-white'
-                                                                        : 'border-[#0d3542]/12 text-[#0d3542]/70 hover:border-white/30 hover:text-[#0d3542]'
-                                                                }`}
-                                                            >
-                                                                {t}.
-                                                            </button>
-                                                        ))}
+
+                                            <section>
+                                                <h2 className={labelClass}>The recipient</h2>
+                                                <div className="mt-6 space-y-6">
+                                                    <Field
+                                                        id="gift-recipient"
+                                                        label="Their name"
+                                                        error={formErrors.recipient_name}
+                                                    >
+                                                        <input
+                                                            id="gift-recipient"
+                                                            value={formData.recipient_name}
+                                                            onChange={(e) => setField('recipient_name', e.target.value)}
+                                                            placeholder="Their name"
+                                                            className={fieldClass}
+                                                            aria-invalid={Boolean(formErrors.recipient_name)}
+                                                        />
+                                                    </Field>
+                                                    <div>
+                                                        <p className={labelClass} id="gift-title-label">
+                                                            Title
+                                                        </p>
+                                                        <div
+                                                            role="group"
+                                                            aria-labelledby="gift-title-label"
+                                                            className="mt-2 flex gap-2"
+                                                        >
+                                                            {['Mr', 'Mrs', 'Ms'].map((title) => {
+                                                                const active = formData.recipient_title === title;
+                                                                return (
+                                                                    <button
+                                                                        key={title}
+                                                                        type="button"
+                                                                        aria-pressed={active}
+                                                                        onClick={() => setField('recipient_title', title)}
+                                                                        className={`border px-5 py-2 text-[10.5px] uppercase tracking-[0.16em] transition-colors duration-200 ${
+                                                                            active
+                                                                                ? 'border-[#0d3542] bg-[#0d3542] text-[#faf8f3]'
+                                                                                : 'border-[#0d3542]/25 text-[#35505a]/85 hover:border-[#0d3542] hover:text-[#0d3542]'
+                                                                        }`}
+                                                                    >
+                                                                        {title}
+                                                                    </button>
+                                                                );
+                                                            })}
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </section>
                                         </div>
+
                                         <button
+                                            type="button"
                                             onClick={() => validateStep1() && setStep(3)}
-                                            className="w-full py-4 rounded-lg bg-[#f5a81c] text-black font-bold text-[10px] uppercase tracking-[0.3em] hover:bg-white transition-all duration-300 flex items-center justify-center gap-3"
+                                            className={primaryButton}
                                         >
-                                            Review Order
-                                            <ArrowRight size={14} />
+                                            <span>Review the set</span>
+                                            <ArrowRight size={14} aria-hidden="true" />
                                         </button>
                                     </div>
                                 )}
 
                                 {/* Step 3: Review */}
                                 {step === 3 && (
-                                    <div className="space-y-8 bg-white/[0.02] border border-[#0d3542]/12 p-6 md:p-10 rounded-xl">
+                                    <div className="space-y-12">
                                         <button
+                                            type="button"
                                             onClick={() => setStep(2)}
-                                            className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/70 hover:text-[#8b6b4d] transition-colors"
+                                            className="inline-flex items-center gap-2 text-[10.5px] uppercase tracking-[0.18em] text-[#35505a]/85 transition-colors hover:text-[#0d3542]"
                                         >
-                                            <ArrowLeft size={12} />
-                                            Back
+                                            <ArrowLeft size={12} aria-hidden="true" />
+                                            Back to details
                                         </button>
 
-                                        <div className="flex items-center gap-4">
-                                            <div className="w-10 h-10 rounded-lg bg-[#f5a81c]/10 flex items-center justify-center border border-[#f5a81c]/20">
-                                                <ClipboardCheck className="text-[#8b6b4d]" size={18} />
+                                        <div className="grid grid-cols-1 gap-x-12 gap-y-10 border-t border-[#0d3542]/12 pt-8 md:grid-cols-2">
+                                            <div>
+                                                <h2 className={labelClass}>Who</h2>
+                                                <dl className="mt-4 border-t border-[#0d3542]/12">
+                                                    {[
+                                                        ['From', formData.name],
+                                                        ['For', `${formData.recipient_title}. ${formData.recipient_name}`],
+                                                        ['Phone', formData.phone],
+                                                    ].map(([label, value]) => (
+                                                        <div
+                                                            key={label}
+                                                            className="flex items-baseline justify-between gap-4 border-b border-[#0d3542]/12 py-2.5"
+                                                        >
+                                                            <dt className="text-[10.5px] uppercase tracking-[0.14em] text-[#35505a]/70">
+                                                                {label}
+                                                            </dt>
+                                                            <dd className="text-right text-[13.5px] text-[#0d3542]">{value}</dd>
+                                                        </div>
+                                                    ))}
+                                                </dl>
                                             </div>
                                             <div>
-                                                <h2 className="text-xl font-serif text-[#0d3542]">Review Your Order</h2>
-                                                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/70">Confirm your selections</p>
+                                                <h2 className={labelClass}>The pieces</h2>
+                                                <dl className="mt-4 border-t border-[#0d3542]/12">
+                                                    {[
+                                                        ['Tie', selectedTie?.name],
+                                                        ['Pocket square', selectedPocketSquare?.name],
+                                                        ['Box', selectedBox?.name],
+                                                    ].map(([label, value]) => (
+                                                        <div
+                                                            key={label}
+                                                            className="flex items-baseline justify-between gap-4 border-b border-[#0d3542]/12 py-2.5"
+                                                        >
+                                                            <dt className="text-[10.5px] uppercase tracking-[0.14em] text-[#35505a]/70">
+                                                                {label}
+                                                            </dt>
+                                                            <dd className="text-right text-[13.5px] text-[#0d3542]">{value}</dd>
+                                                        </div>
+                                                    ))}
+                                                </dl>
                                             </div>
                                         </div>
 
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 border-y border-[#0d3542]/12 py-8">
-                                            <div className="space-y-4">
-                                                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8b6b4d]">Details</p>
-                                                <div className="space-y-3 text-sm">
-                                                    <div className="flex justify-between"><span className="text-[#0d3542]/70">From:</span><span>{formData.name}</span></div>
-                                                    <div className="flex justify-between"><span className="text-[#0d3542]/70">For:</span><span>{formData.recipient_title}. {formData.recipient_name}</span></div>
-                                                    <div className="flex justify-between"><span className="text-[#0d3542]/70">Phone:</span><span>{formData.phone}</span></div>
+                                        <div className="grid grid-cols-1 gap-x-12 gap-y-10 md:grid-cols-2">
+                                            <div>
+                                                <label htmlFor="gift-promo" className={labelClass}>
+                                                    Promo code
+                                                </label>
+                                                <div className="mt-2 flex items-end gap-3">
+                                                    <input
+                                                        id="gift-promo"
+                                                        value={promoCode}
+                                                        onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
+                                                        disabled={Boolean(appliedPromo) || promoStatus.state === 'loading'}
+                                                        placeholder="Enter code"
+                                                        className={`${fieldClass} flex-1 uppercase tracking-[0.12em]`}
+                                                    />
+                                                    {appliedPromo ? (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setAppliedPromo(null);
+                                                                setPromoCode('');
+                                                                setPromoStatus({ state: 'idle', message: '' });
+                                                            }}
+                                                            className="shrink-0 border border-[#0d3542]/25 px-4 py-[11px] text-[10.5px] uppercase tracking-[0.16em] text-[#35505a]/85 transition-colors hover:border-[#0d3542] hover:text-[#0d3542]"
+                                                        >
+                                                            Remove
+                                                        </button>
+                                                    ) : (
+                                                        <button
+                                                            type="button"
+                                                            onClick={handleApplyPromo}
+                                                            disabled={!promoCode.trim() || promoStatus.state === 'loading'}
+                                                            className="shrink-0 border border-[#0d3542]/25 px-4 py-[11px] text-[10.5px] uppercase tracking-[0.16em] text-[#35505a]/85 transition-colors hover:border-[#0d3542] hover:text-[#0d3542] disabled:cursor-not-allowed disabled:opacity-40"
+                                                        >
+                                                            {promoStatus.state === 'loading' ? (
+                                                                <Loader size={12} className="animate-spin" aria-hidden="true" />
+                                                            ) : (
+                                                                'Apply'
+                                                            )}
+                                                        </button>
+                                                    )}
                                                 </div>
+                                                {promoStatus.message ? (
+                                                    <p
+                                                        className={`mt-2 text-[11px] ${
+                                                            promoStatus.state === 'success' ? 'text-[#8b6b4d]' : 'text-[#8c2f2f]'
+                                                        }`}
+                                                    >
+                                                        {promoStatus.message}
+                                                    </p>
+                                                ) : null}
                                             </div>
-                                            <div className="space-y-4">
-                                                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/70">Selected Items</p>
-                                                <div className="space-y-3 text-sm">
-                                                    <div className="flex justify-between"><span className="text-[#0d3542]/70">Tie:</span><span>{selectedTie?.name}</span></div>
-                                                    <div className="flex justify-between"><span className="text-[#0d3542]/70">Pocket Square:</span><span>{selectedPocketSquare?.name}</span></div>
-                                                    <div className="flex justify-between"><span className="text-[#0d3542]/70">Box:</span><span>{selectedBox?.name}</span></div>
-                                                </div>
-                                            </div>
-                                        </div>
 
-                                        {/* Promo Code */}
-                                        <div className="space-y-3">
-                                            <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/70">Promo Code</label>
-                                            <div className="flex gap-3">
-                                                <input
-                                                    value={promoCode}
-                                                    onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
-                                                    disabled={appliedPromo || promoStatus.state === 'loading'}
-                                                    placeholder="ENTER CODE"
-                                                    className="flex-1 bg-black/20 border border-[#0d3542]/12 rounded-lg p-3 text-sm font-mono tracking-widest outline-none focus:border-[#f5a81c]/30 text-[#0d3542] placeholder-white/20 uppercase"
+                                            <div>
+                                                <label htmlFor="gift-note" className={labelClass}>
+                                                    A note for the card (optional)
+                                                </label>
+                                                <textarea
+                                                    id="gift-note"
+                                                    value={note}
+                                                    onChange={(e) => setNote(e.target.value)}
+                                                    placeholder="Written on the card that goes in the box."
+                                                    rows={3}
+                                                    className={`${fieldClass} mt-2 resize-none`}
                                                 />
-                                                {appliedPromo ? (
-                                                    <button
-                                                        onClick={() => { setAppliedPromo(null); setPromoCode(''); setPromoStatus({ state: 'idle', message: '' }); }}
-                                                        className="px-4 py-3 rounded-lg border border-red-500/30 text-red-400 font-bold text-[10px] uppercase tracking-[0.2em] hover:bg-red-500/10 transition-colors"
-                                                    >
-                                                        Remove
-                                                    </button>
-                                                ) : (
-                                                    <button
-                                                        onClick={handleApplyPromo}
-                                                        disabled={!promoCode.trim() || promoStatus.state === 'loading'}
-                                                        className="px-5 py-3 rounded-lg border border-[#f5a81c]/30 text-[#8b6b4d] font-bold text-[10px] uppercase tracking-[0.2em] hover:bg-[#f5a81c]/10 transition-colors disabled:opacity-50"
-                                                    >
-                                                        {promoStatus.state === 'loading' ? <Loader size={12} className="animate-spin" /> : 'Apply'}
-                                                    </button>
-                                                )}
                                             </div>
-                                            {promoStatus.message && (
-                                                <p className={`text-xs ${promoStatus.state === 'success' ? 'text-green-400' : 'text-red-400'}`}>{promoStatus.message}</p>
-                                            )}
                                         </div>
 
-                                        {/* Note */}
-                                        <div className="space-y-3">
-                                            <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/70">Personal Note (Optional)</label>
-                                            <textarea
-                                                value={note}
-                                                onChange={(e) => setNote(e.target.value)}
-                                                placeholder="Add a message for the recipient..."
-                                                className="w-full bg-black/20 border border-[#0d3542]/12 rounded-lg p-4 text-sm outline-none focus:border-[#f5a81c]/30 transition-all resize-none text-[#0d3542] placeholder-white/20"
-                                                rows={3}
-                                            />
-                                        </div>
-
-                                        {submissionStatus.state === 'error' && (
-                                            <div className="flex items-center gap-3 p-3 bg-red-500/10 border border-red-500/20 rounded-lg">
-                                                <AlertTriangle size={14} className="text-red-400" />
-                                                <p className="text-xs text-red-300">{submissionStatus.message}</p>
-                                            </div>
-                                        )}
+                                        {submissionStatus.state === 'error' ? (
+                                            <p className={`${errorClass} border-t border-[#0d3542]/12 pt-4`} role="alert">
+                                                {submissionStatus.message} Or call the shop on (+855) 69 25 63 69.
+                                            </p>
+                                        ) : null}
 
                                         <button
+                                            type="button"
                                             onClick={handleFinalize}
                                             disabled={submissionStatus.state === 'loading'}
-                                            className="w-full py-4 rounded-lg bg-white text-black font-bold text-[10px] uppercase tracking-[0.3em] hover:bg-[#f5a81c] transition-all duration-300 flex items-center justify-center gap-3"
+                                            className={primaryButton}
                                         >
+                                            <span>{submissionStatus.state === 'loading' ? 'Sending' : 'Send the request'}</span>
                                             {submissionStatus.state === 'loading' ? (
-                                                <Loader className="animate-spin" size={16} />
+                                                <Loader size={14} className="animate-spin" aria-hidden="true" />
                                             ) : (
-                                                <>Submit Request</>
+                                                <ArrowRight size={14} aria-hidden="true" />
                                             )}
                                         </button>
+
+                                        <p className="text-[12px] font-light leading-[1.7] text-[#35505a]/70">
+                                            Sending a request does not charge you. We confirm the pieces and the price by
+                                            phone before anything is packed.
+                                        </p>
                                     </div>
                                 )}
 
-                                {/* Step 4: Success */}
+                                {/* Step 4: Sent */}
                                 {step === 4 && (
-                                    <div className="text-center space-y-8 py-16">
-                                        <motion.div
-                                            initial={{ scale: 0 }}
-                                            animate={{ scale: 1 }}
-                                            className="w-20 h-20 bg-[#f5a81c]/10 rounded-full flex items-center justify-center mx-auto border border-[#f5a81c]/20"
-                                        >
-                                            <Check size={32} className="text-[#8b6b4d]" />
-                                        </motion.div>
-                                        <div>
-                                            <h2 className="text-3xl font-serif text-[#0d3542] mb-3">Request Submitted</h2>
-                                            <p className="text-[#0d3542]/70 font-light max-w-sm mx-auto">
-                                                Thank you, {formData.name}. We will contact you shortly to confirm your gift set.
-                                            </p>
-                                        </div>
+                                    <div className="border-t border-[#0d3542]/12 pt-8">
+                                        <h2 className="font-serif text-[clamp(22px,2.4vw,30px)] leading-[1.2] text-[#0d3542]">
+                                            Request received
+                                        </h2>
+                                        <p className="mt-4 max-w-[52ch] text-[15px] font-light leading-[1.7] text-[#35505a]/85">
+                                            Thank you, {formData.name}. Your set is the {selectedTie?.name?.toLowerCase()},
+                                            the {selectedPocketSquare?.name?.toLowerCase()} and the{' '}
+                                            {selectedBox?.name?.toLowerCase()}. Someone from the shop will call{' '}
+                                            {formData.phone} to confirm before it is packed.
+                                        </p>
                                         <button
+                                            type="button"
                                             onClick={resetForm}
-                                            className="px-8 py-3 rounded-lg border border-[#0d3542]/18 hover:bg-white hover:text-black transition-all duration-300 text-[10px] font-bold uppercase tracking-[0.3em]"
+                                            className="mt-8 border border-[#0d3542]/80 px-[24px] py-[13px] text-[10.5px] uppercase tracking-[0.18em] text-[#0d3542] transition-colors duration-300 hover:bg-[#0d3542] hover:text-[#faf8f3] active:translate-y-px"
                                         >
-                                            New Order
+                                            Start another set
                                         </button>
                                     </div>
                                 )}
@@ -538,53 +640,39 @@ const CustomizeGiftPage = () => {
                         </AnimatePresence>
                     </div>
 
-                    {/* Sidebar Preview */}
-                    <div className="lg:col-span-5 xl:col-span-4 sticky top-32 space-y-6 hidden lg:block">
-                        <div className="bg-white/[0.02] border border-[#0d3542]/12 p-6 rounded-xl space-y-6">
-                            <div className="flex items-center justify-between border-b border-[#0d3542]/12 pb-4">
-                                <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#8b6b4d]">Your Selection</h4>
-                                <ShoppingBag size={14} className="text-[#0d3542]/70" />
+                    {/* Summary */}
+                    <aside className="lg:col-span-4">
+                        <div className="lg:sticky lg:top-32">
+                            <h2 className={labelClass}>Your selection</h2>
+                            <ul className="mt-5 border-t border-[#0d3542]/12">
+                                <SummaryRow label="Tie" item={selectedTie} />
+                                <SummaryRow label="Pocket square" item={selectedPocketSquare} />
+                                <SummaryRow label="Box" item={selectedBox} />
+                            </ul>
+
+                            <div className="flex items-baseline justify-between gap-4 py-4">
+                                <span className={labelClass}>Total</span>
+                                <span className="font-serif text-[22px] leading-none text-[#0d3542]">
+                                    {money(totalPrice)}
+                                </span>
                             </div>
-                            <div className="space-y-4">
-                                <PreviewItem label="Tie" item={selectedTie} />
-                                <PreviewItem label="Pocket Square" item={selectedPocketSquare} />
-                                <PreviewItem label="Box" item={selectedBox} />
-                            </div>
-                            <div className="pt-6 border-t border-[#0d3542]/12 flex justify-between items-end">
-                                <div>
-                                    <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/70 mb-1">Total</p>
-                                    <div className="flex items-center gap-2">
-                                        {appliedPromo && (
-                                            <span className="text-sm text-[#0d3542]/70 line-through">${basePrice.toFixed(2)}</span>
-                                        )}
-                                        <span className="text-2xl font-mono text-[#0d3542] tracking-tight">${totalPrice.toFixed(2)}</span>
-                                    </div>
-                                </div>
-                                {appliedPromo && (
-                                    <span className="text-xs text-green-400 font-medium">-{appliedPromo.discount_percentage}%</span>
-                                )}
-                            </div>
+
+                            {appliedPromo ? (
+                                <p className="text-[11px] text-[#8b6b4d]">
+                                    {appliedPromo.code} takes {appliedPromo.discount_percentage}% off{' '}
+                                    <span className="text-[#35505a]/70 line-through">{money(basePrice)}</span>
+                                </p>
+                            ) : (
+                                <p className="text-[11px] leading-[1.7] text-[#35505a]/70">
+                                    Confirmed by phone before anything is packed.
+                                </p>
+                            )}
                         </div>
-                    </div>
+                    </aside>
                 </div>
             </div>
         </div>
     );
 };
-
-const PreviewItem = ({ label, item }) => (
-    <div className="flex items-center gap-3">
-        <div className={`w-12 h-16 rounded-lg overflow-hidden bg-white/5 border border-[#0d3542]/12 transition-all duration-300 ${item ? '' : 'opacity-30'}`}>
-            {item && <img src={item.image} className="w-full h-full object-cover" alt="" />}
-        </div>
-        <div>
-            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#0d3542]/70">{label}</p>
-            <p className={`text-sm font-serif transition-colors ${item ? 'text-[#0d3542]' : 'text-[#0d3542]/70 italic'}`}>
-                {item ? item.name : 'Not selected'}
-            </p>
-            {item && <p className="text-[10px] font-mono text-[#8b6b4d]">${item.price}</p>}
-        </div>
-    </div>
-);
 
 export default CustomizeGiftPage;
