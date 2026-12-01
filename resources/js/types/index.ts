@@ -26,6 +26,11 @@ export interface Product {
     color?: string;
     meta_title?: string;
     meta_description?: string;
+    /** The API sends these; they were missing from the type. */
+    is_new?: boolean;
+    silhouette?: string | null;
+    details?: string | null;
+    collection_slug?: string | null;
 }
 
 export interface Collection {

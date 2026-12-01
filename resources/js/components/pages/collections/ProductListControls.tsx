@@ -2,16 +2,19 @@ import React, { useState, useEffect, useRef, memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search as SearchIcon, SlidersHorizontal, ChevronDown, X } from 'lucide-react';
 
+// framer-motion's prop types do not resolve under this TS config.
+const MotionDiv = motion.div as any;
+
 interface SortOption {
     value: string;
     label: string;
 }
 
 const sortOptions: SortOption[] = [
-    { value: 'newest', label: 'Newest Arrivals' },
-    { value: 'price_low', label: 'Price: Low to High' },
-    { value: 'price_high', label: 'Price: High to Low' },
-    { value: 'featured', label: 'Featured First' },
+    { value: 'newest', label: 'Newest first' },
+    { value: 'price_low', label: 'Price, low to high' },
+    { value: 'price_high', label: 'Price, high to low' },
+    { value: 'featured', label: 'Featured first' },
 ];
 
 interface ControlsProps {
@@ -26,72 +29,77 @@ interface ControlsProps {
     removeCollectionFilter: (slug: string) => void;
 }
 
-export const ProductListControls: React.FC<ControlsProps> = memo(({ 
-    sortOrder, 
-    setSortOrder, 
-    searchQuery, 
-    setSearchQuery, 
-    selectedCollections, 
-    collections, 
-    handleCollectionToggle, 
-    clearFilters, 
-    removeCollectionFilter 
+const triggerClass = 'flex w-full items-center justify-between gap-3 whitespace-nowrap px-4 py-2 text-[10.5px] uppercase tracking-[0.18em] transition-colors duration-300';
+
+const panelClass = 'absolute left-0 right-0 z-[60] mt-2 border border-[#0d3542]/15 bg-[#faf8f3] p-4 shadow-[0_24px_48px_-32px_rgba(13,53,66,0.45)]';
+
+export const ProductListControls: React.FC<ControlsProps> = memo(({
+    sortOrder,
+    setSortOrder,
+    searchQuery,
+    setSearchQuery,
+    selectedCollections,
+    collections,
+    handleCollectionToggle,
+    clearFilters,
+    removeCollectionFilter,
 }) => (
-    <div className="w-full max-w-6xl mx-auto space-y-6">
-        <div className="relative group z-[999]">
-            {/* Background Container */}
-            <div className="absolute inset-0 bg-black/40 border border-[#0d3542]/10 rounded-2xl backdrop-blur-md transition-all duration-500 pointer-events-none" />
+    <div className="space-y-4">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-6">
+            {/* Search reads as a line of type rather than a boxed input. */}
+            <div className="relative flex-1">
+                <SearchIcon
+                    size={15}
+                    className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-[#35505a]/85"
+                />
+                <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                    placeholder="Search the collection"
+                    aria-label="Search the collection"
+                    className="w-full border-b border-[#0d3542]/20 bg-transparent py-2 pl-6 text-[13.5px] text-[#0d3542] placeholder:text-[#35505a]/85 focus:border-[#0d3542] focus:outline-none"
+                />
+            </div>
 
-            {/* Content Container */}
-            <div className="relative flex flex-col md:flex-row items-center gap-4 p-2 md:p-3 z-10">
-                {/* Search Input */}
-                <div className="relative w-full md:flex-grow group/search">
-                    <SearchIcon size={18} className="absolute left-5 top-1/2 -translate-y-1/2 text-[#0d3542]/70 group-focus-within/search:text-attire-bronze transition-colors duration-500" />
-                    <input
-                        type="text"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Search our masterpiece..."
-                        className="w-full bg-white/[0.05] border border-transparent focus:border-[#0d3542]/12 focus:bg-white/[0.08] text-[#0d3542] text-[11px] uppercase tracking-[0.2em] font-medium py-4 pl-14 pr-6 rounded-xl outline-none transition-all duration-500 placeholder:text-[#0d3542]/70"
-                    />
-                </div>
-
-                {/* Dropdowns Container */}
-                <div className="flex flex-col sm:flex-row items-center gap-2 w-full md:w-auto md:min-w-[400px]">
-                    <CollectionDropdown collections={collections} selectedCollections={selectedCollections} handleCollectionToggle={handleCollectionToggle} />
-                    <div className="h-8 w-px bg-white/10 hidden md:block" />
-                    <FilterSortDropdown sortOrder={sortOrder} setSortOrder={setSortOrder} />
-                </div>
+            <div className="flex items-stretch gap-3">
+                <CollectionDropdown
+                    collections={collections}
+                    selectedCollections={selectedCollections}
+                    handleCollectionToggle={handleCollectionToggle}
+                />
+                <FilterSortDropdown sortOrder={sortOrder} setSortOrder={setSortOrder} />
             </div>
         </div>
 
-        {/* Active Filters */}
         <AnimatePresence>
             {(selectedCollections.length > 0 || searchQuery) && (
-                <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    className="flex items-center flex-wrap gap-3 px-2"
+                <MotionDiv
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="flex flex-wrap items-center gap-2"
                 >
-                    <span className="text-[9px] uppercase tracking-[0.3em] font-bold text-[#0d3542]/70 mr-2">Refining by:</span>
-                    {searchQuery && (
+                    {searchQuery ? (
                         <FilterTag onRemove={() => setSearchQuery('')}>
-                            Search: {searchQuery}
+                            &ldquo;{searchQuery}&rdquo;
                         </FilterTag>
-                    )}
-                    {selectedCollections.map(slug => (
+                    ) : null}
+
+                    {selectedCollections.map((slug) => (
                         <FilterTag key={slug} onRemove={() => removeCollectionFilter(slug)}>
-                            {collections.find(c => c.slug === slug)?.name || slug}
+                            {collections.find((c) => c.slug === slug)?.name || slug}
                         </FilterTag>
                     ))}
+
                     <button
+                        type="button"
                         onClick={clearFilters}
-                        className="text-[9px] uppercase tracking-[0.3em] font-bold text-attire-bronze hover:text-[#0d3542] transition-colors duration-300 ml-2"
+                        className="ml-1 text-[10.5px] uppercase tracking-[0.18em] text-[#8b6b4d] transition-colors duration-300 hover:text-[#0d3542]"
                     >
-                        Reset All
+                        Clear all
                     </button>
-                </motion.div>
+                </MotionDiv>
             )}
         </AnimatePresence>
     </div>
@@ -100,7 +108,6 @@ export const ProductListControls: React.FC<ControlsProps> = memo(({
 const CollectionDropdown: React.FC<{ collections: any[]; selectedCollections: string[]; handleCollectionToggle: (slug: string) => void }> = memo(({ collections, selectedCollections, handleCollectionToggle }) => {
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
-    const label = 'Collections';
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -113,38 +120,52 @@ const CollectionDropdown: React.FC<{ collections: any[]; selectedCollections: st
     }, []);
 
     return (
-        <div ref={dropdownRef} className="w-full md:flex-1">
+        <div ref={dropdownRef} className="relative flex-1 md:flex-none md:min-w-[168px]">
             <button
+                type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className={`w-full px-6 py-4 text-[10px] font-bold uppercase tracking-[0.2em] transition-all duration-500 flex items-center justify-between gap-3 rounded-xl ${isOpen ? 'bg-white/10 text-[#0d3542]' : 'text-[#0d3542]/70 hover:text-[#0d3542] hover:bg-white/5'}`}
+                aria-expanded={isOpen}
+                aria-haspopup="true"
+                className={`${triggerClass} border border-[#0d3542]/25 ${isOpen || selectedCollections.length > 0 ? 'text-[#0d3542]' : 'text-[#35505a]/85'} hover:border-[#0d3542]/50`}
             >
-                <div className="flex items-center gap-3 truncate">
-                    <SlidersHorizontal size={14} className={selectedCollections.length > 0 ? 'text-attire-bronze' : ''} />
-                    <span className="truncate">{label}</span>
-                </div>
-                <ChevronDown size={14} className={`flex-shrink-0 transition-transform duration-500 ${isOpen ? 'rotate-180' : ''}`} />
+                <span className="flex items-center gap-2 truncate">
+                    <SlidersHorizontal size={13} className={selectedCollections.length > 0 ? 'text-[#8b6b4d]' : ''} />
+                    <span className="truncate">Collections</span>
+                </span>
+                <ChevronDown size={13} className={`shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
             </button>
+
             <AnimatePresence>
-                {isOpen && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                        className="absolute left-0 right-0 mt-3 bg-[#faf8f3] border border-[#0d3542]/12 rounded-2xl p-6 z-[300] backdrop-blur-xl"
+                {isOpen ? (
+                    <MotionDiv
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.18 }}
+                        className={`${panelClass} md:left-0 md:w-[420px]`}
                     >
-                        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
-                            {collections.map(c => (
-                                <button
-                                    key={c.id}
-                                    onClick={() => { handleCollectionToggle(c.slug); }}
-                                    className={`w-full px-5 py-4 text-[10px] uppercase tracking-[0.1em] font-bold text-left rounded-xl transition-all duration-300 border ${selectedCollections.includes(c.slug) ? 'bg-attire-accent border-attire-accent text-black' : 'text-[#0d3542]/70 border-[#0d3542]/10 hover:text-[#0d3542] hover:bg-white/5 hover:border-[#0d3542]/12'}`}
-                                >
-                                    {c.name}
-                                </button>
-                            ))}
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            {collections.map((c) => {
+                                const active = selectedCollections.includes(c.slug);
+                                return (
+                                    <button
+                                        key={c.id ?? c.slug}
+                                        type="button"
+                                        onClick={() => handleCollectionToggle(c.slug)}
+                                        aria-pressed={active}
+                                        className={`border px-3 py-2 text-left text-[11px] leading-[1.4] transition-colors duration-200 ${
+                                            active
+                                                ? 'border-[#0d3542] bg-[#0d3542] text-[#faf8f3]'
+                                                : 'border-[#0d3542]/15 text-[#35505a]/85 hover:border-[#0d3542]/45 hover:text-[#0d3542]'
+                                        }`}
+                                    >
+                                        {c.name}
+                                    </button>
+                                );
+                            })}
                         </div>
-                    </motion.div>
-                )}
+                    </MotionDiv>
+                ) : null}
             </AnimatePresence>
         </div>
     );
@@ -153,7 +174,6 @@ const CollectionDropdown: React.FC<{ collections: any[]; selectedCollections: st
 const FilterSortDropdown: React.FC<{ sortOrder: string; setSortOrder: (order: string) => void }> = memo(({ sortOrder, setSortOrder }) => {
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
-    const label = 'Sorting';
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -165,36 +185,52 @@ const FilterSortDropdown: React.FC<{ sortOrder: string; setSortOrder: (order: st
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
+    const current = sortOptions.find((option) => option.value === sortOrder)?.label ?? 'Sort';
+
     return (
-        <div ref={dropdownRef} className="w-full md:flex-1">
+        <div ref={dropdownRef} className="relative flex-1 md:flex-none md:min-w-[190px]">
             <button
+                type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className={`w-full px-6 py-4 text-[10px] font-bold uppercase tracking-[0.2em] transition-all duration-500 flex items-center justify-between gap-3 rounded-xl ${isOpen ? 'bg-white/10 text-[#0d3542]' : 'text-[#0d3542]/70 hover:text-[#0d3542] hover:bg-white/5'}`}
+                aria-expanded={isOpen}
+                aria-haspopup="true"
+                className={`${triggerClass} border border-[#0d3542]/25 ${isOpen ? 'text-[#0d3542]' : 'text-[#35505a]/85'} hover:border-[#0d3542]/50`}
             >
-                <span className="truncate">{label}</span>
-                <ChevronDown size={14} className={`flex-shrink-0 transition-transform duration-500 ${isOpen ? 'rotate-180' : ''}`} />
+                <span className="truncate">{current}</span>
+                <ChevronDown size={13} className={`shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
             </button>
+
             <AnimatePresence>
-                {isOpen && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                        className="absolute left-0 right-0 md:left-auto md:right-0 mt-3 w-full md:w-64 bg-[#faf8f3] border border-[#0d3542]/12 rounded-2xl p-2 z-[300] backdrop-blur-xl"
+                {isOpen ? (
+                    <MotionDiv
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.18 }}
+                        className={`${panelClass} md:left-auto md:right-0 md:w-[240px]`}
                     >
-                        <div className="grid grid-cols-1 gap-1">
-                            {sortOptions.map(opt => (
+                        <div className="divide-y divide-[#0d3542]/10">
+                            {sortOptions.map((option) => (
                                 <button
-                                    key={opt.value}
-                                    onClick={() => { setSortOrder(opt.value); setIsOpen(false); }}
-                                    className={`w-full px-5 py-3.5 text-[10px] uppercase tracking-[0.1em] font-bold text-left rounded-lg transition-all duration-300 ${sortOrder === opt.value ? 'bg-attire-accent text-black' : 'text-[#0d3542]/70 hover:text-[#0d3542] hover:bg-white/5'}`}
+                                    key={option.value}
+                                    type="button"
+                                    onClick={() => {
+                                        setSortOrder(option.value);
+                                        setIsOpen(false);
+                                    }}
+                                    aria-pressed={sortOrder === option.value}
+                                    className={`block w-full py-2.5 text-left text-[12.5px] leading-[1.4] transition-colors duration-200 ${
+                                        sortOrder === option.value
+                                            ? 'text-[#0d3542]'
+                                            : 'text-[#35505a]/85 hover:text-[#0d3542]'
+                                    }`}
                                 >
-                                    {opt.label}
+                                    {option.label}
                                 </button>
                             ))}
                         </div>
-                    </motion.div>
-                )}
+                    </MotionDiv>
+                ) : null}
             </AnimatePresence>
         </div>
     );
@@ -206,17 +242,15 @@ interface FilterTagProps {
 }
 
 const FilterTag: React.FC<FilterTagProps> = memo(({ children, onRemove }) => (
-    <motion.div
-        initial={{ scale: 0.8, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        className="flex items-center gap-2 bg-white/5 border border-[#0d3542]/12 text-[#0d3542] rounded-lg pl-4 pr-2 py-2 text-[9px] font-bold uppercase tracking-widest group hover:border-[#0d3542]/18 transition-all duration-300"
-    >
-        <span className="opacity-60 group-hover:opacity-100 transition-opacity">{children}</span>
+    <span className="inline-flex items-center gap-2 border border-[#0d3542]/20 py-1.5 pl-3 pr-1.5 text-[11px] text-[#0d3542]">
+        <span className="truncate">{children}</span>
         <button
+            type="button"
             onClick={onRemove}
-            className="p-1 hover:bg-white/10 rounded-md transition-colors text-[#0d3542]/70 hover:text-[#0d3542]"
+            aria-label="Remove filter"
+            className="p-0.5 text-[#35505a]/85 transition-colors hover:text-[#0d3542]"
         >
             <X size={12} />
         </button>
-    </motion.div>
+    </span>
 ));

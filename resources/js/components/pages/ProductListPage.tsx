@@ -1,20 +1,36 @@
 import React, { useState, useMemo, useCallback, useTransition } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { m, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, Search, ChevronDown, Loader2 } from 'lucide-react';
-import ItemCard from './collections/ItemCard';
 // @ts-ignore
 import GrainOverlay from '../common/GrainOverlay.jsx';
 import SEO from '../common/SEO';
+import ItemCard from './collections/ItemCard';
 import { useInfiniteProducts, useCollections } from '../../hooks/useProducts';
 import { Product } from '../../types';
 // @ts-ignore
 import useDebounce from '../../hooks/useDebounce';
 import { ProductListControls } from './collections/ProductListControls';
 
+// framer-motion's `m` factory loses its prop types under this TS config, so
+// the wrapper is cast once here instead of adding a ts-ignore per element.
+const MDiv = m.div as any;
+
 const useQuery = () => {
     return new URLSearchParams(useLocation().search);
 };
+
+/** Eight placeholder tiles in the same rhythm as the real grid, so the page
+ *  does not jump when the first page of products lands. */
+const SkeletonGrid = () => (
+    <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 xl:grid-cols-4">
+        {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i}>
+                <div className="aspect-[3/4] animate-pulse bg-[#efece5]" />
+                <div className="mt-3 h-4 w-3/5 animate-pulse bg-[#efece5]" />
+            </div>
+        ))}
+    </div>
+);
 
 const ProductListPage: React.FC = () => {
     const query = useQuery();
@@ -50,21 +66,28 @@ const ProductListPage: React.FC = () => {
         [data]
     );
 
+    const totalCount: number | null = useMemo(() => {
+        const total = (data?.pages?.[0] as any)?.meta?.total;
+        return typeof total === 'number' ? total : null;
+    }, [data]);
+
+    const currentCollection = useMemo(
+        () => collections.find((c) => c.slug === selectedCollections[0]),
+        [collections, selectedCollections]
+    );
+
     const pageTitle = useMemo(() => {
-        const currentCollectionDetails = collections.find(c => c.slug === selectedCollections[0]);
-        return selectedCollections.length === 1 && currentCollectionDetails
-            ? currentCollectionDetails.name || currentCollectionDetails.title
-            : selectedCollections.length > 1
-                ? "Multiple Collections"
-                : "All Collections";
-    }, [selectedCollections, collections]);
+        if (selectedCollections.length === 1 && currentCollection) {
+            return currentCollection.name || currentCollection.title;
+        }
+        if (selectedCollections.length > 1) return 'Several collections';
+        return 'All pieces';
+    }, [selectedCollections, currentCollection]);
 
     const handleCollectionToggle = useCallback((slug: string) => {
         startTransition(() => {
-            setSelectedCollections(prev =>
-                prev.includes(slug)
-                    ? prev.filter(s => s !== slug)
-                    : [...prev, slug]
+            setSelectedCollections((prev) =>
+                prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]
             );
         });
     }, []);
@@ -78,7 +101,7 @@ const ProductListPage: React.FC = () => {
 
     const removeCollectionFilter = useCallback((slug: string) => {
         startTransition(() => {
-            setSelectedCollections(prev => prev.filter(s => s !== slug));
+            setSelectedCollections((prev) => prev.filter((s) => s !== slug));
         });
     }, []);
 
@@ -94,61 +117,48 @@ const ProductListPage: React.FC = () => {
         });
     }, []);
 
-    const handleSearchChange = useCallback((query: string) => {
-        setSearchQuery(query); // Input stays responsive
+    const handleSearchChange = useCallback((value: string) => {
+        setSearchQuery(value);
     }, []);
 
     return (
-        /* @ts-ignore - Framer Motion m components may have issues with type-safe className in some environments */
-        <m.div
-            className="min-h-screen bg-[#faf8f3] relative selection:bg-attire-accent selection:text-[#0d3542]"
+        <MDiv
+            className="min-h-[100dvh] bg-[#faf8f3]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
         >
-            <SEO 
-                title={(selectedCollections.length === 1 && collections.find(c => c.slug === selectedCollections[0])?.meta_title) || `${pageTitle} | Gentleman Styling House`}
-                description={(selectedCollections.length === 1 && collections.find(c => c.slug === selectedCollections[0])?.meta_description) || `Explore our ${pageTitle}. Expertly curated luxury styles designed for the modern gentleman.`}
+            <SEO
+                title={
+                    (selectedCollections.length === 1 && currentCollection?.meta_title)
+                    || `${pageTitle} | Attire Lounge`
+                }
+                description={
+                    (selectedCollections.length === 1 && currentCollection?.meta_description)
+                    || `Ready-to-wear from ${pageTitle.toLowerCase()}, photographed the way it is worn.`
+                }
             />
             <GrainOverlay />
 
-            <header className="relative z-10 pt-32 pb-16 sm:pt-48 sm:pb-24 px-6 text-center">
-                <div className="max-w-4xl mx-auto">
-                    <div className="flex items-center justify-center gap-4 mb-8">
-                        <div className="h-px w-8 bg-attire-accent/30" />
-                        <span className="text-attire-bronze text-[10px] tracking-[0.6em] uppercase font-bold">Collection</span>
-                        <div className="h-px w-8 bg-attire-accent/30" />
-                    </div>
-
-                    <h1 className="font-serif text-6xl md:text-8xl lg:text-[7rem] font-light text-[#0d3542] mb-10 leading-[0.85] tracking-tighter italic">
-                        {pageTitle.split(' ')[0]} <br />
-                        <span className="text-[#35505a]/40">{pageTitle.split(' ').slice(1).join(' ') || 'Essentials'}</span>
-                    </h1>
-
-                    <div className="flex items-center justify-center">
-                        <Link to="/collections" className="group flex items-center gap-3 text-[10px] uppercase tracking-[0.3em] font-bold text-[#0d3542]/70 hover:text-attire-bronze transition-colors duration-500">
-                            <ChevronLeft size={14} className="group-hover:-translate-x-2 transition-transform duration-500" />
-                            Back to Gallery
-                        </Link>
-                    </div>
-                </div>
+            <header className="mx-auto max-w-[1400px] px-6 pt-9 md:px-10 md:pt-[132px]">
+                <Link
+                    to="/collections"
+                    className="text-[11px] uppercase tracking-[0.2em] text-[#8b6b4d] transition-colors hover:text-[#0d3542]"
+                >
+                    All collections
+                </Link>
+                <h1 className="mt-4 max-w-[24ch] font-serif text-[clamp(28px,3.6vw,46px)] leading-[1.1] tracking-[-0.01em] text-[#0d3542]">
+                    {pageTitle}
+                </h1>
+                <p className="mt-3 text-[12px] uppercase tracking-[0.16em] text-[#35505a]/85">
+                    {totalCount !== null ? `${totalCount} pieces` : 'Loading pieces'}
+                    {currentCollection?.year ? `, ${currentCollection.year}` : ''}
+                </p>
             </header>
 
-            <main className="relative z-10 max-w-screen-2xl mx-auto px-6 sm:px-12 lg:px-24 pb-32">
-                <div className="z-50 mb-20 relative">
-                    <div className="absolute -top-10 right-0 flex items-center gap-2">
-                        {isPending && (
-                            /* @ts-ignore */
-                            <m.div 
-                                initial={{ opacity: 0, x: 20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                className="flex items-center gap-2 text-attire-bronze/60 text-[9px] uppercase tracking-widest font-bold"
-                            >
-                                <Loader2 className="w-3 h-3 animate-spin" />
-                                <span>Refining Selection</span>
-                            </m.div>
-                        )}
-                    </div>
+            <main className="mx-auto max-w-[1400px] px-6 pb-24 md:px-10 md:pb-32">
+                <div className="mt-8 border-b border-[#0d3542]/12 pb-4">
                     <ProductListControls
                         sortOrder={sortOrder}
                         setSortOrder={handleSortChange}
@@ -162,80 +172,74 @@ const ProductListPage: React.FC = () => {
                     />
                 </div>
 
-                <AnimatePresence mode="wait">
-                    {isLoading && allLoadedProducts.length === 0 ? (
-                        /* @ts-ignore */
-                        <m.div
-                            key="loading-initial"
-                            className="flex flex-col items-center justify-center py-32"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                        >
-                            <Loader2 className="w-12 h-12 text-attire-bronze animate-spin mb-4" />
-                            <p className="text-[#35505a]/80 text-xs uppercase tracking-widest">Gathering Excellence...</p>
-                        </m.div>
-                    ) : allLoadedProducts.length > 0 ? (
-                        <div
-                            key="product-results"
-                            className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8 lg:gap-12"
-                            style={{ 
-                                contain: 'content',
-                                minHeight: '50vh'
-                            }}
-                        >
-                            {allLoadedProducts.map((item, idx) => (
-                                <div 
-                                    key={item.id ?? `product-${idx}`} 
-                                    style={{ 
-                                        contentVisibility: 'auto', 
-                                        containIntrinsicSize: 'auto 500px'
-                                    }}
+                <div className={`mt-10 transition-opacity duration-300 ${isPending ? 'opacity-60' : 'opacity-100'}`}>
+                    <AnimatePresence mode="wait">
+                        {isLoading && allLoadedProducts.length === 0 ? (
+                            <MDiv
+                                key="loading-initial"
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                            >
+                                <SkeletonGrid />
+                            </MDiv>
+                        ) : allLoadedProducts.length > 0 ? (
+                            <MDiv
+                                key="product-results"
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 xl:grid-cols-4"
+                            >
+                                {allLoadedProducts.map((item, idx) => (
+                                    <div
+                                        key={item.id ?? `product-${idx}`}
+                                        style={{
+                                            contentVisibility: 'auto',
+                                            containIntrinsicSize: 'auto 480px',
+                                        }}
+                                    >
+                                        <ItemCard product={item} />
+                                    </div>
+                                ))}
+                            </MDiv>
+                        ) : (
+                            <MDiv
+                                key="empty"
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                className="border-t border-[#0d3542]/12 pt-8"
+                            >
+                                <p className="text-[15px] font-light leading-[1.7] text-[#35505a]/85">
+                                    Nothing matches that yet.
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={clearFilters}
+                                    className="mt-4 border border-[#0d3542]/80 px-[20px] py-[10px] text-[10.5px] uppercase tracking-[0.18em] text-[#0d3542] transition-colors duration-300 hover:bg-[#0d3542] hover:text-[#faf8f3] active:translate-y-px"
                                 >
-                                    <ItemCard product={item} />
-                                </div>
-                            ))}
-                        </div>
-                    ) : (
-                        /* @ts-ignore */
-                        <m.div
-                            key="empty"
-                            className="flex flex-col items-center justify-center py-32 text-center"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                        >
-                            <Search size={32} className="text-[#35505a]/50 mb-6" />
-                            <h3 className="text-2xl font-serif text-[#0d3542] mb-2">No items found</h3>
-                            <button onClick={clearFilters} className="mt-8 text-[10px] uppercase tracking-[0.2em] font-bold text-attire-bronze">Reset Filters</button>
-                        </m.div>
-                    )}
-                </AnimatePresence>
+                                    Clear filters
+                                </button>
+                            </MDiv>
+                        )}
+                    </AnimatePresence>
+                </div>
 
-                {hasNextPage && (
-                    /* @ts-ignore */
-                    <m.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.5 }}
-                        className="flex justify-center mt-24"
-                    >
+                {hasNextPage ? (
+                    <div className="mt-16 border-t border-[#0d3542]/12 pt-10">
                         <button
+                            type="button"
                             onClick={handleLoadMore}
                             disabled={isFetchingNextPage}
-                            className="group flex items-center justify-center gap-3 px-8 py-4 bg-white text-black text-[11px] font-bold uppercase tracking-[0.5em] transition-all duration-700 relative overflow-hidden"
+                            className="border border-[#0d3542]/80 px-[24px] py-[12px] text-[10.5px] uppercase tracking-[0.18em] text-[#0d3542] transition-colors duration-300 hover:bg-[#0d3542] hover:text-[#faf8f3] active:translate-y-px disabled:opacity-40"
                         >
-                            <span className="relative z-10">{isFetchingNextPage ? 'Loading More...' : 'Load More Products'}</span>
-                            {isFetchingNextPage ? 
-                                <Loader2 size={18} className="animate-spin text-black/50" /> : 
-                                <ChevronDown size={18} className="relative z-10 group-hover:translate-y-1 transition-transform duration-500" />
-                            }
-                            <div className="absolute inset-0 bg-attire-accent translate-y-full group-hover:translate-y-0 transition-transform duration-700" />
+                            {isFetchingNextPage ? 'Loading' : 'Load more'}
                         </button>
-                    </m.div>
-                )}
+                    </div>
+                ) : null}
             </main>
-        </m.div>
+        </MDiv>
     );
 };
 

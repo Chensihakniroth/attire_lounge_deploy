@@ -197,7 +197,7 @@ const HouseStatement = memo(() => (
     <div className="mx-auto max-w-[1400px] px-6 md:px-10">
       <Reveal>
         <p className="mx-auto max-w-[26ch] text-center font-serif text-[clamp(23px,3.1vw,42px)] leading-[1.32] tracking-[-0.004em] text-[#f4f1ec]">
-          We would rather sell you three things you wear for a decade than thirty you wear once.
+          We help you build a wardrobe that stays with you.
         </p>
       </Reveal>
     </div>

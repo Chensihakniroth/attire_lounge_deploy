@@ -7,10 +7,15 @@ interface ItemCardProps {
     product: Product;
 }
 
+/**
+ * Catalogue tile: photograph, then the name set underneath it. No price is
+ * shown in the storefront, matching the rest of the house (enquiries go
+ * through an appointment).
+ */
 const ItemCard: React.FC<ItemCardProps> = memo(({ product }) => {
     const navigate = useNavigate();
 
-    // Support both old Product type (images[]) and API response (image_path)
+    // Support both the old Product type (images[]) and the API shape.
     const imageUrl = product.images?.[0]
         ?? (product as any).image_path
         ?? (product as any).thumbnail
@@ -18,34 +23,52 @@ const ItemCard: React.FC<ItemCardProps> = memo(({ product }) => {
     const fallbackUrl = product.images?.[1] ?? null;
 
     const slug = product.slug ?? (product as any).slug;
-    const hasSlug = !!slug && slug !== 'undefined' && slug.trim() !== '';
+    const hasSlug = !!slug && slug !== 'undefined' && String(slug).trim() !== '';
+    const collection = (product as any).collection;
+    const isNew = (product as any).is_new;
 
-    const handleProductClick = () => {
-        if (hasSlug) {
-            navigate(`/product/${slug}`);
-        }
+    const open = () => {
+        if (hasSlug) navigate(`/product/${slug}`);
     };
 
     return (
         <div
-            className={`text-left group animate-gallery-reveal ${hasSlug ? 'cursor-pointer' : 'cursor-not-allowed'}`}
-            onClick={handleProductClick}
-            style={{
-                willChange: 'transform, opacity'
+            role={hasSlug ? 'link' : undefined}
+            tabIndex={hasSlug ? 0 : undefined}
+            aria-label={hasSlug ? product.name : undefined}
+            onClick={open}
+            onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    open();
+                }
             }}
+            className={`group block text-left ${hasSlug ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'}`}
         >
-            <div className={`relative overflow-hidden aspect-[3/4] rounded-sm bg-white/5 ${!hasSlug ? 'opacity-50' : ''}`}>
-                <OptimizedImage 
-                    src={imageUrl} 
+            <div className="relative aspect-[3/4] overflow-hidden bg-[#efece5]">
+                <OptimizedImage
+                    src={imageUrl}
                     fallback={fallbackUrl}
-                    alt={product.name} 
-                    className="w-full h-full object-cover grayscale-[0.2] transition-all duration-700 group-hover:grayscale-0 group-hover:scale-[1.03]" 
-                    containerClassName="w-full h-full"
+                    alt={product.name}
+                    containerClassName="h-full w-full"
+                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
                 />
-                
-                {/* Subtle Hover Overlay - Professional touch */}
-                <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
             </div>
+
+            <div className="mt-3 flex items-baseline justify-between gap-3">
+                <h3 className="text-[13.5px] leading-[1.4] text-[#0d3542] transition-colors duration-300 group-hover:text-[#8b6b4d]">
+                    {product.name}
+                </h3>
+                {isNew ? (
+                    <span className="shrink-0 text-[10px] uppercase tracking-[0.16em] text-[#8b6b4d]">New</span>
+                ) : null}
+            </div>
+
+            {collection ? (
+                <p className="mt-1 text-[10.5px] uppercase tracking-[0.16em] text-[#35505a]/85">
+                    {collection}
+                </p>
+            ) : null}
         </div>
     );
 });

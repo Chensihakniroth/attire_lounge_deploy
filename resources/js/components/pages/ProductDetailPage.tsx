@@ -1,45 +1,32 @@
-import React, { useState, useEffect, useLayoutEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence, Variants } from 'framer-motion';
-import { ChevronLeft, Loader2, ArrowRight } from 'lucide-react';
-import OptimizedImage from '../common/OptimizedImage.jsx';
-import { useProduct, useFeaturedProducts } from '../../hooks/useProducts';
+import React, { useState, useEffect, useLayoutEffect, useMemo } from 'react';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useProduct, useProducts } from '../../hooks/useProducts';
 import SEO from '../common/SEO';
-import { Link } from 'react-router-dom';
+import OptimizedImage from '../common/OptimizedImage.jsx';
+import ItemCard from './collections/ItemCard';
 import { Product } from '../../types';
-// import minioBaseUrl from '../../config.js'; // Reserved for future use
-const transitionBase = { duration: 0.8, ease: [0.22, 1, 0.36, 1] };
-const stagger: Variants = {
-    animate: {
-        transition: {
-            staggerChildren: 0.08
-        }
-    }
-};
 
-const slideUp: Variants = {
-    initial: { opacity: 0, y: 24 },
-    animate: { opacity: 1, y: 0, transition: transitionBase },
-    exit: { opacity: 0, y: 16 }
-};
+// framer-motion's prop types do not resolve under this TS config.
+const MotionDiv = motion.div as any;
 
-// Color name → hex mapping for swatches
+/** Colour word to swatch. Swatches are square here to match the page's
+ *  corner-radius lock (nothing on this page is rounded). */
 const COLOR_MAP: Record<string, string> = {
-    'black': '#1a1a1a',
+    black: '#1a1a1a',
     'dark-chocolate': '#3d2b1f',
-    'brown': '#6b4226',
-    'burgundy': '#722f37',
-    'navy': '#1b2a4a',
-    'charcoal': '#36454f',
-    'tan': '#d2b48c',
-    'cream': '#f5f0e1',
-    'white': '#ffffff',
-    'olive': '#556b2f',
+    brown: '#6b4226',
+    burgundy: '#722f37',
+    navy: '#1b2a4a',
+    charcoal: '#36454f',
+    tan: '#d2b48c',
+    cream: '#f5f0e1',
+    white: '#ffffff',
+    olive: '#556b2f',
 };
 
-function getColorHex(colorName: string): string {
-    return COLOR_MAP[colorName.toLowerCase()] || colorName;
-}
+const getColorHex = (colorName: string): string =>
+    COLOR_MAP[colorName.toLowerCase()] || colorName;
 
 const ProductDetailPage: React.FC = () => {
     const { productId } = useParams<{ productId: string }>();
@@ -51,7 +38,6 @@ const ProductDetailPage: React.FC = () => {
     const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
 
     const { data: product, isLoading, isError } = useProduct(productId || '');
-    const { data: relatedProducts } = useFeaturedProducts();
 
     useEffect(() => {
         if (product) {
@@ -67,415 +53,338 @@ const ProductDetailPage: React.FC = () => {
     }, [product]);
 
     useLayoutEffect(() => {
-        window.scrollTo({ top: 0, behavior: 'instant' });
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     }, [productId]);
 
-    const pageMotion: Variants = {
-        initial: { opacity: 0 },
-        animate: { opacity: 1, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
-        exit: { opacity: 0, transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] } }
-    };
+    const collectionSlug = useMemo(() => {
+        const explicit = (product as any)?.collection_slug;
+        if (explicit) return explicit;
+        return (product?.collection || '').toLowerCase().replace(/\s+/g, '-');
+    }, [product]);
+
+    const productImages = useMemo(() => {
+        if (!product) return [] as string[];
+        if (product.images && product.images.length > 0) return product.images;
+        const legacy = (product as any).image_path;
+        return legacy ? [legacy] : [];
+    }, [product]);
+
+    // Related pieces come from the same collection; the featured endpoint only
+    // ever returns eight house picks, which are usually from another season.
+    const { data: relatedData } = useProducts({ category: collectionSlug || undefined, per_page: 6 });
+
+    const related = useMemo(
+        () =>
+            ((relatedData as any)?.data || [])
+                .filter((p: Product) => p.slug !== product?.slug)
+                .slice(0, 4),
+        [relatedData, product]
+    );
 
     if (isLoading) {
         return (
-            <div className="min-h-screen bg-[#faf8f3] flex flex-col items-center justify-center">
-                <Loader2 className="w-10 h-10 text-attire-bronze animate-spin mb-4" />
-                <p className="text-[#35505a]/80 text-[10px] uppercase tracking-[0.4em]">Loading...</p>
+            <div className="min-h-[100dvh] bg-[#faf8f3] px-6 pt-[140px] md:px-10">
+                <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
+                    <div className="aspect-[4/5] animate-pulse bg-[#efece5] lg:col-span-7" />
+                    <div className="space-y-4 lg:col-span-5">
+                        <div className="h-3 w-24 animate-pulse bg-[#efece5]" />
+                        <div className="h-9 w-3/4 animate-pulse bg-[#efece5]" />
+                        <div className="h-3 w-1/2 animate-pulse bg-[#efece5]" />
+                        <div className="h-24 w-full animate-pulse bg-[#efece5]" />
+                    </div>
+                </div>
             </div>
         );
     }
 
     if (isError || !product) {
         return (
-            <div className="min-h-screen bg-[#faf8f3] flex flex-col items-center justify-center text-center px-6">
-                <h2 className="text-2xl font-serif text-[#0d3542] mb-4">Product Not Found</h2>
-                <button
-                    onClick={() => navigate('/products')}
-                    className="text-attire-bronze uppercase tracking-[0.3em] text-[10px] border-b border-attire-accent pb-1"
-                >
-                    Back to Collections
-                </button>
+            <div className="flex min-h-[100dvh] flex-col justify-center bg-[#faf8f3] px-6 md:px-10">
+                <div className="mx-auto w-full max-w-[1400px]">
+                    <h1 className="font-serif text-[clamp(26px,3vw,38px)] leading-[1.15] text-[#0d3542]">
+                        That piece is no longer here
+                    </h1>
+                    <p className="mt-4 max-w-[54ch] text-[15px] font-light leading-[1.7] text-[#35505a]/85">
+                        It may have sold. Write to us and we will tell you whether another is coming.
+                    </p>
+                    <div className="mt-8 flex flex-wrap items-center gap-6">
+                        <Link
+                            to="/collections"
+                            className="border border-[#0d3542]/80 px-[22px] py-[12px] text-[10.5px] uppercase tracking-[0.18em] text-[#0d3542] transition-colors duration-300 hover:bg-[#0d3542] hover:text-[#faf8f3]"
+                        >
+                            The collections
+                        </Link>
+                        <Link
+                            to="/contact"
+                            className="text-[11px] uppercase tracking-[0.18em] text-[#8b6b4d] transition-colors hover:text-[#0d3542]"
+                        >
+                            Write to us
+                        </Link>
+                    </div>
+                </div>
             </div>
         );
     }
 
-    // Support both old API format (images[]) and new format (image_path string)
-    const hasImages = (product.images && product.images.length > 0) || !!(product as any).image_path;
-    const productImages = product.images && product.images.length > 0
-        ? product.images
-        : ((product as any).image_path ? [(product as any).image_path] : []);
-
     const productColors = product.colors || (product.color ? [product.color] : []);
     const productSizes = product.sizes || [];
-
-    // Filter out current product from related
-    const filteredRelated = relatedProducts
-        ?.filter((p: Product) => p.slug !== product.slug && p.collection === product.collection)
-        ?.slice(0, 4) || [];
+    const hasImages = productImages.length > 0;
 
     return (
-        <motion.div
-            className="bg-[#faf8f3] text-[#0d3542] selection:bg-attire-accent selection:text-black relative"
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            variants={pageMotion}
-        >
+        <div className="min-h-[100dvh] bg-[#faf8f3]">
             <SEO
                 title={product.meta_title || `${product.name} | ${product.collection}`}
-                description={product.meta_description || product.description || `Experience the ${product.name} from our ${product.collection}. Premium styling excellence at Attire Lounge Official.`}
+                description={
+                    product.meta_description
+                    || product.description
+                    || `${product.name} from the ${product.collection}, at Attire Lounge.`
+                }
                 image={hasImages ? productImages[0] : undefined}
             />
 
-            {/* ─── Fixed Top Nav ─── */}
-            <div className="fixed top-0 left-0 w-full z-[100] px-4 lg:px-10 py-4 lg:py-6 pointer-events-none bg-gradient-to-b from-black/60 to-transparent">
-                <button
-                    onClick={() => navigate(-1)}
-                    className="w-10 h-10 lg:w-11 lg:h-11 rounded-full border border-[#0d3542]/12 flex items-center justify-center group pointer-events-auto hover:bg-white transition-all duration-500 backdrop-blur-md"
-                >
-                    <ChevronLeft size={18} className="group-hover:text-black transition-colors" />
-                </button>
+            <div className="mx-auto max-w-[1400px] px-6 pt-9 md:px-10 md:pt-[124px]">
+                <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-[10.5px] uppercase tracking-[0.16em] text-[#35505a]/85">
+                    <Link to="/collections" className="transition-colors hover:text-[#0d3542]">
+                        Collections
+                    </Link>
+                    {product.collection ? (
+                        <>
+                            <span aria-hidden="true">/</span>
+                            <Link
+                                to={`/products?collection=${collectionSlug}`}
+                                className="transition-colors hover:text-[#0d3542]"
+                            >
+                                {product.collection}
+                            </Link>
+                        </>
+                    ) : null}
+                    <span aria-hidden="true">/</span>
+                    <span className="text-[#0d3542]">{product.name}</span>
+                </nav>
             </div>
 
-            {/* ─── Breadcrumbs (Desktop) ─── */}
-            <div className="hidden lg:flex items-center gap-2 px-10 pt-20 pb-4 text-[10px] tracking-[0.2em] text-[#0d3542]/70 uppercase">
-                <Link to="/" className="hover:text-[#0d3542]/70 transition-colors">Home</Link>
-                <span>/</span>
-                <Link to="/products" className="hover:text-[#0d3542]/70 transition-colors">Collections</Link>
-                {product.collection && (
-                    <>
-                        <span>/</span>
-                        <Link to={`/collections/${product.collectionSlug || product.collection.toLowerCase().replace(/\s+/g, '-')}`} className="hover:text-[#0d3542]/70 transition-colors">
-                            {product.collection}
-                        </Link>
-                    </>
-                )}
-                <span>/</span>
-                <span className="text-[#0d3542]/70">{product.name}</span>
-            </div>
+            <main className="mx-auto mt-8 max-w-[1400px] px-6 pb-24 md:px-10 md:pb-32 lg:mt-12">
+                <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
+                    {/* Photography */}
+                    <div className="lg:col-span-7">
+                        <div className="lg:sticky lg:top-[96px]">
+                            <div className="relative aspect-[4/5] overflow-hidden bg-[#efece5]">
+                                {hasImages ? (
+                                    <OptimizedImage
+                                        src={productImages[selectedImageIndex]}
+                                        fallback={productImages.length > 1 ? productImages[1] : null}
+                                        alt={product.name}
+                                        objectFit="cover"
+                                        containerClassName="h-full w-full"
+                                        className="h-full w-full"
+                                        priority={true}
+                                        loading="eager"
+                                    />
+                                ) : (
+                                    <div className="flex h-full w-full items-center justify-center">
+                                        <span className="text-[10.5px] uppercase tracking-[0.18em] text-[#35505a]/85">
+                                            No photograph yet
+                                        </span>
+                                    </div>
+                                )}
+                            </div>
 
-            {/* ─── Main Content: Image + Details ─── */}
-            <main className="flex flex-col lg:flex-row">
-
-                {/* ─── LEFT: Image Gallery ─── */}
-                <section className="w-full lg:w-[60%] xl:w-[65%]">
-                    {/* Mobile: Full-width image */}
-                    <div className="lg:hidden">
-                        <div className="relative aspect-[4/5] bg-[#111] overflow-hidden">
-                            {hasImages ? (
-                                <OptimizedImage
-                                    src={productImages[selectedImageIndex]}
-                                    fallback={productImages.length > 1 ? productImages[1] : null}
-                                    alt={product.name}
-                                    objectFit="cover"
-                                    containerClassName="w-full h-full"
-                                    className="w-full h-full"
-                                    priority={true}
-                                    loading="eager"
-                                />
-                            ) : (
-                                <div className="w-full h-full flex items-center justify-center text-[#0d3542]/10">
-                                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1">
-                                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                                        <circle cx="8.5" cy="8.5" r="1.5"/>
-                                        <polyline points="21 15 16 10 5 21"/>
-                                    </svg>
-                                </div>
-                            )}
-                            {/* Image counter dots */}
-                            {productImages.length > 1 && (
-                                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5">
-                                    {productImages.map((_, i) => (
+                            {productImages.length > 1 ? (
+                                <div className="mt-3 flex items-center gap-2" role="tablist" aria-label="Photographs">
+                                    {productImages.map((image, i) => (
                                         <button
-                                            key={i}
+                                            key={image ?? i}
+                                            type="button"
+                                            role="tab"
+                                            aria-selected={i === selectedImageIndex}
+                                            aria-label={`Photograph ${i + 1}`}
                                             onClick={() => setSelectedImageIndex(i)}
-                                            className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${
-                                                i === selectedImageIndex ? 'bg-white w-4' : 'bg-white/30'
+                                            className={`h-[3px] w-8 transition-colors duration-300 ${
+                                                i === selectedImageIndex ? 'bg-[#0d3542]' : 'bg-[#0d3542]/20 hover:bg-[#0d3542]/45'
                                             }`}
                                         />
                                     ))}
                                 </div>
-                            )}
+                            ) : null}
                         </div>
                     </div>
 
-                    {/* Desktop: Sticky full-height image */}
-                    <div className="hidden lg:block sticky top-0 h-screen">
-                        <div className="relative w-full h-full flex items-center justify-center bg-[#faf8f3]">
-                            {hasImages ? (
-                                <OptimizedImage
-                                    src={productImages[selectedImageIndex]}
-                                    fallback={productImages.length > 1 ? productImages[1] : null}
-                                    alt={product.name}
-                                    objectFit="contain"
-                                    containerClassName="w-full h-full max-h-[85vh]"
-                                    className="w-full h-auto"
-                                    bgClassName="bg-transparent"
-                                    priority={true}
-                                    loading="eager"
-                                />
-                            ) : (
-                                <div className="flex flex-col items-center justify-center text-[#0d3542]/10 gap-3">
-                                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1">
-                                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                                        <circle cx="8.5" cy="8.5" r="1.5"/>
-                                        <polyline points="21 15 16 10 5 21"/>
-                                    </svg>
-                                    <span className="text-[10px] uppercase tracking-[0.3em] text-[#0d3542]/70">No Image Available</span>
-                                </div>
-                            )}
-                            {/* Desktop carousel dots */}
-                            {productImages.length > 1 && (
-                                <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-2">
-                                    {productImages.map((_, i) => (
-                                        <button
-                                            key={i}
-                                            onClick={() => setSelectedImageIndex(i)}
-                                            className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                                                i === selectedImageIndex ? 'bg-attire-accent scale-125' : 'bg-white/20 hover:bg-white/40'
-                                            }`}
-                                        />
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                </section>
+                    {/* Details */}
+                    <div className="lg:col-span-5">
+                        <p className="text-[10.5px] uppercase tracking-[0.18em] text-[#8b6b4d]">
+                            {product.collection || 'Attire Lounge'}
+                        </p>
+                        <p className="mt-1 text-[10.5px] uppercase tracking-[0.16em] text-[#35505a]/85">
+                            {product.category}
+                        </p>
 
-                {/* ─── RIGHT: Product Details ─── */}
-                <section className="w-full lg:w-[40%] xl:w-[35%] lg:border-l border-[#0d3542]/10">
-                    <motion.div
-                        variants={stagger}
-                        initial="initial"
-                        animate="animate"
-                        className="px-5 md:px-8 lg:px-12 xl:px-16 pt-6 lg:pt-20 pb-24 lg:pb-12 space-y-6 lg:space-y-8"
-                    >
-                        {/* Collection + Category */}
-                        <motion.div variants={slideUp} className="flex flex-col gap-1.5">
-                            <span className="text-[10px] font-bold uppercase tracking-[0.5em] text-attire-bronze">
-                                {product.collection || 'Attire Lounge'}
-                            </span>
-                            <span className="text-[9px] text-[#0d3542]/70 uppercase tracking-[0.3em] font-medium">
-                                {product.category}
-                            </span>
-                            {product.is_new && (
-                                <span className="inline-block w-fit mt-1 px-2.5 py-0.5 bg-attire-accent/10 border border-attire-accent/20 text-attire-bronze text-[9px] uppercase tracking-[0.3em] font-bold rounded-full">
-                                    New Arrival
-                                </span>
-                            )}
-                        </motion.div>
+                        <h1 className="mt-4 font-serif text-[clamp(26px,3vw,38px)] leading-[1.15] tracking-[-0.01em] text-[#0d3542]">
+                            {product.name}
+                        </h1>
 
-                        {/* Product Name */}
-                        <motion.div variants={slideUp}>
-                            <h1 className="text-3xl md:text-4xl xl:text-5xl font-serif text-[#0d3542] leading-none tracking-tight italic">
-                                {product.name}
-                            </h1>
-                        </motion.div>
+                        {product.is_new ? (
+                            <p className="mt-2 text-[10.5px] uppercase tracking-[0.16em] text-[#8b6b4d]">New arrival</p>
+                        ) : null}
 
-                        {/* Divider */}
-                        <motion.div variants={slideUp} className="h-px w-full bg-white/10" />
-
-                        {/* Color Selection */}
-                        {productColors.length > 0 && (
-                            <motion.div variants={slideUp} className="space-y-3">
-                                <h4 className="text-[10px] uppercase tracking-[0.4em] font-bold text-[#0d3542]/70">
-                                    Color{selectedColor ? ` : ${selectedColor.charAt(0).toUpperCase() + selectedColor.slice(1)}` : ''}
-                                </h4>
-                                <div className="flex flex-wrap gap-2">
+                        {productColors.length > 0 ? (
+                            <div className="mt-8">
+                                <h2 className="text-[10.5px] uppercase tracking-[0.18em] text-[#35505a]/85">
+                                    Colour
+                                    {selectedColor ? ` · ${selectedColor.charAt(0).toUpperCase()}${selectedColor.slice(1)}` : ''}
+                                </h2>
+                                <div className="mt-3 flex flex-wrap gap-2">
                                     {productColors.map((color) => (
                                         <button
                                             key={color}
+                                            type="button"
                                             onClick={() => setSelectedColor(color)}
-                                            className={`w-8 h-8 rounded-full border-2 transition-all duration-300 ${
+                                            aria-pressed={selectedColor === color}
+                                            aria-label={color}
+                                            title={color}
+                                            className={`h-7 w-7 border transition-all duration-200 ${
                                                 selectedColor === color
-                                                    ? 'border-attire-accent scale-110'
-                                                    : 'border-[#0d3542]/12 hover:border-white/30'
+                                                    ? 'border-[#0d3542] ring-1 ring-[#0d3542] ring-offset-2 ring-offset-[#faf8f3]'
+                                                    : 'border-[#0d3542]/25 hover:border-[#0d3542]/60'
                                             }`}
                                             style={{ backgroundColor: getColorHex(color) }}
-                                            title={color}
                                         />
                                     ))}
                                 </div>
-                            </motion.div>
-                        )}
+                            </div>
+                        ) : null}
 
-                        {/* Size Selection (Preview) */}
-                        {productSizes.length > 0 && (
-                            <motion.div variants={slideUp} className="space-y-3">
-                                <h4 className="text-[10px] uppercase tracking-[0.4em] font-bold text-[#0d3542]/70">
-                                    Size{selectedSize ? ` : ${selectedSize}` : ''}
-                                </h4>
-                                <div className="flex flex-wrap gap-2">
+                        {productSizes.length > 0 ? (
+                            <div className="mt-8">
+                                <h2 className="text-[10.5px] uppercase tracking-[0.18em] text-[#35505a]/85">
+                                    Size
+                                    {selectedSize ? ` · ${selectedSize}` : ''}
+                                </h2>
+                                <div className="mt-3 flex flex-wrap gap-2">
                                     {productSizes.map((size) => (
                                         <button
                                             key={size}
+                                            type="button"
                                             onClick={() => setSelectedSize(size)}
-                                            className={`min-w-[40px] h-10 px-3 border text-[10px] font-medium uppercase tracking-wider transition-all duration-300 ${
+                                            aria-pressed={selectedSize === size}
+                                            className={`min-w-[48px] border px-3 py-2 text-[11px] uppercase tracking-[0.12em] transition-colors duration-200 ${
                                                 selectedSize === size
-                                                    ? 'border-attire-accent bg-attire-accent/10 text-attire-bronze'
-                                                    : 'border-[#0d3542]/12 text-[#0d3542]/70 hover:border-white/30 hover:text-[#0d3542]'
+                                                    ? 'border-[#0d3542] bg-[#0d3542] text-[#faf8f3]'
+                                                    : 'border-[#0d3542]/25 text-[#35505a]/85 hover:border-[#0d3542]/60 hover:text-[#0d3542]'
                                             }`}
                                         >
                                             {size}
                                         </button>
                                     ))}
                                 </div>
-                            </motion.div>
-                        )}
+                            </div>
+                        ) : null}
 
-                        {/* CTA Button */}
-                        <motion.div variants={slideUp} className="pt-2">
+                        <div className="mt-10 border-t border-[#0d3542]/12 pt-8">
                             <button
+                                type="button"
                                 onClick={() => navigate('/contact')}
-                                className="group w-full h-14 bg-white text-black text-[10px] font-bold uppercase tracking-[0.3em] transition-all duration-500 flex items-center justify-center gap-3 relative overflow-hidden hover:bg-attire-accent hover:text-[#0d3542]"
+                                className="w-full border border-[#0d3542]/80 px-[22px] py-[14px] text-[10.5px] uppercase tracking-[0.18em] text-[#0d3542] transition-colors duration-300 hover:bg-[#0d3542] hover:text-[#faf8f3] active:translate-y-px"
                             >
-                                <ArrowRight size={16} className="relative z-10 group-hover:translate-x-1 transition-transform duration-500" />
-                                <span className="relative z-10">Make Appointment</span>
+                                Book an appointment
                             </button>
-                        </motion.div>
+                            <p className="mt-3 text-[12px] font-light leading-[1.6] text-[#35505a]/85">
+                                Complimentary alterations, and the stylist sees it on you before you commit.
+                            </p>
+                        </div>
 
-                        {/* Divider */}
-                        <motion.div variants={slideUp} className="h-px w-full bg-white/10" />
-
-                        {/* Tabs: Description / Details */}
-                        <motion.div variants={slideUp} className="space-y-4">
-                            <div className="flex gap-6 border-b border-[#0d3542]/10">
-                                <button
-                                    onClick={() => setActiveTab('description')}
-                                    className={`pb-3 text-[10px] uppercase tracking-[0.3em] font-bold transition-colors relative ${
-                                        activeTab === 'description' ? 'text-[#0d3542]' : 'text-[#0d3542]/70 hover:text-[#0d3542]/70'
-                                    }`}
-                                >
-                                    Description
-                                    {activeTab === 'description' && (
-                                        <motion.div
-                                            layoutId="descTab"
-                                            className="absolute bottom-0 left-0 right-0 h-px bg-attire-accent"
-                                        />
-                                    )}
-                                </button>
-                                <button
-                                    onClick={() => setActiveTab('details')}
-                                    className={`pb-3 text-[10px] uppercase tracking-[0.3em] font-bold transition-colors relative ${
-                                        activeTab === 'details' ? 'text-[#0d3542]' : 'text-[#0d3542]/70 hover:text-[#0d3542]/70'
-                                    }`}
-                                >
-                                    Details
-                                    {activeTab === 'details' && (
-                                        <motion.div
-                                            layoutId="descTab"
-                                            className="absolute bottom-0 left-0 right-0 h-px bg-attire-accent"
-                                        />
-                                    )}
-                                </button>
+                        <div className="mt-10">
+                            <div className="flex gap-6 border-b border-[#0d3542]/12">
+                                {(['description', 'details'] as const).map((tab) => (
+                                    <button
+                                        key={tab}
+                                        type="button"
+                                        onClick={() => setActiveTab(tab)}
+                                        aria-selected={activeTab === tab}
+                                        className={`relative -mb-px pb-3 text-[10.5px] uppercase tracking-[0.18em] transition-colors duration-200 ${
+                                            activeTab === tab
+                                                ? 'text-[#0d3542]'
+                                                : 'text-[#35505a]/85 hover:text-[#0d3542]'
+                                        }`}
+                                    >
+                                        {tab === 'description' ? 'Description' : 'Details'}
+                                        {activeTab === tab ? (
+                                            <span className="absolute inset-x-0 bottom-0 h-px bg-[#0d3542]" />
+                                        ) : null}
+                                    </button>
+                                ))}
                             </div>
 
                             <AnimatePresence mode="wait">
                                 {activeTab === 'description' ? (
-                                    <motion.div
-                                        key="desc"
-                                        initial={{ opacity: 0, y: 10 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        exit={{ opacity: 0, y: -10 }}
-                                        transition={{ duration: 0.3 }}
+                                    <MotionDiv
+                                        key="description"
+                                        initial={{ opacity: 0 }}
+                                        animate={{ opacity: 1 }}
+                                        exit={{ opacity: 0 }}
+                                        transition={{ duration: 0.2 }}
+                                        className="pt-5"
                                     >
-                                        <p className="text-sm text-[#35505a]/80 leading-relaxed font-light">
-                                            {product.description || product.detailed_description || "An exceptional piece, merging classic heritage with a contemporary silhouette."}
+                                        <p className="max-w-[62ch] text-[14.5px] font-light leading-[1.75] text-[#35505a]/85">
+                                            {product.description
+                                                || product.detailed_description
+                                                || 'A piece from the current season. Write to us for fabric and fit notes.'}
                                         </p>
-                                    </motion.div>
+                                    </MotionDiv>
                                 ) : (
-                                    <motion.div
-                                        key="det"
-                                        initial={{ opacity: 0, y: 10 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        exit={{ opacity: 0, y: -10 }}
-                                        transition={{ duration: 0.3 }}
-                                        className="space-y-3"
+                                    <MotionDiv
+                                        key="details"
+                                        initial={{ opacity: 0 }}
+                                        animate={{ opacity: 1 }}
+                                        exit={{ opacity: 0 }}
+                                        transition={{ duration: 0.2 }}
+                                        className="pt-5"
                                     >
-                                        {product.fabric && (
-                                            <div className="flex justify-between items-center text-sm border-b border-[#0d3542]/10 pb-2">
-                                                <span className="text-[#0d3542]/70 text-[10px] uppercase tracking-wider">Fabric</span>
-                                                <span className="text-[#0d3542]/80">{product.fabric}</span>
-                                            </div>
-                                        )}
-                                        {product.fit && (
-                                            <div className="flex justify-between items-center text-sm border-b border-[#0d3542]/10 pb-2">
-                                                <span className="text-[#0d3542]/70 text-[10px] uppercase tracking-wider">Fit</span>
-                                                <span className="text-[#0d3542]/80">{product.fit}</span>
-                                            </div>
-                                        )}
-                                        {product.silhouette && (
-                                            <div className="flex justify-between items-center text-sm border-b border-[#0d3542]/10 pb-2">
-                                                <span className="text-[#0d3542]/70 text-[10px] uppercase tracking-wider">Silhouette</span>
-                                                <span className="text-[#0d3542]/80">{product.silhouette}</span>
-                                            </div>
-                                        )}
-                                        {product.details && (
-                                            <div className="flex justify-between items-center text-sm border-b border-[#0d3542]/10 pb-2">
-                                                <span className="text-[#0d3542]/70 text-[10px] uppercase tracking-wider">Details</span>
-                                                <span className="text-[#0d3542]/80">{product.details}</span>
-                                            </div>
-                                        )}
-                                    </motion.div>
+                                        {[
+                                            ['Fabric', (product as any).fabric],
+                                            ['Fit', (product as any).fit],
+                                            ['Silhouette', product.silhouette],
+                                            ['Details', product.details],
+                                        ]
+                                            .filter(([, value]) => Boolean(value))
+                                            .map(([label, value]) => (
+                                                <div
+                                                    key={label as string}
+                                                    className="flex items-baseline justify-between gap-6 border-b border-[#0d3542]/10 py-2.5"
+                                                >
+                                                    <span className="text-[10.5px] uppercase tracking-[0.16em] text-[#35505a]/85">
+                                                        {label}
+                                                    </span>
+                                                    <span className="text-right text-[13px] text-[#0d3542]">{value}</span>
+                                                </div>
+                                            ))}
+                                        {!(product as any).fabric && !product.silhouette && !product.details ? (
+                                            <p className="text-[14px] font-light leading-[1.7] text-[#35505a]/85">
+                                                Fabric and finishing notes are kept in the atelier. Ask the stylist and we will send them.
+                                            </p>
+                                        ) : null}
+                                    </MotionDiv>
                                 )}
                             </AnimatePresence>
-                        </motion.div>
-                    </motion.div>
-                </section>
+                        </div>
+                    </div>
+                </div>
             </main>
 
-            {/* ─── "You Might Also Like" Section ─── */}
-            {filteredRelated.length > 0 && (
-                <section className="border-t border-[#0d3542]/10 py-12 lg:py-16 px-5 md:px-8 lg:px-12 xl:px-16">
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.6 }}
-                    >
-                        <h2 className="text-2xl lg:text-3xl font-serif text-[#0d3542] text-center mb-8 lg:mb-10">
-                            You Might Also Like
+            {related.length > 0 ? (
+                <section className="border-t border-[#0d3542]/12">
+                    <div className="mx-auto max-w-[1400px] px-6 py-16 md:px-10 md:py-20">
+                        <h2 className="font-serif text-[clamp(22px,2.4vw,30px)] leading-[1.2] text-[#0d3542]">
+                            More from {product.collection || 'the house'}
                         </h2>
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
-                            {filteredRelated.map((item: Product) => (
-                                <Link
-                                    key={item.id}
-                                    to={`/products/${item.slug}`}
-                                    className="group"
-                                >
-                                    <div className="relative aspect-[3/4] bg-[#111] overflow-hidden mb-3">
-                                        <OptimizedImage
-                                            src={item.images?.[0] || ''}
-                                            alt={item.name}
-                                            objectFit="cover"
-                                            containerClassName="w-full h-full"
-                                            className="w-full h-full group-hover:scale-105 transition-transform duration-700"
-                                        />
-                                    </div>
-                                    <h3 className="text-xs lg:text-sm font-medium text-[#0d3542] group-hover:text-attire-bronze transition-colors">
-                                        {item.name}
-                                    </h3>
-                                    <p className="text-[10px] text-[#0d3542]/70 mt-0.5">
-                                        {item.collection}
-                                    </p>
-                                </Link>
+                        <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
+                            {related.map((item: Product) => (
+                                <ItemCard key={item.id} product={item} />
                             ))}
                         </div>
-                    </motion.div>
+                    </div>
                 </section>
-            )}
-
-            {/* ─── Back to Collections Link ─── */}
-            <div className="text-center py-8 border-t border-[#0d3542]/10">
-                <Link
-                    to="/products"
-                    className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-[#0d3542]/70 hover:text-[#0d3542] transition-colors"
-                >
-                    <ChevronLeft size={14} />
-                    Back to Collections
-                </Link>
-            </div>
-        </motion.div>
+            ) : null}
+        </div>
     );
 };
 

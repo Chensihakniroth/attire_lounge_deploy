@@ -116,7 +116,7 @@ interface LayoutProps {
 const Layout: React.FC<LayoutProps> = ({ children, includeHeader = true, includeFooter = true, includePadding = true }) => {
     return (
         <PageTransition>
-            <div className="min-h-screen flex flex-col bg-[#faf8f3]">
+            <div className="min-h-[100dvh] flex flex-col bg-[#faf8f3]">
                 {includeHeader && <Navigation />}
                 {/* pt-16 matches the navbar's h-16 exactly, both rem-based, so no
                     strip of the layout's black can show between them on mobile. */}

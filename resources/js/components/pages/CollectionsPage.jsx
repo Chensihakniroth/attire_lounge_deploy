@@ -1,185 +1,136 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { useInView } from 'react-intersection-observer';
-import CollectionCard from './collections/CollectionCard';
-import minioBaseUrl from '../../config.js';
-import LoadingSpinner from '../common/LoadingSpinner.jsx';
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
 import OptimizedImage from '../common/OptimizedImage.jsx';
+import SEO from '../common/SEO';
+import minioBaseUrl from '../../config.js';
 import { useCollections } from '../../hooks/useProducts';
 
-const PageHeader = () => (
-    <div className="relative text-center py-20 sm:py-32 px-6 z-10">
-        <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: 'easeOut' }}
-        >
-            <span className="text-attire-bronze text-xs tracking-[0.3em] uppercase mb-4 inline-block">
-                Discover
-            </span>
-            <h1 className="text-5xl md:text-7xl font-serif font-light text-[#0d3542] mb-6">
-                Our Collections
-            </h1>
-            <p className="text-lg text-[#35505a]/95 max-w-2xl mx-auto leading-relaxed font-normal drop-shadow-sm">
-                Curated ensembles where timeless elegance meets modern style.
-                Each piece is designed to elevate your personal look with
-                effortless sophistication.
-            </p>
-        </motion.div>
+const EASE = [0.16, 1, 0.3, 1];
+
+/** Width of each collection in the twelve-column grid. The first pair shares a
+ *  row at uneven widths, the rest pair up evenly, so the index never reads as
+ *  three identical cards per line. */
+const spanFor = (index) => {
+    if (index === 0) return 'lg:col-span-7';
+    if (index === 1) return 'lg:col-span-5';
+    return 'lg:col-span-6';
+};
+
+const SkeletonGrid = () => (
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-16">
+        {[0, 1, 2, 3].map((i) => (
+            <div key={i} className={spanFor(i)}>
+                <div className="aspect-[4/3] animate-pulse bg-[#efece5]" />
+                <div className="mt-4 h-5 w-2/5 animate-pulse bg-[#efece5]" />
+            </div>
+        ))}
     </div>
 );
 
 const CollectionsPage = () => {
-    const { data: rawCollections, isLoading: loadingCollections } = useCollections();
-    const [itemsToShow, setItemsToShow] = useState(6);
+    const reduceMotion = useReducedMotion();
+    const { data: rawCollections, isLoading, isError } = useCollections();
 
-    const { ref: loadMoreRef, inView } = useInView({
-        threshold: 0,
-        rootMargin: '200px',
-    });
-
-    // Map the collections when data arrives
-    const collections = React.useMemo(() => {
+    const collections = useMemo(() => {
         if (!rawCollections) return [];
-        
+
         return rawCollections.map((c) => {
             let imageUrl = c.image_url;
 
-            // Fallback logic: if image_url is missing or relative, we use the raw image path + minioBaseUrl
+            // Relative paths from the CMS need the asset host in front of them.
             if (!imageUrl || (!imageUrl.startsWith('http') && c.image)) {
-                const path = c.image.startsWith('/') ? c.image : `/${c.image}`;
+                const path = c.image?.startsWith('/') ? c.image : `/${c.image}`;
                 imageUrl = `${minioBaseUrl}${path}`;
             }
 
-            return {
-                ...c,
-                title: c.name,
-                image: imageUrl,
-                itemsCount: c.is_new ? 'New' : '',
-            };
+            return { ...c, title: c.name, image: imageUrl };
         });
     }, [rawCollections]);
 
-    const browseAllCard = {
-        id: 0,
-        slug: 'products',
-        title: 'Browse All',
-        description: 'Explore our entire range of products.',
-        image: `${minioBaseUrl}/uploads/collections/default/of3.jpg?v=new`,
-        itemsCount: 'All',
-    };
-
-    const collectionsWithBrowseAll = [...collections, browseAllCard];
-
-    // --- Infinite Scroll Logic ---
-    useEffect(() => {
-        if (inView && itemsToShow < collectionsWithBrowseAll.length) {
-            setItemsToShow((prev) =>
-                Math.min(prev + 6, collectionsWithBrowseAll.length)
-            );
-        }
-    }, [inView, collectionsWithBrowseAll.length]);
-
-    const visibleCollections = collectionsWithBrowseAll.slice(0, itemsToShow);
-    const hasMore = itemsToShow < collectionsWithBrowseAll.length;
-
     return (
-        <div className="min-h-screen bg-[#faf8f3] relative overflow-hidden">
-            <PageHeader />
+        <div className="min-h-[100dvh] bg-[#faf8f3]">
+            <SEO
+                title="Collections | Attire Lounge"
+                description="Every season the house has cut, photographed the way it is worn."
+            />
 
-            <main className="relative z-10 max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
-                {loadingCollections ? (
-                    <div className="flex justify-center py-20">
-                        <LoadingSpinner />
-                    </div>
-                ) : (
-                    <motion.div
-                        layout
-                        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+            <header className="mx-auto max-w-[1400px] px-6 pt-9 md:px-10 md:pt-[132px]">
+                <h1 className="max-w-[20ch] font-serif text-[clamp(30px,4vw,52px)] leading-[1.1] tracking-[-0.01em] text-[#0d3542]">
+                    The collections
+                </h1>
+                <p className="mt-5 max-w-[54ch] text-[15px] font-light leading-[1.7] text-[#35505a]/85">
+                    Each season the house has dressed, kept in one place and photographed off the rail.
+                </p>
+                <div className="mt-10 border-t border-[#0d3542]/12 pt-6">
+                    <Link
+                        to="/products"
+                        className="text-[11px] uppercase tracking-[0.2em] text-[#8b6b4d] transition-colors hover:text-[#0d3542]"
                     >
-                        {visibleCollections.map((collection, index) => {
-                            const href =
-                                collection.id === 0
-                                    ? '/products'
-                                    : `/products?collection=${collection.slug}`;
-                            const key =
-                                collection.id === 0 ? 'browse-all' : (collection.id ?? collection.slug ?? index);
+                        Browse every piece
+                    </Link>
+                </div>
+            </header>
 
-                            return (
-                                <div key={key} className="block h-full">
-                                <Link
-                                    to={href}
-                                    className="block h-full"
-                                >
-                                    <motion.div
-                                        layout
-                                        initial={{ opacity: 0, y: 30 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        transition={{
-                                            duration: 0.4,
-                                            delay: index * 0.1,
-                                            ease: 'easeOut',
-                                        }}
-                                        className="h-full"
-                                    >
-                                        {collection.id === 0 ? (
-                                            <div className="group relative h-[24rem] rounded-2xl overflow-hidden shadow-xl border border-[#0d3542]/10">
-                                            {/* Background Image */}
-                                            <div className="absolute inset-0">
-                                                <OptimizedImage
-                                                    src={collection.image}
-                                                    alt={collection.title}
-                                                    containerClassName="w-full h-full"
-                                                    className="w-full h-full transition-transform duration-700 group-hover:scale-105"
-                                                />
-                                                <div className="absolute inset-0 bg-attire-accent" />
-                                                <div className="absolute inset-0 bg-transparent" />
-                                            </div>
-
-                                            {/* Content */}
-                                            <div className="relative z-10 h-full flex flex-col items-center justify-center text-center p-8">
-                                                <h3 className="text-4xl font-serif text-[#0d3542] mb-4 transform group-hover:-translate-y-2 transition-transform duration-500">
-                                                    {collection.title}
-                                                </h3>
-                                                <p className="text-[#0d3542] max-w-xs mb-8 opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 delay-100">
-                                                    {collection.description}
-                                                </p>
-                                                <span className="inline-flex items-center gap-2 text-[#0d3542] font-medium border-b border-white/30 pb-1 group-hover:border-white transition-colors">
-                                                    View All Products
-                                                    <ArrowRight
-                                                        size={16}
-                                                        className="transform group-hover:translate-x-1 transition-transform"
-                                                    />
-                                                </span>
-                                            </div>
-                                        </div>
-                                    ) : (
-                                        <CollectionCard
-                                            collection={collection}
-                                        />
-                                    )}
-                                </motion.div>
-                            </Link>
-                            </div>
-                            );
-                        })}
-
-                        {hasMore && (
-                            <div
-                                ref={loadMoreRef}
-                                className="col-span-full flex justify-center py-12 pb-24"
+            <main className="mx-auto max-w-[1400px] px-6 pb-24 pt-12 md:px-10 md:pb-32">
+                {isLoading ? (
+                    <SkeletonGrid />
+                ) : isError ? (
+                    <p className="border-t border-[#0d3542]/12 pt-8 text-[14px] font-light leading-[1.7] text-[#35505a]/85">
+                        The collections could not be loaded. Refresh the page, or write to us on WhatsApp and we will send the lookbook.
+                    </p>
+                ) : collections.length === 0 ? (
+                    <p className="border-t border-[#0d3542]/12 pt-8 text-[14px] font-light text-[#35505a]/85">
+                        No collections are published yet.
+                    </p>
+                ) : (
+                    <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-16">
+                        {collections.map((collection, index) => (
+                            <motion.div
+                                key={collection.id ?? collection.slug ?? index}
+                                className={spanFor(index)}
+                                initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true, amount: 0.15 }}
+                                transition={{
+                                    duration: 0.55,
+                                    delay: Math.min(index, 5) * 0.05,
+                                    ease: EASE,
+                                }}
                             >
-                                <div className="flex items-center gap-4 opacity-50">
-                                    <Loader2 className="w-5 h-5 text-attire-bronze animate-spin" />
-                                    <span className="text-[10px] tracking-[0.4em] uppercase font-bold text-[#0d3542]">
-                                        Loading More
-                                    </span>
-                                </div>
-                            </div>
-                        )}
-                    </motion.div>
+                                <Link
+                                    to={`/products?collection=${collection.slug}`}
+                                    className="group block"
+                                >
+                                    <div className="relative aspect-[4/3] overflow-hidden bg-[#efece5]">
+                                        <OptimizedImage
+                                            src={collection.image}
+                                            alt={collection.title}
+                                            containerClassName="h-full w-full"
+                                            className="h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.03]"
+                                        />
+                                    </div>
+
+                                    <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-[#0d3542]/12 pt-3">
+                                        <h2 className="font-serif text-[clamp(19px,1.7vw,25px)] leading-[1.3] text-[#0d3542] transition-colors duration-300 group-hover:text-[#8b6b4d]">
+                                            {collection.title}
+                                        </h2>
+                                        {collection.year ? (
+                                            <span className="shrink-0 text-[10.5px] uppercase tracking-[0.18em] text-[#35505a]/85">
+                                                {collection.year}
+                                            </span>
+                                        ) : null}
+                                    </div>
+
+                                    {collection.description ? (
+                                        <p className="mt-2 max-w-[46ch] text-[13.5px] font-light leading-[1.65] text-[#35505a]/85">
+                                            {collection.description}
+                                        </p>
+                                    ) : null}
+                                </Link>
+                            </motion.div>
+                        ))}
+                    </div>
                 )}
             </main>
         </div>
