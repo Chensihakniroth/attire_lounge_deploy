@@ -43,6 +43,8 @@ const GOLD = '#f5a81c';
 const GOLD_MID = '#f0b04a';
 const GOLD_LIGHT = '#f2cd8c';
 const GOLD_DEEP = '#c47f08';
+// GOLD_MID and GOLD_LIGHT are still read by the club ladder's chips; only the
+// drawn rings that used to reach for them are gone.
 
 const homePageData: HomePageData = {
   services: [
@@ -131,21 +133,6 @@ const TextLink = ({ to, children, tone = 'ink' }: { to: string; children: React.
 // --- Drawn colour -----------------------------------------------------------
 // The palette as marks rather than sentences. Everything here is decorative:
 // aria-hidden, no labels, no letters. Colour is the content.
-
-/** Concentric bronze rings for the navy band: colour that needs no caption. */
-const FabricArc = () => (
-  <svg
-    className="pointer-events-none absolute right-[-190px] top-1/2 h-[300px] w-[300px] -translate-y-1/2 opacity-50 sm:right-[-150px] sm:h-[400px] sm:w-[400px] md:right-[-80px] md:h-[540px] md:w-[540px] md:opacity-100"
-    viewBox="0 0 540 540"
-    aria-hidden="true"
-  >
-    <circle cx="270" cy="270" r="268" fill="none" stroke={GOLD} strokeOpacity="0.55" />
-    <circle cx="270" cy="270" r="204" fill="none" stroke={GOLD_MID} strokeOpacity="0.34" />
-    <circle cx="270" cy="270" r="140" fill="none" stroke={GOLD_LIGHT} strokeOpacity="0.24" />
-    <circle cx="270" cy="270" r="76" fill="none" stroke={GOLD_LIGHT} strokeOpacity="0.16" />
-    <rect x="262" y="2" width="16" height="16" fill={GOLD} fillOpacity="0.75" />
-  </svg>
-);
 
 /** A navy plate in the corner of a panel, gold hairline inset: the house stamp. */
 const NavyCorner = ({ className = '' }: { className?: string }) => (
@@ -245,7 +232,6 @@ StatementSection.displayName = 'StatementSection';
  *  block, kept as a house line: no attribution invented for it. */
 const HouseStatement = memo(() => (
   <section className="relative overflow-hidden bg-[#0d3542] py-[clamp(64px,7vw,104px)]">
-    <FabricArc />
     <div className="relative mx-auto max-w-[1400px] px-6 md:px-10">
       <Reveal>
         <p className="mx-auto max-w-[26ch] text-center font-serif text-[clamp(25px,3.4vw,46px)] leading-[1.32] tracking-[-0.004em] text-[#f4f1ec]">
