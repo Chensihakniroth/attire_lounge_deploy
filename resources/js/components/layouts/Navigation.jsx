@@ -109,7 +109,7 @@ const Navigation = () => {
           <div className="bg-[#0d3542] text-white/[0.72]">
             <div className="mx-auto flex h-[34px] max-w-[1400px] items-center justify-between gap-6 px-6 md:px-10">
               <p className="hidden whitespace-nowrap text-[10px] uppercase tracking-[0.13em] min-[861px]:block">
-                Complimentary alterations on every purchase
+                Gentlemen&rsquo;s styling house
               </p>
               <div className="flex w-full items-center justify-center gap-6 min-[861px]:w-auto min-[861px]:justify-end">
                 <a
