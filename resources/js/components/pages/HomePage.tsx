@@ -151,10 +151,10 @@ const HeroSection = memo(forwardRef<HTMLElement>((_props, ref) => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
         >
-          <h1 className="max-w-[18ch] font-serif text-[clamp(34px,5.1vw,66px)] font-normal leading-[1.07] tracking-[-0.011em] text-white [text-wrap:balance]">
-            A Styling House for Every Occasion.
+          <h1 className="max-w-[18ch] font-serif text-[clamp(37px,5.6vw,73px)] font-normal leading-[1.07] tracking-[-0.011em] text-white [text-wrap:balance]">
+            A Styling House for <em className="italic text-[#e3cbb2]">Every Occasion.</em>
           </h1>
-          <p className="mt-[22px] max-w-[46ch] text-[15px] font-light leading-[1.65] text-white/80">
+          <p className="mt-[22px] max-w-[46ch] text-[16.5px] font-light leading-[1.65] text-white/80">
             We help you create the right outfit for any special occasion and everyday wear.
           </p>
           <div className="mt-[34px] flex flex-wrap items-center gap-x-8 gap-y-5">
@@ -178,10 +178,10 @@ const StatementSection = memo(forwardRef<HTMLElement>((_props, ref) => (
   <section ref={ref} className="bg-[#faf8f3] py-20 md:py-28">
     <div className="mx-auto max-w-[1400px] px-6 md:px-10">
       <Reveal>
-        <h2 className="max-w-[22ch] font-serif text-[clamp(28px,3.6vw,48px)] leading-[1.12] text-[#0d3542]">
-          Ready-to-wear, cut for the life you actually lead.
+        <h2 className="max-w-[22ch] font-serif text-[clamp(31px,4vw,53px)] leading-[1.12] text-[#0d3542]">
+          Ready-to-wear, cut for <em className="italic text-[#8b6b4d]">the life you actually lead</em>.
         </h2>
-        <p className="mt-6 max-w-[62ch] text-[15px] font-light leading-[1.75] text-[#35505a]/85">
+        <p className="mt-6 max-w-[62ch] text-[16.5px] font-light leading-[1.75] text-[#35505a]/85">
           From the precision of our Office line to the Groom collections, each piece is chosen to work across the week rather than for a single evening.
         </p>
       </Reveal>
@@ -196,8 +196,8 @@ const HouseStatement = memo(() => (
   <section className="bg-[#0d3542] py-[clamp(64px,7vw,104px)]">
     <div className="mx-auto max-w-[1400px] px-6 md:px-10">
       <Reveal>
-        <p className="mx-auto max-w-[26ch] text-center font-serif text-[clamp(23px,3.1vw,42px)] leading-[1.32] tracking-[-0.004em] text-[#f4f1ec]">
-          We help you build a wardrobe that stays with you.
+        <p className="mx-auto max-w-[26ch] text-center font-serif text-[clamp(25px,3.4vw,46px)] leading-[1.32] tracking-[-0.004em] text-[#f4f1ec]">
+          We help you build a wardrobe <em className="italic text-[#c9a683]">that stays with you</em>.
         </p>
       </Reveal>
     </div>
@@ -244,7 +244,7 @@ const CollectionsSection = memo(forwardRef<HTMLElement>((_props, ref) => {
                   />
                 </div>
                 <div className="pt-5">
-                  <h3 className="font-serif text-[22px] leading-tight text-[#0d3542]">{tile.title}</h3>
+                  <h3 className="font-serif text-[24px] leading-tight text-[#0d3542]">{tile.title}</h3>
                   <p className="mt-2 max-w-[42ch] text-[14px] font-light leading-[1.6] text-[#35505a]/85">{tile.copy}</p>
                   <span className="mt-4 inline-flex items-center gap-2 border-b border-[#0d3542]/15 pb-1 text-[10.5px] uppercase tracking-[0.18em] text-[#0d3542]/80 transition-colors group-hover:border-[#8b6b4d] group-hover:text-[#8b6b4d]">
                     {tile.cta}
@@ -281,10 +281,10 @@ const ServicesSection = memo(forwardRef<HTMLElement, { services: ServiceEntry[] 
 
           <div className="lg:col-span-7">
             <Reveal>
-              <h2 className="font-serif text-[clamp(26px,3vw,40px)] leading-[1.16] text-[#0d3542]">
+              <h2 className="font-serif text-[clamp(29px,3.3vw,44px)] leading-[1.16] text-[#0d3542]">
                 At your service
               </h2>
-              <p className="mt-4 max-w-[52ch] text-[15px] font-light leading-[1.7] text-[#35505a]/85">
+              <p className="mt-4 max-w-[52ch] text-[16.5px] font-light leading-[1.7] text-[#35505a]/85">
                 Three things that come with every purchase, whether it is a full wardrobe or a single shirt.
               </p>
             </Reveal>
@@ -297,8 +297,8 @@ const ServicesSection = memo(forwardRef<HTMLElement, { services: ServiceEntry[] 
                     className="grid grid-cols-1 items-baseline gap-2 border-t border-[#0d3542]/12 py-6 sm:grid-cols-[1fr_auto] sm:gap-8"
                   >
                     <div>
-                      <h3 className="text-[15px] font-medium text-[#0d3542]">{service.name}</h3>
-                      <p className="mt-2 max-w-[46ch] text-[13.5px] font-light leading-[1.65] text-[#35505a]/85">
+                      <h3 className="text-[16.5px] font-medium text-[#0d3542]">{service.name}</h3>
+                      <p className="mt-2 max-w-[46ch] text-[15px] font-light leading-[1.65] text-[#35505a]/85">
                         {service.description}
                       </p>
                     </div>
@@ -330,10 +330,10 @@ const ClubSection = memo(forwardRef<HTMLElement>((_props, ref) => (
         <div className="lg:col-span-7">
           <Reveal>
             <Micro className="text-[#8b6b4d]">The Attire Club</Micro>
-            <h2 className="mt-5 max-w-[18ch] font-serif text-[clamp(26px,3vw,40px)] leading-[1.16] text-[#0d3542]">
+            <h2 className="mt-5 max-w-[18ch] font-serif text-[clamp(29px,3.3vw,44px)] leading-[1.16] text-[#0d3542]">
               Privileged pricing, quietly applied.
             </h2>
-            <p className="mt-4 max-w-[48ch] text-[15px] font-light leading-[1.7] text-[#35505a]/85">
+            <p className="mt-4 max-w-[48ch] text-[16.5px] font-light leading-[1.7] text-[#35505a]/85">
               Spend across the year and the card starts working for you. No points to collect, no app to open.
             </p>
           </Reveal>
@@ -345,8 +345,8 @@ const ClubSection = memo(forwardRef<HTMLElement>((_props, ref) => (
                   key={tier.spend}
                   className="flex items-baseline justify-between gap-6 border-t border-[#0d3542]/12 py-5"
                 >
-                  <span className="text-[14px] font-light tabular-nums text-[#35505a]/85">{tier.spend}</span>
-                  <span className="font-serif text-[19px] text-[#0d3542]">{tier.discount}</span>
+                  <span className="text-[15.5px] font-light tabular-nums text-[#35505a]/85">{tier.spend}</span>
+                  <span className="font-serif text-[21px] text-[#8b6b4d]">{tier.discount}</span>
                 </li>
               ))}
             </ul>
@@ -356,13 +356,13 @@ const ClubSection = memo(forwardRef<HTMLElement>((_props, ref) => (
             <div className="mt-8 grid gap-6 sm:grid-cols-2">
               <div>
                 <Micro className="text-[#0d3542]/85">Partner houses</Micro>
-                <p className="mt-1.5 text-[13px] font-light leading-[1.6] text-[#35505a]/85">
+                <p className="mt-1.5 text-[14.5px] font-light leading-[1.6] text-[#35505a]/85">
                   10% at CUFFEINE, 8% at Kravat Bar
                 </p>
               </div>
               <div>
                 <Micro className="text-[#0d3542]/85">Through the year</Micro>
-                <p className="mt-1.5 text-[13px] font-light leading-[1.6] text-[#35505a]/85">
+                <p className="mt-1.5 text-[14.5px] font-light leading-[1.6] text-[#35505a]/85">
                   Birthday gifts and invitation-only evenings
                 </p>
               </div>
@@ -403,10 +403,10 @@ const LookbookSection = memo(forwardRef<HTMLElement>((_props, ref) => (
     <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(8,23,29,0.92)_0%,rgba(8,23,29,0.45)_52%,rgba(8,23,29,0.12)_100%)]" />
     <div className="relative z-10 mx-auto flex h-full max-w-[1400px] flex-col justify-end px-6 pb-14 md:px-10 md:pb-16">
       <Reveal>
-        <h2 className="max-w-[14ch] font-serif text-[clamp(30px,4vw,54px)] leading-[1.04] text-white">
-          The lookbook archives
+        <h2 className="max-w-[14ch] font-serif text-[clamp(33px,4.4vw,59px)] leading-[1.04] text-white">
+          The lookbook <em className="italic text-[#e3cbb2]">archives</em>
         </h2>
-        <p className="mt-4 max-w-[42ch] text-[14px] font-light leading-[1.65] text-white/85">
+        <p className="mt-4 max-w-[42ch] text-[15.5px] font-light leading-[1.65] text-white/85">
           Every collection since we opened, photographed the way it is worn.
         </p>
         <div className="mt-8">
@@ -427,7 +427,7 @@ const JournalSection = memo(forwardRef<HTMLElement, { tipsAndTricks: Tip[] }>(
         <div className="mx-auto max-w-[1400px] px-6 md:px-10">
           <Reveal>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <h2 className="max-w-[18ch] font-serif text-[clamp(26px,3vw,40px)] leading-[1.16] text-[#0d3542]">
+              <h2 className="max-w-[18ch] font-serif text-[clamp(29px,3.3vw,44px)] leading-[1.16] text-[#0d3542]">
                 Three ways to style the jacket
               </h2>
               <a
@@ -461,10 +461,10 @@ const JournalSection = memo(forwardRef<HTMLElement, { tipsAndTricks: Tip[] }>(
                   />
                   <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(8,23,29,0.85)_0%,rgba(8,23,29,0.3)_55%,transparent_100%)]" />
                   <div className="absolute inset-x-0 bottom-0 flex flex-col items-start p-6 text-left md:p-8">
-                    <h3 className="max-w-[26ch] font-serif text-[21px] leading-tight text-white transition-colors group-hover:text-[#e3cbb2]">
+                    <h3 className="max-w-[26ch] font-serif text-[23px] leading-tight text-white transition-colors group-hover:text-[#e3cbb2]">
                       {lead.title}
                     </h3>
-                    <p className="mt-2 max-w-[38ch] text-[13px] font-light leading-[1.55] text-white/75">
+                    <p className="mt-2 max-w-[38ch] text-[14.5px] font-light leading-[1.55] text-white/75">
                       {lead.description}
                     </p>
                   </div>
@@ -491,10 +491,10 @@ const JournalSection = memo(forwardRef<HTMLElement, { tipsAndTricks: Tip[] }>(
                     />
                     <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(8,23,29,0.88)_0%,rgba(8,23,29,0.35)_55%,transparent_100%)]" />
                     <div className="absolute inset-x-0 bottom-0 flex flex-col items-start p-5 text-left">
-                      <h3 className="max-w-[22ch] font-serif text-[17px] leading-snug text-white transition-colors group-hover:text-[#e3cbb2]">
+                      <h3 className="max-w-[22ch] font-serif text-[19px] leading-snug text-white transition-colors group-hover:text-[#e3cbb2]">
                         {tip.title}
                       </h3>
-                      <p className="mt-1.5 line-clamp-2 max-w-[28ch] text-[12px] font-light leading-[1.5] text-white/75">
+                      <p className="mt-1.5 line-clamp-2 max-w-[28ch] text-[13px] font-light leading-[1.5] text-white/75">
                         {tip.description}
                       </p>
                     </div>
@@ -549,7 +549,7 @@ const HouseLetterSection = memo(() => {
   };
 
   const fieldClass =
-    'w-full border-0 bg-transparent px-0 py-[6px] text-[15px] text-[#0d3542] placeholder:text-[#0d3542]/70 focus:outline-none focus:ring-0';
+    'w-full border-0 bg-transparent px-0 py-[6px] text-[16px] text-[#0d3542] placeholder:text-[#0d3542]/70 focus:outline-none focus:ring-0';
   const labelClass = 'mb-[9px] block text-[10.5px] uppercase tracking-[0.16em] text-[#0d3542]/70';
 
   return (
@@ -557,10 +557,10 @@ const HouseLetterSection = memo(() => {
       <div className="mx-auto max-w-[1400px] px-6 md:px-10">
         <div className="grid items-start gap-[34px] min-[821px]:grid-cols-2 min-[821px]:gap-[56px]">
           <div>
-            <h2 className="font-serif text-[clamp(24px,2.6vw,34px)] leading-[1.22] text-[#0d3542]">
-              The house letter
+            <h2 className="font-serif text-[clamp(26px,2.9vw,37px)] leading-[1.22] text-[#0d3542]">
+              The house <em className="italic text-[#8b6b4d]">letter</em>
             </h2>
-            <p className="mt-[14px] max-w-[42ch] text-[14.5px] leading-[1.7] text-[#0d3542]/70">
+            <p className="mt-[14px] max-w-[42ch] text-[16px] leading-[1.7] text-[#0d3542]/70">
               One note a month: new arrivals, styling notes, and the appointments opening up first.
             </p>
           </div>

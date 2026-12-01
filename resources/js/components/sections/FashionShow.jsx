@@ -33,10 +33,10 @@ const FashionShow = memo(forwardRef((props, ref) => {
           className="flex flex-col gap-6 border-b border-[#0d3542]/12 py-10 md:flex-row md:items-end md:justify-between md:gap-12"
         >
           <div>
-            <h2 className="max-w-[24ch] font-serif text-[clamp(24px,2.8vw,36px)] leading-[1.18] text-[#0d3542]">
-              The house at Rosewood Phnom Penh
+            <h2 className="max-w-[24ch] font-serif text-[clamp(26px,3.1vw,40px)] leading-[1.18] text-[#0d3542]">
+              The house at <em className="italic text-[#8b6b4d]">Rosewood Phnom Penh</em>
             </h2>
-            <p className="mt-3 max-w-[54ch] text-[14px] font-light leading-[1.7] text-[#35505a]/80">
+            <p className="mt-3 max-w-[54ch] text-[15.5px] font-light leading-[1.7] text-[#35505a]/80">
               A season shown on the runway, with the atelier open backstage and the cloth that made it up close.
             </p>
           </div>
