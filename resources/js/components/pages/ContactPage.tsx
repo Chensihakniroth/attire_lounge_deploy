@@ -37,6 +37,17 @@ const fieldClass =
 
 const errorClass = 'mt-2 text-[11px] text-[#8c2f2f]';
 
+/** Native date and time inputs only open their picker from the little icon.
+ *  showPicker() lets the whole field do it; browsers without it (or an odd
+ *  security context) just focus the field like before. */
+const openPicker = (event: React.MouseEvent<HTMLInputElement>) => {
+    try {
+        (event.currentTarget as HTMLInputElement & { showPicker?: () => void }).showPicker?.();
+    } catch {
+        event.currentTarget.focus();
+    }
+};
+
 /** 2026-12-05 reads as 5 December 2026 in the confirmation. */
 const prettyDate = (iso: string) => {
     if (!iso) return '';
@@ -284,6 +295,7 @@ const ContactPage: React.FC = () => {
                                                     value={formData.date}
                                                     min={new Date().toISOString().split('T')[0]}
                                                     onChange={(e) => setField('date', e.target.value)}
+                                                    onClick={openPicker}
                                                     aria-invalid={Boolean(errors.date)}
                                                     className={fieldClass}
                                                 />
@@ -295,6 +307,7 @@ const ContactPage: React.FC = () => {
                                                     type="time"
                                                     value={formData.time}
                                                     onChange={(e) => setField('time', e.target.value)}
+                                                    onClick={openPicker}
                                                     className={fieldClass}
                                                 />
                                             </Field>
