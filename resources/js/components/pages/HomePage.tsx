@@ -36,12 +36,12 @@ interface HomePageData {
 // --- Copy and content -------------------------------------------------------
 
 // The house palette, in code: every drawn mark reaches for these.
-const INK = '#0d3542';
-const SLATE = '#16323d';
-const BRONZE = '#8b6b4d';
-const BRONZE_MID = '#c9a683';
-const BRONZE_LIGHT = '#e3cbb2';
-const BONE = '#efece5';
+// Gold is the brand's own --attire-gold (#f5a81c, hsl 38 92% 54%); on paper
+// it only reaches 1.9:1, so the same hue is deepened for light grounds.
+const GOLD = '#f5a81c';
+const GOLD_MID = '#f0b04a';
+const GOLD_LIGHT = '#f2cd8c';
+const GOLD_DEEP = '#c47f08';
 
 const homePageData: HomePageData = {
   services: [
@@ -85,9 +85,9 @@ const homePageData: HomePageData = {
 
 // Each tier is a step darker in bronze, so the ladder reads without a sentence.
 const clubTiers = [
-  { spend: '$500 to $1,000', discount: '8', chip: BRONZE_LIGHT, onDark: false },
-  { spend: '$1,001 to $1,500', discount: '10', chip: BRONZE_MID, onDark: false },
-  { spend: '$1,500 and above', discount: '15', chip: BRONZE, onDark: true },
+  { spend: '$500 to $1,000', discount: '8', chip: GOLD_LIGHT },
+  { spend: '$1,001 to $1,500', discount: '10', chip: GOLD_MID },
+  { spend: '$1,500 and above', discount: '15', chip: GOLD },
 ];
 
 // --- Shared primitives ------------------------------------------------------
@@ -131,31 +131,6 @@ const TextLink = ({ to, children, tone = 'ink' }: { to: string; children: React.
 // The palette as marks rather than sentences. Everything here is decorative:
 // aria-hidden, no labels, no letters. Colour is the content.
 
-/** The palette itself, as a swatch card: six ruled bars. */
-const SwatchStrip = ({ tone = 'paper', className = '' }: { tone?: 'paper' | 'light'; className?: string }) => (
-  <div className={`flex ${className}`} aria-hidden="true">
-    {[INK, SLATE, BRONZE, BRONZE_MID, BRONZE_LIGHT, BONE].map((c, i) => (
-      <svg key={c} width="30" height="14" viewBox="0 0 30 14" className="block" style={{ marginLeft: i === 0 ? 0 : -1 }}>
-        <rect
-          x="0.5"
-          y="0.5"
-          width="29"
-          height="13"
-          fill={c}
-          stroke={tone === 'light' ? 'rgba(250,248,243,0.42)' : 'rgba(13,53,66,0.2)'}
-        />
-      </svg>
-    ))}
-  </div>
-);
-
-/** A run of bronze stitching, laid where two sections meet. */
-const StitchRule = ({ className = '' }: { className?: string }) => (
-  <svg className={className} width="100%" height="6" viewBox="0 0 1200 6" preserveAspectRatio="none" aria-hidden="true">
-    <line x1="0" y1="3" x2="1200" y2="3" stroke={BRONZE} strokeWidth="1" strokeDasharray="2 7" strokeOpacity="0.55" />
-  </svg>
-);
-
 /** Concentric bronze rings for the navy band: colour that needs no caption. */
 const FabricArc = () => (
   <svg
@@ -163,20 +138,20 @@ const FabricArc = () => (
     viewBox="0 0 540 540"
     aria-hidden="true"
   >
-    <circle cx="270" cy="270" r="268" fill="none" stroke={BRONZE} strokeOpacity="0.5" />
-    <circle cx="270" cy="270" r="204" fill="none" stroke={BRONZE_MID} strokeOpacity="0.3" />
-    <circle cx="270" cy="270" r="140" fill="none" stroke={BRONZE_LIGHT} strokeOpacity="0.2" />
-    <circle cx="270" cy="270" r="76" fill="none" stroke={BRONZE_LIGHT} strokeOpacity="0.13" />
-    <rect x="262" y="2" width="16" height="16" fill={BRONZE_MID} fillOpacity="0.6" />
+    <circle cx="270" cy="270" r="268" fill="none" stroke={GOLD} strokeOpacity="0.55" />
+    <circle cx="270" cy="270" r="204" fill="none" stroke={GOLD_MID} strokeOpacity="0.34" />
+    <circle cx="270" cy="270" r="140" fill="none" stroke={GOLD_LIGHT} strokeOpacity="0.24" />
+    <circle cx="270" cy="270" r="76" fill="none" stroke={GOLD_LIGHT} strokeOpacity="0.16" />
+    <rect x="262" y="2" width="16" height="16" fill={GOLD} fillOpacity="0.75" />
   </svg>
 );
 
 /** A small bronze lozenge where caps on their own read bare. */
 const SectionMark = ({ className = '' }: { className?: string }) => (
   <svg className={`block ${className}`} width="52" height="10" viewBox="0 0 52 10" aria-hidden="true">
-    <path d="M0 5h18M34 5h18" stroke={BRONZE} strokeWidth="1" strokeOpacity="0.75" />
-    <path d="M26 1l3.6 4L26 9l-3.6-4z" fill="none" stroke={BRONZE} strokeWidth="1" />
-    <circle cx="26" cy="5" r="1.2" fill={BRONZE} />
+    <path d="M0 5h18M34 5h18" stroke={GOLD_DEEP} strokeWidth="1" strokeOpacity="0.85" />
+    <path d="M26 1l3.6 4L26 9l-3.6-4z" fill="none" stroke={GOLD_DEEP} strokeWidth="1" />
+    <circle cx="26" cy="5" r="1.2" fill={GOLD_DEEP} />
   </svg>
 );
 
@@ -214,7 +189,7 @@ const HeroSection = memo(forwardRef<HTMLElement>((_props, ref) => {
           transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
         >
           <h1 className="max-w-[18ch] font-serif text-[clamp(37px,5.6vw,73px)] font-normal leading-[1.07] tracking-[-0.011em] text-white [text-wrap:balance]">
-            A Styling House for <em className="italic text-[#e3cbb2]">Every Occasion.</em>
+            A Styling House for <span className="text-[#f5a81c]">Every Occasion.</span>
           </h1>
           <p className="mt-[22px] max-w-[46ch] text-[16.5px] font-light leading-[1.65] text-white/80">
             Right for the occasion, and for the ordinary day.
@@ -228,7 +203,6 @@ const HeroSection = memo(forwardRef<HTMLElement>((_props, ref) => {
             </Link>
             <TextLink to="/collections" tone="light">Browse the collection</TextLink>
           </div>
-          <SwatchStrip tone="light" className="mt-[30px]" />
         </motion.div>
       </div>
     </section>
@@ -241,9 +215,8 @@ const StatementSection = memo(forwardRef<HTMLElement>((_props, ref) => (
   <section ref={ref} className="bg-[#faf8f3] py-20 md:py-28">
     <div className="mx-auto max-w-[1400px] px-6 md:px-10">
       <Reveal>
-        <StitchRule className="mb-9" />
         <h2 className="max-w-[22ch] font-serif text-[clamp(31px,4vw,53px)] leading-[1.12] text-[#0d3542]">
-          Ready-to-wear, cut for <em className="italic text-[#8b6b4d]">the life you actually lead</em>.
+          Ready-to-wear, cut for <span className="text-[#c47f08]">the life you actually lead</span>.
         </h2>
         <p className="mt-6 max-w-[62ch] text-[16.5px] font-light leading-[1.75] text-[#35505a]/85">
           Office, Groom, Havana. One wardrobe across the week.
@@ -262,7 +235,7 @@ const HouseStatement = memo(() => (
     <div className="relative mx-auto max-w-[1400px] px-6 md:px-10">
       <Reveal>
         <p className="mx-auto max-w-[26ch] text-center font-serif text-[clamp(25px,3.4vw,46px)] leading-[1.32] tracking-[-0.004em] text-[#f4f1ec]">
-          We help you build a wardrobe <em className="italic text-[#c9a683]">that stays with you</em>.
+          We help you build a wardrobe <span className="text-[#f5a81c]">that stays with you</span>.
         </p>
       </Reveal>
     </div>
@@ -356,7 +329,6 @@ const ServicesSection = memo(forwardRef<HTMLElement, { services: ServiceEntry[] 
             </Reveal>
 
             <Reveal delay={0.1}>
-              <StitchRule className="mt-12" />
               <ul className="mt-10">
                 {services.map((service) => (
                   <li
@@ -399,7 +371,7 @@ const ClubSection = memo(forwardRef<HTMLElement>((_props, ref) => (
             <SectionMark className="mb-6" />
             <Micro className="text-[#8b6b4d]">The Attire Club</Micro>
             <h2 className="mt-5 max-w-[18ch] font-serif text-[clamp(29px,3.3vw,44px)] leading-[1.16] text-[#0d3542]">
-              Privileged pricing, <em className="italic text-[#8b6b4d]">quietly applied</em>.
+              Privileged pricing, <span className="text-[#c47f08]">quietly applied</span>.
             </h2>
             <p className="mt-4 max-w-[48ch] text-[16.5px] font-light leading-[1.7] text-[#35505a]/85">
               Spend through the year. The card starts working.
@@ -420,9 +392,7 @@ const ClubSection = memo(forwardRef<HTMLElement>((_props, ref) => (
                       <rect x="0.5" y="0.5" width="199" height="83" fill={tier.chip} stroke="rgba(13,53,66,0.2)" />
                     </svg>
                     <span
-                      className={`absolute inset-0 flex items-center justify-center font-serif text-[clamp(26px,2.6vw,34px)] tabular-nums ${
-                        tier.onDark ? 'text-[#faf8f3]' : 'text-[#0d3542]'
-                      }`}
+                      className="absolute inset-0 flex items-center justify-center font-serif text-[clamp(26px,2.6vw,34px)] tabular-nums text-[#0d3542]"
                     >
                       {tier.discount}
                       <span className="ml-0.5 text-[0.5em] leading-none">%</span>
@@ -486,7 +456,7 @@ const LookbookSection = memo(forwardRef<HTMLElement>((_props, ref) => (
     <div className="relative z-10 mx-auto flex h-full max-w-[1400px] flex-col justify-end px-6 pb-14 md:px-10 md:pb-16">
       <Reveal>
         <h2 className="max-w-[14ch] font-serif text-[clamp(33px,4.4vw,59px)] leading-[1.04] text-white">
-          The lookbook <em className="italic text-[#e3cbb2]">archives</em>
+          The lookbook <span className="text-[#f5a81c]">archives</span>
         </h2>
         <p className="mt-4 max-w-[42ch] text-[15.5px] font-light leading-[1.65] text-white/85">
           Every collection since we opened.
@@ -510,7 +480,7 @@ const JournalSection = memo(forwardRef<HTMLElement, { tipsAndTricks: Tip[] }>(
           <Reveal>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <h2 className="max-w-[18ch] font-serif text-[clamp(29px,3.3vw,44px)] leading-[1.16] text-[#0d3542]">
-                Three ways to style <em className="italic text-[#8b6b4d]">the jacket</em>
+                Three ways to style <span className="text-[#c47f08]">the jacket</span>
               </h2>
               <a
                 href="https://instagram.com/attireloungeofficial"
@@ -524,9 +494,7 @@ const JournalSection = memo(forwardRef<HTMLElement, { tipsAndTricks: Tip[] }>(
             </div>
           </Reveal>
 
-          <StitchRule className="mt-10" />
-
-          <div className="mt-10 grid gap-6 lg:grid-cols-12">
+          <div className="mt-12 grid gap-6 lg:grid-cols-12">
             {lead && (
               <Reveal className="lg:col-span-6">
                 <a
@@ -639,7 +607,7 @@ const HouseLetterSection = memo(() => {
         <div className="grid items-start gap-[34px] min-[821px]:grid-cols-2 min-[821px]:gap-[56px]">
           <div>
             <h2 className="font-serif text-[clamp(26px,2.9vw,37px)] leading-[1.22] text-[#0d3542]">
-              The house <em className="italic text-[#8b6b4d]">letter</em>
+              The house <span className="text-[#c47f08]">letter</span>
             </h2>
             <p className="mt-[14px] max-w-[42ch] text-[16px] leading-[1.7] text-[#0d3542]/70">
               One note a month. No resale of your details.

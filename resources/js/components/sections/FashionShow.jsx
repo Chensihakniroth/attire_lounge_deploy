@@ -34,7 +34,7 @@ const FashionShow = memo(forwardRef((props, ref) => {
         >
           <div>
             <h2 className="max-w-[24ch] font-serif text-[clamp(26px,3.1vw,40px)] leading-[1.18] text-[#0d3542]">
-              The house at <em className="italic text-[#8b6b4d]">Rosewood Phnom Penh</em>
+              The house at <span className="text-[#c47f08]">Rosewood Phnom Penh</span>
             </h2>
             <p className="mt-3 max-w-[54ch] text-[15.5px] font-light leading-[1.7] text-[#35505a]/80">
               A season shown on the runway, with the atelier open backstage and the cloth that made it up close.
