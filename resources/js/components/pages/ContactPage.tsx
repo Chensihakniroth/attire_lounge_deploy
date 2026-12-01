@@ -186,27 +186,24 @@ const ContactPage: React.FC = () => {
                                     <span className="block">{SHOP.hours[1]}</span>
                                 </ShopRow>
                                 <ShopRow label="Follow">
-                                    <div className="grid gap-2">
+                                    <div className="flex items-center gap-1">
                                         {[
-                                            { label: 'Instagram', href: 'https://instagram.com/attireloungeofficial', icon: Instagram },
-                                            { label: 'Facebook', href: 'https://facebook.com/attireloungeofficial', icon: Facebook },
-                                            { label: 'Telegram', href: 'https://t.me/attireloungeofficial', icon: Send },
+                                            { name: 'Instagram', href: 'https://instagram.com/attireloungeofficial', icon: Instagram },
+                                            { name: 'Facebook', href: 'https://facebook.com/attireloungeofficial', icon: Facebook },
+                                            { name: 'Telegram', href: 'https://t.me/attireloungeofficial', icon: Send },
                                         ].map((social) => {
                                             const Icon = social.icon;
                                             return (
                                                 <a
-                                                    key={social.label}
+                                                    key={social.name}
                                                     href={social.href}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="group inline-flex w-fit items-center gap-2 transition-colors hover:text-[#8b6b4d]"
+                                                    aria-label={social.name}
+                                                    title={social.name}
+                                                    className="inline-flex h-10 w-10 items-center justify-center text-[#8b6b4d] transition-colors duration-200 hover:text-[#0d3542] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0d3542]"
                                                 >
-                                                    <Icon
-                                                        size={14}
-                                                        aria-hidden="true"
-                                                        className="shrink-0 text-[#8b6b4d] transition-colors group-hover:text-[#0d3542]"
-                                                    />
-                                                    <span>{social.label}</span>
+                                                    <Icon size={16} aria-hidden="true" />
                                                 </a>
                                             );
                                         })}
