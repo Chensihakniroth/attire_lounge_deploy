@@ -162,25 +162,6 @@ const PaperArc = ({ side = 'right', className = '' }: { side?: 'left' | 'right';
   </svg>
 );
 
-/** A navy spine on the section edge, the house name set along it. */
-const NavySpine = ({ className = '' }: { className?: string }) => (
-  <div
-    className={`pointer-events-none absolute top-0 hidden h-full w-[58px] bg-[#0d3542] lg:block ${className}`}
-    aria-hidden="true"
-  >
-    <span
-      className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 rotate-180 items-center gap-4 whitespace-nowrap text-[9.5px] uppercase tracking-[0.4em] text-[#f5a81c]/85"
-      style={{ writingMode: 'vertical-rl' }}
-    >
-      Attire Lounge
-      <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true">
-        <path d="M4 0.6L7.4 4 4 7.4 0.6 4z" fill="none" stroke="#f5a81c" strokeWidth="1" />
-      </svg>
-      Phnom Penh
-    </span>
-  </div>
-);
-
 /** A navy plate in the corner of a panel, gold hairline inset: the house stamp. */
 const NavyCorner = ({ className = '' }: { className?: string }) => (
   <svg
@@ -276,7 +257,6 @@ HeroSection.displayName = 'HeroSection';
 const StatementSection = memo(forwardRef<HTMLElement>((_props, ref) => (
   <section ref={ref} className="relative overflow-hidden bg-[#faf8f3] py-20 md:py-28">
     <PaperArc side="right" />
-    <NavySpine className="right-0" />
     <div className="relative mx-auto max-w-[1400px] px-6 md:px-10">
       <Reveal>
         <h2 className="max-w-[22ch] font-serif text-[clamp(31px,4vw,53px)] leading-[1.12] text-[#0d3542]">
