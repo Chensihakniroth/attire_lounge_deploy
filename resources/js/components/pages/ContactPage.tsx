@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, Mail, Instagram, Facebook, Send } from 'lucide-react';
+import { Check, Instagram, Facebook, Send } from 'lucide-react';
 import HouseSelect from '../common/HouseSelect';
 import HouseDatePicker from '../common/HouseDatePicker';
 import HouseTimeSelect, { formatTime } from '../common/HouseTimeSelect';
@@ -169,16 +169,8 @@ const ContactPage: React.FC = () => {
                                     </a>
                                 </ShopRow>
                                 <ShopRow label="Write">
-                                    <a
-                                        href={`mailto:${SHOP.email}`}
-                                        className="group inline-flex items-start gap-2 transition-colors hover:text-[#8b6b4d]"
-                                    >
-                                        <Mail
-                                            size={14}
-                                            aria-hidden="true"
-                                            className="mt-[3px] shrink-0 text-[#8b6b4d] transition-colors group-hover:text-[#0d3542]"
-                                        />
-                                        <span className="break-all">{SHOP.email}</span>
+                                    <a href={`mailto:${SHOP.email}`} className="break-all transition-colors hover:text-[#8b6b4d]">
+                                        {SHOP.email}
                                     </a>
                                 </ShopRow>
                                 <ShopRow label="Hours">
@@ -417,9 +409,9 @@ const ContactPage: React.FC = () => {
 };
 
 const ShopRow: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
-    <div className="flex gap-6 border-b border-[#0d3542]/12 py-3.5">
-        <dt className="w-[68px] shrink-0 pt-[1px] text-[10.5px] uppercase tracking-[0.16em] text-[#35505a]/85">{label}</dt>
-        <dd className="text-[14px] font-light leading-[1.6] text-[#0d3542]">{children}</dd>
+    <div className="flex items-center gap-6 border-b border-[#0d3542]/12 py-3.5">
+        <dt className="w-[68px] shrink-0 text-[10.5px] uppercase leading-[1.4] tracking-[0.16em] text-[#35505a]/85">{label}</dt>
+        <dd className="flex-1 text-[14px] font-light leading-[1.6] text-[#0d3542]">{children}</dd>
     </div>
 );
 
