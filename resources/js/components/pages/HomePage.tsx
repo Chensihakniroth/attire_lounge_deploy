@@ -217,7 +217,7 @@ const StatementSection = memo(forwardRef<HTMLElement>((_props, ref) => (
     <div className="relative mx-auto max-w-[1400px] px-6 md:px-10">
       <Reveal>
         <h2 className="max-w-[22ch] font-serif text-[clamp(31px,4vw,53px)] leading-[1.12] text-[#0d3542]">
-          Ready-to-wear, cut for <span className="text-[#c47f08]">the life you actually lead</span>.
+          Ready-to-wear, cut to fit <span className="text-[#c47f08]">the life you actually lead</span>.
         </h2>
         <p className="mt-7 max-w-[62ch] text-[16.5px] font-light leading-[1.75] text-[#35505a]/85">
           Office, Groom, Havana. One wardrobe across the week.
@@ -301,7 +301,7 @@ CollectionsSection.displayName = 'CollectionsSection';
 
 const ServicesSection = memo(forwardRef<HTMLElement, { services: ServiceEntry[] }>(
   ({ services }, ref) => (
-    <section ref={ref} className="relative overflow-hidden bg-[#f2ede4] py-[clamp(96px,11vw,164px)]">
+    <section ref={ref} className="relative overflow-hidden bg-[#faf8f3] py-[clamp(96px,11vw,164px)]">
       <div className="relative mx-auto max-w-[1400px] px-6 md:px-10">
         <div className="grid items-stretch gap-10 lg:grid-cols-12 lg:gap-14">
           <Reveal className="lg:col-span-5">
@@ -600,7 +600,7 @@ const HouseLetterSection = memo(() => {
   };
 
   const fieldClass =
-    'w-full border-0 bg-transparent px-0 py-[6px] text-[16px] text-[#0d3542] placeholder:text-[#0d3542]/70 focus:outline-none focus:ring-0';
+    'w-full border-0 bg-transparent px-0 py-[6px] text-[16px] text-[#0d3542] placeholder:text-[#0d3542]/50 focus:outline-none focus:ring-0';
   const labelClass = 'mb-[9px] block text-[10.5px] uppercase tracking-[0.16em] text-[#0d3542]/70';
 
   return (
