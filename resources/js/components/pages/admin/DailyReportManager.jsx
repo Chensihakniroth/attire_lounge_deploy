@@ -462,7 +462,7 @@ const Metric = ({ label, value, sub, tone = 'text-foreground' }) => (
     <div className="bg-card px-4 py-4">
         <p className={QUIET}>{label}</p>
         <p className={`mt-2 text-[20px] leading-none tabular-nums ${tone}`}>{value}</p>
-        <p className="mt-2 text-[11.5px] leading-none text-muted-foreground">{sub}</p>
+        {sub && <p className="mt-2 text-[11.5px] leading-none text-muted-foreground">{sub}</p>}
     </div>
 );
 
@@ -479,9 +479,8 @@ const variantLabel = (variant) =>
         .filter(Boolean)
         .join(' · ');
 
-// The shared DatePicker renders a button with its own padding, radius and an
-// inner text-xs span. Wrapping it and forcing those down keeps the field on the
-// same 36px baseline as the arrows, with the date reading as body text.
+// The field, its inset and the date inside it are one box: the trigger owns the
+// padding, so the text centres in the box you can actually see.
 const FIELD_BOX = 'flex h-9 min-w-0 shrink items-center gap-1.5 border border-border sm:gap-2';
 // The wrapper is a flex box, not an inline span: an inline span around a block
 // div makes the row centre the span's line box instead of the button, which is
@@ -576,7 +575,7 @@ const StatStrip = ({ items }) => (
             <div key={item.label} className="bg-card px-4 py-3">
                 <p className={QUIET}>{item.label}</p>
                 <p className="mt-1.5 text-[13px] tabular-nums text-foreground">{item.value}</p>
-                <p className="mt-1 text-[11px] text-muted-foreground">{item.sub}</p>
+                {item.sub && <p className="mt-1 text-[11px] text-muted-foreground">{item.sub}</p>}
             </div>
         ))}
     </div>
@@ -849,22 +848,18 @@ const DailyReportManager = () => {
         {
             label: 'Best day',
             value: bestDay ? new Date(bestDay.day + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' }) : 'None',
-            sub: bestDay ? `${fmt(bestDay.revenue)}  ·  ${fmtNum(bestDay.invoices)} ${bestDay.invoices === 1 ? 'order' : 'orders'}` : 'No sales recorded',
         },
         {
             label: 'Average per day',
             value: fmtNum(Math.round(avgPerDay)),
-            sub: `${unitLabel.unit} over ${spanForStrip} ${spanForStrip === 1 ? 'day' : 'days'}`,
         },
         {
             label: 'Active days',
             value: `${daysWithSales.length} of ${spanForStrip}`,
-            sub: `${orderCount} ${orderCount === 1 ? 'order' : 'orders'} placed`,
         },
         {
             label: view === 'monthly' ? 'Projected month' : 'Net revenue',
             value: view === 'monthly' ? fmtNum(Math.round(avgPerDay * monthDays)) : fmt(data?.net_revenue ?? data?.total_revenue),
-            sub: view === 'monthly' ? `${monthDays - monthElapsed} days left` : `${fmt(data?.total_refunds)} refunded`,
         },
     ];
 
@@ -1024,7 +1019,7 @@ const DailyReportManager = () => {
             {loading ? (
                 <div className="mt-4 space-y-4">
                     <div className="grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-4">
-                        {[0, 1, 2, 3].map((i) => <div key={i} className="h-[104px] animate-pulse bg-card" />)}
+                        {[0, 1, 2, 3].map((i) => <div key={i} className="h-[76px] animate-pulse bg-card" />)}
                     </div>
                     <div className="h-[260px] animate-pulse border border-border bg-card" />
                 </div>
@@ -1032,31 +1027,21 @@ const DailyReportManager = () => {
                 <div className="mt-4 space-y-4">
                     {/* ── figures ── */}
                     <div className="grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-4">
-                        <Metric label={unitLabel.sold} value={fmtNum(data?.total_items)} sub={`${unitLabel.unit} sold`} />
-                        <Metric
-                            label="Total sales"
-                            value={fmt(data?.total_revenue)}
-                            sub={data?.net_revenue !== undefined ? `${fmt(data?.net_revenue)} net` : 'Gross'}
-                        />
+                        <Metric label={unitLabel.sold} value={fmtNum(data?.total_items)} />
+                        <Metric label="Total sales" value={fmt(data?.total_revenue)} />
                         <Metric
                             label="Refunds"
                             value={fmt(data?.total_refunds)}
-                            sub={data?.refund_count ? `${data?.refund_count} refunded` : 'None in this period'}
                             tone={parseFloat(data?.total_refunds || 0) > 0 ? 'text-destructive' : 'text-foreground'}
                         />
-                        {isDay ? (
-                            <Metric label="Average order" value={fmt(data?.avg_order_value)} sub={`${orderCount} ${orderCount === 1 ? 'order' : 'orders'} today`} />
-                        ) : (
-                            <Metric label="Orders" value={fmtNum(orderCount)} sub="Completed orders" />
-                        )}
+                        {isDay
+                            ? <Metric label="Average order" value={fmt(data?.avg_order_value)} />
+                            : <Metric label="Orders" value={fmtNum(orderCount)} />}
                     </div>
 
                     {/* ── daily ── */}
                     {view === 'daily' && dailyMode === 'day' && (
-                        <Panel
-                            title="Revenue through the day"
-                            meta={invoices.length ? `${invoices.length} ${invoices.length === 1 ? 'transaction' : 'transactions'}` : undefined}
-                        >
+                        <Panel title="Revenue through the day">
                             {invoices.length === 0 ? (
                                 <Empty>Nothing recorded for this date</Empty>
                             ) : (
@@ -1129,7 +1114,6 @@ const DailyReportManager = () => {
                     {!(view === 'daily' && dailyMode === 'day') && (
                         <Panel
                             title={view === 'monthly' ? 'Revenue, day by day' : view === 'weekly' ? 'Seven days' : 'Revenue across the period'}
-                            meta={view === 'monthly' ? `${MONTH_NAMES[selectedMonth - 1]} ${selectedYear}` : rangeLabel}
                         >
                             <TrendBars
                                 data={view === 'monthly'
@@ -1219,7 +1203,6 @@ const DailyReportManager = () => {
                     {/* ── sellers ── */}
                     <Panel
                         title={sellerMode === 'top' ? 'Best sellers' : 'Slowest movers'}
-                        meta={rangeLabel}
                         action={(
                             <Seg
                                 value={sellerMode}
@@ -1282,9 +1265,6 @@ const DailyReportManager = () => {
                                                 <div className="mt-2">
                                                     <Meter pct={(parseFloat(cat.total_revenue) / maxRev) * 100} />
                                                 </div>
-                                                <p className="mt-1.5 text-[11px] text-muted-foreground">
-                                                    {fmtNum(cat.total_qty)} {unitLabel.unit}
-                                                </p>
                                             </li>
                                         );
                                     })}
@@ -1312,7 +1292,6 @@ const DailyReportManager = () => {
                                                 <div className="mt-2">
                                                     <Meter pct={pct} />
                                                 </div>
-                                                <p className="mt-1.5 text-[11px] tabular-nums text-muted-foreground">{pct.toFixed(1)}% of takings</p>
                                             </li>
                                         );
                                     })}
@@ -1325,7 +1304,6 @@ const DailyReportManager = () => {
                     {view !== 'monthly' && invoices.length > 0 && (
                         <Panel
                             title="Transactions"
-                            meta={`${invoices.length} ${invoices.length === 1 ? 'order' : 'orders'}`}
                         >
                             <div className="overflow-x-auto">
                                 <table className="w-full">
