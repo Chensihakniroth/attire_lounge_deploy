@@ -134,7 +134,7 @@ const HouseDatePicker: React.FC<HouseDatePickerProps> = ({
 
     const triggerClass =
         variant === 'control'
-            ? `flex h-11 w-full items-center justify-between gap-3 border border-border bg-secondary px-3.5 text-left text-[12px] font-medium text-foreground transition-colors duration-150 hover:border-foreground/30 focus:border-foreground/40 focus:outline-none ${className}`
+            ? `flex h-[46px] w-full items-center justify-between gap-3 border border-border bg-secondary px-3.5 text-left text-[13px] font-medium text-foreground transition-colors duration-150 hover:border-foreground/30 focus:border-foreground/40 focus:outline-none ${className}`
             : `flex w-full items-center justify-between gap-3 border-b border-[#0d3542]/20 bg-transparent py-3 text-left text-[15px] font-light text-[#0d3542] transition-colors duration-300 hover:border-[#0d3542]/40 focus:border-[#0d3542] focus:outline-none ${className}`;
 
     return (

@@ -691,16 +691,15 @@ const LoadingState = () => (
 /* ------------------------------------------------------------------ */
 /* Input Field */
 /* ------------------------------------------------------------------ */
-const InputField = memo(({ label, type = 'text', icon, ...props }) => (
-    <div className="flex flex-col gap-2">
-        <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.16em] flex items-center gap-1.5">
-            {icon && <span className="opacity-60">{icon}</span>}
+const InputField = memo(({ label, type = 'text', ...props }) => (
+    <div className="flex flex-col gap-2.5">
+        <label className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
             {label}
         </label>
         <input
             type={type}
             {...props}
-            className="h-11 px-3.5 bg-secondary text-[13px] font-medium text-foreground border border-border outline-none focus:border-primary/50 transition-colors placeholder:text-muted-foreground "
+            className="h-[46px] w-full border border-border bg-secondary px-4 text-[13.5px] text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground focus:border-foreground/40"
         />
     </div>
 ));
@@ -708,14 +707,12 @@ const InputField = memo(({ label, type = 'text', icon, ...props }) => (
 /* ------------------------------------------------------------------ */
 /* Section Label (for modal) */
 /* ------------------------------------------------------------------ */
-const SectionLabel = memo(({ icon, label }) => (
-    <div className="flex items-center gap-2">
-        <div className="h-px flex-1 bg-card/[0.08] " />
-        <span className="text-[10px] font-medium uppercase tracking-[0.3em] text-muted-foreground flex items-center gap-1.5">
-            {icon}
+const SectionLabel = memo(({ label }) => (
+    <div className="mb-4 flex items-center gap-3">
+        <span className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
             {label}
         </span>
-        <div className="h-px flex-1 bg-card/[0.08] " />
+        <div className="h-px flex-1 bg-border" />
     </div>
 ));
 
@@ -1013,53 +1010,50 @@ const AppointmentManager = () => {
                 isOpen={isAdding}
                 onClose={() => setIsAdding(false)}
                 title="New Appointment"
-                maxWidth="max-w-lg"
+                maxWidth="max-w-[620px]"
             >
                 <form
                     onSubmit={handleCreateAppointment}
-                    className="p-6 sm:p-8 space-y-6 bg-card"
+                    className="space-y-[34px] bg-card p-7 sm:p-10"
                 >
-                    {/* Section: Customer */}
                     <div>
-                        <SectionLabel
-                            icon={<User size={11} />}
-                            label="Customer"
-                        />
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
-                            <InputField
-                                label="Full Name *"
-                                name="name"
-                                value={formData.name}
-                                onChange={handleInputChange}
-                                placeholder="e.g. Jean-Luc"
-                                required
-                                icon={<User size={12} />}
-                            />
+                        <SectionLabel label="Customer" />
+                        <div className="grid grid-cols-1 gap-x-[20px] gap-y-[26px] sm:grid-cols-2">
+                            <div className="sm:col-span-2">
+                                <InputField
+                                    label="Full name"
+                                    name="name"
+                                    value={formData.name}
+                                    onChange={handleInputChange}
+                                    placeholder="Jean-Luc Moreau"
+                                    required
+                                />
+                            </div>
                             <InputField
                                 label="Email"
                                 type="email"
                                 name="email"
                                 value={formData.email}
                                 onChange={handleInputChange}
-                                placeholder="e.g. contact@bespoke.com"
-                                icon={<Mail size={12} />}
+                                placeholder="jean-luc@example.com"
                             />
                             <InputField
-                                label="Phone *"
+                                label="Phone"
                                 name="phone"
                                 value={formData.phone}
                                 onChange={handleInputChange}
-                                placeholder="e.g. +33 00 000 0000"
+                                placeholder="012 345 678"
                                 required
-                                icon={<Phone size={12} />}
                             />
-                            <div className="flex flex-col gap-2">
-                                <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.16em] flex items-center gap-1.5">
-                                    <Sparkles
-                                        size={11}
-                                        className="opacity-60"
-                                    />
-                                    Service *
+                        </div>
+                    </div>
+
+                    <div>
+                        <SectionLabel label="Visit" />
+                        <div className="grid grid-cols-1 gap-x-[20px] gap-y-[26px] sm:grid-cols-2">
+                            <div className="flex flex-col gap-2.5 sm:col-span-2">
+                                <label className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+                                    Service
                                 </label>
                                 <HouseSelect
                                     id="appt-service"
@@ -1076,23 +1070,10 @@ const AppointmentManager = () => {
                                     placeholder="Select service"
                                 />
                             </div>
-                        </div>
-                    </div>
 
-                    {/* Section: Scheduling */}
-                    <div>
-                        <SectionLabel
-                            icon={<Calendar size={11} />}
-                            label="Scheduling"
-                        />
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
-                            <div className="flex flex-col gap-2">
-                                <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.16em] flex items-center gap-1.5">
-                                    <Calendar
-                                        size={11}
-                                        className="opacity-60"
-                                    />
-                                    Date *
+                            <div className="flex flex-col gap-2.5">
+                                <label className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+                                    Date
                                 </label>
                                 <HouseDatePicker
                                     id="appt-date"
@@ -1108,10 +1089,10 @@ const AppointmentManager = () => {
                                     }
                                 />
                             </div>
-                            <div className="flex flex-col gap-2">
-                                <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.16em] flex items-center gap-1.5">
-                                    <Clock size={11} className="opacity-60" />
-                                    Time *
+
+                            <div className="flex flex-col gap-2.5">
+                                <label className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+                                    Time
                                 </label>
                                 <HouseTimeSelect
                                     id="appt-time"
@@ -1130,35 +1111,32 @@ const AppointmentManager = () => {
                         </div>
                     </div>
 
-                    {/* Notes / description */}
-                    <div className="flex flex-col gap-2">
-                        <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.16em] flex items-center gap-1.5">
-                            <MessageSquare size={11} className="opacity-60" />
-                            Request Notes
+                    <div className="flex flex-col gap-2.5">
+                        <label className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+                            Request notes
                         </label>
                         <textarea
                             name="message"
                             value={formData.message}
                             onChange={handleInputChange}
                             rows={4}
-                            className="bg-secondary p-3.5 text-[13px] font-medium text-foreground border border-border outline-none focus:border-primary/50 transition-colors resize-none placeholder:text-muted-foreground leading-relaxed"
+                            className="w-full resize-none border border-border bg-secondary p-4 text-[13.5px] leading-[1.6] text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground focus:border-foreground/40"
                             placeholder="What the customer asked for"
                         />
                     </div>
 
-                    {/* Actions */}
-                    <div className="flex items-center justify-end gap-3 pt-4 border-t border-border ">
+                    <div className="flex items-center justify-end gap-3 border-t border-border pt-6">
                         <button
                             type="button"
                             onClick={() => setIsAdding(false)}
-                            className="px-5 py-2.5 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground hover:text-foreground transition-colors"
+                            className="h-[46px] border border-border px-6 text-[10.5px] font-medium uppercase tracking-[0.16em] text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="h-10 px-6 bg-primary text-primary-foreground text-[10px] font-medium uppercase tracking-[0.16em] hover:opacity-90 active:scale-[0.97] transition-colors duration-150 disabled:opacity-50 flex items-center gap-2"
+                            className="flex h-[46px] items-center gap-2 bg-primary px-8 text-[10.5px] font-medium uppercase tracking-[0.16em] text-primary-foreground transition-colors duration-150 hover:opacity-90 disabled:pointer-events-none disabled:opacity-50"
                         >
                             {isSubmitting ? (
                                 <Loader2 className="animate-spin" size={14} />

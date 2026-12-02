@@ -124,7 +124,7 @@ const HouseSelect: React.FC<HouseSelectProps> = ({
         variant === 'field'
             ? `flex w-full items-center justify-between gap-3 border-b border-[#0d3542]/20 bg-transparent py-3 text-left text-[15px] font-light text-[#0d3542] transition-colors duration-300 hover:border-[#0d3542]/40 focus:border-[#0d3542] focus:outline-none ${className}`
             : variant === 'control'
-              ? `flex h-11 w-full items-center justify-between gap-3 border border-border bg-secondary px-3.5 text-left text-[12px] font-medium text-foreground transition-colors duration-150 hover:border-foreground/30 focus:border-foreground/40 focus:outline-none ${className}`
+              ? `flex h-[46px] w-full items-center justify-between gap-3 border border-border bg-secondary px-3.5 text-left text-[13px] font-medium text-foreground transition-colors duration-150 hover:border-foreground/30 focus:border-foreground/40 focus:outline-none ${className}`
               : variant === 'boxed'
                 ? `flex w-full items-center justify-between gap-3 whitespace-nowrap border border-[#0d3542]/25 px-4 py-2 text-[10.5px] uppercase tracking-[0.18em] transition-colors duration-300 hover:border-[#0d3542]/50 focus:border-[#0d3542] focus:outline-none ${className}`
                 : `flex items-center gap-2 whitespace-nowrap pb-1.5 text-[11px] uppercase tracking-[0.18em] text-[#35505a]/85 transition-colors duration-300 hover:text-[#0d3542] focus:text-[#0d3542] focus:outline-none ${className}`;

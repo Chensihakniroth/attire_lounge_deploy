@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 
 /**
@@ -108,72 +107,62 @@ const ModernModal = ({
     if (typeof document === 'undefined') return null;
 
     return createPortal(
-        <AnimatePresence>
-            {isOpen && (
-                <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 sm:p-6 pointer-events-none">
-                    {/* Backdrop */}
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.15, ease: 'easeOut' }}
-                        onClick={onClose}
-                        className="absolute inset-0 bg-[#0d3542]/40 pointer-events-auto"
-                    />
+        isOpen ? (
+            <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 sm:p-6 pointer-events-none">
+                {/* Backdrop */}
+                <div
+                    onClick={onClose}
+                    className="absolute inset-0 bg-[#0d3542]/40 pointer-events-auto"
+                />
 
-                    {/* Modal Content */}
-                    <motion.div
-                        ref={panelRef}
-                        tabIndex={-1}
-                        role="dialog"
-                        aria-modal="true"
-                        aria-label={title || 'Dialog'}
-                        initial={{ opacity: 0, scale: 0.97, y: 12 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.97, y: 12 }}
-                        transition={{
-                            duration: 0.2,
-                            ease: [0.25, 0.46, 0.45, 0.94],
-                        }}
-                        style={{ willChange: 'transform, opacity' }}
-                        className={`relative w-full ${maxWidth} bg-card border border-border ${overflowVisible ? 'overflow-visible' : 'overflow-hidden'} shadow-[0_32px_64px_-40px_rgba(13,53,66,0.55)] flex flex-col transition-colors duration-200 pointer-events-auto font-sans outline-none`}
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        {/* Standardized Header (If Title Provided) */}
-                        {title && (
-                            <div className="px-6 py-5 flex justify-between items-center border-b border-gray-100 shrink-0">
-                                <h2 className="text-base font-semibold text-foreground">
-                                    {title}
-                                </h2>
-                                {showCloseButton && (
-                                    <button
-                                        onClick={onClose}
-                                        className="p-1.5 text-muted-foreground hover:text-muted-foreground hover:bg-gray-100 transition-colors"
-                                    >
-                                        <X size={16} />
-                                    </button>
-                                )}
-                            </div>
-                        )}
-
-                        {/* Standardized Close Button (If No Title) */}
-                        {!title && showCloseButton && (
-                            <div className="absolute top-4 right-5 z-[60]">
+                {/* Modal Content */}
+                <div
+                    ref={panelRef}
+                    tabIndex={-1}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={title || 'Dialog'}
+                    className={`relative flex max-h-[calc(100vh-2rem)] w-full flex-col ${maxWidth} border border-border bg-card font-sans outline-none shadow-[0_32px_64px_-40px_rgba(13,53,66,0.55)] sm:max-h-[calc(100vh-3rem)] ${overflowVisible ? 'overflow-visible' : 'overflow-hidden'} pointer-events-auto`}
+                    onClick={(e) => e.stopPropagation()}
+                >
+                    {/* Standardized Header (If Title Provided) */}
+                    {title && (
+                        <div className="flex shrink-0 items-center justify-between border-b border-border px-7 py-5 sm:px-10">
+                            <h2 className="font-serif text-[19px] leading-none text-foreground">
+                                {title}
+                            </h2>
+                            {showCloseButton && (
                                 <button
                                     onClick={onClose}
-                                    className="p-1.5 text-muted-foreground hover:text-muted-foreground hover:bg-gray-100 transition-colors"
+                                    aria-label="Close"
+                                    className="inline-flex h-8 w-8 items-center justify-center border border-border text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
                                 >
-                                    <X size={16} />
+                                    <X size={14} strokeWidth={1.5} />
                                 </button>
-                            </div>
-                        )}
+                            )}
+                        </div>
+                    )}
 
-                        {/* Children Content */}
-                        <div className="flex-1">{children}</div>
-                    </motion.div>
+                    {/* Standardized Close Button (If No Title) */}
+                    {!title && showCloseButton && (
+                        <div className="absolute top-4 right-5 z-[60]">
+                            <button
+                                onClick={onClose}
+                                aria-label="Close"
+                                className="inline-flex h-8 w-8 items-center justify-center border border-border text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
+                            >
+                                <X size={14} strokeWidth={1.5} />
+                            </button>
+                        </div>
+                    )}
+
+                    {/* Children Content */}
+                    <div className="min-h-0 flex-1 overflow-y-auto">
+                        {children}
+                    </div>
                 </div>
-            )}
-        </AnimatePresence>,
+            </div>
+        ) : null,
         document.body
     );
 };
