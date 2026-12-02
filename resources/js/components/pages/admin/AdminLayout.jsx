@@ -116,9 +116,9 @@ const NavItem = ({ item, onNavigate }) => (
         end={item.to === '/admin'}
         onClick={onNavigate}
         className={({ isActive }) =>
-            `group relative flex items-center gap-3 rounded-[8px] px-2.5 py-2 text-[13px] transition-colors duration-150 ${isActive
-                ? 'bg-white/[0.07] font-medium text-foreground'
-                : 'text-muted-foreground hover:bg-white/[0.04] hover:text-foreground'
+            `group relative flex items-center gap-3 px-2.5 py-2 text-[12.5px] transition-colors duration-150 ${isActive
+                ? 'bg-secondary font-medium text-foreground'
+                : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
             }`
         }
     >
@@ -126,7 +126,7 @@ const NavItem = ({ item, onNavigate }) => (
             <>
                 <span
                     aria-hidden="true"
-                    className={`absolute bottom-1.5 left-0 top-1.5 w-[2px] rounded-full bg-attire-accent transition-opacity duration-150 ${isActive ? 'opacity-100' : 'opacity-0'}`}
+                    className={`absolute bottom-1.5 left-0 top-1.5 w-[2px] bg-primary transition-opacity duration-150 ${isActive ? 'opacity-100' : 'opacity-0'}`}
                 />
                 <item.icon size={16} strokeWidth={1.5} className="flex-shrink-0 opacity-80" />
                 <span className="truncate">{item.name}</span>
@@ -159,7 +159,7 @@ const SidebarBody = ({ onNavigate, onClose }) => {
     return (
         <>
             <div className="flex h-16 flex-shrink-0 items-center gap-2.5 border-b border-border px-4">
-                <div className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-[6px] border border-border text-[11px] font-medium text-foreground">
+                <div className="grid h-7 w-7 flex-shrink-0 place-items-center border border-border text-[10px] font-medium tracking-[0.08em] text-foreground">
                     AL
                 </div>
                 <div className="min-w-0">
@@ -172,7 +172,7 @@ const SidebarBody = ({ onNavigate, onClose }) => {
                     <button
                         onClick={onClose}
                         aria-label="Close menu"
-                        className="ml-auto rounded-[6px] p-1.5 text-muted-foreground transition-colors duration-150 hover:bg-white/[0.06] hover:text-foreground"
+                        className="ml-auto p-1.5 text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground"
                     >
                         <X size={16} strokeWidth={1.5} />
                     </button>
@@ -182,7 +182,7 @@ const SidebarBody = ({ onNavigate, onClose }) => {
             <nav className="no-scrollbar flex-1 space-y-5 overflow-y-auto px-3 py-4" aria-label="Admin sections">
                 {visibleGroups.map((group) => (
                     <div key={group.label}>
-                        <h2 className="mb-2 px-2.5 text-[11px] font-medium text-muted-foreground">
+                        <h2 className="mb-2 px-2.5 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                             {group.label}
                         </h2>
                         <div className="space-y-0.5">
@@ -199,7 +199,7 @@ const SidebarBody = ({ onNavigate, onClose }) => {
                     <button
                         onClick={() => toggleDarkMode()}
                         aria-label={isDarkMode ? 'Switch to light theme' : 'Switch to dark theme'}
-                        className="flex items-center justify-center rounded-[8px] bg-white/[0.04] p-2.5 text-muted-foreground transition-colors duration-150 hover:bg-white/[0.07] hover:text-foreground"
+                        className="flex items-center justify-center border border-border p-2.5 text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
                     >
                         {isDarkMode ? <Sun size={14} strokeWidth={1.5} /> : <Moon size={14} strokeWidth={1.5} />}
                     </button>
@@ -207,14 +207,14 @@ const SidebarBody = ({ onNavigate, onClose }) => {
                         onClick={() => setPerformanceMode(!performanceMode)}
                         aria-label="Toggle performance mode"
                         aria-pressed={performanceMode}
-                        className={`flex items-center justify-center rounded-[8px] p-2.5 transition-colors duration-150 ${performanceMode ? 'bg-primary text-primary-foreground' : 'bg-white/[0.04] text-muted-foreground hover:bg-white/[0.07] hover:text-foreground'}`}
+                        className={`flex items-center justify-center border p-2.5 transition-colors duration-150 ${performanceMode ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground'}`}
                     >
                         <Zap size={14} strokeWidth={1.5} />
                     </button>
                 </div>
                 <button
                     onClick={handleLogout}
-                    className="mt-1.5 flex w-full items-center gap-3 rounded-[8px] px-2.5 py-2.5 text-[13px] text-muted-foreground transition-colors duration-150 hover:bg-white/[0.04] hover:text-foreground"
+                    className="mt-1.5 flex w-full items-center gap-3 px-2.5 py-2.5 text-[12.5px] text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground"
                 >
                     <LogOut size={14} strokeWidth={1.5} />
                     <span>Sign out</span>
@@ -236,7 +236,7 @@ const OutletSwitcher = () => {
                 onClick={() => setIsOpen(!isOpen)}
                 aria-haspopup="listbox"
                 aria-expanded={isOpen}
-                className="flex items-center gap-2 rounded-[8px] border border-border bg-secondary px-2.5 py-2 text-foreground transition-colors duration-150 hover:bg-white/[0.07]"
+                className="flex items-center gap-2 border border-border px-2.5 py-2 text-foreground transition-colors duration-150 hover:border-foreground/30 hover:bg-secondary"
             >
                 <span className="hidden text-[12px] font-medium sm:block">
                     {current?.label}
@@ -264,7 +264,7 @@ const OutletSwitcher = () => {
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: 8, scale: 0.96 }}
                             transition={{ duration: 0.15, ease: 'easeOut' }}
-                            className="absolute right-0 top-full z-[100] mt-2 w-56 overflow-hidden rounded-xl border border-border bg-card p-1.5 shadow-2xl"
+                            className="absolute right-0 top-full z-[100] mt-2 w-56 overflow-hidden border border-border bg-card p-1.5 shadow-[0_24px_48px_-32px_rgba(13,53,66,0.45)]"
                         >
                             <p className="mb-1 px-3 py-2 text-[11px] text-muted-foreground">
                                 Switch outlet
@@ -279,7 +279,7 @@ const OutletSwitcher = () => {
                                         setIsOpen(false);
                                         navigate('/admin');
                                     }}
-                                    className={`flex w-full items-center gap-3 rounded-[8px] px-3 py-2.5 text-left transition-colors duration-150 ${activeOutlet === key
+                                    className={`flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors duration-150 ${activeOutlet === key
                                         ? 'bg-secondary text-foreground'
                                         : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
                                     }`}
@@ -394,7 +394,7 @@ const AdminLayoutContent = ({
             >
                 <div className="p-6">
                     <div className="mb-4 flex items-start gap-4">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-border text-muted-foreground">
                             <AlertCircle size={18} strokeWidth={1.5} />
                         </div>
                         <div>
@@ -408,7 +408,7 @@ const AdminLayoutContent = ({
                     <div className="mt-8 flex items-center gap-3">
                         <button
                             onClick={() => setShowPOSWarning(false)}
-                            className="h-10 flex-1 rounded-[8px] border border-border bg-secondary px-4 text-[13px] font-medium text-foreground transition-colors duration-150 hover:bg-white/[0.07]"
+                            className="h-10 flex-1 border border-border px-4 text-[12.5px] font-medium text-foreground transition-colors duration-150 hover:bg-secondary"
                         >
                             Stay here
                         </button>
@@ -418,7 +418,7 @@ const AdminLayoutContent = ({
                                 setIsEditing(false);
                                 navigate('/admin/pos');
                             }}
-                            className="h-10 flex-1 rounded-[8px] bg-primary px-4 text-[13px] font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90"
+                            className="h-10 flex-1 bg-primary px-4 text-[12.5px] font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90"
                         >
                             Discard and open POS
                         </button>
@@ -434,7 +434,7 @@ const AdminLayoutContent = ({
                     transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                     className={`hidden flex-shrink-0 overflow-hidden bg-card lg:block ${isRailCollapsed
                         ? 'invisible pointer-events-none border-r-0 transition-[visibility] delay-200'
-                        : 'visible border-r border-white/[0.06] transition-[visibility] delay-0'
+                        : 'visible border-r border-border transition-[visibility] delay-0'
                         }`}
                 >
                     <div className="flex h-full w-[252px] flex-col">
@@ -448,14 +448,14 @@ const AdminLayoutContent = ({
                 {!isEditing && !isDesktop && isSidebarOpen && (
                     <>
                         <motion.div
-                            className="fixed inset-0 z-[90] bg-black/60"
+                            className="fixed inset-0 z-[90] bg-[#0d3542]/35"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                             onClick={() => setSidebarOpen(false)}
                         />
                         <motion.aside
-                            className="fixed inset-y-0 left-0 z-[100] flex w-[252px] flex-col overflow-hidden bg-card shadow-2xl"
+                            className="fixed inset-y-0 left-0 z-[100] flex w-[252px] flex-col overflow-hidden border-r border-border bg-card shadow-[0_24px_48px_-32px_rgba(13,53,66,0.45)]"
                             initial={{ x: '-100%' }}
                             animate={{ x: 0 }}
                             exit={{ x: '-100%' }}
@@ -476,7 +476,7 @@ const AdminLayoutContent = ({
                                 aria-label={isRailCollapsed ? 'Show sidebar' : 'Hide sidebar'}
                                 aria-expanded={!isRailCollapsed}
                                 title={isRailCollapsed ? 'Show sidebar' : 'Hide sidebar'}
-                                className="hidden rounded-[8px] p-2 text-muted-foreground transition-colors duration-150 hover:bg-white/[0.06] hover:text-foreground active:scale-[0.98] lg:block"
+                                className="hidden p-2 text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground lg:block"
                             >
                                 {isRailCollapsed ? <PanelLeftOpen size={18} strokeWidth={1.5} /> : <PanelLeftClose size={18} strokeWidth={1.5} />}
                             </button>
@@ -484,17 +484,17 @@ const AdminLayoutContent = ({
                             <button
                                 onClick={() => setSidebarOpen(true)}
                                 aria-label="Open menu"
-                                className="rounded-[8px] p-2 text-muted-foreground transition-colors duration-150 hover:bg-white/[0.06] hover:text-foreground active:scale-[0.98] lg:hidden"
+                                className="p-2 text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground lg:hidden"
                             >
                                 <Menu size={20} strokeWidth={1.5} />
                             </button>
 
                             <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-2 md:flex">
-                                <span className="text-[12px] text-muted-foreground">
+                                <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                                     {OUTLET_CONFIG[activeOutlet]?.label || 'Admin'}
                                 </span>
                                 <ChevronRight size={12} strokeWidth={1.5} className="flex-shrink-0 text-muted-foreground/60" />
-                                <span className="truncate text-[12px] font-medium text-foreground">
+                                <span className="truncate text-[12.5px] text-foreground">
                                     {currentItem?.name || 'Dashboard'}
                                 </span>
                             </nav>
@@ -504,7 +504,7 @@ const AdminLayoutContent = ({
                             <button
                                 onClick={handlePOSSwitch}
                                 title="Open the POS system"
-                                className="group flex items-center gap-2 rounded-[8px] border border-border bg-secondary px-2.5 py-2 transition-colors duration-150 hover:bg-white/[0.07] sm:px-3"
+                                className="group flex items-center gap-2 border border-border px-2.5 py-2 transition-colors duration-150 hover:border-foreground/30 hover:bg-secondary sm:px-3"
                             >
                                 <ArrowLeftRight size={14} strokeWidth={1.5} className="text-muted-foreground group-hover:text-foreground" />
                                 <span className="hidden text-[12px] font-medium text-foreground sm:block">
@@ -520,10 +520,10 @@ const AdminLayoutContent = ({
 
                             <div className="hidden h-4 w-px bg-border md:block" />
 
-                            <p className="hidden text-[12px] text-muted-foreground md:block">
+                            <p className="hidden text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground md:block">
                                 {userRoles.includes('super-admin') ? 'Super admin' : 'Outlet admin'}
                             </p>
-                            <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-border bg-secondary sm:h-9 sm:w-9">
+                            <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center border border-border sm:h-9 sm:w-9">
                                 <UserCircle size={15} strokeWidth={1.5} className="text-muted-foreground" />
                             </div>
                         </div>
