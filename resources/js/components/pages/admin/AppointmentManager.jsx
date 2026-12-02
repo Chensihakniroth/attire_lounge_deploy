@@ -22,16 +22,10 @@ import { LumaSpin } from '@/components/ui/luma-spin';
 import { useAdmin } from './AdminContext';
 import OptimizedImage from '../../common/OptimizedImage.jsx';
 import ModernModal from '../../common/ModernModal';
+import HouseSelect from '../../common/HouseSelect';
 import { formatTime } from '@/helpers/format';
 import DatePicker from '@/components/ui/DatePicker';
 import { TimePicker } from '@/components/ui/time-picker';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import { format, parse } from 'date-fns';
 import { useToast } from '@/components/ui/toast';
 import { useConfirm } from '@/components/ui/confirm-dialog';
@@ -74,6 +68,10 @@ const SERVICE_LABELS = {
     fitting: 'Fitting Session',
     pickup: 'Order Pickup',
 };
+
+const SERVICE_OPTIONS = Object.entries(SERVICE_LABELS).map(
+    ([value, label]) => ({ value, label })
+);
 
 const serviceLabel = (service) => {
     if (!service) return 'Appointment';
@@ -1064,39 +1062,20 @@ const AppointmentManager = () => {
                                     />
                                     Service *
                                 </label>
-                                <Select
+                                <HouseSelect
+                                    id="appt-service"
+                                    ariaLabel="Service"
+                                    variant="control"
                                     value={formData.service}
-                                    onValueChange={(val) =>
+                                    onChange={(val) =>
                                         setFormData((prev) => ({
                                             ...prev,
                                             service: val,
                                         }))
                                     }
-                                >
-                                    <SelectTrigger className="h-11 bg-secondary border border-border px-3.5 text-[12px] font-medium focus:ring-0 focus:border-primary/50">
-                                        <SelectValue placeholder="Select Service" />
-                                    </SelectTrigger>
-                                    <SelectContent className=" border-border bg-card">
-                                        <SelectItem
-                                            value="consultation"
-                                            className="text-[11px] font-medium p-2.5"
-                                        >
-                                            Consultation
-                                        </SelectItem>
-                                        <SelectItem
-                                            value="fitting"
-                                            className="text-[11px] font-medium p-2.5"
-                                        >
-                                            Fitting Session
-                                        </SelectItem>
-                                        <SelectItem
-                                            value="pickup"
-                                            className="text-[11px] font-medium p-2.5"
-                                        >
-                                            Order Pickup
-                                        </SelectItem>
-                                    </SelectContent>
-                                </Select>
+                                    options={SERVICE_OPTIONS}
+                                    placeholder="Select service"
+                                />
                             </div>
                         </div>
                     </div>
