@@ -1,14 +1,10 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import {
-    Target, TrendingUp, TrendingDown, BarChart2, Award,
-    Calendar, RefreshCw, Download, ChevronLeft, ChevronRight,
-    Edit3, Check, X, Wallet, ShoppingBag, Package,
-    ArrowUpRight, ArrowDownRight, Minus, AlertCircle,
-    CreditCard, Banknote, QrCode, Clock, Layers,
-    Trash2, Copy, Undo2
+    AlertCircle, Banknote, Check, ChevronLeft, ChevronRight,
+    Clock, Copy, CreditCard, Download, QrCode, RefreshCw,
+    Target, Trash2, Undo2, Wallet, X,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
 import DatePicker from '../../ui/DatePicker';
 import { useAdmin } from './AdminContext';
 import { useNavigate } from 'react-router-dom';
@@ -148,135 +144,6 @@ const fillPeriodDays = (data, startStr, endStr) => {
     }
     return filled;
 };
-
-// ─── trend chart ──────────────────────────────────────────────────────────
-const TrendChart = ({ data, height = 'h-40' }) => {
-    if (!data || data.length === 0) {
-        return (
-            <div className={`${height} flex flex-col items-center justify-center text-gray-400 dark:text-white/30 text-xs gap-1.5`}>
-                <BarChart2 size={20} className="opacity-30" />
-                <span className="font-semibold text-[10px] uppercase tracking-wider">No sales data in this period</span>
-            </div>
-        );
-    }
-
-    const revenues = data.map(d => parseFloat(d.revenue || 0));
-    const max = Math.max(...revenues, 1);
-    const totalRev = revenues.reduce((a, b) => a + b, 0);
-
-    return (
-        <div className={`w-full ${height} flex flex-col justify-between pt-1 select-none`}>
-            {/* Chart Columns Area */}
-            <div className="w-full flex-1 flex items-end justify-between gap-1 sm:gap-1.5 pb-2 relative">
-                {data.map((d, i) => {
-                    const rev = parseFloat(d.revenue || 0);
-                    const pct = max > 0 && rev > 0 ? Math.max((rev / max) * 100, 6) : 0;
-                    const dateObj = new Date(d.day + 'T00:00:00');
-                    const dayNum = dateObj.getDate();
-                    const isToday = d.day === new Date().toISOString().split('T')[0];
-                    const hasRevenue = rev > 0;
-                    const showLabel = data.length <= 14 || dayNum % 5 === 0 || i === 0 || i === data.length - 1;
-
-                    return (
-                        <div key={i} className="h-full flex-1 flex flex-col items-center justify-end relative group">
-                            {/* Hover Floating Tooltip */}
-                            <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-gray-950/95 dark:bg-card/95 backdrop-blur-md text-white text-[10px] px-3 py-2 rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-150 pointer-events-none border border-white/10 shadow-2xl z-30 min-w-[120px] text-center scale-95 group-hover:scale-100">
-                                <p className="font-semibold text-white/60 text-[9px] uppercase tracking-wider">
-                                    {dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', weekday: 'short' })}
-                                </p>
-                                <p className="text-emerald-400 font-bold text-xs mt-0.5">{fmt(rev)}</p>
-                                <p className="text-white/40 text-[9px] mt-0.5">{d.invoices || 0} {d.invoices === 1 ? 'order' : 'orders'}</p>
-                            </div>
-
-                            {/* Bar Track & Fill */}
-                            <div className={`w-full max-w-[34px] h-full bg-black/[0.03] dark:bg-white/[0.04] rounded-lg relative overflow-hidden flex flex-col justify-end p-0.5 border transition-all duration-200 ${
-                                isToday 
-                                    ? 'border-primary/30 dark:border-white/30 bg-black/[0.05] dark:bg-white/[0.06]' 
-                                    : 'border-black/[0.02] dark:border-white/[0.03] group-hover:border-black/10 dark:group-hover:border-white/15 group-hover:bg-black/[0.05] dark:group-hover:bg-white/[0.07]'
-                            }`}>
-                                {hasRevenue ? (
-                                    <motion.div
-                                        initial={{ height: 0 }}
-                                        animate={{ height: `${pct}%` }}
-                                        transition={{ duration: 0.5, delay: Math.min(i * 0.02, 0.3), ease: [0.22, 1, 0.36, 1] }}
-                                        className={`w-full rounded-md transition-opacity ${
-                                            isToday
-                                                ? 'bg-primary dark:bg-white shadow-xs'
-                                                : 'bg-primary/85 dark:bg-white/85 group-hover:bg-primary dark:group-hover:bg-white'
-                                        }`}
-                                    />
-                                ) : (
-                                    <div className="w-full h-1 bg-black/10 dark:bg-white/10 rounded-full" />
-                                )}
-                            </div>
-
-                            {/* Day Axis Label */}
-                            <div className="h-4 flex items-center justify-center mt-1">
-                                {showLabel ? (
-                                    <span className={`text-[9px] font-bold transition-colors ${
-                                        isToday 
-                                            ? 'text-primary dark:text-white font-black underline underline-offset-2' 
-                                            : 'text-gray-400 dark:text-white/30 group-hover:text-gray-900 dark:group-hover:text-white'
-                                    }`}>
-                                        {dayNum}
-                                    </span>
-                                ) : (
-                                    <span className="size-1 rounded-full bg-black/10 dark:bg-white/10" />
-                                )}
-                            </div>
-                        </div>
-                    );
-                })}
-            </div>
-        </div>
-    );
-};
-
-// ─── progress ring ───────────────────────────────────────────────────────────
-const ProgressRing = ({ value, max, size = 80, strokeWidth = 7 }) => {
-    const radius = (size - strokeWidth * 2) / 2;
-    const circumference = 2 * Math.PI * radius;
-    const pct = max > 0 ? Math.min((value / max) * 100, 100) : 0;
-    const offset = circumference - (pct / 100) * circumference;
-    const color = pct >= 100 ? '#22c55e' : pct >= 70 ? '#f59e0b' : '#0d3542';
-
-    return (
-        <svg width={size} height={size} className="-rotate-90">
-            <circle cx={size / 2} cy={size / 2} r={radius} fill="none"
-                stroke="currentColor" strokeWidth={strokeWidth} className="text-black/5 dark:text-white/5" />
-            <motion.circle cx={size / 2} cy={size / 2} r={radius} fill="none"
-                stroke={color} strokeWidth={strokeWidth}
-                strokeDasharray={circumference}
-                initial={{ strokeDashoffset: circumference }}
-                animate={{ strokeDashoffset: offset }}
-                transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-                strokeLinecap="round" />
-        </svg>
-    );
-};
-
-// ─── stat card ───────────────────────────────────────────────────────────────
-const StatCard = ({ label, value, sub, icon, trend, color = 'text-gray-900 dark:text-white' }) => (
-    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-        className="p-4 sm:p-5 bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl shadow-2xs group hover:border-black/10 dark:hover:border-white/15 transition-all">
-        <div className="flex items-start justify-between">
-            <div className="space-y-1">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-white/40">{label}</p>
-                <p className={`text-xl font-bold tracking-tight ${color}`}>{value}</p>
-                {sub && <p className="text-[10px] text-gray-400 dark:text-white/40 font-medium">{sub}</p>}
-            </div>
-            <div className="p-2.5 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] text-primary dark:text-white group-hover:scale-105 transition-transform">
-                {icon}
-            </div>
-        </div>
-        {trend !== undefined && (
-            <div className={`mt-2.5 flex items-center gap-1 text-[10px] font-semibold tracking-wider ${trend > 0 ? 'text-emerald-500' : trend < 0 ? 'text-rose-500' : 'text-gray-400'}`}>
-                {trend > 0 ? <ArrowUpRight size={12} /> : trend < 0 ? <ArrowDownRight size={12} /> : <Minus size={12} />}
-                <span>{trend > 0 ? `+${trend}%` : trend < 0 ? `${trend}%` : '0%'} vs prev month</span>
-            </div>
-        )}
-    </motion.div>
-);
 
 // ─── Export helpers ───────────────────────────────────────────────────────────
 const downloadCSV = (rows, filename) => {
@@ -566,11 +433,160 @@ const exportWeeklyCSV = (weekly, weekStart, outlet) => {
     downloadCSV(rows, `${slug}-weekly-report-${getWeekStart(weekStart)}-to-${getWeekEnd(weekStart)}.csv`);
 };
 
+// ─── house primitives ────────────────────────────────────────────────────────
+// One accent (the ramp's primary), hairlines instead of cards, tabular figures,
+// no radius, no shadow, no decorative motion. Every number on this screen is a
+// figure an operator acts on; nothing here is ornament.
+const MICRO = 'text-[10px] font-medium uppercase tracking-[0.16em]';
+const QUIET = `${MICRO} text-muted-foreground`;
+const BTN = 'inline-flex items-center gap-2 border border-foreground/25 px-3 py-2 text-[10px] font-medium uppercase tracking-[0.16em] text-foreground transition-colors hover:bg-foreground hover:text-background disabled:cursor-not-allowed disabled:opacity-40';
+const ICON = 'inline-flex h-9 w-9 items-center justify-center border border-border text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground';
+const ROW_ACTION = 'inline-flex h-7 w-7 items-center justify-center text-muted-foreground transition-colors hover:text-foreground';
+
+const Panel = ({ title, meta, action, children, className = '' }) => (
+    <section className={`border border-border bg-card ${className}`}>
+        {(title || action) && (
+            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-2.5">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    {title && <h2 className="text-[12.5px] font-medium text-foreground">{title}</h2>}
+                    {meta && <span className={QUIET}>{meta}</span>}
+                </div>
+                {action}
+            </header>
+        )}
+        {children}
+    </section>
+);
+
+const Metric = ({ label, value, sub, tone = 'text-foreground' }) => (
+    <div className="bg-card px-4 py-4">
+        <p className={QUIET}>{label}</p>
+        <p className={`mt-2 text-[20px] leading-none tabular-nums ${tone}`}>{value}</p>
+        <p className="mt-2 text-[11.5px] leading-none text-muted-foreground">{sub}</p>
+    </div>
+);
+
+const Meter = ({ pct }) => (
+    <div className="h-[2px] w-full bg-border">
+        <div className="h-full bg-primary" style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} />
+    </div>
+);
+
+const variantLabel = (variant) =>
+    String(variant)
+        .split(/[\\•·|]/)
+        .map((part) => part.trim())
+        .filter(Boolean)
+        .join(' · ');
+
+// The shared DatePicker renders a button with its own padding, radius and an
+// inner text-xs span. Wrapping it and forcing those down keeps the field on the
+// same 36px baseline as the arrows, with the date reading as body text.
+const FIELD_BOX = 'flex h-9 min-w-0 items-center gap-1.5 border border-border px-2.5 sm:gap-2 sm:px-3';
+const DateField = ({ value, onChange, minDate, placeholder, width = 'w-[100px] sm:w-[122px]' }) => (
+    <span
+        className={`${width} min-w-0 [&>div]:w-full [&>div]:gap-0 [&_button]:flex [&_button]:h-6 [&_button]:w-full [&_button]:items-center [&_button]:justify-start [&_button]:gap-0 [&_button]:!rounded-none [&_button]:!border-0 [&_button]:!bg-transparent [&_button]:px-0 [&_button]:py-0 [&_button]:!shadow-none [&_span]:!text-[12.5px] [&_span]:!font-normal [&_span]:!tracking-normal [&_span]:!text-foreground`}
+    >
+        <DatePicker
+            value={value}
+            minDate={minDate}
+            onChange={onChange}
+            showIcon={false}
+            showChevron={false}
+            className="w-full"
+            inputClassName="w-full"
+            placeholder={placeholder}
+        />
+    </span>
+);
+
+const Empty = ({ children }) => <p className={`${QUIET} px-4 py-10 text-center`}>{children}</p>;
+
+const Th = ({ children, className = '' }) => (
+    <th className={`${QUIET} px-4 py-2.5 text-left font-medium ${className}`}>{children}</th>
+);
+
+const Seg = ({ value, onChange, items }) => (
+    <div className="flex border border-border">
+        {items.map(([key, label]) => (
+            <button
+                key={key}
+                type="button"
+                onClick={() => onChange(key)}
+                aria-pressed={value === key}
+                className={`flex h-9 items-center px-3 text-[10px] font-medium uppercase tracking-[0.16em] transition-colors ${
+                    value === key ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'
+                }`}
+            >
+                {label}
+            </button>
+        ))}
+    </div>
+);
+
+// Daily bars: one hairline baseline, square fills, today solid, the rest at 40%.
+const TrendBars = ({ data, height = 132 }) => {
+    const points = data || [];
+    if (!points.length) return <Empty>No sales in this period</Empty>;
+
+    const max = Math.max(...points.map((d) => parseFloat(d.revenue || 0)), 0);
+    const todayStr = toLocalDateStr();
+    const dayOf = (d) => parseInt(String(d.day).slice(-2), 10);
+    const showLabel = (d, i) => points.length <= 14 || i === 0 || i === points.length - 1 || dayOf(d) % 5 === 0;
+
+    return (
+        <div className="px-4 pb-3 pt-5">
+            <div className="flex items-end gap-[3px] border-b border-border" style={{ height }}>
+                {points.map((d, i) => {
+                    const revenue = parseFloat(d.revenue || 0);
+                    const pct = max > 0 && revenue > 0 ? Math.max((revenue / max) * 100, 3) : 0;
+                    return (
+                        <div key={d.day || i} className="group relative flex h-full flex-1 items-end">
+                            <div
+                                className={`w-full transition-colors ${
+                                    d.day === todayStr ? 'bg-primary' : 'bg-primary/40 group-hover:bg-primary'
+                                }`}
+                                style={{ height: `${pct}%` }}
+                            />
+                            <span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1 hidden -translate-x-1/2 whitespace-nowrap border border-border bg-card px-2 py-1 text-[10px] tabular-nums text-foreground group-hover:block">
+                                {new Date(d.day + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                                {'  '}
+                                {fmt(revenue)}
+                                {d.invoices ? `  ${d.invoices} ${d.invoices === 1 ? 'order' : 'orders'}` : ''}
+                            </span>
+                        </div>
+                    );
+                })}
+            </div>
+            <div className="mt-2 flex gap-[3px]">
+                {points.map((d, i) => (
+                    <span key={`axis-${d.day || i}`} className="flex-1 text-center text-[9px] tabular-nums text-muted-foreground">
+                        {showLabel(d, i) ? dayOf(d) : ''}
+                    </span>
+                ))}
+            </div>
+        </div>
+    );
+};
+
+const StatStrip = ({ items }) => (
+    <div className="grid gap-px border-t border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+        {items.map((item) => (
+            <div key={item.label} className="bg-card px-4 py-3">
+                <p className={QUIET}>{item.label}</p>
+                <p className="mt-1.5 text-[13px] tabular-nums text-foreground">{item.value}</p>
+                <p className="mt-1 text-[11px] text-muted-foreground">{item.sub}</p>
+            </div>
+        ))}
+    </div>
+);
+
 // ─── Main Component ──────────────────────────────────────────────────────────
 const DailyReportManager = () => {
     const { activeOutlet } = useAdmin();
     const navigate = useNavigate();
     const today = toLocalDateStr();
+
     const [view, setView] = useState('daily'); // 'daily' | 'weekly' | 'monthly'
     const [selectedDate, setSelectedDate] = useState(today);
     const [dailyMode, setDailyMode] = useState('day'); // 'day' | 'period'
@@ -578,7 +594,6 @@ const DailyReportManager = () => {
     const [sellerMode, setSellerMode] = useState('top'); // 'top' | 'lowest'
     const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
     const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
-
     const [selectedWeekStart, setSelectedWeekStart] = useState(getWeekStart(today));
 
     const [dailyData, setDailyData] = useState(null);
@@ -586,21 +601,27 @@ const DailyReportManager = () => {
     const [weeklyData, setWeeklyData] = useState(null);
     const [targets, setTargets] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
 
-    // Target editor
     const [editingTarget, setEditingTarget] = useState(false);
     const [targetInput, setTargetInput] = useState('');
     const [targetNotes, setTargetNotes] = useState('');
     const [savingTarget, setSavingTarget] = useState(false);
 
-    // Delete invoice
     const [deletingInvoice, setDeletingInvoice] = useState(null);
     const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
     const [deleting, setDeleting] = useState(false);
+    const [deleteError, setDeleteError] = useState('');
+
+    const failure = (e, fallback) => {
+        console.error(e);
+        setError(e?.response?.data?.message || fallback);
+    };
 
     // ── fetch ────────────────────────────────────────────────────────────────
     const fetchDaily = useCallback(async () => {
         setLoading(true);
+        setError('');
         try {
             const params = dailyMode === 'period'
                 ? { date: selectedDate, end_date: periodEnd }
@@ -611,12 +632,13 @@ const DailyReportManager = () => {
             });
             setDailyData(res.data);
         } catch (e) {
-            console.error(e);
+            failure(e, 'Could not load the daily figures.');
         } finally { setLoading(false); }
     }, [selectedDate, periodEnd, dailyMode, activeOutlet]);
 
     const fetchMonthly = useCallback(async () => {
         setLoading(true);
+        setError('');
         try {
             const res = await axios.get('/api/v1/admin/sales-report/monthly', {
                 params: { year: selectedYear, month: selectedMonth },
@@ -624,12 +646,13 @@ const DailyReportManager = () => {
             });
             setMonthlyData(res.data);
         } catch (e) {
-            console.error(e);
+            failure(e, 'Could not load the monthly figures.');
         } finally { setLoading(false); }
     }, [selectedYear, selectedMonth, activeOutlet]);
 
     const fetchWeekly = useCallback(async () => {
         setLoading(true);
+        setError('');
         try {
             const res = await axios.get('/api/v1/admin/sales-report/weekly', {
                 params: { date: selectedWeekStart },
@@ -637,7 +660,7 @@ const DailyReportManager = () => {
             });
             setWeeklyData(res.data);
         } catch (e) {
-            console.error(e);
+            failure(e, 'Could not load the weekly figures.');
         } finally { setLoading(false); }
     }, [selectedWeekStart, activeOutlet]);
 
@@ -651,7 +674,6 @@ const DailyReportManager = () => {
         } catch (e) { console.error(e); }
     }, [selectedYear, activeOutlet]);
 
-    // Initial and reactive fetches
     useEffect(() => {
         if (view === 'daily') fetchDaily();
         else if (view === 'weekly') fetchWeekly();
@@ -662,8 +684,8 @@ const DailyReportManager = () => {
         if (view === 'monthly') fetchTargets();
     }, [view, selectedYear, fetchTargets]);
 
-    // Target modal helpers
-    const currentTarget = (targets || []).find(t => t.year === selectedYear && t.month === selectedMonth) || null;
+    // ── target ───────────────────────────────────────────────────────────────
+    const currentTarget = (targets || []).find((t) => t.year === selectedYear && t.month === selectedMonth) || null;
     const targetRevenue = currentTarget?.target_revenue ? parseFloat(currentTarget.target_revenue) : 0;
     const netRevenue = parseFloat(monthlyData?.net_revenue ?? monthlyData?.total_revenue ?? 0);
     const targetPct = targetRevenue > 0 ? Math.min((netRevenue / targetRevenue) * 100, 100) : 0;
@@ -673,1004 +695,422 @@ const DailyReportManager = () => {
         setTargetNotes(currentTarget?.notes || '');
         setEditingTarget(true);
     };
-    const openEditTarget = openTargetEditor;
 
     const saveTarget = async () => {
         if (!targetInput || isNaN(targetInput)) return;
         setSavingTarget(true);
+        setError('');
         try {
             await axios.post('/api/v1/admin/sales-report/targets', {
-                year: selectedYear, month: selectedMonth,
+                year: selectedYear,
+                month: selectedMonth,
                 target_revenue: parseFloat(targetInput),
                 notes: targetNotes || null,
             }, { headers: { ...authHeaders(), 'X-Active-Outlet': activeOutlet } });
             await fetchTargets();
             await fetchMonthly();
             setEditingTarget(false);
-        } catch (e) { console.error(e); }
-        finally { setSavingTarget(false); }
+        } catch (e) {
+            failure(e, 'Could not save the target.');
+        } finally { setSavingTarget(false); }
     };
 
-    // ── delete invoice ──────────────────────────────────────────────────────
+    // ── delete invoice ───────────────────────────────────────────────────────
     const openDeleteConfirm = (invoice) => {
         setDeletingInvoice(invoice);
+        setDeleteError('');
         setDeleteConfirmVisible(true);
     };
 
     const confirmDelete = async () => {
         if (!deletingInvoice) return;
         setDeleting(true);
+        setDeleteError('');
         try {
             await axios.delete(`/api/v1/admin/pos/invoices/${deletingInvoice.id}`, {
                 headers: { ...authHeaders(), 'X-Active-Outlet': activeOutlet },
             });
-            // Refresh the data for the current view
             if (view === 'daily') await fetchDaily();
             else if (view === 'weekly') await fetchWeekly();
             else await fetchMonthly();
-        } catch (e) {
-            console.error('Delete failed:', e);
-            alert(e.response?.data?.message || 'Failed to delete invoice.');
-        } finally {
-            setDeleting(false);
             setDeleteConfirmVisible(false);
             setDeletingInvoice(null);
+        } catch (e) {
+            console.error('Delete failed:', e);
+            setDeleteError(e?.response?.data?.message || 'Could not delete this receipt.');
+        } finally {
+            setDeleting(false);
         }
     };
 
-    // ── navigate month ────────────────────────────────────────────────────────
-    const prevMonth = () => {
-        if (selectedMonth === 1) { setSelectedMonth(12); setSelectedYear(y => y - 1); }
-        else setSelectedMonth(m => m - 1);
-    };
-    const nextMonth = () => {
-        if (selectedMonth === 12) { setSelectedMonth(1); setSelectedYear(y => y + 1); }
-        else setSelectedMonth(m => m + 1);
+    const voidInvoice = async (invoice) => {
+        if (!window.confirm('Void this invoice? Stock will be restored and the invoice will be marked as voided.')) return;
+        setError('');
+        try {
+            await axios.post(`/api/v1/admin/pos/invoices/${invoice.id}/void`, { reason: 'Voided from admin' });
+            await refresh();
+        } catch (e) {
+            failure(e, 'Could not void this invoice.');
+        }
     };
 
-    // ── daily date nav ────────────────────────────────────────────────────────
+    // ── navigation ───────────────────────────────────────────────────────────
+    const prevMonth = () => {
+        if (selectedMonth === 1) { setSelectedMonth(12); setSelectedYear((y) => y - 1); }
+        else setSelectedMonth((m) => m - 1);
+    };
+    const nextMonth = () => {
+        if (selectedMonth === 12) { setSelectedMonth(1); setSelectedYear((y) => y + 1); }
+        else setSelectedMonth((m) => m + 1);
+    };
+
     const prevDay = () => {
         if (dailyMode === 'period') {
             const span = Math.max(1, periodSpanDays(selectedDate, periodEnd));
-            setSelectedDate(prev => addDays(prev, -span));
-            setPeriodEnd(prev => addDays(prev, -span));
+            setSelectedDate((prev) => addDays(prev, -span));
+            setPeriodEnd((prev) => addDays(prev, -span));
             return;
         }
-        setSelectedDate(prev => addDays(prev, -1));
+        setSelectedDate((prev) => addDays(prev, -1));
     };
     const nextDay = () => {
         if (dailyMode === 'period') {
             const span = Math.max(1, periodSpanDays(selectedDate, periodEnd));
-            setSelectedDate(prev => addDays(prev, span));
-            setPeriodEnd(prev => addDays(prev, span));
+            setSelectedDate((prev) => addDays(prev, span));
+            setPeriodEnd((prev) => addDays(prev, span));
             return;
         }
-        setSelectedDate(prev => addDays(prev, 1));
+        setSelectedDate((prev) => addDays(prev, 1));
+    };
+    const prevWeek = () => setSelectedWeekStart((prev) => addDays(prev, -7));
+    const nextWeek = () => setSelectedWeekStart((prev) => addDays(prev, 7));
+
+    const go = (dir) => (view === 'daily' ? (dir < 0 ? prevDay : nextDay) : view === 'weekly' ? (dir < 0 ? prevWeek : nextWeek) : (dir < 0 ? prevMonth : nextMonth));
+
+    const jumpToday = () => {
+        const todayStr = toLocalDateStr();
+        if (view === 'daily') { setSelectedDate(todayStr); setPeriodEnd(todayStr); }
+        else if (view === 'weekly') setSelectedWeekStart(getWeekStart(todayStr));
+        else { const now = new Date(); setSelectedYear(now.getFullYear()); setSelectedMonth(now.getMonth() + 1); }
     };
 
-    // ── week nav ──────────────────────────────────────────────────────────────
-    const prevWeek = () => {
-        setSelectedWeekStart(prev => addDays(prev, -7));
-    };
-    const nextWeek = () => {
-        setSelectedWeekStart(prev => addDays(prev, 7));
-    };
-
+    // ── derived ──────────────────────────────────────────────────────────────
     const data = view === 'daily' ? dailyData : view === 'weekly' ? weeklyData : monthlyData;
     const sellers = sellerMode === 'top' ? (data?.top_sellers ?? []) : (data?.lowest_sellers ?? []);
     const unitLabel = useUnitLabel(activeOutlet);
+    const invoices = data?.invoices ?? [];
+    const breakdown = data?.daily_breakdown ?? [];
+
+    const refresh = () => (view === 'daily' ? fetchDaily() : view === 'weekly' ? fetchWeekly() : fetchMonthly());
+    const exportCurrent = () => {
+        if (view === 'daily') exportDailyCSV(dailyData, selectedDate, activeOutlet, dailyMode === 'period' ? periodEnd : undefined);
+        else if (view === 'weekly') exportWeeklyCSV(weeklyData, selectedWeekStart, activeOutlet);
+        else exportMonthlyCSV(monthlyData, selectedYear, selectedMonth, activeOutlet, targetRevenue, currentTarget);
+    };
+
+    const isDay = view === 'daily' && dailyMode === 'day';
+    const orderCount = parseInt(data?.invoice_count ?? 0, 10)
+        || breakdown.reduce((sum, d) => sum + (d.invoices || 0), 0)
+        || invoices.length;
 
     const reportTitle = view === 'monthly'
-        ? 'Monthly Report'
+        ? 'Monthly report'
         : view === 'weekly'
-        ? 'Weekly Report'
+        ? 'Weekly report'
         : dailyMode === 'period'
-        ? 'Period Report'
-        : 'Daily Report';
+        ? 'Period report'
+        : 'Daily report';
+
+    const rangeLabel = view === 'daily'
+        ? (dailyMode === 'period'
+            ? `${formatPeriodRange(selectedDate, periodEnd)}  ·  ${periodSpanDays(selectedDate, periodEnd)} days`
+            : new Date(selectedDate + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))
+        : view === 'weekly'
+        ? formatWeekRange(selectedWeekStart)
+        : `${MONTH_NAMES[selectedMonth - 1]} ${selectedYear}`;
+
+    const periodDays = dailyMode === 'period' ? periodSpanDays(selectedDate, periodEnd) : 1;
+    const weekDays = 7;
+    const monthDays = new Date(selectedYear, selectedMonth, 0).getDate();
+    const now = new Date();
+    const monthElapsed = selectedYear === now.getFullYear() && selectedMonth === now.getMonth() + 1
+        ? now.getDate()
+        : monthDays;
+
+    const spanForStrip = view === 'monthly' ? monthElapsed : view === 'weekly' ? weekDays : periodDays;
+    const daysWithSales = breakdown.filter((d) => parseFloat(d.revenue || 0) > 0);
+    const bestDay = daysWithSales.length
+        ? daysWithSales.reduce((a, b) => (parseFloat(a.revenue) >= parseFloat(b.revenue) ? a : b))
+        : null;
+    const avgPerDay = spanForStrip > 0 ? parseInt(data?.total_items ?? 0, 10) / spanForStrip : 0;
+
+    const stripItems = [
+        {
+            label: 'Best day',
+            value: bestDay ? new Date(bestDay.day + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' }) : 'None',
+            sub: bestDay ? `${fmt(bestDay.revenue)}  ·  ${fmtNum(bestDay.invoices)} ${bestDay.invoices === 1 ? 'order' : 'orders'}` : 'No sales recorded',
+        },
+        {
+            label: 'Average per day',
+            value: fmtNum(Math.round(avgPerDay)),
+            sub: `${unitLabel.unit} over ${spanForStrip} ${spanForStrip === 1 ? 'day' : 'days'}`,
+        },
+        {
+            label: 'Active days',
+            value: `${daysWithSales.length} of ${spanForStrip}`,
+            sub: `${orderCount} ${orderCount === 1 ? 'order' : 'orders'} placed`,
+        },
+        {
+            label: view === 'monthly' ? 'Projected month' : 'Net revenue',
+            value: view === 'monthly' ? fmtNum(Math.round(avgPerDay * monthDays)) : fmt(data?.net_revenue ?? data?.total_revenue),
+            sub: view === 'monthly' ? `${monthDays - monthElapsed} days left` : `${fmt(data?.total_refunds)} refunded`,
+        },
+    ];
 
     return (
-        <div className="p-6 md:p-8 space-y-7 font-sans max-w-7xl mx-auto">
-            {/* ── Header ── */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="mx-auto max-w-[1240px] px-4 py-6 font-sans text-foreground sm:px-6 sm:py-8">
+            {/* ── header ── */}
+            <header className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+                    <p className={`${MICRO} text-[#7a5c40] dark:text-[#b18a62]`}>
+                        {getOutletName(activeOutlet)} · Operations
+                    </p>
+                    <h1 className="mt-2 font-serif text-[clamp(21px,2vw,27px)] leading-tight text-foreground">
                         {reportTitle}
                     </h1>
-                    <p className="text-xs text-gray-500 dark:text-white/50 mt-0.5">
-                        Performance analytics, targets & product trends for <span className="font-semibold text-gray-700 dark:text-white/80">{getOutletName(activeOutlet)}</span>
-                    </p>
+                    <p className="mt-1.5 text-[12.5px] text-muted-foreground">{rangeLabel}</p>
                 </div>
-                <div className="flex items-center gap-2">
-                    {/* View toggle */}
-                    <div className="flex bg-black/[0.04] dark:bg-white/[0.05] border border-black/5 dark:border-white/10 rounded-xl p-1">
-                        {['daily', 'weekly', 'monthly'].map(v => (
-                            <button key={v} onClick={() => setView(v)}
-                                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all ${view === v ? 'bg-primary dark:bg-white text-white dark:text-black shadow-xs' : 'text-gray-500 dark:text-white/60 hover:text-gray-900 dark:hover:text-white'}`}>
-                                {v}
-                            </button>
-                        ))}
-                    </div>
-                    <button onClick={() => view === 'daily' ? fetchDaily() : view === 'weekly' ? fetchWeekly() : fetchMonthly()}
-                        className="p-2.5 bg-white dark:bg-card border border-black/10 dark:border-white/10 rounded-xl text-gray-500 hover:text-primary dark:hover:text-white transition-all shadow-2xs hover:bg-black/5 dark:hover:bg-white/5"
-                        title="Refresh data">
+
+                <div className="flex flex-wrap items-center gap-2">
+                    <Seg
+                        value={view}
+                        onChange={setView}
+                        items={[['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly']]}
+                    />
+                    <button type="button" onClick={refresh} className={ICON} title="Refresh" aria-label="Refresh">
                         <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
                     </button>
-                    {view === 'daily' && (
-                        <button onClick={() => exportDailyCSV(dailyData, selectedDate, activeOutlet, dailyMode === 'period' ? periodEnd : undefined)}
-                            className="flex items-center gap-2 px-3.5 py-2 bg-primary dark:bg-white text-white dark:text-black rounded-xl text-xs font-semibold uppercase tracking-wider hover:opacity-90 transition-all shadow-xs active:scale-98">
-                            <Download size={13} /> Export Excel
-                        </button>
+                    <button type="button" onClick={exportCurrent} className={BTN}>
+                        <Download size={13} /> Export
+                    </button>
+                </div>
+            </header>
+
+            {error && (
+                <p className="mt-4 flex items-center gap-2 border-l-2 border-destructive px-3 py-2 text-[12px] text-destructive">
+                    <AlertCircle size={13} /> {error}
+                </p>
+            )}
+
+            {/* ── period navigator ── */}
+            <div className="mt-4 grid gap-3 border border-border bg-card px-4 py-3 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
+                <div className="flex items-center gap-3">
+                    {view === 'daily' ? (
+                        <Seg
+                            value={dailyMode}
+                            onChange={setDailyMode}
+                            items={[['day', 'Day'], ['period', 'Period']]}
+                        />
+                    ) : (
+                        <span className={QUIET}>{view === 'weekly' ? 'Week of' : 'Month'}</span>
                     )}
-                    {view === 'monthly' && (
-                        <button onClick={() => exportMonthlyCSV(monthlyData, selectedYear, selectedMonth, activeOutlet, targetRevenue, currentTarget)}
-                            className="flex items-center gap-2 px-3.5 py-2 bg-primary dark:bg-white text-white dark:text-black rounded-xl text-xs font-semibold uppercase tracking-wider hover:opacity-90 transition-all shadow-xs active:scale-98">
-                            <Download size={13} /> Export Excel
-                        </button>
-                    )}
-                    {view === 'weekly' && (
-                        <button onClick={() => exportWeeklyCSV(weeklyData, selectedWeekStart, activeOutlet)}
-                            className="flex items-center gap-2 px-3.5 py-2 bg-primary dark:bg-white text-white dark:text-black rounded-xl text-xs font-semibold uppercase tracking-wider hover:opacity-90 transition-all shadow-xs active:scale-98">
-                            <Download size={13} /> Export Excel
-                        </button>
+                    {view === 'daily' && dailyMode === 'period' && (
+                        <span className="text-[11px] text-muted-foreground">
+                            {periodSpanDays(selectedDate, periodEnd)} days selected
+                        </span>
                     )}
                 </div>
-            </div>
 
-            {/* ── Date / Month Navigator ── */}
-            <div className="bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl px-3.5 py-2.5 shadow-xs">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                    {/* Left: Mode toggle (Day vs Period) */}
-                    <div className="flex items-center gap-2">
-                        {view === 'daily' ? (
-                            <div className="flex bg-black/[0.03] dark:bg-white/[0.04] rounded-xl p-0.5 border border-black/5 dark:border-white/5">
-                                {['day', 'period'].map(m => (
-                                    <button key={m} onClick={() => setDailyMode(m)}
-                                        className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all duration-150 ${dailyMode === m ? 'bg-primary dark:bg-white text-white dark:text-black shadow-xs' : 'text-gray-500 dark:text-white/50 hover:text-gray-900 dark:hover:text-white'}`}>
-                                        {m}
-                                    </button>
+                <div className="flex min-w-0 flex-wrap items-center justify-center gap-1.5">
+                    <button
+                        type="button"
+                        onClick={go(-1)}
+                        className="inline-flex h-9 w-9 items-center justify-center border border-border text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
+                        title="Previous"
+                        aria-label="Previous"
+                    >
+                        <ChevronLeft size={15} />
+                    </button>
+
+                    {view === 'daily' && dailyMode === 'period' && (
+                        <div className={FIELD_BOX}>
+                            <DateField
+                                value={selectedDate}
+                                onChange={(e) => { const v = e.target.value; setSelectedDate(v); if (v > periodEnd) setPeriodEnd(v); }}
+                                placeholder="From"
+                                width="w-[92px] sm:w-[118px]"
+                            />
+                            <span className="shrink-0 text-[11px] text-muted-foreground">to</span>
+                            <DateField
+                                value={periodEnd}
+                                minDate={selectedDate}
+                                onChange={(e) => { const v = e.target.value; setPeriodEnd(v); if (v < selectedDate) setSelectedDate(v); }}
+                                placeholder="To"
+                                width="w-[92px] sm:w-[118px]"
+                            />
+                        </div>
+                    )}
+
+                    {view === 'daily' && dailyMode === 'day' && (
+                        <div className={FIELD_BOX}>
+                            <DateField
+                                value={selectedDate}
+                                onChange={(e) => setSelectedDate(e.target.value)}
+                                placeholder="Select date"
+                                width="w-[118px] sm:w-[132px]"
+                            />
+                        </div>
+                    )}
+
+                    {view === 'weekly' && (
+                        <div className={FIELD_BOX}>
+                            <DateField
+                                value={selectedWeekStart}
+                                onChange={(e) => setSelectedWeekStart(getWeekStart(e.target.value))}
+                                placeholder="Week of"
+                                width="w-[118px] sm:w-[132px]"
+                            />
+                        </div>
+                    )}
+
+                    {view === 'monthly' && (
+                        <div className={FIELD_BOX}>
+                            <select
+                                value={selectedMonth}
+                                onChange={(e) => setSelectedMonth(parseInt(e.target.value, 10))}
+                                className="cursor-pointer bg-transparent text-[12.5px] text-foreground outline-none"
+                                aria-label="Month"
+                            >
+                                {MONTH_NAMES.map((name, idx) => (
+                                    <option key={name} value={idx + 1} className="bg-card text-foreground">{name}</option>
                                 ))}
-                            </div>
-                        ) : (
-                            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-black/[0.03] dark:bg-white/[0.04] rounded-xl border border-black/5 dark:border-white/5">
-                                <Calendar size={13} className="text-primary dark:text-white" />
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-gray-700 dark:text-white/80">
-                                    {view === 'weekly' ? 'Weekly View' : 'Monthly View'}
-                                </span>
-                            </div>
-                        )}
-                    </div>
+                            </select>
+                            <select
+                                value={selectedYear}
+                                onChange={(e) => setSelectedYear(parseInt(e.target.value, 10))}
+                                className="cursor-pointer bg-transparent text-[12.5px] tabular-nums text-foreground outline-none"
+                                aria-label="Year"
+                            >
+                                {[2024, 2025, 2026, 2027].map((yr) => (
+                                    <option key={yr} value={yr} className="bg-card text-foreground">{yr}</option>
+                                ))}
+                            </select>
+                        </div>
+                    )}
 
-                    {/* Center: Grouped navigation (< Date/Month >) */}
-                    <div className="flex items-center justify-center gap-2">
-                        {/* Prev button */}
-                        <button 
-                            onClick={view === 'daily' ? prevDay : view === 'weekly' ? prevWeek : prevMonth}
-                            className="p-1.5 rounded-xl bg-black/[0.02] dark:bg-white/[0.03] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-gray-400 hover:text-gray-900 dark:hover:text-white transition-all border border-black/5 dark:border-white/5"
-                            title="Previous">
-                            <ChevronLeft size={15} />
-                        </button>
+                    <button
+                        type="button"
+                        onClick={go(1)}
+                        className="inline-flex h-9 w-9 items-center justify-center border border-border text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
+                        title="Next"
+                        aria-label="Next"
+                    >
+                        <ChevronRight size={15} />
+                    </button>
+                </div>
 
-                        {/* Date Content */}
-                        {view === 'daily' ? (
-                            dailyMode === 'period' ? (
-                                <div className="flex items-center gap-2 bg-black/[0.02] dark:bg-white/[0.03] border border-black/5 dark:border-white/5 rounded-xl px-3 py-1.5">
-                                    <DatePicker
-                                        value={selectedDate}
-                                        onChange={(e) => { const v = e.target.value; setSelectedDate(v); if (v > periodEnd) setPeriodEnd(v); }}
-                                        showIcon={false}
-                                        showChevron={false}
-                                        className="w-auto"
-                                        inputClassName="bg-transparent border-none !p-0 text-xs font-bold text-gray-900 dark:text-white shadow-none hover:bg-transparent"
-                                        placeholder="From"
-                                    />
-                                    <span className="text-gray-400 dark:text-white/30 text-xs font-bold">→</span>
-                                    <DatePicker
-                                        value={periodEnd}
-                                        minDate={selectedDate}
-                                        onChange={(e) => { const v = e.target.value; setPeriodEnd(v); if (v < selectedDate) setSelectedDate(v); }}
-                                        showIcon={false}
-                                        showChevron={false}
-                                        className="w-auto"
-                                        inputClassName="bg-transparent border-none !p-0 text-xs font-bold text-gray-900 dark:text-white shadow-none hover:bg-transparent"
-                                        placeholder="To"
-                                    />
-                                    <span className="text-[10px] px-1.5 py-0.5 bg-black/5 dark:bg-white/10 rounded font-semibold text-gray-500 dark:text-white/60 ml-1">
-                                        {periodSpanDays(selectedDate, periodEnd)}d
-                                    </span>
-                                </div>
-                            ) : (
-                                <div className="flex items-center gap-2 bg-black/[0.02] dark:bg-white/[0.03] border border-black/5 dark:border-white/5 rounded-xl px-3 py-1.5">
-                                    <DatePicker
-                                        value={selectedDate}
-                                        onChange={(e) => setSelectedDate(e.target.value)}
-                                        showIcon={true}
-                                        showChevron={false}
-                                        className="w-auto"
-                                        inputClassName="bg-transparent border-none !p-0 text-xs font-bold text-gray-900 dark:text-white shadow-none hover:bg-transparent"
-                                        placeholder="Select date"
-                                    />
-                                    <span className="text-gray-300 dark:text-white/20">·</span>
-                                    <span className="text-[11px] font-medium text-gray-500 dark:text-white/50">
-                                        {new Date(selectedDate + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short' })}
-                                    </span>
-                                </div>
-                            )
-                        ) : view === 'weekly' ? (
-                            <div className="flex items-center gap-2 bg-black/[0.02] dark:bg-white/[0.03] border border-black/5 dark:border-white/5 rounded-xl px-3 py-1.5">
-                                <DatePicker 
-                                    value={selectedWeekStart}
-                                    onChange={(e) => setSelectedWeekStart(getWeekStart(e.target.value))}
-                                    showIcon={true}
-                                    showChevron={false}
-                                    className="w-auto"
-                                    inputClassName="bg-transparent border-none !p-0 text-xs font-bold text-gray-900 dark:text-white shadow-none hover:bg-transparent"
-                                    placeholder="Select week"
-                                />
-                                <span className="text-gray-300 dark:text-white/20">·</span>
-                                <span className="text-[11px] font-medium text-gray-500 dark:text-white/50">
-                                    {formatWeekRange(selectedWeekStart)}
-                                </span>
-                            </div>
-                        ) : (
-                            <div className="flex items-center gap-2 bg-black/[0.02] dark:bg-white/[0.03] border border-black/5 dark:border-white/5 rounded-xl px-2.5 py-1">
-                                <select
-                                    value={selectedMonth}
-                                    onChange={(e) => setSelectedMonth(parseInt(e.target.value))}
-                                    className="bg-transparent text-xs font-bold text-gray-900 dark:text-white outline-none cursor-pointer pr-1"
-                                >
-                                    {MONTH_NAMES.map((name, idx) => (
-                                        <option key={idx} value={idx + 1} className="bg-white dark:bg-card text-gray-900 dark:text-white">
-                                            {name}
-                                        </option>
-                                    ))}
-                                </select>
-                                <select
-                                    value={selectedYear}
-                                    onChange={(e) => setSelectedYear(parseInt(e.target.value))}
-                                    className="bg-transparent text-xs font-bold text-gray-900 dark:text-white outline-none cursor-pointer"
-                                >
-                                    {[2024, 2025, 2026, 2027].map((yr) => (
-                                        <option key={yr} value={yr} className="bg-white dark:bg-card text-gray-900 dark:text-white">
-                                            {yr}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                        )}
-
-                        {/* Next button */}
-                        <button 
-                            onClick={view === 'daily' ? nextDay : view === 'weekly' ? nextWeek : nextMonth}
-                            className="p-1.5 rounded-xl bg-black/[0.02] dark:bg-white/[0.03] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-gray-400 hover:text-gray-900 dark:hover:text-white transition-all border border-black/5 dark:border-white/5"
-                            title="Next">
-                            <ChevronRight size={15} />
-                        </button>
-                    </div>
-
-                    {/* Right: Jump to Today button */}
-                    <div className="flex items-center justify-end">
-                        <button
-                            onClick={() => {
-                                const todayStr = toLocalDateStr();
-                                if (view === 'daily') {
-                                    setSelectedDate(todayStr);
-                                    setPeriodEnd(todayStr);
-                                } else if (view === 'weekly') {
-                                    setSelectedWeekStart(getWeekStart(todayStr));
-                                } else {
-                                    const now = new Date();
-                                    setSelectedYear(now.getFullYear());
-                                    setSelectedMonth(now.getMonth() + 1);
-                                }
-                            }}
-                            className="px-3 py-1.5 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] border border-black/5 dark:border-white/5 text-[10px] font-bold uppercase tracking-wider text-gray-600 dark:text-white/70 hover:text-gray-900 dark:hover:text-white transition-all"
-                        >
-                            Today
-                        </button>
-                    </div>
+                <div className="flex justify-start sm:justify-end">
+                    <button
+                        type="button"
+                        onClick={jumpToday}
+                        className="px-1 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                        Back to today
+                    </button>
                 </div>
             </div>
 
             {loading ? (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    {Array(4).fill(0).map((_, i) => (
-                        <div key={i} className="p-5 bg-white dark:bg-card border border-black/5 dark:border-border rounded-2xl animate-pulse h-28" />
-                    ))}
+                <div className="mt-4 space-y-4">
+                    <div className="grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-4">
+                        {[0, 1, 2, 3].map((i) => <div key={i} className="h-[104px] animate-pulse bg-card" />)}
+                    </div>
+                    <div className="h-[260px] animate-pulse border border-border bg-card" />
                 </div>
             ) : (
-                <AnimatePresence mode="wait">
-                    <motion.div key={view} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-6">
-
-                        {/* ── KPI Grid ── */}
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4">
-                            <StatCard label={unitLabel.sold} value={fmtNum(data?.total_items)} sub={`${unitLabel.unit} sold`} icon={<ShoppingBag size={17} />} />
-                            <StatCard label="Total Sales" value={fmt(data?.total_revenue)} sub={data?.net_revenue ? `${fmt(data?.net_revenue)} net` : undefined} icon={<TrendingUp size={17} />} />
-                            <StatCard label="Refunds" value={fmt(data?.total_refunds)} sub={data?.refund_count ? `${data.refund_count} refunded` : undefined} icon={<TrendingDown size={17} />} color={parseFloat(data?.total_refunds || 0) > 0 ? "text-rose-500" : "text-gray-900 dark:text-white"} />
-                            <StatCard
-                                label={view === 'daily' && dailyMode !== 'period' ? 'Avg Order Value' : 'Total Orders'}
-                                value={view === 'daily' && dailyMode !== 'period' ? fmt(data?.avg_order_value) : fmtNum(data?.invoice_count || data?.daily_breakdown?.reduce((a, d) => a + (d.invoices || 0), 0) || (data?.invoices ?? []).length)}
-                                sub={view === 'daily' && dailyMode !== 'period' ? `${(data?.invoices ?? []).length} orders today` : 'Completed orders'}
-                                icon={<Wallet size={17} />}
-                            />
-                        </div>
-
-
-
-                        {/* ── Daily: Period Mode Trend + Insights + Table ── */}
-                        {view === 'daily' && dailyMode === 'period' && (
-                            <>
-                                <div className="grid lg:grid-cols-12 gap-5">
-                                    {/* Period Trend Chart */}
-                                    <div className="lg:col-span-5 bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl p-5 flex flex-col justify-between shadow-2xs">
-                                        <div className="flex items-center justify-between gap-3 mb-2">
-                                            <div className="flex items-center gap-2">
-                                                <BarChart2 size={15} className="text-primary dark:text-white" />
-                                                <p className="text-xs font-bold text-gray-900 dark:text-white">Period Trend</p>
-                                            </div>
-                                            {(() => {
-                                                const breakdown = data?.daily_breakdown ?? [];
-                                                const maxRev = Math.max(...breakdown.map(d => parseFloat(d.revenue || 0)), 0);
-                                                return maxRev > 0 ? (
-                                                    <span className="text-[10px] px-2 py-0.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-md font-semibold">
-                                                        Peak: {fmt(maxRev)}
-                                                    </span>
-                                                ) : null;
-                                            })()}
-                                        </div>
-                                        <p className="text-[10px] text-gray-400 dark:text-white/40 mb-3 font-medium">
-                                            {formatPeriodRange(selectedDate, periodEnd)} · {periodSpanDays(selectedDate, periodEnd)} days
-                                        </p>
-                                        <TrendChart data={fillPeriodDays(data?.daily_breakdown ?? [], selectedDate, periodEnd)} height="h-40" />
-                                    </div>
-
-                                    {/* Period Insights */}
-                                    <div className="lg:col-span-7 bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl p-5 shadow-2xs">
-                                        <div className="flex items-center gap-2 mb-4">
-                                            <TrendingUp size={15} className="text-primary dark:text-white" />
-                                            <p className="text-xs font-bold text-gray-900 dark:text-white">Period Insights</p>
-                                        </div>
-
-                                        {(() => {
-                                            const breakdown = data?.daily_breakdown ?? [];
-                                            const daysWithSales = breakdown.filter(d => parseFloat(d.revenue) > 0);
-                                            const spanDays = periodSpanDays(selectedDate, periodEnd);
-                                            const avgDaily = spanDays > 0 ? parseInt(data?.total_items ?? 0) / spanDays : 0;
-                                            const bestDay = daysWithSales.length > 0
-                                                ? daysWithSales.reduce((a, b) => parseFloat(a.revenue) >= parseFloat(b.revenue) ? a : b)
-                                                : null;
-                                            const totalInvoices = breakdown.reduce((a, d) => a + (d.invoices || 0), 0);
-
-                                            const insights = [
-                                                {
-                                                    label: 'Best Day',
-                                                    value: bestDay ? new Date(bestDay.day + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '—',
-                                                    sub: bestDay ? `${fmt(bestDay.revenue)} (${fmtNum(bestDay.invoices)} orders)` : 'No sales yet',
-                                                    icon: <Award size={16} />,
-                                                    accent: 'text-amber-500',
-                                                },
-                                                {
-                                                    label: 'Avg / Day',
-                                                    value: fmtNum(Math.round(avgDaily)),
-                                                    sub: `${unitLabel.unit} per day (${spanDays}d span)`,
-                                                    icon: <TrendingUp size={16} />,
-                                                    accent: 'text-emerald-500',
-                                                },
-                                                {
-                                                    label: 'Active Days',
-                                                    value: `${daysWithSales.length} / ${spanDays}`,
-                                                    sub: `${totalInvoices} total orders placed`,
-                                                    icon: <Calendar size={16} />,
-                                                    accent: 'text-primary dark:text-white',
-                                                },
-                                                {
-                                                    label: 'Total Revenue',
-                                                    value: fmt(data?.total_revenue),
-                                                    sub: `${fmt(data?.net_revenue)} net revenue`,
-                                                    icon: <Wallet size={16} />,
-                                                    accent: 'text-purple-500',
-                                                },
-                                            ];
-
-                                            return (
-                                                <div className="grid grid-cols-2 gap-3.5">
-                                                    {insights.map((item, i) => (
-                                                        <motion.div
-                                                            key={i}
-                                                            initial={{ opacity: 0, y: 6 }}
-                                                            animate={{ opacity: 1, y: 0 }}
-                                                            transition={{ delay: i * 0.05 }}
-                                                            className="bg-black/[0.02] dark:bg-white/[0.03] border border-black/[0.04] dark:border-white/[0.05] rounded-xl p-3.5 flex items-start gap-3"
-                                                        >
-                                                            <div className={`mt-0.5 ${item.accent}`}>{item.icon}</div>
-                                                            <div className="flex-1 min-w-0">
-                                                                <p className="text-[10px] font-semibold text-gray-500 dark:text-white/50 uppercase tracking-wider mb-0.5">{item.label}</p>
-                                                                <p className="text-base font-bold tracking-tight text-gray-900 dark:text-white leading-tight">{item.value}</p>
-                                                                <p className="text-[10px] text-gray-400 dark:text-white/40 mt-1 font-medium truncate">{item.sub}</p>
-                                                            </div>
-                                                        </motion.div>
-                                                    ))}
-                                                </div>
-                                            );
-                                        })()}
-                                    </div>
-                                </div>
-
-                                {/* ── Period Daily Breakdown Table ── */}
-                                <div className="bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl overflow-hidden shadow-2xs">
-                                    <div className="px-5 py-3.5 border-b border-black/5 dark:border-white/8 flex items-center justify-between">
-                                        <div className="flex items-center gap-2">
-                                            <Calendar size={14} className="text-primary dark:text-white" />
-                                            <p className="text-xs font-bold text-gray-900 dark:text-white">Daily Breakdown</p>
-                                        </div>
-                                        <p className="text-[10px] text-gray-400 dark:text-white/40 font-semibold uppercase tracking-wider">
-                                            {periodSpanDays(selectedDate, periodEnd)} {periodSpanDays(selectedDate, periodEnd) === 1 ? 'day' : 'days'}
-                                        </p>
-                                    </div>
-                                    <div className="overflow-x-auto">
-                                        <table className="w-full text-left">
-                                            <thead className="bg-black/[0.02] dark:bg-white/[0.02] text-[10px] uppercase tracking-wider text-gray-400 dark:text-white/40 border-b border-black/5 dark:border-white/5">
-                                                <tr>
-                                                    <th className="px-5 py-2.5 font-semibold">Date</th>
-                                                    <th className="px-5 py-2.5 font-semibold">Day</th>
-                                                    <th className="px-5 py-2.5 font-semibold text-right">Orders</th>
-                                                    <th className="px-5 py-2.5 font-semibold text-right">Revenue</th>
-                                                    <th className="px-5 py-2.5 font-semibold text-right">Avg / Order</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-black/5 dark:divide-white/5 text-xs">
-                                                {fillPeriodDays(data?.daily_breakdown ?? [], selectedDate, periodEnd).map((d, i) => {
-                                                    const dateObj = new Date(d.day + 'T00:00:00');
-                                                    const weekday = dateObj.toLocaleDateString('en-US', { weekday: 'short' });
-                                                    const rev = parseFloat(d.revenue || 0);
-                                                    const invCount = parseInt(d.invoices || 0);
-                                                    const avg = invCount > 0 ? rev / invCount : 0;
-                                                    const isToday = d.day === new Date().toISOString().split('T')[0];
-
-                                                    return (
-                                                        <tr key={i} className={`hover:bg-black/[0.015] dark:hover:bg-white/[0.02] transition-colors ${isToday ? 'bg-primary/[0.03] dark:bg-white/[0.04]' : ''}`}>
-                                                            <td className="px-5 py-3 font-bold text-gray-900 dark:text-white">
-                                                                {d.day}
-                                                                {isToday && <span className="ml-2 text-[9px] px-1.5 py-0.5 bg-primary/10 dark:bg-white/15 text-primary dark:text-white rounded font-bold uppercase tracking-wider">Today</span>}
-                                                            </td>
-                                                            <td className="px-5 py-3 font-medium text-gray-500 dark:text-white/60">
-                                                                {weekday}
-                                                            </td>
-                                                            <td className="px-5 py-3 text-right font-semibold text-gray-700 dark:text-white/80">
-                                                                {invCount > 0 ? `${invCount} ${invCount === 1 ? 'order' : 'orders'}` : '—'}
-                                                            </td>
-                                                            <td className={`px-5 py-3 font-bold text-right ${rev > 0 ? 'text-primary dark:text-white' : 'text-gray-300 dark:text-white/20'}`}>
-                                                                {fmt(rev)}
-                                                            </td>
-                                                            <td className="px-5 py-3 font-medium text-right text-gray-500 dark:text-white/60">
-                                                                {invCount > 0 ? fmt(avg) : '—'}
-                                                            </td>
-                                                        </tr>
-                                                    );
-                                                })}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </>
+                <div className="mt-4 space-y-4">
+                    {/* ── figures ── */}
+                    <div className="grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-4">
+                        <Metric label={unitLabel.sold} value={fmtNum(data?.total_items)} sub={`${unitLabel.unit} sold`} />
+                        <Metric
+                            label="Total sales"
+                            value={fmt(data?.total_revenue)}
+                            sub={data?.net_revenue !== undefined ? `${fmt(data?.net_revenue)} net` : 'Gross'}
+                        />
+                        <Metric
+                            label="Refunds"
+                            value={fmt(data?.total_refunds)}
+                            sub={data?.refund_count ? `${data?.refund_count} refunded` : 'None in this period'}
+                            tone={parseFloat(data?.total_refunds || 0) > 0 ? 'text-destructive' : 'text-foreground'}
+                        />
+                        {isDay ? (
+                            <Metric label="Average order" value={fmt(data?.avg_order_value)} sub={`${orderCount} ${orderCount === 1 ? 'order' : 'orders'} today`} />
+                        ) : (
+                            <Metric label="Orders" value={fmtNum(orderCount)} sub="Completed orders" />
                         )}
+                    </div>
 
-                        {/* ── Monthly: Target Progress + Insights + Trend ── */}
-                        {view === 'monthly' && (
-                            <div className="space-y-5">
-                                <div className="grid lg:grid-cols-12 gap-5">
-                                    {/* Target Card */}
-                                    <div className="lg:col-span-4 bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl p-5 shadow-2xs flex flex-col justify-between">
-                                        <div>
-                                            <div className="flex items-center justify-between mb-3">
-                                                <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-white/40">Monthly Target</p>
-                                                {!editingTarget && (
-                                                    <button onClick={openTargetEditor}
-                                                        className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 text-gray-400 hover:text-gray-900 dark:hover:text-white transition-all"
-                                                        title="Edit Monthly Target">
-                                                        <Edit3 size={14} />
-                                                    </button>
-                                                )}
-                                            </div>
-
-                                            {editingTarget ? (
-                                                <div className="space-y-2 mt-1">
-                                                    <input type="number" value={targetInput} onChange={e => setTargetInput(e.target.value)}
-                                                        placeholder="e.g. 20000"
-                                                        className="w-full bg-black/[0.03] dark:bg-white/[0.04] border border-black/10 dark:border-white/10 rounded-xl px-3 py-2 text-sm font-bold outline-none focus:border-primary dark:focus:border-white text-gray-900 dark:text-white" />
-                                                    <textarea value={targetNotes} onChange={e => setTargetNotes(e.target.value)}
-                                                        placeholder="Notes (optional)"
-                                                        rows={2}
-                                                        className="w-full bg-black/[0.03] dark:bg-white/[0.04] border border-black/10 dark:border-white/10 rounded-xl px-3 py-2 text-xs outline-none text-gray-700 dark:text-white/80 resize-none" />
-                                                    <div className="flex gap-2 pt-1">
-                                                        <button onClick={saveTarget} disabled={savingTarget}
-                                                            className="flex-1 flex items-center justify-center gap-1.5 py-2 bg-primary dark:bg-white text-white dark:text-black rounded-xl text-xs font-semibold uppercase tracking-wider">
-                                                            {savingTarget ? <RefreshCw size={12} className="animate-spin" /> : <Check size={12} />} Save
-                                                        </button>
-                                                        <button onClick={() => setEditingTarget(false)}
-                                                            className="flex-1 flex items-center justify-center gap-1.5 py-2 bg-black/5 dark:bg-white/5 text-gray-500 rounded-xl text-xs font-semibold uppercase tracking-wider">
-                                                            <X size={12} /> Cancel
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            ) : (
-                                                <p className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white mt-1">
-                                                    {targetRevenue > 0 ? fmt(targetRevenue) : <span className="text-gray-300 dark:text-white/20">Not set</span>}
-                                                </p>
-                                            )}
-                                        </div>
-
-                                        {!editingTarget && targetRevenue > 0 && (
-                                            <div className="flex items-center gap-4 mt-4 pt-4 border-t border-black/5 dark:border-white/5">
-                                                <div className="relative shrink-0">
-                                                    <ProgressRing value={netRevenue} max={targetRevenue} size={64} strokeWidth={6} />
-                                                    <div className="absolute inset-0 flex items-center justify-center">
-                                                        <span className="text-[11px] font-bold text-gray-900 dark:text-white">{Math.round(targetPct)}%</span>
-                                                    </div>
-                                                </div>
-                                                <div className="space-y-0.5 flex-1 min-w-0">
-                                                    <p className="text-[10px] text-gray-400 dark:text-white/40 uppercase tracking-wider font-semibold">Achieved</p>
-                                                    <p className="text-sm font-bold text-gray-900 dark:text-white">{fmt(netRevenue)}</p>
-                                                    <p className="text-[10px] text-gray-400 dark:text-white/40 font-medium">
-                                                        {targetRevenue - netRevenue > 0 ? `${fmt(targetRevenue - netRevenue)} to go` : '🎉 Target hit!'}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        )}
-
-                                        {!editingTarget && targetRevenue === 0 && (
-                                            <button onClick={openTargetEditor}
-                                                className="mt-4 w-full flex items-center justify-center gap-2 py-2.5 border border-dashed border-black/15 dark:border-white/15 rounded-xl text-xs font-semibold text-gray-500 dark:text-white/60 hover:text-gray-900 dark:hover:text-white hover:border-black/30 dark:hover:border-white/30 transition-all">
-                                                <Target size={13} /> Set Target for {MONTHS[selectedMonth - 1]}
-                                            </button>
-                                        )}
-                                    </div>
-
-                                    {/* Monthly Insights */}
-                                    <div className="lg:col-span-8 bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl p-5 shadow-2xs">
-                                        <div className="flex items-center gap-2 mb-4">
-                                            <TrendingUp size={15} className="text-primary dark:text-white" />
-                                            <p className="text-xs font-bold text-gray-900 dark:text-white">Monthly Insights</p>
-                                        </div>
-
-                                        {(() => {
-                                            const breakdown = monthlyData?.daily_breakdown ?? [];
-                                            const daysWithSales = breakdown.filter(d => parseFloat(d.revenue) > 0);
-                                            const daysInMonth = new Date(selectedYear, selectedMonth, 0).getDate();
-                                            const today = new Date();
-                                            const daysElapsed = (selectedYear === today.getFullYear() && selectedMonth === today.getMonth() + 1)
-                                                ? today.getDate() : daysInMonth;
-                                            const totalItems = parseInt(monthlyData?.total_items ?? 0);
-                                            const avgDaily = daysElapsed > 0 ? totalItems / daysElapsed : 0;
-                                            const projected = avgDaily * daysInMonth;
-                                            const bestDay = daysWithSales.length > 0
-                                                ? daysWithSales.reduce((a, b) => parseFloat(a.revenue) >= parseFloat(b.revenue) ? a : b)
-                                                : null;
-                                            const totalInvoices = breakdown.reduce((a, d) => a + (d.invoices || 0), 0);
-
-                                            const insights = [
-                                                {
-                                                    label: 'Best Day',
-                                                    value: bestDay ? new Date(bestDay.day + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—',
-                                                    sub: bestDay ? fmt(bestDay.revenue) : 'No sales yet',
-                                                    icon: <Award size={16} />,
-                                                    accent: 'text-amber-500',
-                                                },
-                                                {
-                                                    label: 'Avg / Day',
-                                                    value: fmtNum(Math.round(avgDaily)),
-                                                    sub: `${unitLabel.unit} over ${daysElapsed}d`,
-                                                    icon: <TrendingUp size={16} />,
-                                                    accent: 'text-emerald-500',
-                                                },
-                                                {
-                                                    label: 'Projected',
-                                                    value: fmtNum(Math.round(projected)),
-                                                    sub: `${daysInMonth - daysElapsed} days left`,
-                                                    icon: <Target size={16} />,
-                                                    accent: 'text-orange-400',
-                                                },
-                                                {
-                                                    label: 'Active Days',
-                                                    value: `${daysWithSales.length} / ${daysElapsed}`,
-                                                    sub: `${totalInvoices} total orders`,
-                                                    icon: <Calendar size={16} />,
-                                                    accent: 'text-primary dark:text-white',
-                                                },
-                                            ];
-
-                                            return (
-                                                <div className="grid grid-cols-2 gap-3.5">
-                                                    {insights.map((item, i) => (
-                                                        <motion.div
-                                                            key={i}
-                                                            initial={{ opacity: 0, y: 6 }}
-                                                            animate={{ opacity: 1, y: 0 }}
-                                                            transition={{ delay: i * 0.05 }}
-                                                            className="bg-black/[0.02] dark:bg-white/[0.03] border border-black/[0.04] dark:border-white/[0.05] rounded-xl p-3.5 flex items-start gap-3"
-                                                        >
-                                                            <div className={`mt-0.5 ${item.accent}`}>{item.icon}</div>
-                                                            <div className="flex-1 min-w-0">
-                                                                <p className="text-[10px] font-semibold text-gray-500 dark:text-white/50 uppercase tracking-wider mb-0.5">{item.label}</p>
-                                                                <p className="text-base font-bold tracking-tight text-gray-900 dark:text-white leading-tight">{item.value}</p>
-                                                                <p className="text-[10px] text-gray-400 dark:text-white/40 mt-1 font-medium truncate">{item.sub}</p>
-                                                            </div>
-                                                        </motion.div>
-                                                    ))}
-                                                </div>
-                                            );
-                                        })()}
-                                    </div>
-                                </div>
-
-                                {/* Monthly Trend Bar Chart */}
-                                <div className="bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl p-5 shadow-2xs">
-                                    <div className="flex items-center justify-between gap-3 mb-3">
-                                        <div className="flex items-center gap-2">
-                                            <BarChart2 size={15} className="text-primary dark:text-white" />
-                                            <p className="text-xs font-bold text-gray-900 dark:text-white">
-                                                Monthly Daily Revenue Trend ({MONTH_NAMES[selectedMonth - 1]} {selectedYear})
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <TrendChart data={fillDays(monthlyData?.daily_breakdown, selectedYear, selectedMonth)} height="h-44" />
-                                </div>
-                            </div>
-                        )}
-
-                        {/* ── Weekly: Trend + Insights ── */}
-                        {view === 'weekly' && (
-                            <div className="grid lg:grid-cols-12 gap-5">
-                                {/* Week Trend */}
-                                <div className="lg:col-span-5 bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl p-5 flex flex-col justify-between shadow-2xs">
-                                    <div className="flex items-center justify-between gap-3 mb-2">
-                                        <div className="flex items-center gap-2">
-                                            <BarChart2 size={15} className="text-primary dark:text-white" />
-                                            <p className="text-xs font-bold text-gray-900 dark:text-white">7-Day Trend</p>
-                                        </div>
-                                    </div>
-                                    <p className="text-[10px] text-gray-400 dark:text-white/40 mb-3 font-medium">
-                                        {formatWeekRange(selectedWeekStart)}
-                                    </p>
-                                    <TrendChart data={fillPeriodDays(data?.daily_breakdown ?? [], getWeekStart(selectedWeekStart), getWeekEnd(selectedWeekStart))} height="h-40" />
-                                </div>
-
-                                {/* Week Insights */}
-                                <div className="lg:col-span-7 bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl p-5 shadow-2xs">
-                                    <div className="flex items-center gap-2 mb-4">
-                                        <TrendingUp size={15} className="text-primary dark:text-white" />
-                                        <p className="text-xs font-bold text-gray-900 dark:text-white">Weekly Insights</p>
-                                    </div>
-
-                                    {(() => {
-                                        const breakdown = data?.daily_breakdown ?? [];
-                                        const daysWithSales = breakdown.filter(d => parseFloat(d.revenue) > 0);
-                                        const totalItems = parseInt(data?.total_items ?? 0);
-                                        const avgDaily = 7 > 0 ? totalItems / 7 : 0;
-                                        const bestDay = daysWithSales.length > 0
-                                            ? daysWithSales.reduce((a, b) => parseFloat(a.revenue) >= parseFloat(b.revenue) ? a : b)
-                                            : null;
-                                        const totalInvoices = breakdown.reduce((a, d) => a + (d.invoices || 0), 0);
-
-                                        const insights = [
-                                            {
-                                                label: 'Best Day',
-                                                value: bestDay ? new Date(bestDay.day + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '—',
-                                                sub: bestDay ? `${fmt(bestDay.revenue)} (${fmtNum(bestDay.invoices)} orders)` : 'No sales yet',
-                                                icon: <Award size={16} />,
-                                                accent: 'text-amber-500',
-                                            },
-                                            {
-                                                label: 'Avg / Day',
-                                                value: fmtNum(Math.round(avgDaily)),
-                                                sub: `${unitLabel.unit} per day this week`,
-                                                icon: <TrendingUp size={16} />,
-                                                accent: 'text-emerald-500',
-                                            },
-                                            {
-                                                label: 'Active Days',
-                                                value: `${daysWithSales.length} / 7`,
-                                                sub: `${totalInvoices} total orders`,
-                                                icon: <Calendar size={16} />,
-                                                accent: 'text-primary dark:text-white',
-                                            },
-                                            {
-                                                label: 'Weekly Revenue',
-                                                value: fmt(data?.total_revenue),
-                                                sub: `${fmt(data?.net_revenue)} net revenue`,
-                                                icon: <Wallet size={16} />,
-                                                accent: 'text-purple-500',
-                                            },
-                                        ];
-
-                                        return (
-                                            <div className="grid grid-cols-2 gap-3.5">
-                                                {insights.map((item, i) => (
-                                                    <motion.div
-                                                        key={i}
-                                                        initial={{ opacity: 0, y: 6 }}
-                                                        animate={{ opacity: 1, y: 0 }}
-                                                        transition={{ delay: i * 0.05 }}
-                                                        className="bg-black/[0.02] dark:bg-white/[0.03] border border-black/[0.04] dark:border-white/[0.05] rounded-xl p-3.5 flex items-start gap-3"
-                                                    >
-                                                        <div className={`mt-0.5 ${item.accent}`}>{item.icon}</div>
-                                                        <div className="flex-1 min-w-0">
-                                                            <p className="text-[10px] font-semibold text-gray-500 dark:text-white/50 uppercase tracking-wider mb-0.5">{item.label}</p>
-                                                            <p className="text-base font-bold tracking-tight text-gray-900 dark:text-white leading-tight">{item.value}</p>
-                                                            <p className="text-[10px] text-gray-400 dark:text-white/40 mt-1 font-medium truncate">{item.sub}</p>
-                                                        </div>
-                                                    </motion.div>
-                                                ))}
-                                            </div>
-                                        );
-                                    })()}
-                                </div>
-                            </div>
-                        )}
-
-                        {/* ── Top Sellers / Lowest Sellers ── */}
-                        <div className="bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl overflow-hidden shadow-2xs">
-                            <div className="px-5 py-3.5 border-b border-black/5 dark:border-white/8 flex items-center justify-between gap-3">
-                                <div className="flex items-center gap-2">
-                                    {sellerMode === 'top'
-                                        ? <Award size={15} className="text-primary dark:text-white" />
-                                        : <TrendingDown size={15} className="text-primary dark:text-white" />}
-                                    <p className="text-xs font-bold text-gray-900 dark:text-white">
-                                        {sellerMode === 'top' ? 'Top Selling Products' : 'Lowest Selling Products'}
-                                    </p>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <div className="flex bg-black/[0.03] dark:bg-white/[0.04] rounded-lg p-0.5">
-                                        {['top', 'lowest'].map(m => (
-                                            <button key={m} onClick={() => setSellerMode(m)}
-                                                className={`px-2.5 py-1 rounded-md text-[10px] font-semibold uppercase tracking-wider transition-all duration-150 ${sellerMode === m ? 'bg-primary dark:bg-white text-white dark:text-black shadow-2xs' : 'text-gray-500 dark:text-white/50 hover:text-gray-900 dark:hover:text-white'}`}>
-                                                {m === 'top' ? 'Top Sales' : 'Lowest Sales'}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="overflow-x-auto">
-                                {sellers.length === 0 ? (
-                                    <div className="px-6 py-10 text-center opacity-40 text-xs font-medium uppercase tracking-wider">No sales data for this period</div>
-                                ) : (
-                                    <table className="w-full text-left">
-                                        <thead>
-                                            <tr className="border-b border-black/5 dark:border-white/5">
-                                                <th className="pl-5 pr-2 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-white/40 w-10">#</th>
-                                                <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-white/40">Product</th>
-                                                <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-white/40 text-right w-24">Qty Sold</th>
-                                                <th className="pl-3 pr-5 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-white/40 text-right w-28">Revenue</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-black/5 dark:divide-white/5">
-                                            {sellers.map((item, i) => (
-                                                <tr key={i} className="hover:bg-black/[0.015] dark:hover:bg-white/[0.02] transition-colors">
-                                                    <td className="pl-5 pr-2 py-3">
-                                                        <span className={`text-xs font-bold ${sellerMode === 'lowest'
-                                                            ? (i === 0 ? 'text-rose-500' : 'text-gray-400 dark:text-white/30')
-                                                            : (i === 0 ? 'text-amber-500 font-extrabold' : i === 1 ? 'text-gray-500 dark:text-white/70' : i === 2 ? 'text-amber-700 dark:text-amber-400' : 'text-gray-400 dark:text-white/30')}`}>
-                                                            {i + 1}
-                                                        </span>
-                                                    </td>
-                                                    <td className="px-3 py-3">
-                                                        <div className="flex items-baseline flex-wrap gap-x-1.5 gap-y-0.5">
-                                                            <span className="text-xs font-bold text-gray-900 dark:text-white">
-                                                                {item.product_name}
-                                                            </span>
-                                                            {item.product_variant && (
-                                                                <span className="text-[11px] font-medium text-gray-500 dark:text-white/50">
-                                                                    {String(item.product_variant).replace(/\\/g, '•').replace(/\s*•\s*/g, ' • ').trim()}
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                        {item.product_sku && (
-                                                            <span className="inline-block mt-1 text-[9px] px-1.5 py-0.5 bg-black/[0.04] dark:bg-white/[0.06] rounded text-gray-500 dark:text-white/50 font-mono font-medium tracking-wide">
-                                                                {item.product_sku}
-                                                            </span>
-                                                        )}
-                                                    </td>
-                                                    <td className="px-3 py-3 text-right">
-                                                        <p className="text-xs font-bold text-gray-900 dark:text-white">{fmtNum(item.total_qty)}</p>
-                                                        <p className="text-[10px] text-gray-400 dark:text-white/40 font-medium">{unitLabel.unit}</p>
-                                                    </td>
-                                                    <td className="pl-3 pr-5 py-3 text-right">
-                                                        <p className="text-xs font-bold text-gray-900 dark:text-white">{fmt(item.total_revenue)}</p>
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                )}
-                            </div>
-                        </div>
-
-                        {/* ── Bottom Row: Category + Payment ── */}
-                        <div className="grid md:grid-cols-2 gap-5">
-                            {/* Category breakdown */}
-                            <div className="bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl overflow-hidden shadow-2xs">
-                                <div className="px-5 py-3.5 border-b border-black/5 dark:border-white/8 flex items-center gap-2">
-                                    <Layers size={14} className="text-primary dark:text-white" />
-                                    <p className="text-xs font-bold text-gray-900 dark:text-white">Category Breakdown</p>
-                                </div>
-                                <div className="divide-y divide-black/5 dark:divide-white/5">
-                                    {(data?.category_breakdown ?? []).length === 0 ? (
-                                        <div className="px-6 py-10 text-center opacity-40 text-xs font-medium uppercase tracking-wider">No category data</div>
-                                    ) : (
-                                        (data?.category_breakdown ?? []).map((cat, i) => {
-                                            const maxRev = parseFloat(data.category_breakdown[0]?.total_revenue) || 1;
-                                            return (
-                                                <div key={i} className="px-5 py-3 flex items-center gap-3">
-                                                    <div className="flex-1">
-                                                        <div className="flex justify-between mb-1.5">
-                                                            <p className="text-xs font-semibold text-gray-800 dark:text-white">{cat.category}</p>
-                                                            <p className="text-xs font-bold text-gray-900 dark:text-white">{fmt(cat.total_revenue)}</p>
-                                                        </div>
-                                                        <div className="h-1.5 bg-black/[0.04] dark:bg-white/[0.06] rounded-full overflow-hidden">
-                                                            <motion.div initial={{ width: 0 }} animate={{ width: `${(parseFloat(cat.total_revenue) / maxRev) * 100}%` }}
-                                                                transition={{ duration: 0.6, delay: i * 0.04 }}
-                                                                className="h-full bg-primary dark:bg-white rounded-full" />
-                                                        </div>
-                                                    </div>
-                                                    <span className="text-[10px] text-gray-400 dark:text-white/40 font-medium whitespace-nowrap pt-3">{fmtNum(cat.total_qty)} {unitLabel.unit}</span>
-                                                </div>
-                                            );
-                                        })
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* Payment breakdown */}
-                            <div className="bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl overflow-hidden shadow-2xs">
-                                <div className="px-5 py-3.5 border-b border-black/5 dark:border-white/8 flex items-center gap-2">
-                                    <CreditCard size={14} className="text-primary dark:text-white" />
-                                    <p className="text-xs font-bold text-gray-900 dark:text-white">Payment Methods</p>
-                                </div>
-                                {(data?.payment_breakdown ?? []).length === 0 ? (
-                                    <div className="px-6 py-10 text-center opacity-40 text-xs font-medium uppercase tracking-wider">No payment data</div>
-                                ) : (
-                                    <div className="p-5 space-y-3.5">
-                                        {(data?.payment_breakdown ?? []).map((p, i) => {
-                                            const maxTotal = data.payment_breakdown.reduce((a, x) => a + parseFloat(x.total), 0) || 1;
-                                            const pct = Math.round((parseFloat(p.total) / maxTotal) * 100);
-                                            return (
-                                                <div key={i} className="space-y-1.5">
-                                                    <div className="flex items-center justify-between text-xs">
-                                                        <div className="flex items-center gap-2 font-semibold text-gray-800 dark:text-white">
-                                                            {PAY_ICONS[p.method] ?? <Banknote size={13} />}
-                                                            <span className="capitalize">{p.method.replaceAll('_', ' ')}</span>
-                                                        </div>
-                                                        <div className="flex items-center gap-2">
-                                                            <span className="text-[10px] text-gray-400 dark:text-white/40">{pct}%</span>
-                                                            <span className="font-bold text-gray-900 dark:text-white">{fmt(p.total)}</span>
-                                                        </div>
-                                                    </div>
-                                                    <div className="h-1.5 bg-black/[0.04] dark:bg-white/[0.06] rounded-full overflow-hidden">
-                                                        <motion.div initial={{ width: 0 }} animate={{ width: `${pct}%` }}
-                                                            transition={{ duration: 0.6, delay: i * 0.05 }}
-                                                            className="h-full bg-primary dark:bg-white rounded-full" />
-                                                    </div>
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-
-                        {/* ── Transactions Table (Daily & Weekly) ── */}
-                        {(view === 'daily' || view === 'weekly') && (data?.invoices ?? []).length > 0 && (
-                            <div className="bg-white dark:bg-card border border-black/5 dark:border-white/8 rounded-2xl overflow-hidden shadow-2xs">
-                                <div className="px-5 py-3.5 border-b border-black/5 dark:border-white/8 flex items-center justify-between">
-                                    <div className="flex items-center gap-2">
-                                        <Clock size={14} className="text-primary dark:text-white" />
-                                        <p className="text-xs font-bold text-gray-900 dark:text-white">
-                                            {view === 'weekly' ? 'Weekly Transactions' : view === 'daily' && dailyMode === 'period' ? 'Period Transactions' : 'Daily Transactions'}
-                                        </p>
-                                    </div>
-                                    <span className="text-[10px] text-gray-400 dark:text-white/40 font-semibold uppercase tracking-wider">
-                                        {(data?.invoices ?? []).length} {(data?.invoices ?? []).length === 1 ? 'order' : 'orders'}
-                                    </span>
-                                </div>
+                    {/* ── daily ── */}
+                    {view === 'daily' && dailyMode === 'day' && (
+                        <Panel
+                            title="Revenue through the day"
+                            meta={invoices.length ? `${invoices.length} ${invoices.length === 1 ? 'transaction' : 'transactions'}` : undefined}
+                        >
+                            {invoices.length === 0 ? (
+                                <Empty>Nothing recorded for this date</Empty>
+                            ) : (
                                 <div className="overflow-x-auto">
-                                    <table className="w-full text-left">
-                                        <thead className="bg-black/[0.02] dark:bg-white/[0.02] text-[10px] uppercase tracking-wider text-gray-400 dark:text-white/40 border-b border-black/5 dark:border-white/5">
-                                            <tr>
-                                                <th className="px-5 py-2.5 font-semibold">Invoice</th>
-                                                <th className="px-5 py-2.5 font-semibold">Customer</th>
-                                                <th className="px-5 py-2.5 font-semibold">Items</th>
-                                                <th className="px-5 py-2.5 font-semibold text-right">Total</th>
-                                                <th className="px-5 py-2.5 font-semibold text-right">Payment</th>
-                                                <th className="px-5 py-2.5 font-semibold text-right w-20">Actions</th>
+                                    <table className="w-full">
+                                        <thead>
+                                            <tr className="border-b border-border">
+                                                <Th>Time</Th>
+                                                <Th>Invoice</Th>
+                                                <Th>Client</Th>
+                                                <Th className="text-right">Items</Th>
+                                                <Th className="text-right">Total</Th>
+                                                <Th className="text-right">Payment</Th>
+                                                <Th className="text-right"> </Th>
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-black/5 dark:divide-white/5 text-xs">
-                                            {data.invoices.map((inv, i) => (
-                                                <tr key={i} className="hover:bg-black/[0.015] dark:hover:bg-white/[0.02] transition-colors">
-                                                    <td className="px-5 py-3">
-                                                        <p className="font-bold text-gray-900 dark:text-white">{inv.invoice_number}</p>
-                                                        <p className="text-[10px] text-gray-400 dark:text-white/40 mt-0.5 font-medium">
-                                                            {view === 'daily' && dailyMode !== 'period'
-                                                                ? new Date(inv.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
-                                                                : `${new Date(inv.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} · ${new Date(inv.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`
-                                                            }
-                                                        </p>
+                                        <tbody className="divide-y divide-border">
+                                            {invoices.map((inv) => (
+                                                <tr key={inv.id}>
+                                                    <td className="px-4 py-3 text-[12.5px] tabular-nums text-muted-foreground">
+                                                        {new Date(inv.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
                                                     </td>
-                                                    <td className="px-5 py-3 font-medium text-gray-700 dark:text-white/80">
+                                                    <td className="px-4 py-3 text-[12.5px] text-foreground">{inv.invoice_number}</td>
+                                                    <td className="px-4 py-3 text-[12.5px] text-foreground">
                                                         {inv.order_source === 'woocommerce' || inv.wc_order_id ? (
-                                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-purple-500/10 text-purple-600 dark:text-purple-400 rounded-md text-[10px] font-semibold">
-                                                                Online Store
-                                                            </span>
+                                                            <span className={QUIET}>Online store</span>
                                                         ) : inv.customer ? (
-                                                            <span>{`${inv.customer.first_name} ${inv.customer.last_name || ''}`.trim()}</span>
+                                                            `${inv.customer.first_name || ''} ${inv.customer.last_name || ''}`.trim()
                                                         ) : (
-                                                            <span className="text-gray-400 dark:text-white/40">Walk-in</span>
+                                                            <span className="text-muted-foreground">Walk-in</span>
                                                         )}
                                                     </td>
-                                                    <td className="px-5 py-3 text-gray-500 dark:text-white/60 font-medium">
-                                                        {inv.items?.reduce((a, item) => a + item.quantity, 0) || 0} {unitLabel.unit}
+                                                    <td className="px-4 py-3 text-right text-[12.5px] tabular-nums text-muted-foreground">
+                                                        {inv.items?.reduce((sum, item) => sum + item.quantity, 0) || 0}
                                                     </td>
-                                                    <td className="px-5 py-3 font-bold text-gray-900 dark:text-white text-right">
-                                                        {fmt(inv.grand_total)}
+                                                    <td className="px-4 py-3 text-right text-[12.5px] tabular-nums text-foreground">{fmt(inv.grand_total)}</td>
+                                                    <td className="px-4 py-3 text-right text-[11.5px] uppercase tracking-[0.12em] text-muted-foreground">
+                                                        {(inv.payments ?? []).length
+                                                            ? (inv.payments ?? []).map((pay) => pay.method.replaceAll('_', ' ')).join(' + ')
+                                                            : inv.order_source === 'woocommerce' || inv.wc_order_id ? 'Website' : '—'}
                                                     </td>
-                                                    <td className="px-5 py-3 text-right">
-                                                        <div className="flex items-center justify-end gap-1 flex-wrap">
-                                                            {(inv.payments ?? []).length > 0 ? (
-                                                                (inv.payments ?? []).map((p, j) => (
-                                                                    <span key={j} className="flex items-center gap-1 px-2 py-0.5 bg-black/[0.04] dark:bg-white/[0.06] rounded-md text-[10px] font-semibold uppercase tracking-wider text-gray-700 dark:text-white/80">
-                                                                        {PAY_ICONS[p.method] ?? null}
-                                                                        {p.method.replaceAll('_', ' ')}
-                                                                        {inv.payments.length > 1 && ` (${fmt(p.amount)})`}
-                                                                    </span>
-                                                                ))
-                                                            ) : inv.order_source === 'woocommerce' || inv.wc_order_id ? (
-                                                                <span className="flex items-center gap-1 px-2 py-0.5 bg-purple-500/10 text-purple-600 dark:text-purple-400 rounded-md text-[10px] font-semibold uppercase tracking-wider">
-                                                                    {PAY_ICONS['wc']} WC
-                                                                </span>
-                                                            ) : (
-                                                                <span className="text-[10px] font-semibold text-gray-400">N/A</span>
-                                                            )}
-                                                        </div>
-                                                    </td>
-                                                    <td className="px-5 py-3 text-right">
-                                                        <div className="flex items-center justify-end gap-1">
-                                                            <button
-                                                                onClick={() => navigate(`/admin/pos?action=clone&invoice=${inv.id}`)}
-                                                                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-all"
-                                                                title="Clone Invoice"
-                                                            >
+                                                    <td className="px-4 py-3">
+                                                        <div className="flex items-center justify-end gap-0.5">
+                                                            <button type="button" onClick={() => navigate(`/admin/pos?action=clone&invoice=${inv.id}`)} className={ROW_ACTION} title="Clone invoice" aria-label="Clone invoice">
                                                                 <Copy size={13} />
                                                             </button>
-                                                            <button
-                                                                onClick={() => navigate(`/admin/pos?action=refund&invoice=${inv.id}`)}
-                                                                className="p-1.5 rounded-lg text-gray-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-all"
-                                                                title="Refund"
-                                                            >
+                                                            <button type="button" onClick={() => navigate(`/admin/pos?action=refund&invoice=${inv.id}`)} className={ROW_ACTION} title="Refund" aria-label="Refund">
                                                                 <Undo2 size={13} />
                                                             </button>
                                                             {!['void', 'refunded'].includes(inv.status) && (
-                                                                <button
-                                                                    onClick={async () => {
-                                                                        if (!window.confirm('Void this invoice? Stock will be restored and the invoice will be marked as voided.')) return;
-                                                                        try {
-                                                                            await axios.post(`/api/v1/admin/pos/invoices/${inv.id}/void`, { reason: 'Voided from admin' });
-                                                                            if (view === 'daily') fetchDaily();
-                                                                            else if (view === 'weekly') fetchWeekly();
-                                                                            else fetchMonthly();
-                                                                        } catch (err) {
-                                                                            alert(err.response?.data?.message || 'Failed to void invoice');
-                                                                        }
-                                                                    }}
-                                                                    className="p-1.5 rounded-lg text-gray-400 hover:text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-500/10 transition-all"
-                                                                    title="Void Invoice"
-                                                                >
+                                                                <button type="button" onClick={() => voidInvoice(inv)} className={ROW_ACTION} title="Void invoice" aria-label="Void invoice">
                                                                     <X size={13} />
                                                                 </button>
                                                             )}
-                                                            <button
-                                                                onClick={() => openDeleteConfirm(inv)}
-                                                                className="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-all"
-                                                                title="Delete receipt"
-                                                            >
+                                                            <button type="button" onClick={() => openDeleteConfirm(inv)} className={`${ROW_ACTION} hover:text-destructive`} title="Delete receipt" aria-label="Delete receipt">
                                                                 <Trash2 size={13} />
                                                             </button>
                                                         </div>
@@ -1680,69 +1120,306 @@ const DailyReportManager = () => {
                                         </tbody>
                                     </table>
                                 </div>
+                            )}
+                        </Panel>
+                    )}
+
+                    {/* ── period / weekly / monthly trend ── */}
+                    {!(view === 'daily' && dailyMode === 'day') && (
+                        <Panel
+                            title={view === 'monthly' ? 'Revenue, day by day' : view === 'weekly' ? 'Seven days' : 'Revenue across the period'}
+                            meta={view === 'monthly' ? `${MONTH_NAMES[selectedMonth - 1]} ${selectedYear}` : rangeLabel}
+                        >
+                            <TrendBars
+                                data={view === 'monthly'
+                                    ? fillDays(breakdown, selectedYear, selectedMonth)
+                                    : view === 'weekly'
+                                    ? fillPeriodDays(breakdown, getWeekStart(selectedWeekStart), getWeekEnd(selectedWeekStart))
+                                    : fillPeriodDays(breakdown, selectedDate, periodEnd)}
+                                height={view === 'monthly' ? 168 : 148}
+                            />
+                            <StatStrip items={stripItems} />
+                        </Panel>
+                    )}
+
+                    {/* ── target (monthly) ── */}
+                    {view === 'monthly' && (
+                        <Panel
+                            title="Monthly target"
+                            meta={currentTarget?.notes || undefined}
+                            action={!editingTarget && (
+                                <button type="button" onClick={openTargetEditor} className={QUIET} title="Edit target">
+                                    {targetRevenue > 0 ? 'Edit' : 'Set target'}
+                                </button>
+                            )}
+                        >
+                            {editingTarget ? (
+                                <div className="space-y-3 px-4 py-4">
+                                    <div className="grid gap-3 sm:grid-cols-[200px_1fr]">
+                                        <label className="block">
+                                            <span className={QUIET}>Target revenue</span>
+                                            <input
+                                                type="number"
+                                                value={targetInput}
+                                                onChange={(e) => setTargetInput(e.target.value)}
+                                                placeholder="20000"
+                                                className="mt-1.5 w-full border-b border-border bg-transparent px-0 py-1.5 text-[13px] tabular-nums text-foreground outline-none focus:border-foreground/40"
+                                            />
+                                        </label>
+                                        <label className="block">
+                                            <span className={QUIET}>Note</span>
+                                            <input
+                                                value={targetNotes}
+                                                onChange={(e) => setTargetNotes(e.target.value)}
+                                                placeholder="Optional"
+                                                className="mt-1.5 w-full border-b border-border bg-transparent px-0 py-1.5 text-[13px] text-foreground outline-none focus:border-foreground/40"
+                                            />
+                                        </label>
+                                    </div>
+                                    <div className="flex items-center gap-2 pt-1">
+                                        <button type="button" onClick={saveTarget} disabled={savingTarget || !targetInput || isNaN(targetInput)} className={BTN}>
+                                            {savingTarget ? <RefreshCw size={12} className="animate-spin" /> : <Check size={12} />} Save target
+                                        </button>
+                                        <button type="button" onClick={() => setEditingTarget(false)} className={`${QUIET} px-2`}>
+                                            Cancel
+                                        </button>
+                                    </div>
+                                </div>
+                            ) : targetRevenue > 0 ? (
+                                <div className="px-4 py-4">
+                                    <div className="flex flex-wrap items-baseline justify-between gap-3">
+                                        <p className="text-[24px] leading-none tabular-nums text-foreground">{fmt(netRevenue)}</p>
+                                        <p className={`${QUIET} tabular-nums`}>
+                                            {Math.round(targetPct)}% of {fmt(targetRevenue)}
+                                        </p>
+                                    </div>
+                                    <div className="mt-3">
+                                        <Meter pct={targetPct} />
+                                    </div>
+                                    <p className="mt-2 text-[11.5px] text-muted-foreground">
+                                        {targetRevenue - netRevenue > 0
+                                            ? `${fmt(targetRevenue - netRevenue)} still to go this month`
+                                            : `Target reached, ${fmt(netRevenue - targetRevenue)} over`}
+                                    </p>
+                                </div>
+                            ) : (
+                                <div className="px-4 py-4">
+                                    <p className="text-[12.5px] text-muted-foreground">
+                                        No target set for {MONTH_NAMES[selectedMonth - 1]} {selectedYear}.
+                                    </p>
+                                    <button type="button" onClick={openTargetEditor} className={`${BTN} mt-3`}>
+                                        <Target size={12} /> Set a target
+                                    </button>
+                                </div>
+                            )}
+                        </Panel>
+                    )}
+
+                    {/* ── sellers ── */}
+                    <Panel
+                        title={sellerMode === 'top' ? 'Best sellers' : 'Slowest movers'}
+                        meta={rangeLabel}
+                        action={(
+                            <Seg
+                                value={sellerMode}
+                                onChange={setSellerMode}
+                                items={[['top', 'Best'], ['lowest', 'Slowest']]}
+                            />
+                        )}
+                    >
+                        {sellers.length === 0 ? (
+                            <Empty>No sales recorded for this period</Empty>
+                        ) : (
+                            <div className="overflow-x-auto">
+                                <table className="w-full">
+                                    <thead>
+                                        <tr className="border-b border-border">
+                                            <Th className="w-12">#</Th>
+                                            <Th>Piece</Th>
+                                            <Th className="text-right">{unitLabel.sold}</Th>
+                                            <Th className="text-right">Revenue</Th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-border">
+                                        {sellers.map((item, i) => (
+                                            <tr key={`${item.product_sku || item.product_name}-${i}`}>
+                                                <td className="px-4 py-3 text-[11.5px] tabular-nums text-muted-foreground">{i + 1}</td>
+                                                <td className="px-4 py-3">
+                                                    <p className="text-[12.5px] text-foreground">{item.product_name}</p>
+                                                    <p className="mt-0.5 text-[11px] text-muted-foreground">
+                                                        {item.product_variant
+                                                            ? variantLabel(item.product_variant)
+                                                            : 'No variant'}
+                                                        {item.product_sku ? `  ·  ${item.product_sku}` : ''}
+                                                    </p>
+                                                </td>
+                                                <td className="px-4 py-3 text-right text-[12.5px] tabular-nums text-foreground">{fmtNum(item.total_qty)}</td>
+                                                <td className="px-4 py-3 text-right text-[12.5px] tabular-nums text-foreground">{fmt(item.total_revenue)}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
                             </div>
                         )}
+                    </Panel>
 
-                    </motion.div>
-                </AnimatePresence>
+                    {/* ── category + payment ── */}
+                    <div className="grid gap-4 lg:grid-cols-2">
+                        <Panel title="By category">
+                            {(data?.category_breakdown ?? []).length === 0 ? (
+                                <Empty>No category sales</Empty>
+                            ) : (
+                                <ul className="divide-y divide-border">
+                                    {(data?.category_breakdown ?? []).map((cat, i) => {
+                                        const maxRev = parseFloat(data.category_breakdown[0]?.total_revenue) || 1;
+                                        return (
+                                            <li key={`${cat.category}-${i}`} className="px-4 py-3">
+                                                <div className="flex items-baseline justify-between gap-3">
+                                                    <p className="text-[12.5px] text-foreground">{cat.category || 'Uncategorised'}</p>
+                                                    <p className="text-[12.5px] tabular-nums text-foreground">{fmt(cat.total_revenue)}</p>
+                                                </div>
+                                                <div className="mt-2">
+                                                    <Meter pct={(parseFloat(cat.total_revenue) / maxRev) * 100} />
+                                                </div>
+                                                <p className="mt-1.5 text-[11px] text-muted-foreground">
+                                                    {fmtNum(cat.total_qty)} {unitLabel.unit}
+                                                </p>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            )}
+                        </Panel>
+
+                        <Panel title="By payment method">
+                            {(data?.payment_breakdown ?? []).length === 0 ? (
+                                <Empty>No payments recorded</Empty>
+                            ) : (
+                                <ul className="divide-y divide-border">
+                                    {(data?.payment_breakdown ?? []).map((pay, i) => {
+                                        const total = data.payment_breakdown.reduce((sum, row) => sum + parseFloat(row.total), 0) || 1;
+                                        const pct = (parseFloat(pay.total) / total) * 100;
+                                        return (
+                                            <li key={`${pay.method}-${i}`} className="px-4 py-3">
+                                                <div className="flex items-baseline justify-between gap-3">
+                                                    <p className="flex items-center gap-2 text-[12.5px] capitalize text-foreground">
+                                                        <span className="text-muted-foreground">{PAY_ICONS[pay.method] ?? <Banknote size={13} />}</span>
+                                                        {pay.method.replaceAll('_', ' ')}
+                                                    </p>
+                                                    <p className="text-[12.5px] tabular-nums text-foreground">{fmt(pay.total)}</p>
+                                                </div>
+                                                <div className="mt-2">
+                                                    <Meter pct={pct} />
+                                                </div>
+                                                <p className="mt-1.5 text-[11px] tabular-nums text-muted-foreground">{pct.toFixed(1)}% of takings</p>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            )}
+                        </Panel>
+                    </div>
+
+                    {/* ── transactions for weekly / period ── */}
+                    {view !== 'monthly' && invoices.length > 0 && (
+                        <Panel
+                            title="Transactions"
+                            meta={`${invoices.length} ${invoices.length === 1 ? 'order' : 'orders'}`}
+                        >
+                            <div className="overflow-x-auto">
+                                <table className="w-full">
+                                    <thead>
+                                        <tr className="border-b border-border">
+                                            <Th>Invoice</Th>
+                                            <Th>Client</Th>
+                                            <Th className="text-right">Items</Th>
+                                            <Th className="text-right">Total</Th>
+                                            <Th className="text-right">Payment</Th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-border">
+                                        {invoices.map((inv) => (
+                                            <tr key={inv.id}>
+                                                <td className="px-4 py-3">
+                                                    <p className="text-[12.5px] text-foreground">{inv.invoice_number}</p>
+                                                    <p className="mt-0.5 text-[11px] tabular-nums text-muted-foreground">
+                                                        {new Date(inv.created_at).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}
+                                                        {'  '}
+                                                        {new Date(inv.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                                                    </p>
+                                                </td>
+                                                <td className="px-4 py-3 text-[12.5px] text-foreground">
+                                                    {inv.order_source === 'woocommerce' || inv.wc_order_id ? (
+                                                        <span className={QUIET}>Online store</span>
+                                                    ) : inv.customer ? (
+                                                        `${inv.customer.first_name || ''} ${inv.customer.last_name || ''}`.trim()
+                                                    ) : (
+                                                        <span className="text-muted-foreground">Walk-in</span>
+                                                    )}
+                                                </td>
+                                                <td className="px-4 py-3 text-right text-[12.5px] tabular-nums text-muted-foreground">
+                                                    {inv.items?.reduce((sum, item) => sum + item.quantity, 0) || 0}
+                                                </td>
+                                                <td className="px-4 py-3 text-right text-[12.5px] tabular-nums text-foreground">{fmt(inv.grand_total)}</td>
+                                                <td className="px-4 py-3 text-right text-[11.5px] uppercase tracking-[0.12em] text-muted-foreground">
+                                                    {(inv.payments ?? []).length
+                                                        ? (inv.payments ?? []).map((pay) => pay.method.replaceAll('_', ' ')).join(' + ')
+                                                        : '—'}
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </Panel>
+                    )}
+                </div>
             )}
 
-            {/* ── Delete Confirmation Modal ── */}
-            <AnimatePresence>
-                {deleteConfirmVisible && deletingInvoice && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 dark:bg-black/60 backdrop-blur-xs"
-                        onClick={(e) => { if (e.target === e.currentTarget) { setDeleteConfirmVisible(false); setDeletingInvoice(null); }}}
-                    >
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.96 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.96 }}
-                            className="bg-white dark:bg-card border border-black/8 dark:border-white/10 rounded-2xl p-6 w-full max-w-md shadow-2xl"
-                        >
-                            <div className="flex items-center gap-3 mb-4">
-                                <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/10">
-                                    <AlertCircle size={18} className="text-rose-500" />
-                                </div>
-                                <div>
-                                    <h3 className="text-sm font-bold text-gray-900 dark:text-white">Delete Receipt</h3>
-                                    <p className="text-[10px] text-gray-400 dark:text-white/40 uppercase tracking-wider font-semibold">This action cannot be undone</p>
-                                </div>
-                            </div>
-
-                            <div className="bg-black/[0.02] dark:bg-white/[0.03] border border-black/[0.04] dark:border-white/[0.05] rounded-xl p-4 mb-5">
-                                <p className="text-xs text-gray-700 dark:text-white/80">
-                                    Are you sure you want to permanently delete invoice <span className="font-bold text-gray-900 dark:text-white">{deletingInvoice.invoice_number}</span>?
+            {/* ── delete receipt ── */}
+            {deleteConfirmVisible && deletingInvoice && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-[#0d3542]/35 p-4"
+                    onClick={(e) => { if (e.target === e.currentTarget) { setDeleteConfirmVisible(false); setDeletingInvoice(null); } }}
+                >
+                    <div className="w-full max-w-[420px] border border-border bg-card">
+                        <div className="border-b border-border px-5 py-3">
+                            <h2 className="text-[13px] font-medium text-foreground">Delete receipt</h2>
+                            <p className={`${QUIET} mt-1`}>This cannot be undone</p>
+                        </div>
+                        <div className="px-5 py-4">
+                            <p className="text-[12.5px] leading-relaxed text-foreground">
+                                Delete invoice <span className="tabular-nums">{deletingInvoice.invoice_number}</span>?
+                                Stock is returned to inventory and the transaction leaves the record.
+                            </p>
+                            {deleteError && (
+                                <p className="mt-3 flex items-center gap-2 text-[12px] text-destructive">
+                                    <AlertCircle size={13} /> {deleteError}
                                 </p>
-                                <p className="text-[10px] text-gray-400 dark:text-white/40 mt-1.5">
-                                    Stock will be restored. This invoice and its transaction history will be removed from records.
-                                </p>
-                            </div>
-
-                            <div className="flex gap-2.5">
-                                <button
-                                    onClick={() => { setDeleteConfirmVisible(false); setDeletingInvoice(null); }}
-                                    disabled={deleting}
-                                    className="flex-1 px-4 py-2.5 bg-black/5 dark:bg-white/5 text-gray-600 dark:text-white/70 rounded-xl text-xs font-semibold uppercase tracking-wider hover:bg-black/10 dark:hover:bg-white/10 transition-all disabled:opacity-50"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    onClick={confirmDelete}
-                                    disabled={deleting}
-                                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-rose-600 text-white rounded-xl text-xs font-semibold uppercase tracking-wider hover:bg-rose-700 transition-all disabled:opacity-50 shadow-xs"
-                                >
-                                    {deleting ? <RefreshCw size={12} className="animate-spin" /> : <Trash2 size={12} />}
-                                    {deleting ? 'Deleting...' : 'Delete Receipt'}
-                                </button>
-                            </div>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+                            )}
+                        </div>
+                        <div className="flex items-center justify-end gap-2 border-t border-border px-5 py-3">
+                            <button
+                                type="button"
+                                onClick={() => { setDeleteConfirmVisible(false); setDeletingInvoice(null); }}
+                                disabled={deleting}
+                                className={`${QUIET} px-2 py-1 disabled:opacity-40`}
+                            >
+                                Keep it
+                            </button>
+                            <button
+                                type="button"
+                                onClick={confirmDelete}
+                                disabled={deleting}
+                                className="inline-flex items-center gap-2 border border-destructive px-3 py-2 text-[10px] font-medium uppercase tracking-[0.16em] text-destructive transition-colors hover:bg-destructive hover:text-destructive-foreground disabled:opacity-40"
+                            >
+                                {deleting ? <RefreshCw size={12} className="animate-spin" /> : <Trash2 size={12} />}
+                                {deleting ? 'Deleting' : 'Delete receipt'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };
