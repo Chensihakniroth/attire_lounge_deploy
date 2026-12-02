@@ -24,9 +24,8 @@ import OptimizedImage from '../../common/OptimizedImage.jsx';
 import ModernModal from '../../common/ModernModal';
 import HouseSelect from '../../common/HouseSelect';
 import { formatTime } from '@/helpers/format';
-import DatePicker from '@/components/ui/DatePicker';
-import { TimePicker } from '@/components/ui/time-picker';
-import { format, parse } from 'date-fns';
+import HouseDatePicker from '../../common/HouseDatePicker';
+import HouseTimeSelect from '../../common/HouseTimeSelect';
 import { useToast } from '@/components/ui/toast';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 
@@ -1095,17 +1094,18 @@ const AppointmentManager = () => {
                                     />
                                     Date *
                                 </label>
-                                <DatePicker
-                                    required
-                                    name="date"
+                                <HouseDatePicker
+                                    id="appt-date"
+                                    ariaLabel="Date"
+                                    variant="control"
                                     value={formData.date}
-                                    onChange={(e) =>
+                                    placeholder="Select date"
+                                    onChange={(val) =>
                                         setFormData((prev) => ({
                                             ...prev,
-                                            date: e.target.value,
+                                            date: val,
                                         }))
                                     }
-                                    inputClassName="h-11 bg-secondary border border-border "
                                 />
                             </div>
                             <div className="flex flex-col gap-2">
@@ -1113,24 +1113,18 @@ const AppointmentManager = () => {
                                     <Clock size={11} className="opacity-60" />
                                     Time *
                                 </label>
-                                <TimePicker
-                                    use12HourFormat
-                                    value={
-                                        formData.time
-                                            ? parse(
-                                                  formData.time,
-                                                  'HH:mm',
-                                                  new Date()
-                                              )
-                                            : new Date()
-                                    }
-                                    onChange={(date) =>
+                                <HouseTimeSelect
+                                    id="appt-time"
+                                    ariaLabel="Time"
+                                    variant="control"
+                                    value={formData.time}
+                                    placeholder="Select time"
+                                    onChange={(val) =>
                                         setFormData((prev) => ({
                                             ...prev,
-                                            time: format(date, 'HH:mm'),
+                                            time: val,
                                         }))
                                     }
-                                    className="h-11 bg-secondary border border-border "
                                 />
                             </div>
                         </div>

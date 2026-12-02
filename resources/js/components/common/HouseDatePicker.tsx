@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface HouseDatePickerProps {
@@ -9,17 +15,31 @@ interface HouseDatePickerProps {
     id?: string;
     placeholder?: string;
     className?: string;
+    /** 'field' is the storefront's line of type; 'control' is the bordered
+     *  40px field used inside admin modals. */
+    variant?: 'field' | 'control';
     ariaLabel?: string;
 }
 
 const MONTHS = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
 ];
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 const pad = (n: number) => String(n).padStart(2, '0');
-const toISO = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+const toISO = (date: Date) =>
+    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
 /** The house calendar: paper panel, hairline rules, square days. Weeks start
  *  on Monday, which is what Cambodia uses. */
@@ -31,6 +51,7 @@ const HouseDatePicker: React.FC<HouseDatePickerProps> = ({
     placeholder = 'Select a date',
     className = '',
     ariaLabel = 'Date',
+    variant = 'field',
 }) => {
     const today = useMemo(() => {
         const now = new Date();
@@ -39,13 +60,16 @@ const HouseDatePicker: React.FC<HouseDatePickerProps> = ({
     const minDate = useMemo(() => {
         if (!min) return today;
         const parsed = new Date(`${min}T00:00:00`);
-        return Number.isNaN(parsed.getTime()) || parsed < today ? today : parsed;
+        return Number.isNaN(parsed.getTime()) || parsed < today
+            ? today
+            : parsed;
     }, [min, today]);
 
     const selected = value ? new Date(`${value}T00:00:00`) : null;
     const [isOpen, setIsOpen] = useState(false);
     const [cursor, setCursor] = useState(() => {
-        const base = selected && !Number.isNaN(selected.getTime()) ? selected : today;
+        const base =
+            selected && !Number.isNaN(selected.getTime()) ? selected : today;
         return new Date(base.getFullYear(), base.getMonth(), 1);
     });
     const rootRef = useRef<HTMLDivElement>(null);
@@ -59,7 +83,11 @@ const HouseDatePicker: React.FC<HouseDatePickerProps> = ({
     useEffect(() => {
         if (!isOpen) return undefined;
         const onPointerDown = (event: MouseEvent) => {
-            if (rootRef.current && !rootRef.current.contains(event.target as Node)) close();
+            if (
+                rootRef.current &&
+                !rootRef.current.contains(event.target as Node)
+            )
+                close();
         };
         const onKey = (event: KeyboardEvent) => {
             if (event.key === 'Escape') close(true);
@@ -76,7 +104,11 @@ const HouseDatePicker: React.FC<HouseDatePickerProps> = ({
     const cells = useMemo(() => {
         const first = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
         const offset = (first.getDay() + 6) % 7;
-        const daysInMonth = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0).getDate();
+        const daysInMonth = new Date(
+            cursor.getFullYear(),
+            cursor.getMonth() + 1,
+            0
+        ).getDate();
         const out: (Date | null)[] = [];
         for (let i = 0; i < offset; i += 1) out.push(null);
         for (let day = 1; day <= daysInMonth; day += 1) {
@@ -88,13 +120,22 @@ const HouseDatePicker: React.FC<HouseDatePickerProps> = ({
 
     const canGoBack =
         cursor.getFullYear() > minDate.getFullYear() ||
-        (cursor.getFullYear() === minDate.getFullYear() && cursor.getMonth() > minDate.getMonth());
+        (cursor.getFullYear() === minDate.getFullYear() &&
+            cursor.getMonth() > minDate.getMonth());
 
-    const display = selected && !Number.isNaN(selected.getTime())
-        ? selected.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
-        : '';
+    const display =
+        selected && !Number.isNaN(selected.getTime())
+            ? selected.toLocaleDateString('en-GB', {
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric',
+              })
+            : '';
 
-    const triggerClass = `flex w-full items-center justify-between gap-3 border-b border-[#0d3542]/20 bg-transparent py-3 text-left text-[15px] font-light text-[#0d3542] transition-colors duration-300 hover:border-[#0d3542]/40 focus:border-[#0d3542] focus:outline-none ${className}`;
+    const triggerClass =
+        variant === 'control'
+            ? `flex h-11 w-full items-center justify-between gap-3 border border-border bg-secondary px-3.5 text-left text-[12px] font-medium text-foreground transition-colors duration-150 hover:border-foreground/30 focus:border-foreground/40 focus:outline-none ${className}`
+            : `flex w-full items-center justify-between gap-3 border-b border-[#0d3542]/20 bg-transparent py-3 text-left text-[15px] font-light text-[#0d3542] transition-colors duration-300 hover:border-[#0d3542]/40 focus:border-[#0d3542] focus:outline-none ${className}`;
 
     return (
         <div ref={rootRef} className="relative">
@@ -108,10 +149,27 @@ const HouseDatePicker: React.FC<HouseDatePickerProps> = ({
                 onClick={() => setIsOpen((open) => !open)}
                 className={triggerClass}
             >
-                <span className={display ? 'text-[#0d3542]' : 'text-[#35505a]/85'}>
+                <span
+                    className={
+                        variant === 'control'
+                            ? display
+                                ? 'text-foreground'
+                                : 'text-muted-foreground'
+                            : display
+                              ? 'text-[#0d3542]'
+                              : 'text-[#35505a]/85'
+                    }
+                >
                     {display || placeholder}
                 </span>
-                <CalendarDays size={14} className="shrink-0 text-[#35505a]/85" />
+                <CalendarDays
+                    size={14}
+                    className={`shrink-0 ${
+                        variant === 'control'
+                            ? 'text-muted-foreground'
+                            : 'text-[#35505a]/85'
+                    }`}
+                />
             </button>
 
             {isOpen ? (
@@ -126,7 +184,13 @@ const HouseDatePicker: React.FC<HouseDatePickerProps> = ({
                             aria-label="Previous month"
                             disabled={!canGoBack}
                             onClick={() =>
-                                setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))
+                                setCursor(
+                                    new Date(
+                                        cursor.getFullYear(),
+                                        cursor.getMonth() - 1,
+                                        1
+                                    )
+                                )
                             }
                             className="p-1 text-[#35505a]/85 transition-colors duration-200 hover:text-[#0d3542] disabled:cursor-not-allowed disabled:opacity-25"
                         >
@@ -139,7 +203,13 @@ const HouseDatePicker: React.FC<HouseDatePickerProps> = ({
                             type="button"
                             aria-label="Next month"
                             onClick={() =>
-                                setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))
+                                setCursor(
+                                    new Date(
+                                        cursor.getFullYear(),
+                                        cursor.getMonth() + 1,
+                                        1
+                                    )
+                                )
                             }
                             className="p-1 text-[#35505a]/85 transition-colors duration-200 hover:text-[#0d3542]"
                         >
@@ -168,9 +238,14 @@ const HouseDatePicker: React.FC<HouseDatePickerProps> = ({
                                     key={iso}
                                     type="button"
                                     disabled={isPast}
-                                    aria-label={date.toLocaleDateString('en-GB', {
-                                        day: 'numeric', month: 'long', year: 'numeric',
-                                    })}
+                                    aria-label={date.toLocaleDateString(
+                                        'en-GB',
+                                        {
+                                            day: 'numeric',
+                                            month: 'long',
+                                            year: 'numeric',
+                                        }
+                                    )}
                                     aria-pressed={isSelected}
                                     onClick={() => {
                                         onChange(iso);

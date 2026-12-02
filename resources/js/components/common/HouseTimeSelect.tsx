@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
 import { Clock } from 'lucide-react';
 
 interface HouseTimeSelectProps {
@@ -11,6 +17,9 @@ interface HouseTimeSelectProps {
     id?: string;
     placeholder?: string;
     className?: string;
+    /** 'field' is the storefront's line of type; 'control' is the bordered
+     *  40px field used inside admin modals. */
+    variant?: 'field' | 'control';
     ariaLabel?: string;
 }
 
@@ -45,6 +54,7 @@ const HouseTimeSelect: React.FC<HouseTimeSelectProps> = ({
     placeholder = 'Select a time',
     className = '',
     ariaLabel = 'Time',
+    variant = 'field',
 }) => {
     const [isOpen, setIsOpen] = useState(false);
     const rootRef = useRef<HTMLDivElement>(null);
@@ -54,7 +64,8 @@ const HouseTimeSelect: React.FC<HouseTimeSelectProps> = ({
         const from = toMinutes(start);
         const to = toMinutes(end);
         const out: string[] = [];
-        for (let minutes = from; minutes < to; minutes += stepMinutes) out.push(toLabel(minutes));
+        for (let minutes = from; minutes < to; minutes += stepMinutes)
+            out.push(toLabel(minutes));
         return out;
     }, [start, end, stepMinutes]);
 
@@ -66,7 +77,11 @@ const HouseTimeSelect: React.FC<HouseTimeSelectProps> = ({
     useEffect(() => {
         if (!isOpen) return undefined;
         const onPointerDown = (event: MouseEvent) => {
-            if (rootRef.current && !rootRef.current.contains(event.target as Node)) close();
+            if (
+                rootRef.current &&
+                !rootRef.current.contains(event.target as Node)
+            )
+                close();
         };
         const onKey = (event: KeyboardEvent) => {
             if (event.key === 'Escape') close(true);
@@ -79,7 +94,10 @@ const HouseTimeSelect: React.FC<HouseTimeSelectProps> = ({
         };
     }, [isOpen, close]);
 
-    const triggerClass = `flex w-full items-center justify-between gap-3 border-b border-[#0d3542]/20 bg-transparent py-3 text-left text-[15px] font-light text-[#0d3542] transition-colors duration-300 hover:border-[#0d3542]/40 focus:border-[#0d3542] focus:outline-none ${className}`;
+    const triggerClass =
+        variant === 'control'
+            ? `flex h-11 w-full items-center justify-between gap-3 border border-border bg-secondary px-3.5 text-left text-[12px] font-medium text-foreground transition-colors duration-150 hover:border-foreground/30 focus:border-foreground/40 focus:outline-none ${className}`
+            : `flex w-full items-center justify-between gap-3 border-b border-[#0d3542]/20 bg-transparent py-3 text-left text-[15px] font-light text-[#0d3542] transition-colors duration-300 hover:border-[#0d3542]/40 focus:border-[#0d3542] focus:outline-none ${className}`;
 
     return (
         <div ref={rootRef} className="relative">
@@ -93,10 +111,27 @@ const HouseTimeSelect: React.FC<HouseTimeSelectProps> = ({
                 onClick={() => setIsOpen((open) => !open)}
                 className={triggerClass}
             >
-                <span className={value ? 'text-[#0d3542]' : 'text-[#35505a]/85'}>
+                <span
+                    className={
+                        variant === 'control'
+                            ? value
+                                ? 'text-foreground'
+                                : 'text-muted-foreground'
+                            : value
+                              ? 'text-[#0d3542]'
+                              : 'text-[#35505a]/85'
+                    }
+                >
                     {value ? formatTime(value) : placeholder}
                 </span>
-                <Clock size={14} className="shrink-0 text-[#35505a]/85" />
+                <Clock
+                    size={14}
+                    className={`shrink-0 ${
+                        variant === 'control'
+                            ? 'text-muted-foreground'
+                            : 'text-[#35505a]/85'
+                    }`}
+                />
             </button>
 
             {isOpen ? (
@@ -131,7 +166,8 @@ const HouseTimeSelect: React.FC<HouseTimeSelectProps> = ({
                         </div>
                     </div>
                     <p className="mt-2 border-t border-[#0d3542]/10 pt-2 text-[10px] uppercase tracking-[0.16em] text-[#35505a]/70">
-                        {formatTime(start)} to {formatTime(end)}, every {stepMinutes} minutes
+                        {formatTime(start)} to {formatTime(end)}, every{' '}
+                        {stepMinutes} minutes
                     </p>
                 </div>
             ) : null}
