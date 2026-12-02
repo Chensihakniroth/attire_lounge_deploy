@@ -1,87 +1,45 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, Check, AlertCircle, RefreshCw, Eye, EyeOff, ChevronLeft, ChevronDown, Plus, Trash2, ImageIcon, Star, Zap, Package, Search as SearchIcon, GripVertical, ArrowUp, Loader2 } from 'lucide-react';
-import { LumaSpin } from '../../ui/luma-spin';
+import {
+    X,
+    Check,
+    RefreshCw,
+    Trash2,
+    Plus,
+    ImageIcon,
+    ChevronLeft,
+} from 'lucide-react';
 import axios from 'axios';
+import { LumaSpin } from '../../ui/luma-spin';
+import HouseSelect from '../../common/HouseSelect';
 import { useAdmin } from './AdminContext';
-import { Section, Field, inputBase } from './common/FormPrimitives';
+import { useConfirm } from '@/components/ui/confirm-dialog';
+import { Section, Field, CheckRow, inputBase } from './common/FormPrimitives';
 
-/* ─── Custom Dropdown ─────────────────────────────────────────────────── */
-const CustomDropdown = ({ selected, options, onChange, icon: Icon = RefreshCw, className = "", label = "Select Option" }) => {
-    const [isOpen, setIsOpen] = useState(false);
-    const selectedItem = options.find(o => o.slug === selected || o.name === selected || o.id === selected);
-    const displayName = selectedItem ? selectedItem.name : label;
+const MICRO =
+    'text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground';
 
-    return (
-        <div className={`relative ${className}`}>
-            <button
-                type="button"
-                onClick={() => setIsOpen(!isOpen)}
-                className="w-full bg-black/5 dark:bg-background border border-black/5 dark:border-border rounded-xl py-3.5 px-4 text-gray-900 dark:text-foreground text-sm text-left focus:border-primary outline-none transition-all cursor-pointer flex items-center justify-between group"
-            >
-                <div className="flex items-center gap-2.5">
-                    <Icon className="text-gray-400 dark:text-muted-foreground/40 group-hover:text-primary transition-colors" size={16} />
-                    <span className="truncate">{displayName}</span>
-                </div>
-                <div className={`transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}>
-                    <ChevronDown size={14} className="text-gray-300 dark:text-muted-foreground/20" />
-                </div>
-            </button>
+const AVAILABILITY = [
+    { name: 'In stock', value: 'In Stock' },
+    { name: 'Low stock', value: 'Low Stock' },
+    { name: 'Out of stock', value: 'Out of Stock' },
+];
 
-            <AnimatePresence>
-                {isOpen && (
-                    <>
-                        <div className="fixed inset-0 z-[60]" onClick={() => setIsOpen(false)} />
-                        <motion.div
-                            initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, y: 8, scale: 0.96 }}
-                            transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
-                            className="absolute top-full left-0 right-0 mt-1.5 z-[70] bg-white dark:bg-card border border-black/5 dark:border-border rounded-xl overflow-hidden"
-                        >
-                            <div className="max-h-60 overflow-y-auto p-1.5 attire-scrollbar">
-                                {options.map((opt, idx) => (
-                                    <button
-                                        key={opt.id || opt.slug || opt.name}
-                                        type="button"
-                                        onClick={() => { onChange(opt.id || opt.slug || opt.name); setIsOpen(false); }}
-                                        className={`w-full text-left px-3.5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest transition-all ${idx > 0 ? 'mt-0.5' : ''} ${(selected === opt.id || selected === opt.slug || selected === opt.name) ? 'bg-primary text-white dark:text-black' : 'text-gray-500 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-background hover:text-gray-900 dark:hover:text-foreground'}`}
-                                    >
-                                        {opt.name}
-                                    </button>
-                                ))}
-                            </div>
-                        </motion.div>
-                    </>
-                )}
-            </AnimatePresence>
-        </div>
-    );
-};
-
-/* ─── Toggle Switch ───────────────────────────────────────────────────── */
-const Toggle = ({ label, checked, onChange, color = 'teal' }) => {
-    const colors = {
-        teal: { bg: 'bg-primary', off: 'bg-black/10 dark:bg-black/40' },
-        green: { bg: 'bg-emerald-500', off: 'bg-black/10 dark:bg-black/40' },
-        red: { bg: 'bg-red-500', off: 'bg-black/10 dark:bg-black/40' },
-    };
-    const c = colors[color] || colors.teal;
-
-    return (
-        <button
-            type="button"
-            onClick={onChange}
-            className="flex items-center justify-between gap-3 w-full group"
-        >
-            <span className="text-[10px] font-bold text-gray-500 dark:text-muted-foreground uppercase tracking-widest group-hover:text-gray-900 dark:group-hover:text-white transition-colors">{label}</span>
-            <div className={`w-10 h-6 rounded-full transition-all duration-300 relative shrink-0 ${checked ? c.bg : c.off}`}>
-                <div className={`absolute top-0.5 w-5 h-5 bg-white rounded-full transition-all duration-300 ${checked ? 'left-[18px]' : 'left-0.5'}`} />
-            </div>
-        </button>
-    );
-};
+const ALPHA_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'One Size'];
+const SUIT_SIZES = [
+    '44',
+    '46',
+    '48',
+    '50',
+    '52',
+    '54',
+    '56',
+    '58',
+    '40R',
+    '42R',
+    '44R',
+];
+const WAIST_SIZES = ['28', '30', '32', '34', '36', '38'];
 
 /* ═══════════════════════════════════════════════════════════════════════ */
 /*  PRODUCT EDITOR                                                        */
@@ -90,6 +48,7 @@ const ProductEditor = ({ isNew = false }) => {
     const { productId } = useParams();
     const navigate = useNavigate();
     const { setIsEditing } = useAdmin();
+    const { confirm } = useConfirm();
     const [loading, setLoading] = useState(!isNew);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState(null);
@@ -115,14 +74,15 @@ const ProductEditor = ({ isNew = false }) => {
         collection_id: '',
         images: [],
         meta_title: '',
-        meta_description: ''
+        meta_description: '',
     });
 
     const [categories, setCategories] = useState([]);
     const [collections, setCollections] = useState([]);
     const [uploading, setUploading] = useState(false);
 
-    const updateField = (key, value) => setFormData(prev => ({ ...prev, [key]: value }));
+    const updateField = (key, value) =>
+        setFormData((prev) => ({ ...prev, [key]: value }));
 
     useEffect(() => {
         setIsEditing(true);
@@ -135,47 +95,51 @@ const ProductEditor = ({ isNew = false }) => {
         if (!file) return;
 
         if (!formData.collection_id) {
-            if (!window.confirm("No collection selected. The image will be uploaded to the general assets folder. Continue?")) {
-                return;
-            }
+            const proceed = await confirm({
+                title: 'No collection picked',
+                message:
+                    'The photo goes to the general assets folder instead. You can still attach it to a product.',
+                confirmLabel: 'Upload',
+                cancelLabel: 'Cancel',
+            });
+            if (!proceed) return;
         }
 
         setUploading(true);
-        const formDataUpload = new FormData();
-        formDataUpload.append('image', file);
-        if (formData.collection_id) {
-            formDataUpload.append('collection_id', formData.collection_id);
-        }
+        const upload = new FormData();
+        upload.append('image', file);
+        if (formData.collection_id)
+            upload.append('collection_id', formData.collection_id);
 
         try {
-            const response = await axios.post('/api/v1/admin/images/upload', formDataUpload, {
-                headers: { 'Content-Type': 'multipart/form-data' }
-            });
-            
+            const response = await axios.post(
+                '/api/v1/admin/images/upload',
+                upload,
+                {
+                    headers: { 'Content-Type': 'multipart/form-data' },
+                }
+            );
+
             if (response.data.url) {
-                setFormData(prev => {
-                    const newData = { ...prev };
-                    newData.images = [...prev.images, response.data.url];
-                    
-                    if (!newData.slug && isNew) {
-                        newData.slug = response.data.filename;
-                    }
-                    
-                    return newData;
+                setFormData((prev) => {
+                    const next = { ...prev };
+                    next.images = [...prev.images, response.data.url];
+                    if (!next.slug && isNew) next.slug = response.data.filename;
+                    return next;
                 });
             }
         } catch (err) {
-            console.error("Upload Failed:", err);
-            setError('Failed to upload image. Please try again.');
+            console.error('Upload failed:', err);
+            setError('That photo did not upload. Try again.');
         } finally {
             setUploading(false);
         }
     };
 
     const handleRemoveImage = (indexToRemove) => {
-        setFormData(prev => ({
+        setFormData((prev) => ({
             ...prev,
-            images: prev.images.filter((_, index) => index !== indexToRemove)
+            images: prev.images.filter((_, index) => index !== indexToRemove),
         }));
     };
 
@@ -185,21 +149,25 @@ const ProductEditor = ({ isNew = false }) => {
             try {
                 const [catsRes, collsRes] = await Promise.all([
                     axios.get('/api/v1/products/categories'),
-                    axios.get('/api/v1/products/collections')
+                    axios.get('/api/v1/products/collections'),
                 ]);
-                
+
                 if (catsRes.data && catsRes.data.success) {
                     const data = catsRes.data.data || [];
-                    const formatted = data.map(c => {
-                        if (typeof c === 'object') return { name: c.name, id: c.id };
-                        return { name: c, id: c };
-                    });
-                    setCategories(formatted);
+                    setCategories(
+                        data.map((c) =>
+                            typeof c === 'object'
+                                ? { name: c.name, id: c.id }
+                                : { name: c, id: c }
+                        )
+                    );
                 }
-                
+
                 if (collsRes.data && collsRes.data.success) {
                     const data = collsRes.data.data || [];
-                    setCollections(data.map(c => ({ name: c.name, id: c.id })));
+                    setCollections(
+                        data.map((c) => ({ name: c.name, id: c.id }))
+                    );
                 }
             } catch (err) {
                 console.error('Failed to fetch metadata:', err);
@@ -211,7 +179,9 @@ const ProductEditor = ({ isNew = false }) => {
         if (!isNew && productId) {
             const fetchProduct = async () => {
                 try {
-                    const response = await axios.get(`/api/v1/products/${productId}`);
+                    const response = await axios.get(
+                        `/api/v1/products/${productId}`
+                    );
                     if (response.data.success) {
                         const p = response.data.data;
                         setProduct(p);
@@ -220,7 +190,9 @@ const ProductEditor = ({ isNew = false }) => {
                             slug: p.slug || '',
                             price: p.price,
                             description: p.description || '',
-                            availability: p.availability || (p.in_stock ? 'In Stock' : 'Out of Stock'),
+                            availability:
+                                p.availability ||
+                                (p.in_stock ? 'In Stock' : 'Out of Stock'),
                             is_featured: p.featured,
                             is_new: p.is_new,
                             is_visible: p.is_visible,
@@ -233,12 +205,12 @@ const ProductEditor = ({ isNew = false }) => {
                             collection_id: p.collection_id || '',
                             images: Array.isArray(p.images) ? p.images : [],
                             meta_title: p.meta_title || '',
-                            meta_description: p.meta_description || ''
+                            meta_description: p.meta_description || '',
                         });
                     }
                 } catch (err) {
                     console.error('Failed to fetch product:', err);
-                    setError('Failed to load product details.');
+                    setError('Could not load this product.');
                 } finally {
                     setLoading(false);
                 }
@@ -250,9 +222,9 @@ const ProductEditor = ({ isNew = false }) => {
     /* ─── Submit ──────────────────────────────────────────────────── */
     const handleSubmit = async (e) => {
         e.preventDefault();
-        
+
         if (!formData.category_id) {
-            setError("Please select a category for this masterpiece.");
+            setError('Pick a category before saving.');
             return;
         }
 
@@ -260,9 +232,10 @@ const ProductEditor = ({ isNew = false }) => {
         setError(null);
         setSuccess(false);
         try {
-            const url = isNew ? '/api/v1/admin/products' : `/api/v1/admin/products/${product.id}`;
+            const url = isNew
+                ? '/api/v1/admin/products'
+                : `/api/v1/admin/products/${product.id}`;
             const method = isNew ? 'post' : 'put';
-            
             const response = await axios[method](url, formData);
             if (response.data.success) {
                 setSuccess(true);
@@ -270,379 +243,602 @@ const ProductEditor = ({ isNew = false }) => {
             }
         } catch (err) {
             console.error('Failed to save product:', err);
-            setError(err.response?.data?.message || 'Failed to save changes. Please try again.');
+            setError(
+                err.response?.data?.message || 'Could not save it. Try again.'
+            );
         } finally {
             setSaving(false);
         }
     };
 
-    /* ─── Size Toggle Helper ──────────────────────────────────────── */
+    /* ─── Size Toggle ─────────────────────────────────────────────── */
     const toggleSize = (size) => {
-        setFormData(prev => ({
+        setFormData((prev) => ({
             ...prev,
             sizing: prev.sizing.includes(size)
-                ? prev.sizing.filter(s => s !== size)
-                : [...prev.sizing, size]
+                ? prev.sizing.filter((s) => s !== size)
+                : [...prev.sizing, size],
         }));
     };
 
     const SizeButton = ({ size }) => {
-        const isSelected = formData.sizing.includes(size);
+        const selected = formData.sizing.includes(size);
         return (
             <button
                 type="button"
                 onClick={() => toggleSize(size)}
-                className={`px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all border ${isSelected ? 'bg-primary border-primary text-white dark:text-black' : 'bg-black/5 dark:bg-background border-black/5 dark:border-border text-gray-500 dark:text-muted-foreground hover:text-gray-900 dark:hover:text-white hover:border-gray-300 dark:hover:border-primary/30'}`}
+                aria-pressed={selected}
+                className={`h-8 min-w-8 border px-2.5 text-[11.5px] tabular-nums transition-colors duration-150 ${
+                    selected
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground'
+                }`}
             >
                 {size}
             </button>
         );
     };
 
-    /* ─── Loading ─────────────────────────────────────────────────── */
     if (loading) {
         return (
-            <div className="min-h-screen bg-background flex flex-col items-center justify-center space-y-6">
+            <div className="flex justify-center py-32">
                 <LumaSpin size="lg" />
-                <p className="text-gray-500 dark:text-muted-foreground text-[11px] font-black uppercase tracking-[0.4em] animate-pulse">Preparing Canvas...</p>
             </div>
         );
     }
 
-    /* ═══ RENDER ══════════════════════════════════════════════════════ */
+    const categoryOptions = categories.map((c) => ({
+        value: String(c.id),
+        label: c.name,
+    }));
+    const collectionOptions = collections.map((c) => ({
+        value: String(c.id),
+        label: c.name,
+    }));
+    const availabilityOptions = AVAILABILITY.map((a) => ({
+        value: a.value,
+        label: a.name,
+    }));
+
     return (
-        <div className="min-h-screen bg-background flex flex-col transition-colors duration-300">
-            {/* ─── Sticky Header ───────────────────────────────────────── */}
-            <div className="sticky top-0 z-20 bg-white/80 dark:bg-card/80 backdrop-blur-xl border-b border-black/5 dark:border-border">
-                <div className="max-w-6xl mx-auto px-6 h-16 flex justify-between items-center">
-                    <div className="flex items-center gap-4">
-                        <button 
-                            onClick={() => navigate('/admin/products')}
-                            className="p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition-all text-gray-400 dark:text-muted-foreground/40 hover:text-gray-900 dark:hover:text-white"
-                        >
-                            <ChevronLeft size={20} />
-                        </button>
+        <div className="mx-auto max-w-[1180px] px-4 pb-24 font-sans text-foreground sm:px-6">
+            <form ref={formRef} onSubmit={handleSubmit}>
+                <header className="sticky top-0 z-20 -mx-4 border-b border-border bg-background/95 px-4 backdrop-blur-sm sm:-mx-6 sm:px-6">
+                    <div className="flex flex-wrap items-center justify-between gap-3 py-4">
+                        <div className="flex min-w-0 items-center gap-3">
+                            <button
+                                type="button"
+                                onClick={() => navigate('/admin/products')}
+                                title="Back to the library"
+                                className="inline-flex h-8 w-8 shrink-0 items-center justify-center border border-border text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
+                            >
+                                <ChevronLeft size={14} strokeWidth={1.6} />
+                            </button>
 
-                        {/* Mini thumbnail in header (edit mode only) */}
-                        {!isNew && formData.images.length > 0 && (
-                            <div className="w-9 h-9 rounded-lg overflow-hidden border border-black/5 dark:border-border shrink-0">
-                                <img src={formData.images[0]} alt="" className="w-full h-full object-cover" />
+                            <div className="min-w-0">
+                                <p
+                                    className={`${MICRO} text-[#7a5c40] dark:text-[#b18a62]`}
+                                >
+                                    {isNew
+                                        ? 'Catalogue · New'
+                                        : 'Catalogue · Editing'}
+                                </p>
+                                <h1 className="mt-1 truncate font-serif text-[22px] leading-none text-foreground">
+                                    {isNew
+                                        ? 'New product'
+                                        : formData.name || 'Untitled product'}
+                                </h1>
                             </div>
-                        )}
+                        </div>
 
-                        <div>
-                            <h2 className="text-sm font-bold text-gray-900 dark:text-foreground uppercase tracking-wider">
-                                {isNew ? 'New Masterpiece' : (formData.name || 'Edit Product')}
-                            </h2>
-                            <p className="text-[9px] text-gray-400 dark:text-muted-foreground/40 uppercase tracking-widest font-mono">
-                                {isNew ? 'Creating...' : formData.slug}
-                            </p>
+                        <div className="flex items-center gap-3">
+                            <span className="hidden items-center gap-1.5 sm:flex">
+                                <span
+                                    className={`h-1.5 w-1.5 ${
+                                        formData.is_visible
+                                            ? 'bg-primary'
+                                            : 'bg-muted-foreground'
+                                    }`}
+                                />
+                                <span className={MICRO}>
+                                    {formData.is_visible ? 'Live' : 'Hidden'}
+                                </span>
+                            </span>
+
+                            <button
+                                type="button"
+                                onClick={() => navigate('/admin/products')}
+                                className="h-10 border border-border px-4 text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
+                            >
+                                Cancel
+                            </button>
+
+                            <button
+                                type="submit"
+                                disabled={saving}
+                                className="flex h-10 items-center gap-2 bg-primary px-6 text-[10.5px] uppercase tracking-[0.16em] text-primary-foreground transition-colors duration-150 hover:opacity-90 disabled:pointer-events-none disabled:opacity-50"
+                            >
+                                {saving ? (
+                                    <RefreshCw
+                                        size={13}
+                                        className="animate-spin"
+                                        strokeWidth={1.6}
+                                    />
+                                ) : (
+                                    <Check size={13} strokeWidth={1.8} />
+                                )}
+                                {isNew ? 'Create' : 'Save'}
+                            </button>
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
-                        {/* Visibility badge */}
-                        <div className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[9px] font-bold uppercase tracking-widest ${formData.is_visible ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-red-500/10 text-red-600 dark:text-red-400'}`}>
-                            <div className={`w-1.5 h-1.5 rounded-full ${formData.is_visible ? 'bg-emerald-500' : 'bg-red-500'}`} />
-                            {formData.is_visible ? 'Visible' : 'Hidden'}
+                    {(error || success) && (
+                        <div className="pb-3">
+                            {error && (
+                                <div className="flex items-start gap-3 border-l-2 border-l-destructive bg-secondary px-4 py-2.5">
+                                    <p className="flex-1 text-[12.5px] text-foreground">
+                                        {error}
+                                    </p>
+                                    <button
+                                        type="button"
+                                        onClick={() => setError(null)}
+                                        aria-label="Dismiss"
+                                        className="text-muted-foreground hover:text-foreground"
+                                    >
+                                        <X size={13} strokeWidth={1.6} />
+                                    </button>
+                                </div>
+                            )}
+                            {success && (
+                                <p className="border-l-2 border-l-primary bg-secondary px-4 py-2.5 text-[12.5px] text-foreground">
+                                    Saved. Back to the library…
+                                </p>
+                            )}
                         </div>
+                    )}
+                </header>
 
-                        <button 
-                            onClick={() => navigate('/admin/products')}
-                            className="p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition-all text-gray-400 dark:text-muted-foreground/40 hover:text-gray-900 dark:hover:text-white"
-                        >
-                            <X size={20} />
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            {/* ─── Toast Notifications ─────────────────────────────────── */}
-            <AnimatePresence>
-                {error && (
-                    <motion.div 
-                        initial={{ opacity: 0, y: -20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -20 }}
-                        className="sticky top-16 z-10 mx-auto max-w-6xl px-6 pt-3"
-                    >
-                        <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center gap-3 text-red-600 dark:text-red-400 text-sm">
-                            <AlertCircle size={16} />
-                            <span className="flex-1 text-xs">{error}</span>
-                            <button type="button" onClick={() => setError(null)} className="p-1 hover:bg-red-500/10 rounded-lg"><X size={14} /></button>
-                        </div>
-                    </motion.div>
-                )}
-                {success && (
-                    <motion.div 
-                        initial={{ opacity: 0, y: -20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -20 }}
-                        className="sticky top-16 z-10 mx-auto max-w-6xl px-6 pt-3"
-                    >
-                        <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center gap-3 text-emerald-600 dark:text-emerald-400 text-xs font-bold uppercase tracking-widest">
-                            <Check size={16} />
-                            Saved successfully! Redirecting...
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
-            {/* ─── Main Content (2‑Panel) ──────────────────────────────── */}
-            <div className="flex-grow w-full max-w-6xl mx-auto px-6 py-8">
-                <form ref={formRef} onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start">
-
-                    {/* ═══ LEFT COLUMN ═══════════════════════════════════ */}
-                    <div className="space-y-6">
-
-                        {/* ── Identity ──────────────────────────────────── */}
-                        <Section title="Identity" subtitle="Name, slug & pricing" icon={Package}>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <Field label="Product Name">
-                                    <input type="text" value={formData.name}
-                                        onChange={e => updateField('name', e.target.value)}
-                                        className={inputBase} placeholder="Enter masterpiece name" required />
+                <div className="mt-6 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+                    {/* ── Left ─────────────────────────────────────────── */}
+                    <div className="space-y-5">
+                        <Section title="Identity" subtitle="Name, slug, price">
+                            <div className="grid grid-cols-1 gap-x-[20px] gap-y-[22px] sm:grid-cols-2">
+                                <Field label="Name">
+                                    <input
+                                        type="text"
+                                        name="name"
+                                        value={formData.name}
+                                        onChange={(e) =>
+                                            updateField('name', e.target.value)
+                                        }
+                                        className={inputBase}
+                                        placeholder="Textured knit cardigan"
+                                        required
+                                    />
                                 </Field>
                                 <Field label="Slug">
-                                    <input type="text" value={formData.slug}
-                                        onChange={e => updateField('slug', e.target.value)}
-                                        className={`${inputBase} font-mono`} placeholder="unique-identifier" required />
+                                    <input
+                                        type="text"
+                                        name="slug"
+                                        value={formData.slug}
+                                        onChange={(e) =>
+                                            updateField('slug', e.target.value)
+                                        }
+                                        className={`${inputBase} font-mono`}
+                                        placeholder="textured-knit-cardigan"
+                                        required
+                                    />
                                 </Field>
-                            </div>
-
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
-                                <Field label="Price ($)">
-                                    <input type="number" step="0.01" value={formData.price}
-                                        onChange={e => updateField('price', e.target.value)}
-                                        className={`${inputBase} font-mono`} placeholder="0.00" required />
+                                <Field label="Price">
+                                    <div className="relative">
+                                        <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[13.5px] text-muted-foreground">
+                                            $
+                                        </span>
+                                        <input
+                                            type="number"
+                                            step="0.01"
+                                            name="price"
+                                            value={formData.price}
+                                            onChange={(e) =>
+                                                updateField(
+                                                    'price',
+                                                    e.target.value
+                                                )
+                                            }
+                                            className={`${inputBase} pl-8 tabular-nums`}
+                                            placeholder="0.00"
+                                            required
+                                        />
+                                    </div>
                                 </Field>
                                 <Field label="Availability">
-                                    <CustomDropdown
-                                        selected={formData.availability}
-                                        options={[
-                                            { name: 'In Stock', slug: 'In Stock' },
-                                            { name: 'Low Stock', slug: 'Low Stock' },
-                                            { name: 'Out of Stock', slug: 'Out of Stock' }
-                                        ]}
-                                        onChange={val => updateField('availability', val)}
-                                        icon={RefreshCw}
+                                    <HouseSelect
+                                        id="product-availability"
+                                        ariaLabel="Availability"
+                                        variant="control"
+                                        value={formData.availability}
+                                        onChange={(val) =>
+                                            updateField('availability', val)
+                                        }
+                                        options={availabilityOptions}
+                                        placeholder="Pick availability"
                                     />
                                 </Field>
                             </div>
                         </Section>
 
-                        {/* ── Description ──────────────────────────────── */}
-                        <Section title="Description" subtitle="Tell the story" icon={AlertCircle}>
-                            <Field label="Description">
-                                <textarea value={formData.description}
-                                    onChange={e => updateField('description', e.target.value)}
-                                    rows={4}
-                                    className={`${inputBase} resize-none leading-relaxed`}
-                                    placeholder="Describe the silhouette and essence..." />
-                            </Field>
-                            <div className="mt-4">
-                                <Field label="Detailed Description">
-                                    <textarea value={formData.detailed_description}
-                                        onChange={e => updateField('detailed_description', e.target.value)}
+                        <Section
+                            title="Description"
+                            subtitle="The short line and the long one"
+                        >
+                            <div className="space-y-[22px]">
+                                <Field label="Summary">
+                                    <textarea
+                                        name="description"
+                                        value={formData.description}
+                                        onChange={(e) =>
+                                            updateField(
+                                                'description',
+                                                e.target.value
+                                            )
+                                        }
+                                        rows={4}
+                                        className={`${inputBase} resize-none leading-[1.6]`}
+                                        placeholder="Soft merino, dropped shoulder, horn buttons."
+                                    />
+                                </Field>
+                                <Field label="Full description">
+                                    <textarea
+                                        name="detailed_description"
+                                        value={formData.detailed_description}
+                                        onChange={(e) =>
+                                            updateField(
+                                                'detailed_description',
+                                                e.target.value
+                                            )
+                                        }
                                         rows={6}
-                                        className={`${inputBase} resize-none leading-relaxed`}
-                                        placeholder="A longer, more immersive description for the product detail page..." />
+                                        className={`${inputBase} resize-none leading-[1.6]`}
+                                        placeholder="The longer copy that sits under the photos on the product page."
+                                    />
                                 </Field>
                             </div>
                         </Section>
 
-                        {/* ── Product Imagery ─────────────────────────── */}
-                        <Section title="Product Imagery" subtitle={`${formData.images.length} image${formData.images.length !== 1 ? 's' : ''} added`} icon={ImageIcon} accent>
-                            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
-                                {/* Upload Button */}
-                                <label className={`aspect-square rounded-xl border-2 border-dashed border-black/10 dark:border-border flex flex-col items-center justify-center cursor-pointer hover:border-primary/50 hover:bg-black/5 dark:hover:bg-card transition-all group ${uploading ? 'pointer-events-none opacity-50' : ''}`}>
-                                    <input type="file" className="hidden" accept="image/*" onChange={handleImageUpload} />
-                                    <Plus size={18} className="text-gray-400 dark:text-muted-foreground group-hover:text-primary transition-colors mb-1" />
-                                    <span className="text-[8px] font-bold uppercase tracking-widest text-gray-400 dark:text-muted-foreground/40 group-hover:text-primary transition-colors">Add</span>
+                        <Section
+                            title="Photography"
+                            subtitle={`${formData.images.length} ${
+                                formData.images.length === 1
+                                    ? 'image'
+                                    : 'images'
+                            }`}
+                        >
+                            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
+                                <label
+                                    className={`flex aspect-square cursor-pointer flex-col items-center justify-center border border-dashed border-border transition-colors duration-150 hover:border-foreground/30 ${
+                                        uploading
+                                            ? 'pointer-events-none opacity-50'
+                                            : ''
+                                    }`}
+                                >
+                                    <input
+                                        type="file"
+                                        className="hidden"
+                                        accept="image/*"
+                                        onChange={handleImageUpload}
+                                    />
+                                    <Plus
+                                        size={15}
+                                        strokeWidth={1.6}
+                                        className="mb-1 text-muted-foreground"
+                                    />
+                                    <span className="text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
+                                        Add
+                                    </span>
                                 </label>
 
-                                <AnimatePresence mode="popLayout">
-                                    {uploading && (
-                                        <motion.div key="uploading" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }}
-                                            className="aspect-square rounded-xl border border-primary/30 bg-primary/5 flex flex-col items-center justify-center gap-1.5">
-                                            <Loader2 className="animate-spin" size={16} />
-                                            <span className="text-[7px] font-bold uppercase tracking-widest text-primary">Uploading</span>
-                                        </motion.div>
-                                    )}
-                                    {formData.images.map((url, idx) => (
-                                        <motion.div key={url} layout initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }}
-                                            className="aspect-square rounded-xl overflow-hidden border border-black/5 dark:border-white/10 relative group">
-                                            <img src={url} alt="" className="w-full h-full object-cover" />
-                                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                                                <button type="button" onClick={() => handleRemoveImage(idx)}
-                                                    className="w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center hover:scale-110 transition-transform">
-                                                    <Trash2 size={14} />
-                                                </button>
-                                            </div>
-                                            {idx === 0 && (
-                                                <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 bg-primary text-white dark:text-black text-[7px] font-black uppercase tracking-widest rounded">Cover</div>
-                                            )}
-                                        </motion.div>
-                                    ))}
-                                </AnimatePresence>
+                                {uploading && (
+                                    <div className="flex aspect-square flex-col items-center justify-center gap-1.5 border border-border bg-secondary">
+                                        <LumaSpin size="sm" />
+                                        <span className="text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
+                                            Uploading
+                                        </span>
+                                    </div>
+                                )}
+
+                                {formData.images.map((url, idx) => (
+                                    <div
+                                        key={`${url}-${idx}`}
+                                        className="group relative aspect-square overflow-hidden border border-border"
+                                    >
+                                        <img
+                                            src={url}
+                                            alt=""
+                                            className="h-full w-full object-cover"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                handleRemoveImage(idx)
+                                            }
+                                            title="Remove this photo"
+                                            aria-label="Remove this photo"
+                                            className="absolute right-1 top-1 inline-flex h-6 w-6 items-center justify-center border border-border bg-card text-muted-foreground transition-colors duration-150 hover:border-destructive/40 hover:text-destructive"
+                                        >
+                                            <Trash2
+                                                size={11}
+                                                strokeWidth={1.6}
+                                            />
+                                        </button>
+                                        {idx === 0 && (
+                                            <span className="absolute bottom-1 left-1 bg-primary px-1.5 py-0.5 text-[8.5px] uppercase tracking-[0.14em] text-primary-foreground">
+                                                Cover
+                                            </span>
+                                        )}
+                                    </div>
+                                ))}
                             </div>
+
                             {formData.images.length === 0 && !uploading && (
-                                <div className="mt-3 flex items-center gap-2 p-3 bg-black/5 dark:bg-background rounded-xl border border-black/5 dark:border-border opacity-60">
-                                    <ImageIcon size={14} className="text-gray-400 dark:text-muted-foreground shrink-0" />
-                                    <p className="text-[9px] font-bold uppercase tracking-widest text-gray-400 dark:text-muted-foreground/40">Visual presence builds desire. Add at least one photo.</p>
-                                </div>
+                                <p className="mt-3 text-[11.5px] text-muted-foreground">
+                                    The first photo becomes the cover in the
+                                    library and the grid.
+                                </p>
                             )}
                         </Section>
 
-                        {/* ── Material & Craft ────────────────────────── */}
-                        <Section title="Material & Craft" subtitle="Fabric, silhouette, details" icon={Star}>
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <Section
+                            title="Material & craft"
+                            subtitle="Fabric, cut, finish"
+                        >
+                            <div className="grid grid-cols-1 gap-x-[20px] gap-y-[22px] sm:grid-cols-3">
                                 <Field label="Fabric">
-                                    <input type="text" value={formData.fabric}
-                                        onChange={e => updateField('fabric', e.target.value)}
-                                        className={inputBase} placeholder="Premium Wool Blend" />
+                                    <input
+                                        type="text"
+                                        name="fabric"
+                                        value={formData.fabric}
+                                        onChange={(e) =>
+                                            updateField(
+                                                'fabric',
+                                                e.target.value
+                                            )
+                                        }
+                                        className={inputBase}
+                                        placeholder="Merino wool"
+                                    />
                                 </Field>
                                 <Field label="Silhouette">
-                                    <input type="text" value={formData.silhouette}
-                                        onChange={e => updateField('silhouette', e.target.value)}
-                                        className={inputBase} placeholder="Modern Fit" />
+                                    <input
+                                        type="text"
+                                        name="silhouette"
+                                        value={formData.silhouette}
+                                        onChange={(e) =>
+                                            updateField(
+                                                'silhouette',
+                                                e.target.value
+                                            )
+                                        }
+                                        className={inputBase}
+                                        placeholder="Relaxed"
+                                    />
                                 </Field>
                                 <Field label="Details">
-                                    <input type="text" value={formData.details}
-                                        onChange={e => updateField('details', e.target.value)}
-                                        className={inputBase} placeholder="Hand-Finished" />
+                                    <input
+                                        type="text"
+                                        name="details"
+                                        value={formData.details}
+                                        onChange={(e) =>
+                                            updateField(
+                                                'details',
+                                                e.target.value
+                                            )
+                                        }
+                                        className={inputBase}
+                                        placeholder="Horn buttons"
+                                    />
                                 </Field>
                             </div>
                         </Section>
 
-                        {/* ── Sizing ──────────────────────────────────── */}
-                        <Section title="Sizing" subtitle={`${formData.sizing.length} size${formData.sizing.length !== 1 ? 's' : ''} selected`} icon={Zap}>
+                        <Section
+                            title="Sizing"
+                            subtitle={`${formData.sizing.length} selected`}
+                        >
                             <div className="space-y-4">
-                                <div className="space-y-1.5">
-                                    <p className="text-[8px] uppercase tracking-widest text-gray-300 dark:text-white/20 font-bold ml-0.5">Alpha</p>
-                                    <div className="flex flex-wrap gap-1.5">
-                                        {['XS', 'S', 'M', 'L', 'XL', 'XXL', 'One Size'].map(s => <SizeButton key={s} size={s} />)}
+                                {[
+                                    { label: 'Alpha', sizes: ALPHA_SIZES },
+                                    {
+                                        label: 'Suits and jackets',
+                                        sizes: SUIT_SIZES,
+                                    },
+                                    {
+                                        label: 'Trousers and waist',
+                                        sizes: WAIST_SIZES,
+                                    },
+                                ].map((group) => (
+                                    <div
+                                        key={group.label}
+                                        className="flex flex-col gap-2"
+                                    >
+                                        <p className="text-[11px] text-muted-foreground">
+                                            {group.label}
+                                        </p>
+                                        <div className="flex flex-wrap gap-1.5">
+                                            {group.sizes.map((s) => (
+                                                <SizeButton key={s} size={s} />
+                                            ))}
+                                        </div>
                                     </div>
-                                </div>
-                                <div className="space-y-1.5">
-                                    <p className="text-[8px] uppercase tracking-widest text-gray-300 dark:text-white/20 font-bold ml-0.5">Suits / Jackets</p>
-                                    <div className="flex flex-wrap gap-1.5">
-                                        {['44', '46', '48', '50', '52', '54', '56', '58', '40R', '42R', '44R'].map(s => <SizeButton key={s} size={s} />)}
-                                    </div>
-                                </div>
-                                <div className="space-y-1.5">
-                                    <p className="text-[8px] uppercase tracking-widest text-gray-300 dark:text-white/20 font-bold ml-0.5">Trousers / Waist</p>
-                                    <div className="flex flex-wrap gap-1.5">
-                                        {['28', '30', '32', '34', '36', '38'].map(s => <SizeButton key={s} size={s} />)}
-                                    </div>
-                                </div>
+                                ))}
                             </div>
                         </Section>
 
-                        {/* ── SEO ─────────────────────────────────────── */}
-                        <Section title="Search Engine Optimization" subtitle="Control search appearance" icon={Eye} accent>
-                            <div className="space-y-4">
-                                <Field label="Meta Title" charCount={formData.meta_title.length} maxChars={60}>
-                                    <input type="text" value={formData.meta_title}
-                                        onChange={e => updateField('meta_title', e.target.value)}
-                                        placeholder={formData.name || "Default: Product Name | Attire Lounge"}
-                                        className={`${inputBase} bg-white dark:bg-background`} />
+                        <Section
+                            title="Search"
+                            subtitle="How it reads in a result"
+                        >
+                            <div className="space-y-[22px]">
+                                <Field
+                                    label="Meta title"
+                                    charCount={formData.meta_title.length}
+                                    maxChars={60}
+                                >
+                                    <input
+                                        type="text"
+                                        name="meta_title"
+                                        value={formData.meta_title}
+                                        onChange={(e) =>
+                                            updateField(
+                                                'meta_title',
+                                                e.target.value
+                                            )
+                                        }
+                                        placeholder={
+                                            formData.name ||
+                                            'Defaults to the product name'
+                                        }
+                                        className={inputBase}
+                                    />
                                 </Field>
-                                <Field label="Meta Description" charCount={formData.meta_description.length} maxChars={160}>
-                                    <textarea value={formData.meta_description}
-                                        onChange={e => updateField('meta_description', e.target.value)}
+                                <Field
+                                    label="Meta description"
+                                    charCount={formData.meta_description.length}
+                                    maxChars={160}
+                                >
+                                    <textarea
+                                        name="meta_description"
+                                        value={formData.meta_description}
+                                        onChange={(e) =>
+                                            updateField(
+                                                'meta_description',
+                                                e.target.value
+                                            )
+                                        }
                                         rows={2}
-                                        className={`${inputBase} bg-white dark:bg-background resize-none leading-relaxed`}
-                                        placeholder="Briefly summarize for search engines..." />
+                                        className={`${inputBase} resize-none leading-[1.6]`}
+                                        placeholder="One line describing the piece."
+                                    />
                                 </Field>
 
-                                {/* Google Preview */}
-                                <div className="mt-2 p-4 bg-white dark:bg-background rounded-xl border border-black/5 dark:border-border">
-                                    <p className="text-[8px] font-bold text-gray-300 dark:text-muted-foreground/20 uppercase tracking-[0.2em] mb-2">Google Preview</p>
-                                    <p className="text-primary text-sm font-medium truncate">
-                                        {formData.meta_title || formData.name || "Product Name"} | Attire Lounge
+                                <div className="border border-border bg-secondary/40 p-4">
+                                    <p className={`${MICRO} mb-2`}>
+                                        Search preview
                                     </p>
-                                    <p className="text-[#006621] dark:text-[#3fb34f] text-xs truncate">
-                                        attirelounge.com/shop/{formData.slug || 'product'}
+                                    <p className="truncate text-[14px] text-primary">
+                                        {formData.meta_title ||
+                                            formData.name ||
+                                            'Product name'}{' '}
+                                        | Attire Lounge
                                     </p>
-                                    <p className="text-[#4d5156] dark:text-[#bdc1c6] text-xs line-clamp-2 leading-relaxed mt-0.5">
-                                        {formData.meta_description || formData.description || "The piece that defines contemporary elegance..."}
+                                    <p className="mt-0.5 truncate font-mono text-[11.5px] text-muted-foreground">
+                                        attirelounge.com/product/
+                                        {formData.slug || 'product'}
+                                    </p>
+                                    <p className="mt-1 line-clamp-2 text-[12px] leading-[1.5] text-muted-foreground">
+                                        {formData.meta_description ||
+                                            formData.description ||
+                                            'The line that shows under the title.'}
                                     </p>
                                 </div>
                             </div>
                         </Section>
                     </div>
 
-                    {/* ═══ RIGHT SIDEBAR ═════════════════════════════════ */}
-                    <div className="lg:sticky lg:top-[80px] space-y-5">
-
-                        {/* ── Classification ──────────────────────────── */}
-                        <Section title="Classification" icon={Package}>
-                            <div className="space-y-4">
+                    {/* ── Right ────────────────────────────────────────── */}
+                    <div className="space-y-5 lg:sticky lg:top-[92px]">
+                        <Section title="Classification">
+                            <div className="space-y-[22px]">
                                 <Field label="Category">
-                                    <CustomDropdown
-                                        selected={formData.category_id}
-                                        options={categories}
-                                        onChange={val => updateField('category_id', val)}
-                                        icon={ImageIcon}
-                                        label="Select a Category"
+                                    <HouseSelect
+                                        id="product-category"
+                                        ariaLabel="Category"
+                                        variant="control"
+                                        value={String(
+                                            formData.category_id || ''
+                                        )}
+                                        onChange={(val) =>
+                                            updateField('category_id', val)
+                                        }
+                                        options={categoryOptions}
+                                        placeholder="Pick a category"
                                     />
                                 </Field>
                                 <Field label="Collection">
-                                    <CustomDropdown
-                                        selected={formData.collection_id}
-                                        options={collections}
-                                        onChange={val => updateField('collection_id', val)}
-                                        icon={ImageIcon}
-                                        label="Select a Collection"
+                                    <HouseSelect
+                                        id="product-collection"
+                                        ariaLabel="Collection"
+                                        variant="control"
+                                        value={String(
+                                            formData.collection_id || ''
+                                        )}
+                                        onChange={(val) =>
+                                            updateField('collection_id', val)
+                                        }
+                                        options={collectionOptions}
+                                        placeholder="Pick a collection"
                                     />
                                 </Field>
                             </div>
                         </Section>
 
-                        {/* ── Flags ────────────────────────────────────── */}
-                        <Section title="Flags" icon={Star}>
-                            <div className="space-y-3">
-                                <Toggle label="Featured" checked={formData.is_featured} onChange={() => updateField('is_featured', !formData.is_featured)} />
-                                <div className="h-px bg-black/5 dark:bg-white/5" />
-                                <Toggle label="New Arrival" checked={formData.is_new} onChange={() => updateField('is_new', !formData.is_new)} color="teal" />
+                        <Section title="Flags">
+                            <div className="divide-y divide-border">
+                                <CheckRow
+                                    label="Featured"
+                                    checked={formData.is_featured}
+                                    onChange={() =>
+                                        updateField(
+                                            'is_featured',
+                                            !formData.is_featured
+                                        )
+                                    }
+                                    hint="Sits at the top of the storefront grid."
+                                />
+                                <div className="pt-2">
+                                    <CheckRow
+                                        label="New arrival"
+                                        checked={formData.is_new}
+                                        onChange={() =>
+                                            updateField(
+                                                'is_new',
+                                                !formData.is_new
+                                            )
+                                        }
+                                        hint="Marks it in the new-in rail."
+                                    />
+                                </div>
                             </div>
                         </Section>
 
-                        {/* ── Visibility ───────────────────────────────── */}
-                        <div className={`rounded-2xl border p-5 transition-colors ${formData.is_visible ? 'border-emerald-500/20 bg-emerald-500/[0.03]' : 'border-red-500/20 bg-red-500/[0.03]'}`}>
-                            <div className="flex items-center justify-between">
-                                <div>
-                                    <p className="text-xs font-bold text-gray-900 dark:text-foreground uppercase tracking-wider">Visibility</p>
-                                    <p className="text-[9px] text-gray-400 dark:text-muted-foreground/60 mt-0.5 uppercase tracking-widest">Store listing</p>
-                                </div>
-                                <button 
-                                    type="button"
-                                    onClick={() => updateField('is_visible', !formData.is_visible)}
-                                    className={`w-14 h-8 rounded-full transition-all duration-500 relative flex items-center px-1 ${formData.is_visible ? 'bg-emerald-500/20 border border-emerald-500/30' : 'bg-red-500/20 border border-red-500/30'}`}
-                                >
-                                    <div className={`w-6 h-6 rounded-full flex items-center justify-center transition-all duration-500 ${formData.is_visible ? 'translate-x-6 bg-emerald-500' : 'translate-x-0 bg-red-500'}`}>
-                                        {formData.is_visible ? <Check size={12} className="text-white" /> : <X size={12} className="text-white" />}
-                                    </div>
-                                </button>
-                            </div>
-                        </div>
+                        <Section title="Visibility">
+                            <CheckRow
+                                label="Live on the storefront"
+                                checked={formData.is_visible}
+                                onChange={() =>
+                                    updateField(
+                                        'is_visible',
+                                        !formData.is_visible
+                                    )
+                                }
+                                hint={
+                                    formData.is_visible
+                                        ? 'Customers can find and buy it.'
+                                        : 'Hidden. Only staff see it in the library.'
+                                }
+                            />
+                        </Section>
 
-                        {/* ── Actions ──────────────────────────────────── */}
-                        <div className="space-y-2.5 pt-2">
-                            <button type="submit" disabled={saving}
-                                className="w-full py-4 bg-primary text-white dark:text-black rounded-xl text-[11px] font-bold uppercase tracking-[0.3em] hover:bg-black dark:hover:bg-white transition-all flex items-center justify-center gap-3 disabled:opacity-50">
-                                {saving ? <Loader2 className="animate-spin" size={16} /> : <Check size={16} />}
-                                {saving ? 'Processing...' : (isNew ? 'Create Masterpiece' : 'Commit Changes')}
-                            </button>
-                            <button type="button" onClick={() => navigate('/admin/products')}
-                                className="w-full py-3 border border-black/5 dark:border-border rounded-xl text-[10px] font-bold uppercase tracking-[0.3em] text-gray-400 dark:text-muted-foreground/50 hover:text-gray-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-card transition-all">
-                                Cancel
-                            </button>
-                        </div>
+                        {!isNew && product && (
+                            <div className="border border-border bg-card px-4 py-3">
+                                <p className={MICRO}>Product</p>
+                                <p className="mt-1.5 font-mono text-[11.5px] text-muted-foreground">
+                                    #{product.id} · {formData.slug}
+                                </p>
+                            </div>
+                        )}
                     </div>
-                </form>
-            </div>
+                </div>
+            </form>
         </div>
     );
 };
