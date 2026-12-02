@@ -1,52 +1,35 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import {
-    User,
-    Shield,
-    ShieldCheck,
-    Trash2,
-    Plus,
-    X,
-    Check,
-    ChevronDown,
-    Loader2,
-} from 'lucide-react';
-import { LumaSpin } from '@/components/ui/luma-spin';
+import { Check, Shield, ShieldCheck, Trash2, X } from 'lucide-react';
 import axios from 'axios';
-import { motion, AnimatePresence } from 'framer-motion';
 import ErrorBoundary from '../../common/ErrorBoundary.jsx';
-import ModernModal from '../../common/ModernModal.jsx';
+import { LumaSpin } from '@/components/ui/luma-spin';
 import { useToast } from '@/components/ui/toast';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 
-// Only two roles in the system
+const MICRO =
+    'text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground';
+const FIELD =
+    'h-10 w-full border border-border bg-card px-3 text-[13px] text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground focus:border-foreground/40';
+const ICON_BTN =
+    'inline-flex h-8 w-8 items-center justify-center border border-border text-muted-foreground transition-colors duration-150 hover:border-destructive/40 hover:text-destructive disabled:pointer-events-none disabled:opacity-40';
+const SOFT = 'shadow-[0_32px_64px_-40px_rgba(13,53,66,0.55)]';
+
 const ROLES = [
     {
         name: 'admin',
         label: 'Admin',
-        description:
-            'Manage products, collections, appointments, and customers.',
+        line: 'Catalogue, sales, clients, appointments',
         Icon: Shield,
-        color: 'text-blue-400',
-        bg: 'bg-blue-400/10',
-        border: 'border-blue-400/20',
-        activeBg: 'bg-blue-400',
-        activeText: 'text-black',
     },
     {
         name: 'super-admin',
-        label: 'Super Admin',
-        description:
-            'Full access including team management, audit logs, and system settings.',
+        label: 'Super admin',
+        line: 'Everything, including the team and the audit log',
         Icon: ShieldCheck,
-        color: 'text-primary',
-        bg: 'bg-primary/10',
-        border: 'border-primary/20',
-        activeBg: 'bg-primary',
-        activeText: 'text-black',
     },
 ];
 
-const getAuthHeader = () => {
+const authHeader = () => {
     const token =
         localStorage.getItem('admin_token') ||
         sessionStorage.getItem('admin_token');
@@ -75,7 +58,7 @@ const UserManager = () => {
         setLoading(true);
         try {
             const res = await axios.get('/api/v1/admin/users', {
-                headers: getAuthHeader(),
+                headers: authHeader(),
             });
             if (res.data.success) setUsers(res.data.data);
         } catch (e) {
@@ -89,11 +72,18 @@ const UserManager = () => {
         fetchUsers();
     }, [fetchUsers]);
 
+    useEffect(() => {
+        if (!showModal) return;
+        const onKey = (e) => e.key === 'Escape' && setShowModal(false);
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [showModal]);
+
     const openModal = (user = null) => {
         setError('');
         if (user) {
             setEditingUser(user);
-            const topRole = user.roles.find((r) => r.name === 'super-admin')
+            const topRole = user.roles?.find((r) => r.name === 'super-admin')
                 ? 'super-admin'
                 : 'admin';
             setFormData({
@@ -113,6 +103,7 @@ const UserManager = () => {
         e.preventDefault();
         setSaving(true);
         setError('');
+
         const payload = {
             name: formData.name,
             email: formData.email,
@@ -125,18 +116,20 @@ const UserManager = () => {
                 await axios.put(
                     `/api/v1/admin/users/${editingUser.id}`,
                     payload,
-                    { headers: getAuthHeader() }
+                    { headers: authHeader() }
                 );
             } else {
                 await axios.post('/api/v1/admin/users', payload, {
-                    headers: getAuthHeader(),
+                    headers: authHeader(),
                 });
             }
             setShowModal(false);
             fetchUsers();
             toast.success(editingUser ? 'Changes saved' : 'Team member added');
         } catch (e) {
-            setError(e.response?.data?.message || 'Failed to save user.');
+            setError(
+                e.response?.data?.message || 'Could not save that member.'
+            );
         } finally {
             setSaving(false);
         }
@@ -144,8 +137,8 @@ const UserManager = () => {
 
     const handleDelete = async (user) => {
         const ok = await confirm({
-            title: `Remove ${user.name} from the team?`,
-            message: 'They will lose access to the admin panel immediately.',
+            title: `Remove ${user.name}?`,
+            message: 'They lose access to the admin panel immediately.',
             confirmLabel: 'Remove',
             cancelLabel: 'Cancel',
             danger: true,
@@ -153,299 +146,325 @@ const UserManager = () => {
         if (!ok) return;
         try {
             await axios.delete(`/api/v1/admin/users/${user.id}`, {
-                headers: getAuthHeader(),
+                headers: authHeader(),
             });
             setUsers((prev) => prev.filter((u) => u.id !== user.id));
-            toast.success('User removed from the team');
+            toast.success('Member removed');
         } catch (e) {
-            toast.error(e.response?.data?.message || 'Failed to delete user.');
+            toast.error(
+                e.response?.data?.message || 'Could not remove that member.'
+            );
         }
     };
 
-    const getUserRole = (user) => {
-        const isSuperAdmin = user.roles?.some((r) => r.name === 'super-admin');
-        return ROLES.find(
-            (r) => r.name === (isSuperAdmin ? 'super-admin' : 'admin')
-        );
-    };
+    const roleOf = (user) =>
+        user.roles?.some((r) => r.name === 'super-admin')
+            ? 'super-admin'
+            : 'admin';
 
     return (
         <ErrorBoundary>
-            <div className="space-y-8 pb-24">
-                {/* Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-black/5 dark:border-white/10">
+            <div className="mx-auto max-w-[1040px] px-4 py-6 font-sans text-foreground sm:px-6 sm:py-8">
+                <header className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <h1 className="text-4xl font-serif text-gray-900 dark:text-white mb-1">
-                            Team Access
+                        <p
+                            className={`${MICRO} text-[#7a5c40] dark:text-[#b18a62]`}
+                        >
+                            System
+                        </p>
+                        <h1 className="mt-2 font-serif text-[clamp(26px,2.6vw,34px)] leading-[1.1] text-foreground">
+                            Team
                         </h1>
-                        <p className="text-gray-400 dark:text-attire-silver/50 text-xs uppercase tracking-widest">
+                        <p className="mt-1.5 text-[12.5px] text-muted-foreground">
                             {users.length}{' '}
-                            {users.length === 1 ? 'member' : 'members'} across{' '}
+                            {users.length === 1 ? 'member' : 'members'} ·{' '}
                             {ROLES.length} roles
                         </p>
                     </div>
+
                     <button
+                        type="button"
                         onClick={() => openModal()}
-                        className="flex items-center gap-2 bg-black dark:bg-white text-white dark:text-black rounded-2xl py-3 px-6 text-xs font-bold uppercase tracking-widest hover:bg-primary hover:text-white dark:hover:text-black transition-all active:scale-95"
+                        className="inline-flex h-9 items-center bg-primary px-4 text-[12.5px] font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90"
                     >
-                        <Plus size={14} /> Invite Member
+                        Add member
                     </button>
-                </div>
+                </header>
 
-                {/* Role Reference Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {ROLES.map((role) => (
-                        <div
-                            key={role.name}
-                            className={`flex items-start gap-4 p-5 rounded-2xl border ${role.bg} ${role.border}`}
-                        >
-                            <div
-                                className={`p-2.5 rounded-xl ${role.bg} flex-shrink-0`}
-                            >
-                                <role.Icon size={18} className={role.color} />
-                            </div>
-                            <div>
-                                <p
-                                    className={`text-xs font-black uppercase tracking-widest mb-1 ${role.color}`}
-                                >
-                                    {role.label}
-                                </p>
-                                <p className="text-xs text-gray-500 dark:text-attire-silver/50">
-                                    {role.description}
-                                </p>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-
-                {/* Users Table */}
-                <div className="space-y-3">
+                <section className="mt-5 border border-border bg-card">
                     {loading ? (
-                        <div className="py-24 flex flex-col items-center justify-center space-y-4 bg-white/5 dark:bg-black/10 rounded-[2rem] border border-black/5 dark:border-white/5">
-                            <LumaSpin size="xl" />
-                            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-gray-400 dark:text-muted-foreground/40">Verifying Credentials...</p>
+                        <div className="flex justify-center py-24">
+                            <LumaSpin size="lg" />
                         </div>
                     ) : users.length === 0 ? (
-                        <div className="text-center py-20 text-gray-400 dark:text-attire-silver/30 text-sm">
-                            No team members yet. Invite someone to get started.
-                        </div>
+                        <p className="px-4 py-16 text-center text-[12px] text-muted-foreground">
+                            Nobody on the team yet
+                        </p>
                     ) : (
-                        <div className="space-y-3">
-                            {users.map((user, index) => {
-                                const role = getUserRole(user);
-                                return (
-                                    <div
-                                        key={user.id}
-                                        className="flex items-center gap-4 p-4 bg-white dark:bg-card border border-black/5 dark:border-white/10 rounded-2xl hover:border-primary/20 transition-all group"
-                                    >
-                                        {/* Avatar */}
-                                        <div className="h-10 w-10 rounded-xl bg-black/5 dark:bg-white/5 flex items-center justify-center flex-shrink-0">
-                                            <User
-                                                size={18}
-                                                className="text-gray-400 dark:text-attire-silver/40"
-                                            />
-                                        </div>
-
-                                        {/* Info */}
-                                        <div className="flex-1 min-w-0">
-                                            <p className="text-sm font-bold text-gray-900 dark:text-white truncate">
+                        <table className="w-full">
+                            <thead>
+                                <tr className="border-b border-border">
+                                    {['Name', 'Email', 'Role'].map((h) => (
+                                        <th
+                                            key={h}
+                                            className={`${MICRO} px-4 py-2.5 text-left font-medium`}
+                                        >
+                                            {h}
+                                        </th>
+                                    ))}
+                                    <th
+                                        className={`${MICRO} px-4 py-2.5 text-right font-medium`}
+                                    />
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {users.map((user) => {
+                                    const role =
+                                        ROLES.find(
+                                            (r) => r.name === roleOf(user)
+                                        ) || ROLES[0];
+                                    return (
+                                        <tr
+                                            key={user.id}
+                                            className="border-b border-border last:border-0"
+                                        >
+                                            <td className="px-4 py-3 text-[12.5px] text-foreground">
                                                 {user.name}
-                                            </p>
-                                            <p className="text-xs text-gray-400 dark:text-attire-silver/40 font-mono truncate">
+                                            </td>
+                                            <td className="px-4 py-3 text-[12px] text-muted-foreground">
                                                 {user.email}
-                                            </p>
-                                        </div>
-
-                                        {/* Role Badge */}
-                                        {role && (
-                                            <span
-                                                className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-black uppercase tracking-widest ${role.bg} ${role.border} border ${role.color} flex-shrink-0`}
-                                            >
-                                                <role.Icon size={10} />
-                                                {role.label}
-                                            </span>
-                                        )}
-
-                                        {/* Actions */}
-                                        <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
-                                            <button
-                                                onClick={() => openModal(user)}
-                                                className="px-3 py-2 bg-black/5 dark:bg-white/5 rounded-xl text-[11px] font-bold uppercase tracking-widest text-primary hover:bg-primary hover:text-white dark:hover:text-black transition-all"
-                                            >
-                                                Edit
-                                            </button>
-                                            <button
-                                                onClick={() =>
-                                                    handleDelete(user)
-                                                }
-                                                className="p-2 bg-red-500/10 text-red-500 rounded-xl hover:bg-red-500 hover:text-white transition-all"
-                                            >
-                                                <Trash2 size={14} />
-                                            </button>
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
+                                            </td>
+                                            <td className="px-4 py-3">
+                                                <span className="inline-flex items-center gap-1.5 text-[11.5px] text-foreground">
+                                                    <role.Icon
+                                                        size={12}
+                                                        strokeWidth={1.5}
+                                                        className="text-muted-foreground"
+                                                    />
+                                                    {role.label}
+                                                </span>
+                                            </td>
+                                            <td className="px-4 py-3">
+                                                <div className="flex items-center justify-end gap-1.5">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            openModal(user)
+                                                        }
+                                                        className="inline-flex h-8 items-center border border-border px-3 text-[11.5px] text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
+                                                    >
+                                                        Edit
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        title={`Remove ${user.name}`}
+                                                        onClick={() =>
+                                                            handleDelete(user)
+                                                        }
+                                                        className={ICON_BTN}
+                                                    >
+                                                        <Trash2
+                                                            size={13}
+                                                            strokeWidth={1.5}
+                                                        />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
                     )}
-                </div>
+                </section>
+            </div>
 
-                {/* Modal */}
-                <ModernModal
-                    isOpen={showModal}
-                    onClose={() => setShowModal(false)}
-                    title={editingUser ? 'Edit Member' : 'Invite Member'}
-                >
+            {showModal && (
+                <div className="fixed inset-0 z-[9999] flex items-start justify-center overflow-y-auto p-4 sm:items-center sm:p-6">
+                    <div
+                        className="fixed inset-0 bg-[#0d3542]/40"
+                        onClick={() => setShowModal(false)}
+                        aria-hidden="true"
+                    />
+
                     <form
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label={editingUser ? 'Edit member' : 'Add member'}
                         onSubmit={handleSubmit}
-                        className="space-y-6 px-2 pb-2"
+                        className={`relative z-10 w-full max-w-[560px] border border-border bg-card ${SOFT}`}
                     >
-                        {/* Name */}
-                        <div className="space-y-2">
-                            <label className="text-xs font-black text-gray-400 dark:text-white/40 uppercase tracking-widest pl-1">
-                                Full Name
-                            </label>
-                            <input
-                                type="text"
-                                required
-                                value={formData.name}
-                                onChange={(e) =>
-                                    setFormData({
-                                        ...formData,
-                                        name: e.target.value,
-                                    })
-                                }
-                                className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl py-4 px-5 text-gray-900 dark:text-white text-sm focus:border-primary outline-none transition-all"
-                                placeholder="Jane Doe"
-                            />
-                        </div>
-
-                        {/* Email */}
-                        <div className="space-y-2">
-                            <label className="text-xs font-black text-gray-400 dark:text-white/40 uppercase tracking-widest pl-1">
-                                Email Address
-                            </label>
-                            <input
-                                type="email"
-                                required
-                                value={formData.email}
-                                onChange={(e) =>
-                                    setFormData({
-                                        ...formData,
-                                        email: e.target.value,
-                                    })
-                                }
-                                className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl py-4 px-5 text-gray-900 dark:text-white text-sm focus:border-primary outline-none transition-all font-mono"
-                                placeholder="jane@attirelounge.com"
-                            />
-                        </div>
-
-                        {/* Password */}
-                        <div className="space-y-2">
-                            <label className="text-xs font-black text-gray-400 dark:text-white/40 uppercase tracking-widest pl-1">
-                                Password{' '}
-                                {editingUser && (
-                                    <span className="normal-case font-normal italic opacity-60">
-                                        (leave blank to keep current)
-                                    </span>
-                                )}
-                            </label>
-                            <input
-                                type="password"
-                                required={!editingUser}
-                                value={formData.password}
-                                onChange={(e) =>
-                                    setFormData({
-                                        ...formData,
-                                        password: e.target.value,
-                                    })
-                                }
-                                className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl py-4 px-5 text-gray-900 dark:text-white text-sm focus:border-primary outline-none transition-all"
-                                placeholder="••••••••"
-                            />
-                        </div>
-
-                        {/* Role Picker */}
-                        <div className="space-y-3">
-                            <label className="text-xs font-black text-gray-400 dark:text-white/40 uppercase tracking-widest pl-1">
-                                Access Role
-                            </label>
-                            <div className="grid grid-cols-2 gap-3">
-                                {ROLES.map((role) => (
-                                    <button
-                                        key={role.name}
-                                        type="button"
-                                        onClick={() =>
-                                            setFormData({
-                                                ...formData,
-                                                role: role.name,
-                                            })
-                                        }
-                                        className={`flex flex-col items-start gap-2 p-4 rounded-2xl border text-left transition-all ${
-                                            formData.role === role.name
-                                                ? `${role.activeBg} ${role.activeText} border-transparent shadow-none`
-                                                : `bg-black/5 dark:bg-white/5 border-black/10 dark:border-white/10 text-gray-500 dark:text-white/40 hover:border-primary/20`
-                                        }`}
-                                    >
-                                        <role.Icon
-                                            size={20}
-                                            className={
-                                                formData.role === role.name
-                                                    ? ''
-                                                    : role.color
-                                            }
-                                        />
-                                        <span className="text-xs font-black uppercase tracking-widest">
-                                            {role.label}
-                                        </span>
-                                    </button>
-                                ))}
+                        <header className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
+                            <div>
+                                <p className={MICRO}>
+                                    {editingUser ? 'Member' : 'New member'}
+                                </p>
+                                <p className="mt-1.5 text-[15px] text-foreground">
+                                    {editingUser
+                                        ? editingUser.email
+                                        : 'Access to the admin panel'}
+                                </p>
                             </div>
-                        </div>
-
-                        {/* Error */}
-                        <AnimatePresence>
-                            {error && (
-                                <motion.p
-                                    initial={{ opacity: 0, height: 0 }}
-                                    animate={{ opacity: 1, height: 'auto' }}
-                                    exit={{ opacity: 0, height: 0 }}
-                                    className="text-xs text-red-500 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 font-medium"
-                                >
-                                    {error}
-                                </motion.p>
-                            )}
-                        </AnimatePresence>
-
-                        {/* Actions */}
-                        <div className="flex gap-3 pt-4 border-t border-black/10 dark:border-white/10">
                             <button
                                 type="button"
                                 onClick={() => setShowModal(false)}
-                                className="flex-grow py-4 border border-black/10 dark:border-white/10 rounded-2xl text-xs font-black uppercase tracking-widest text-gray-400 hover:text-attire-charcoal dark:hover:text-white transition-all underline decoration-dotted"
+                                title="Close"
+                                className="inline-flex h-8 w-8 items-center justify-center border border-border text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
+                            >
+                                <X size={14} strokeWidth={1.5} />
+                            </button>
+                        </header>
+
+                        <div className="space-y-4 px-5 py-4">
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <div className="space-y-1.5">
+                                    <label
+                                        className={`${MICRO} block`}
+                                        htmlFor="member-name"
+                                    >
+                                        Name
+                                    </label>
+                                    <input
+                                        id="member-name"
+                                        type="text"
+                                        required
+                                        value={formData.name}
+                                        onChange={(e) =>
+                                            setFormData({
+                                                ...formData,
+                                                name: e.target.value,
+                                            })
+                                        }
+                                        placeholder="Jane Doe"
+                                        className={FIELD}
+                                    />
+                                </div>
+                                <div className="space-y-1.5">
+                                    <label
+                                        className={`${MICRO} block`}
+                                        htmlFor="member-email"
+                                    >
+                                        Email
+                                    </label>
+                                    <input
+                                        id="member-email"
+                                        type="email"
+                                        required
+                                        value={formData.email}
+                                        onChange={(e) =>
+                                            setFormData({
+                                                ...formData,
+                                                email: e.target.value,
+                                            })
+                                        }
+                                        placeholder="jane@attirelounge.com"
+                                        className={FIELD}
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <label
+                                    className={`${MICRO} block`}
+                                    htmlFor="member-password"
+                                >
+                                    Password
+                                </label>
+                                <input
+                                    id="member-password"
+                                    type="password"
+                                    required={!editingUser}
+                                    value={formData.password}
+                                    onChange={(e) =>
+                                        setFormData({
+                                            ...formData,
+                                            password: e.target.value,
+                                        })
+                                    }
+                                    placeholder={
+                                        editingUser
+                                            ? 'Leave empty to keep the current one'
+                                            : 'At least 8 characters'
+                                    }
+                                    className={FIELD}
+                                />
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <span className={`${MICRO} block`}>Role</span>
+                                <div className="grid grid-cols-1 gap-px border border-border bg-border sm:grid-cols-2">
+                                    {ROLES.map((role) => {
+                                        const active =
+                                            formData.role === role.name;
+                                        return (
+                                            <button
+                                                key={role.name}
+                                                type="button"
+                                                onClick={() =>
+                                                    setFormData({
+                                                        ...formData,
+                                                        role: role.name,
+                                                    })
+                                                }
+                                                className={`flex flex-col items-start gap-1 px-3 py-2.5 text-left transition-colors duration-150 ${
+                                                    active
+                                                        ? 'bg-primary text-primary-foreground'
+                                                        : 'bg-card text-muted-foreground hover:text-foreground'
+                                                }`}
+                                            >
+                                                <span className="flex items-center gap-1.5 text-[12px]">
+                                                    <role.Icon
+                                                        size={12}
+                                                        strokeWidth={1.5}
+                                                    />
+                                                    {role.label}
+                                                </span>
+                                                <span
+                                                    className={`text-[11px] ${active ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}
+                                                >
+                                                    {role.line}
+                                                </span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+
+                            {error && (
+                                <p className="flex items-center gap-2 border-l-2 border-destructive pl-2.5 text-[12px] text-destructive">
+                                    {error}
+                                </p>
+                            )}
+                        </div>
+
+                        <footer className="flex items-center justify-end gap-2 border-t border-border px-5 py-3">
+                            <button
+                                type="button"
+                                onClick={() => setShowModal(false)}
+                                className="inline-flex h-9 items-center border border-border px-4 text-[12.5px] text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="submit"
                                 disabled={saving}
-                                className="flex-grow py-4 bg-attire-charcoal dark:bg-white text-white dark:text-black rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-2 disabled:opacity-50 shadow-none"
+                                className="inline-flex h-9 items-center gap-2 bg-primary px-5 text-[12.5px] font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-60"
                             >
                                 {saving ? (
-                                    <Loader2 className="animate-spin" size={16} />
+                                    <LumaSpin size="sm" />
                                 ) : (
-                                    <Check size={14} />
+                                    <Check size={13} strokeWidth={1.5} />
                                 )}
                                 {saving
-                                    ? 'Saving...'
+                                    ? 'Saving'
                                     : editingUser
-                                      ? 'Save Changes'
-                                      : 'Invite Member'}
+                                      ? 'Save'
+                                      : 'Add member'}
                             </button>
-                        </div>
+                        </footer>
                     </form>
-                </ModernModal>
-            </div>
+                </div>
+            )}
         </ErrorBoundary>
     );
 };
