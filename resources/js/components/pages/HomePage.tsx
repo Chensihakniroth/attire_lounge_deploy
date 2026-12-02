@@ -213,7 +213,7 @@ HeroSection.displayName = 'HeroSection';
 
 /** One message, stacked: headline then body over 62ch. No split header. */
 const StatementSection = memo(forwardRef<HTMLElement>((_props, ref) => (
-  <section ref={ref} className="relative overflow-hidden bg-[#faf8f3] py-[clamp(72px,8vw,124px)]">
+  <section ref={ref} className="relative overflow-hidden bg-[#faf8f3] py-[clamp(62px,6.8vw,100px)]">
     <div className="relative mx-auto max-w-[1400px] px-6 md:px-10">
       <Reveal>
         <h2 className="max-w-[22ch] font-serif text-[clamp(31px,4vw,53px)] leading-[1.12] text-[#0d3542]">
