@@ -104,7 +104,7 @@ const SummaryRow = ({ label, item }) => (
         </div>
         <div className="min-w-0 flex-1">
             <p className="text-[10px] uppercase tracking-[0.16em] text-[#35505a]/70">{label}</p>
-            <p className={`truncate text-[13.5px] ${item ? 'text-[#0d3542]' : 'italic text-[#35505a]/60'}`}>
+            <p className={`truncate text-[13.5px] ${item ? 'text-[#0d3542]' : 'text-[#35505a]/60'}`}>
                 {item ? item.name : 'Not chosen'}
             </p>
         </div>
