@@ -55,10 +55,10 @@ const ActivityItem = ({ item, type }) => {
                 className="mt-0.5 shrink-0 text-muted-foreground"
             />
             <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] text-foreground">{primaryText}</p>
-                <p className="truncate text-[12px] text-muted-foreground">{secondaryText}</p>
+                <p className="truncate text-[12.5px] text-foreground">{primaryText}</p>
+                <p className="truncate text-[11.5px] text-muted-foreground">{secondaryText}</p>
             </div>
-            <span className="shrink-0 text-[12px] tabular-nums text-muted-foreground">
+            <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
                 {timeAgo(item.created_at)}
             </span>
         </div>
@@ -99,14 +99,10 @@ const RecentActivityWidget = () => {
     });
 
     return (
-        <div className="flex h-full flex-col">
-            <h2 className="text-[13px] font-medium text-foreground">Recent activity</h2>
-
-            <div className="mt-4 flex-1 space-y-3.5 overflow-y-auto pr-1">
+        <div className="flex flex-col">
+            <div className="flex-1 space-y-3.5 overflow-y-auto">
                 {recentActivities.length === 0 ? (
-                    <p className="py-6 text-[13px] text-muted-foreground">
-                        Nothing booked or registered yet
-                    </p>
+                    <p className="py-6 text-[12px] text-muted-foreground">Nothing yet</p>
                 ) : (
                     recentActivities.map((item) => (
                         <ActivityItem
@@ -120,14 +116,10 @@ const RecentActivityWidget = () => {
 
             <Link
                 to="/admin/appointments"
-                className="group mt-4 flex items-center gap-1.5 text-[13px] text-muted-foreground transition-colors duration-150 hover:text-foreground"
+                className="mt-4 flex items-center gap-1.5 text-[12px] text-muted-foreground transition-colors duration-150 hover:text-foreground"
             >
                 All appointments
-                <ArrowRight
-                    size={13}
-                    strokeWidth={1.5}
-                    className="transition-transform duration-150 group-hover:translate-x-0.5"
-                />
+                <ArrowRight size={12} strokeWidth={1.5} />
             </Link>
         </div>
     );
