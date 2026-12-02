@@ -440,7 +440,7 @@ const exportWeeklyCSV = (weekly, weekStart, outlet) => {
 const MICRO = 'text-[10px] font-medium uppercase tracking-[0.16em]';
 const QUIET = `${MICRO} text-muted-foreground`;
 const BTN = 'inline-flex items-center gap-2 border border-foreground/25 px-3 py-2 text-[10px] font-medium uppercase tracking-[0.16em] text-foreground transition-colors hover:bg-foreground hover:text-background disabled:cursor-not-allowed disabled:opacity-40';
-const ICON = 'inline-flex h-9 w-9 items-center justify-center border border-border text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground';
+const ICON = 'inline-flex h-9 w-9 shrink-0 items-center justify-center border border-border text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground';
 const ROW_ACTION = 'inline-flex h-7 w-7 items-center justify-center text-muted-foreground transition-colors hover:text-foreground';
 
 const Panel = ({ title, meta, action, children, className = '' }) => (
@@ -482,7 +482,7 @@ const variantLabel = (variant) =>
 // The shared DatePicker renders a button with its own padding, radius and an
 // inner text-xs span. Wrapping it and forcing those down keeps the field on the
 // same 36px baseline as the arrows, with the date reading as body text.
-const FIELD_BOX = 'flex h-9 min-w-0 items-center gap-1.5 border border-border px-2.5 sm:gap-2 sm:px-3';
+const FIELD_BOX = 'flex h-9 min-w-0 shrink items-center gap-1.5 border border-border px-2.5 sm:gap-2 sm:px-3';
 // The wrapper is a flex box, not an inline span: an inline span around a block
 // div makes the row centre the span's line box instead of the button, which is
 // what put the date slightly high inside its field.
@@ -922,7 +922,7 @@ const DailyReportManager = () => {
                     )}
                 </div>
 
-                <div className="flex min-w-0 flex-wrap items-center justify-center gap-1.5">
+                <div className="flex min-w-0 flex-nowrap items-center justify-center gap-1.5">
                     <button
                         type="button"
                         onClick={go(-1)}
