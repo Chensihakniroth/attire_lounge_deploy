@@ -90,21 +90,6 @@
   --animate-pulse-soft: pulseSoft 2s ease-in-out infinite;
   --animate-shimmer: shimmer 2s infinite linear;
 
-  @keyframes loaderAnim {
-    0% { inset: 0 70% 70% 0; }
-    12.5% { inset: 0 70% 0 0; }
-    25% { inset: 70% 70% 0 0; }
-    37.5% { inset: 70% 0 0 0; }
-    50% { inset: 70% 0 0 70%; }
-    62.5% { inset: 0 0 0 70%; }
-    75% { inset: 0 0 70% 70%; }
-    87.5% { inset: 0 0 70% 0; }
-    100% { inset: 0 70% 70% 0; }
-  }
-
-  --animate-luma-spin: loaderAnim 3s cubic-bezier(0.85, 0, 0.15, 1) infinite;
-  --animate-luma-spin-delay: loaderAnim 3s cubic-bezier(0.85, 0, 0.15, 1) infinite -1.5s;
-
   /* Custom Box Shadows */
   --shadow-mirror-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
 }
@@ -859,43 +844,67 @@ img {
 /* .debug-performance {
     outline: 1px solid red !important;
 } */
-/* ============ LUMA SPIN LOADER ============ */
-@keyframes loaderAnim {
-    0% {
-        inset: 0 35px 35px 0;
+/* ============ HOUSE LOADER ============ */
+/* One hairline with a segment travelling along it. Two spinning rings and a
+   pulsing diamond used to live here; they read as a different product. This
+   reads as a rule being drawn under restraint, which is the house. Colour is
+   inherited, so it sits correctly on paper, on navy, and inside a button. */
+@keyframes house-loader-sweep {
+    from {
+        transform: translateX(-100%);
     }
-    12.5% {
-        inset: 0 35px 0 0;
-    }
-    25% {
-        inset: 35px 35px 0 0;
-    }
-    37.5% {
-        inset: 35px 0 0 0;
-    }
-    50% {
-        inset: 35px 0 0 35px;
-    }
-    62.5% {
-        inset: 0 0 0 35px;
-    }
-    75% {
-        inset: 0 0 35px 35px;
-    }
-    87.5% {
-        inset: 0 0 35px 0;
-    }
-    100% {
-        inset: 0 35px 35px 0;
+    to {
+        transform: translateX(294%);
     }
 }
 
-.animate-loaderAnim {
-    animation: loaderAnim 2.5s infinite;
+.house-loader {
+    --loader-width: 44px;
+    --loader-height: 1px;
+    position: relative;
+    display: block;
+    width: var(--loader-width);
+    height: var(--loader-height);
+    flex-shrink: 0;
+    overflow: hidden;
 }
 
-.animation-delay {
-    animation-delay: -1.25s;
+.house-loader--sm {
+    --loader-width: 28px;
+}
+.house-loader--md {
+    --loader-width: 44px;
+}
+.house-loader--lg {
+    --loader-width: 64px;
+}
+.house-loader--xl {
+    --loader-width: 120px;
+    --loader-height: 2px;
+}
+
+.house-loader__track {
+    position: absolute;
+    inset: 0;
+    background-color: currentColor;
+    opacity: 0.16;
+}
+
+.house-loader__bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 34%;
+    background-color: currentColor;
+    animation: house-loader-sweep 1.45s cubic-bezier(0.55, 0.05, 0.35, 0.95) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .house-loader__bar {
+        animation: none;
+        transform: translateX(96%);
+    }
 }
 
 /* ============ SOVEREIGN SYNC: PERFORMANCE MODE OVERRIDES ============ */
@@ -944,10 +953,6 @@ img {
 /* 5. Reduce animation intensity */
 .performance-mode .animate-pulse,
 .performance-mode .animate-pulse-glow,
-.performance-mode .animate-loaderAnim {
-    animation-duration: 0.1s !important; /* Effectively making it static or near-instant */
-    animation-iteration-count: 1 !important;
-}
 
 .performance-mode .transition-all,
 .performance-mode .transition-colors,
