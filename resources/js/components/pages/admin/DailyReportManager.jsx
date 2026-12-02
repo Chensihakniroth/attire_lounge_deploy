@@ -495,7 +495,7 @@ const DateField = ({ value, onChange, minDate, placeholder, width = 'w-[100px] s
             showIcon={false}
             showChevron={false}
             className="w-full self-stretch"
-            inputClassName="h-full border-0 bg-transparent px-2.5 py-0 text-[12.5px] leading-none tabular-nums shadow-none hover:border-0 sm:px-3"
+            inputClassName="h-full border-0 bg-transparent px-2.5 py-0 text-[12.5px] leading-none tabular-nums shadow-none hover:border-0 sm:px-4"
             placeholder={placeholder}
         />
     </div>
@@ -939,7 +939,7 @@ const DailyReportManager = () => {
                                 value={selectedDate}
                                 onChange={(e) => { const v = e.target.value; setSelectedDate(v); if (v > periodEnd) setPeriodEnd(v); }}
                                 placeholder="From"
-                                width="w-[88px] sm:w-[104px]"
+                                width="w-[100px] sm:w-[112px]"
                             />
                             <span className="shrink-0 text-[11px] text-muted-foreground">to</span>
                             <DateField
@@ -947,7 +947,7 @@ const DailyReportManager = () => {
                                 minDate={selectedDate}
                                 onChange={(e) => { const v = e.target.value; setPeriodEnd(v); if (v < selectedDate) setSelectedDate(v); }}
                                 placeholder="To"
-                                width="w-[88px] sm:w-[104px]"
+                                width="w-[100px] sm:w-[112px]"
                             />
                         </div>
                     )}
@@ -958,7 +958,7 @@ const DailyReportManager = () => {
                                 value={selectedDate}
                                 onChange={(e) => setSelectedDate(e.target.value)}
                                 placeholder="Select date"
-                                width="w-[104px] sm:w-[112px]"
+                                width="w-[108px] sm:w-[120px]"
                             />
                         </div>
                     )}
@@ -969,7 +969,7 @@ const DailyReportManager = () => {
                                 value={selectedWeekStart}
                                 onChange={(e) => setSelectedWeekStart(getWeekStart(e.target.value))}
                                 placeholder="Week of"
-                                width="w-[104px] sm:w-[112px]"
+                                width="w-[108px] sm:w-[120px]"
                             />
                         </div>
                     )}
