@@ -22,6 +22,7 @@ const ActSection = ({ label, title, body, images }) => {
     // Where the pointer was when the drag began, and how far the rail had
     // already scrolled, so the rail tracks the cursor exactly.
     const drag = useRef(null);
+    const glide = useRef(0);
 
     /**
      * Mouse drag scrolls the rail. Touch and pen do not come through here: the
@@ -31,7 +32,8 @@ const ActSection = ({ label, title, body, images }) => {
     const onPointerDown = (event) => {
         const rail = railRef.current;
         if (!rail || event.pointerType !== 'mouse' || event.button !== 0) return;
-        drag.current = { startX: event.clientX, startLeft: rail.scrollLeft };
+        cancelAnimationFrame(glide.current);
+        drag.current = { startX: event.clientX, startLeft: rail.scrollLeft, velocity: 0, lastLeft: rail.scrollLeft, lastTime: performance.now() };
         setDragging(true);
         try {
             rail.setPointerCapture(event.pointerId);
@@ -43,24 +45,72 @@ const ActSection = ({ label, title, body, images }) => {
     const onPointerMove = (event) => {
         const rail = railRef.current;
         if (!rail || !drag.current) return;
-        rail.scrollLeft = drag.current.startLeft - (event.clientX - drag.current.startX);
+
+        const next = drag.current.startLeft - (event.clientX - drag.current.startX);
+        const now = performance.now();
+        const dt = Math.max(1, now - drag.current.lastTime);
+        // Smoothed so one jittery event cannot fling the rail.
+        drag.current.velocity = drag.current.velocity * 0.8 + ((next - drag.current.lastLeft) / dt) * 0.2;
+        drag.current.lastLeft = next;
+        drag.current.lastTime = now;
+
+        rail.scrollLeft = next;
     };
 
     const endDrag = (event) => {
         const rail = railRef.current;
         if (!rail || !drag.current) return;
+
+        const carried = drag.current.velocity;
         drag.current = null;
-        setDragging(false);
         try {
             rail.releasePointerCapture(event.pointerId);
         } catch (error) {
             // Nothing to release.
         }
+
+        const reduceMotion =
+            typeof window !== 'undefined' &&
+            window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Let go at speed and the rail coasts, slowing as it goes, then the
+        // snap comes back on and settles it onto a card.
+        if (reduceMotion || Math.abs(carried) < 0.12) {
+            setDragging(false);
+            return;
+        }
+
+        let speed = carried * 16; // pixels a frame
+        let last = performance.now();
+
+        const coast = (now) => {
+            const current = railRef.current;
+            if (!current) return;
+
+            const elapsed = Math.min(48, now - last) / 16;
+            last = now;
+
+            const before = current.scrollLeft;
+            current.scrollLeft = before + speed * elapsed;
+            speed *= Math.pow(0.95, elapsed);
+
+            // Stop once it is crawling, or once the rail has run out at either end.
+            if (Math.abs(speed) > 0.25 && current.scrollLeft !== before) {
+                glide.current = requestAnimationFrame(coast);
+            } else {
+                setDragging(false);
+            }
+        };
+
+        glide.current = requestAnimationFrame(coast);
     };
 
     const nudge = (direction) => {
         const rail = railRef.current;
         if (!rail) return;
+        cancelAnimationFrame(glide.current);
+        setDragging(false);
         const card = rail.firstElementChild;
         const step = card ? card.getBoundingClientRect().width + 20 : rail.clientWidth * 0.8;
         rail.scrollBy({ left: direction * step, behavior: 'smooth' });
