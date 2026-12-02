@@ -292,7 +292,7 @@ const ProductDetailPage: React.FC = () => {
                             </button>
                             <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
                                 <p className="max-w-[42ch] text-[12px] font-light leading-[1.6] text-[#35505a]/85">
-                                    Complimentary alterations, and the stylist sees it on you before you commit.
+                                    Complimentary styling advice, and the stylist sees it on you before you commit.
                                 </p>
                                 <button
                                     type="button"
@@ -376,7 +376,7 @@ const ProductDetailPage: React.FC = () => {
                                             ))}
                                         {!(product as any).fabric && !product.silhouette && !product.details ? (
                                             <p className="text-[14px] font-light leading-[1.7] text-[#35505a]/85">
-                                                Fabric and finishing notes are kept in the atelier. Ask the stylist and we will send them.
+                                                Fabric and finishing notes are kept in the studio. Ask the stylist and we will send them.
                                             </p>
                                         ) : null}
                                     </MotionDiv>

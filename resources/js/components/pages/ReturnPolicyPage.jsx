@@ -49,8 +49,7 @@ const ReturnPolicyPage = () => (
                     eligible for a refund or exchange.
                 </PolicyItem>
                 <PolicyItem>
-                    Sale pieces, custom and made-to-measure work, and accessories (ties, pocket squares, cufflinks)
-                    are final sale.
+                    Sale pieces and accessories (ties, pocket squares, cufflinks) are final sale.
                 </PolicyItem>
                 <PolicyItem>Return shipping, where it applies, is paid by the customer.</PolicyItem>
                 <PolicyItem>Refunds go back the way they were paid, at the shop.</PolicyItem>

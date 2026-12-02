@@ -314,7 +314,7 @@ const FashionShowPage = () => {
                     </h2>
                     <p className="mt-4 max-w-[56ch] text-[15px] font-light leading-[1.7] text-[#35505a]/85">
                         Experience the pinnacle of styling excellence. Join us for a private consultation in our
-                        Phnom Penh atelier.
+                        Phnom Penh studio.
                     </p>
                     <div className="mt-8 flex flex-wrap items-center gap-4">
                         <Link to="/contact" className={actionClass}>

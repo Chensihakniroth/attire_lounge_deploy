@@ -16,7 +16,7 @@ const MotionDiv = motion.div as any;
 const MotionForm = motion.form as any;
 
 const APPOINTMENT_TYPES = [
-    { value: 'sartorial', label: 'Sartorial consultation' },
+    { value: 'sartorial', label: 'Styling consultation' },
     { value: 'groom', label: 'Groom consultation' },
     { value: 'office', label: 'Office consultation' },
     { value: 'accessories', label: 'Accessories' },

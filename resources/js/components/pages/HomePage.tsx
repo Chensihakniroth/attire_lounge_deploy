@@ -55,7 +55,7 @@ const homePageData: HomePageData = {
     },
     {
       name: 'The perfect fit',
-      description: 'Sizing, and alterations in house.',
+      description: 'Sizing, and the proportion that suits you.',
       meta: 'In house',
     },
     {
@@ -217,7 +217,7 @@ const StatementSection = memo(forwardRef<HTMLElement>((_props, ref) => (
     <div className="relative mx-auto max-w-[1400px] px-6 md:px-10">
       <Reveal>
         <h2 className="max-w-[22ch] font-serif text-[clamp(31px,4vw,53px)] leading-[1.12] text-[#0d3542]">
-          Ready-to-wear, cut to fit <span className="text-[#c47f08]">the life you actually lead</span>.
+          Ready-to-wear, styled for <span className="text-[#c47f08]">the life you actually lead</span>.
         </h2>
         <p className="mt-7 max-w-[62ch] text-[16.5px] font-light leading-[1.75] text-[#35505a]/85">
           Office, Groom, Havana. One wardrobe across the week.
@@ -250,7 +250,7 @@ const CollectionsSection = memo(forwardRef<HTMLElement>((_props, ref) => {
       image: `${minioBaseUrl}/uploads/collections/default/hvn1.jpg?v=new`,
       alt: 'Havana collection',
       title: 'The collections',
-      copy: 'Four seasonal lines, stocked in three fits and cut for a tropical year.',
+      copy: 'Four seasonal lines, stocked in three fits, styled for a tropical year.',
       cta: 'Shop collections',
       span: 'lg:col-span-7',
     },
@@ -747,7 +747,7 @@ const HomePage: React.FC = () => {
       <Navigation />
       <SEO
         title="Attire Lounge Official | Gentleman Styling House & Ready-to-Wear"
-        description="Attire Lounge Official is Phnom Penh's styling house. Milan-certified expert styling, curated luxury menswear, and in-house alterations for the modern gentleman."
+        description="Attire Lounge Official is Phnom Penh's styling house. Milan-certified expert styling, curated luxury menswear, and in-house styling appointments for the modern gentleman."
       />
       <SectionIndicator
         sections={sectionNames}

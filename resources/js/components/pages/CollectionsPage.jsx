@@ -52,7 +52,7 @@ const CollectionsPage = () => {
         <div className="min-h-[100dvh] bg-[#faf8f3]">
             <SEO
                 title="Collections | Attire Lounge"
-                description="Every season the house has cut, photographed the way it is worn."
+                description="Every season the house has shown, photographed the way it is worn."
             />
 
             <header className="mx-auto max-w-[1400px] px-6 pt-9 md:px-10 md:pt-[132px]">
