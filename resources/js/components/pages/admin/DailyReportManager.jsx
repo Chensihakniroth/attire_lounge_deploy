@@ -483,19 +483,22 @@ const variantLabel = (variant) =>
 // inner text-xs span. Wrapping it and forcing those down keeps the field on the
 // same 36px baseline as the arrows, with the date reading as body text.
 const FIELD_BOX = 'flex h-9 min-w-0 items-center gap-1.5 border border-border px-2.5 sm:gap-2 sm:px-3';
+// The wrapper is a flex box, not an inline span: an inline span around a block
+// div makes the row centre the span's line box instead of the button, which is
+// what put the date slightly high inside its field.
 const DateField = ({ value, onChange, minDate, placeholder, width = 'w-[100px] sm:w-[122px]' }) => (
-    <span className={`${width} min-w-0`}>
+    <div className={`${width} flex min-w-0 items-center self-stretch`}>
         <DatePicker
             value={value}
             minDate={minDate}
             onChange={onChange}
             showIcon={false}
             showChevron={false}
-            className="w-full"
-            inputClassName="h-6 border-0 bg-transparent px-0 text-[12.5px] tabular-nums shadow-none hover:border-0"
+            className="w-full self-stretch"
+            inputClassName="h-full border-0 bg-transparent px-0 py-0 text-[12.5px] leading-none tabular-nums shadow-none hover:border-0"
             placeholder={placeholder}
         />
-    </span>
+    </div>
 );
 
 const Empty = ({ children }) => <p className={`${QUIET} px-4 py-10 text-center`}>{children}</p>;
