@@ -484,9 +484,7 @@ const variantLabel = (variant) =>
 // same 36px baseline as the arrows, with the date reading as body text.
 const FIELD_BOX = 'flex h-9 min-w-0 items-center gap-1.5 border border-border px-2.5 sm:gap-2 sm:px-3';
 const DateField = ({ value, onChange, minDate, placeholder, width = 'w-[100px] sm:w-[122px]' }) => (
-    <span
-        className={`${width} min-w-0 [&>div]:w-full [&>div]:gap-0 [&_button]:flex [&_button]:h-6 [&_button]:w-full [&_button]:items-center [&_button]:justify-start [&_button]:gap-0 [&_button]:!rounded-none [&_button]:!border-0 [&_button]:!bg-transparent [&_button]:px-0 [&_button]:py-0 [&_button]:!shadow-none [&_span]:!text-[12.5px] [&_span]:!font-normal [&_span]:!tracking-normal [&_span]:!text-foreground`}
-    >
+    <span className={`${width} min-w-0`}>
         <DatePicker
             value={value}
             minDate={minDate}
@@ -494,7 +492,7 @@ const DateField = ({ value, onChange, minDate, placeholder, width = 'w-[100px] s
             showIcon={false}
             showChevron={false}
             className="w-full"
-            inputClassName="w-full"
+            inputClassName="h-6 border-0 bg-transparent px-0 text-[12.5px] tabular-nums shadow-none hover:border-0"
             placeholder={placeholder}
         />
     </span>
