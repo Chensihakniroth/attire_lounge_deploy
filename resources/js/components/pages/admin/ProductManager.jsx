@@ -1,247 +1,230 @@
 import React, { useState, useEffect, useCallback, useMemo, memo } from 'react';
-import { ShoppingBag, Search, Edit2, Trash2, ExternalLink, Plus, FolderPlus, Star, Eye, EyeOff, ChevronLeft, ChevronRight, AlertTriangle, Loader2 } from 'lucide-react';
-import { LumaSpin } from '@/components/ui/luma-spin';
+import {
+    ShoppingBag,
+    Search,
+    Edit2,
+    Trash2,
+    ExternalLink,
+    Plus,
+    FolderPlus,
+    Star,
+    Eye,
+    EyeOff,
+    ChevronLeft,
+    ChevronRight,
+    Upload,
+} from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import OptimizedImage from '../../common/OptimizedImage.jsx';
-import { useAdmin } from './AdminContext';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useToast } from '@/components/ui/toast';
+import OptimizedImage from '../../common/OptimizedImage.jsx';
+import HouseSelect from '../../common/HouseSelect';
+import { LumaSpin } from '@/components/ui/luma-spin';
+import { useAdmin } from './AdminContext';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 
+const MICRO =
+    'text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground';
+const ICON_BTN =
+    'inline-flex h-7 w-7 items-center justify-center border border-border text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground disabled:pointer-events-none disabled:opacity-40';
+const GHOST =
+    'inline-flex h-10 items-center gap-2 border border-border px-3.5 text-[11px] uppercase tracking-[0.14em] text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground';
+
+const authToken = () =>
+    localStorage.getItem('admin_token') ||
+    sessionStorage.getItem('admin_token');
+
 /* ------------------------------------------------------------------ */
-/*  Delete Confirmation Modal                                          */
+/*  Row                                                                */
 /* ------------------------------------------------------------------ */
-const DeleteModal = ({ productName, onConfirm, onCancel, isDeleting }) => (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-        <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onCancel} />
-        <div className="relative bg-white dark:bg-card border border-black/10 dark:border-border rounded-2xl p-6 max-w-sm w-full shadow-2xl">
-            <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center">
-                    <AlertTriangle size={20} className="text-red-500" />
+const ProductRow = memo(
+    ({
+        product,
+        onEdit,
+        onDelete,
+        onToggleVisibility,
+        onToggleLookbook,
+        isToggling,
+    }) => {
+        const hidden = !product.is_visible;
+
+        return (
+            <div
+                className={`flex items-center gap-4 border-b border-border px-4 py-2.5 transition-colors duration-150 last:border-0 hover:bg-secondary/50 ${
+                    hidden ? 'opacity-55' : ''
+                }`}
+            >
+                <div className="h-11 w-11 shrink-0 overflow-hidden border border-border bg-secondary">
+                    {product.images && product.images.length > 0 ? (
+                        <OptimizedImage
+                            src={product.images[0]}
+                            alt={product.name}
+                            containerClassName="h-full w-full"
+                            className="h-full w-full object-cover"
+                        />
+                    ) : (
+                        <div className="flex h-full w-full items-center justify-center text-muted-foreground/50">
+                            <ShoppingBag size={15} strokeWidth={1.5} />
+                        </div>
+                    )}
                 </div>
-                <div>
-                    <h3 className="text-sm font-bold text-gray-900 dark:text-foreground">Delete Product</h3>
-                    <p className="text-xs text-gray-500 dark:text-muted-foreground">This action cannot be undone</p>
+
+                <div className="min-w-0 flex-1">
+                    <p className="truncate text-[13px] text-foreground">
+                        {product.name}
+                    </p>
+                    <p className="mt-0.5 truncate font-mono text-[10.5px] text-muted-foreground">
+                        {product.slug}
+                    </p>
+                </div>
+
+                <div className="hidden w-28 shrink-0 sm:block">
+                    <span className="block truncate text-[11px] text-muted-foreground">
+                        {product.collection || 'Uncollected'}
+                    </span>
+                </div>
+
+                <div className="hidden w-20 shrink-0 text-right md:block">
+                    <span className="text-[12.5px] tabular-nums text-foreground">
+                        ${product.price}
+                    </span>
+                </div>
+
+                <div className="hidden w-16 shrink-0 justify-center md:flex">
+                    {product.is_featured ? (
+                        <Star
+                            size={12}
+                            className="fill-[#c47f08] text-[#c47f08]"
+                        />
+                    ) : null}
+                </div>
+
+                <div className="flex w-24 shrink-0 items-center gap-1.5">
+                    <span
+                        className={`h-1.5 w-1.5 shrink-0 ${
+                            product.is_visible
+                                ? 'bg-primary'
+                                : 'bg-muted-foreground'
+                        }`}
+                    />
+                    <span
+                        className={`text-[10.5px] uppercase tracking-[0.12em] ${MICRO}`}
+                    >
+                        {product.is_visible ? 'Live' : 'Hidden'}
+                    </span>
+                </div>
+
+                <div className="hidden w-24 shrink-0 lg:block">
+                    {product.show_in_lookbook ? (
+                        <span className="text-[10.5px] uppercase tracking-[0.12em] text-foreground">
+                            In lookbook
+                        </span>
+                    ) : null}
+                </div>
+
+                <div className="flex w-[132px] shrink-0 items-center justify-end gap-1">
+                    <button
+                        type="button"
+                        onClick={() =>
+                            onToggleLookbook(
+                                product.id,
+                                product.show_in_lookbook
+                            )
+                        }
+                        disabled={isToggling}
+                        title={
+                            product.show_in_lookbook
+                                ? 'Remove from lookbook'
+                                : 'Add to lookbook'
+                        }
+                        className={`${ICON_BTN} ${
+                            product.show_in_lookbook ? 'text-foreground' : ''
+                        }`}
+                    >
+                        <Eye size={12} strokeWidth={1.6} />
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() =>
+                            onToggleVisibility(product.id, product.is_visible)
+                        }
+                        disabled={isToggling}
+                        title={
+                            product.is_visible
+                                ? 'Hide from storefront'
+                                : 'Show on storefront'
+                        }
+                        className={ICON_BTN}
+                    >
+                        {product.is_visible ? (
+                            <EyeOff size={12} strokeWidth={1.6} />
+                        ) : (
+                            <Eye size={12} strokeWidth={1.6} />
+                        )}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => onEdit(product.slug)}
+                        title="Edit product"
+                        className={ICON_BTN}
+                    >
+                        <Edit2 size={12} strokeWidth={1.6} />
+                    </button>
+                    {product.is_visible && (
+                        <a
+                            href={`/product/${product.slug}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="View on the storefront"
+                            className={ICON_BTN}
+                        >
+                            <ExternalLink size={12} strokeWidth={1.6} />
+                        </a>
+                    )}
+                    <button
+                        type="button"
+                        onClick={() => onDelete(product)}
+                        title="Delete product"
+                        className={`${ICON_BTN} hover:border-destructive/40 hover:text-destructive`}
+                    >
+                        <Trash2 size={12} strokeWidth={1.6} />
+                    </button>
                 </div>
             </div>
-            <p className="text-sm text-gray-700 dark:text-foreground mb-6">
-                Are you sure you want to permanently delete <strong>"{productName}"</strong>? All associated images will also be removed.
-            </p>
-            <div className="flex gap-3">
-                <button
-                    onClick={onCancel}
-                    disabled={isDeleting}
-                    className="flex-1 px-4 py-2.5 text-xs font-bold uppercase tracking-widest rounded-xl border border-black/10 dark:border-border text-gray-700 dark:text-foreground hover:bg-black/5 dark:hover:bg-white/5 transition-all disabled:opacity-50"
-                >
-                    Cancel
-                </button>
-                <button
-                    onClick={onConfirm}
-                    disabled={isDeleting}
-                    className="flex-1 px-4 py-2.5 text-xs font-bold uppercase tracking-widest rounded-xl bg-red-500 text-white hover:bg-red-600 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
-                >
-                    {isDeleting ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
-                    {isDeleting ? 'Deleting...' : 'Delete'}
-                </button>
-            </div>
-        </div>
-    </div>
+        );
+    }
 );
 
 /* ------------------------------------------------------------------ */
-/*  Custom Dropdown (simplified, no framer-motion)                      */
-/* ------------------------------------------------------------------ */
-const CustomDropdown = ({ selected, options, onChange, label, icon: FilterIcon = Search, className = '' }) => {
-    const [isOpen, setIsOpen] = useState(false);
-    const selectedItem = options.find(o => o.slug === selected || o.name === selected);
-    const displayName = selectedItem ? selectedItem.name : (label || 'Select Option');
-
-    return (
-        <div className={`relative ${className}`}>
-            <button
-                type="button"
-                onClick={() => setIsOpen(!isOpen)}
-                className="w-full bg-white dark:bg-card border border-black/10 dark:border-border rounded-xl py-3 pl-10 pr-4 text-gray-900 dark:text-foreground text-sm text-left focus:border-primary outline-none transition-all cursor-pointer flex items-center justify-between"
-            >
-                <FilterIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-muted-foreground" size={16} />
-                <span className="truncate">{displayName}</span>
-                <ChevronLeft size={14} className={`text-gray-400 transition-transform duration-200 ${isOpen ? '-rotate-90' : ''}`} />
-            </button>
-
-            {isOpen && (
-                <>
-                    <div className="fixed inset-0 z-[60]" onClick={() => setIsOpen(false)} />
-                    <div className="absolute top-full left-0 right-0 mt-1 z-[70] bg-white dark:bg-card border border-black/10 dark:border-border rounded-xl overflow-hidden shadow-xl max-h-56 overflow-y-auto">
-                        {options.map((opt, idx) => (
-                            <button
-                                key={opt.id || opt.slug || idx}
-                                type="button"
-                                onClick={() => { onChange(opt.slug || opt.name); setIsOpen(false); }}
-                                className={`w-full text-left px-4 py-2.5 text-sm transition-colors ${
-                                    idx > 0 && opt.slug === 'all' ? 'border-t border-black/5 dark:border-white/5' : ''
-                                } ${
-                                    selected === (opt.slug || opt.name)
-                                        ? 'bg-primary text-white dark:text-black font-semibold'
-                                        : 'text-gray-600 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5'
-                                }`}
-                            >
-                                {opt.name}
-                            </button>
-                        ))}
-                    </div>
-                </>
-            )}
-        </div>
-    );
-};
-
-/* ------------------------------------------------------------------ */
-/*  Product Card Row                                                   */
-/* ------------------------------------------------------------------ */
-const ProductRow = memo(({ product, onEdit, onDelete, onToggleVisibility, onToggleLookbook, isToggling }) => {
-    return (
-        <div className={`group flex items-center gap-4 px-5 py-3 border-b border-black/5 dark:border-border hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors ${!product.is_visible ? 'opacity-50' : ''}`}>
-            {/* Thumbnail */}
-            <div className="shrink-0 w-10 h-10 rounded-lg overflow-hidden border border-black/5 dark:border-border bg-black/5 dark:bg-white/5">
-                {product.images && product.images.length > 0 ? (
-                    <OptimizedImage
-                        src={product.images[0]}
-                        alt={product.name}
-                        containerClassName="w-full h-full"
-                        className="w-full h-full object-cover"
-                    />
-                ) : (
-                    <div className="w-full h-full flex items-center justify-center text-gray-300 dark:text-muted-foreground/30">
-                        <ShoppingBag size={16} />
-                    </div>
-                )}
-            </div>
-
-            {/* Name + Slug */}
-            <div className="flex-1 min-w-0">
-                <h3 className="text-sm font-medium text-gray-900 dark:text-foreground truncate">{product.name}</h3>
-                <p className="text-[10px] font-mono text-gray-400 dark:text-muted-foreground/50 truncate mt-0.5">{product.slug}</p>
-            </div>
-
-            {/* Collection badge */}
-            <div className="hidden sm:block shrink-0">
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-black/5 dark:bg-white/5 text-gray-500 dark:text-muted-foreground border border-black/5 dark:border-border">
-                    {product.collection || 'Default'}
-                </span>
-            </div>
-
-            {/* Price */}
-            <div className="hidden md:block shrink-0 w-20 text-right">
-                <span className="text-sm font-mono text-gray-900 dark:text-foreground">${product.price}</span>
-            </div>
-
-            {/* Featured */}
-            <div className="hidden md:block shrink-0 w-16 text-center">
-                {product.is_featured ? (
-                    <Star size={14} className="mx-auto text-amber-500 fill-amber-500" />
-                ) : (
-                    <span className="text-gray-300 dark:text-muted-foreground/30">—</span>
-                )}
-            </div>
-
-            {/* Visibility Status */}
-            <div className="shrink-0 flex items-center gap-1.5 w-24">
-                <div className={`w-2 h-2 rounded-full shrink-0 ${product.is_visible ? 'bg-emerald-500' : 'bg-red-400'}`} />
-                <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-muted-foreground">
-                    {product.is_visible ? 'Live' : 'Hidden'}
-                </span>
-            </div>
-
-            {/* Lookbook */}
-            <div className="shrink-0 w-16 text-center">
-                {product.show_in_lookbook ? (
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-primary">Lookbook</span>
-                ) : (
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-gray-300 dark:text-muted-foreground/30">—</span>
-                )}
-            </div>
-
-            {/* Actions */}
-            <div className="shrink-0 flex items-center gap-1 opacity-60 group-hover:opacity-100 transition-opacity">
-                <button
-                    onClick={() => onToggleLookbook(product.id, product.show_in_lookbook)}
-                    disabled={isToggling}
-                    className={`p-2 rounded-lg transition-all disabled:opacity-50 ${
-                        product.show_in_lookbook
-                            ? 'text-primary hover:bg-primary/10'
-                            : 'text-gray-400 hover:bg-black/5 dark:hover:bg-white/5 hover:text-primary'
-                    }`}
-                    title={product.show_in_lookbook ? 'Remove from lookbook' : 'Add to lookbook'}
-                >
-                    {isToggling ? (
-                        <Loader2 size={14} className="animate-spin" />
-                    ) : (
-                        <Eye size={14} />
-                    )}
-                </button>
-                <button
-                    onClick={() => onToggleVisibility(product.id, product.is_visible)}
-                    disabled={isToggling}
-                    className="p-2 rounded-lg text-gray-400 hover:bg-black/5 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white transition-all disabled:opacity-50"
-                    title={product.is_visible ? 'Hide product' : 'Show product'}
-                >
-                    {isToggling ? <Loader2 size={14} className="animate-spin" /> : product.is_visible ? <Eye size={14} /> : <EyeOff size={14} />}
-                </button>
-                <button
-                    onClick={() => onEdit(product.slug)}
-                    className="p-2 rounded-lg text-gray-400 hover:bg-black/5 dark:hover:bg-white/5 hover:text-primary transition-all"
-                    title="Edit product"
-                >
-                    <Edit2 size={14} />
-                </button>
-                {product.is_visible && (
-                    <a
-                        href={`/product/${product.slug}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-2 rounded-lg text-gray-400 hover:bg-black/5 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white transition-all"
-                        title="View on storefront"
-                    >
-                        <ExternalLink size={14} />
-                    </a>
-                )}
-                <button
-                    onClick={() => onDelete(product)}
-                    className="p-2 rounded-lg text-gray-400 hover:bg-red-500/10 hover:text-red-500 transition-all"
-                    title="Delete product"
-                >
-                    <Trash2 size={14} />
-                </button>
-            </div>
-        </div>
-    );
-});
-
-/* ------------------------------------------------------------------ */
-/*  Main Component                                                     */
+/*  Main                                                               */
 /* ------------------------------------------------------------------ */
 const ProductManager = () => {
-    const { toast } = useToast();
+    const { collections } = useAdmin();
     const { confirm } = useConfirm();
     const queryClient = useQueryClient();
-    const { collections } = useAdmin();
     const navigate = useNavigate();
     const [searchInput, setSearchInput] = useState('');
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedCollection, setSelectedCollection] = useState('all');
     const [currentPage, setCurrentPage] = useState(1);
-    const [deletingProduct, setDeletingProduct] = useState(null);
-    const [isDeleting, setIsDeleting] = useState(false);
     const [togglingId, setTogglingId] = useState(null);
+    const [notice, setNotice] = useState(null);
     const ITEMS_PER_PAGE = 30;
 
-    /* ---- Data Fetch ---- */
+    const flash = useCallback((message) => {
+        setNotice(message);
+        setTimeout(
+            () =>
+                setNotice((current) => (current === message ? null : current)),
+            4000
+        );
+    }, []);
+
     const { data: allProducts = [], isLoading: loading } = useQuery({
         queryKey: ['admin-products'],
         queryFn: async () => {
             const { data } = await axios.get('/api/v1/products', {
-                params: { per_page: 1000, include_hidden: true }
+                params: { per_page: 1000, include_hidden: true },
             });
             return data.data;
         },
@@ -249,26 +232,33 @@ const ProductManager = () => {
         refetchOnMount: true,
     });
 
-    /* ---- Debounced Search ---- */
     useEffect(() => {
         const timer = setTimeout(() => setSearchTerm(searchInput), 300);
         return () => clearTimeout(timer);
     }, [searchInput]);
 
-    useEffect(() => { setCurrentPage(1); }, [searchTerm, selectedCollection]);
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [searchTerm, selectedCollection]);
 
-    /* ---- Filtering ---- */
     const filteredProducts = useMemo(() => {
         const term = searchTerm.toLowerCase();
-        return allProducts.filter(product => {
-            const matchesSearch = !term || product.name.toLowerCase().includes(term) || product.slug.toLowerCase().includes(term);
-            const matchesCollection = selectedCollection === 'all' || product.collection_slug === selectedCollection;
+        return allProducts.filter((product) => {
+            const matchesSearch =
+                !term ||
+                product.name.toLowerCase().includes(term) ||
+                product.slug.toLowerCase().includes(term);
+            const matchesCollection =
+                selectedCollection === 'all' ||
+                product.collection_slug === selectedCollection;
             return matchesSearch && matchesCollection;
         });
     }, [allProducts, searchTerm, selectedCollection]);
 
-    /* ---- Pagination ---- */
-    const totalPages = Math.max(1, Math.ceil(filteredProducts.length / ITEMS_PER_PAGE));
+    const totalPages = Math.max(
+        1,
+        Math.ceil(filteredProducts.length / ITEMS_PER_PAGE)
+    );
     const visibleProducts = useMemo(() => {
         const start = (currentPage - 1) * ITEMS_PER_PAGE;
         return filteredProducts.slice(start, start + ITEMS_PER_PAGE);
@@ -279,246 +269,382 @@ const ProductManager = () => {
         const maxVisible = 5;
         let start = Math.max(1, currentPage - Math.floor(maxVisible / 2));
         let end = Math.min(totalPages, start + maxVisible - 1);
-        if (end - start + 1 < maxVisible) start = Math.max(1, end - maxVisible + 1);
+        if (end - start + 1 < maxVisible)
+            start = Math.max(1, end - maxVisible + 1);
         for (let i = start; i <= end; i++) range.push(i);
         return range;
     }, [currentPage, totalPages]);
 
-    /* ---- Handlers ---- */
-    const handleEdit = useCallback((slug) => {
-        navigate(`/admin/products/${slug}/edit`);
-    }, [navigate]);
+    const stats = useMemo(() => {
+        const live = allProducts.filter((p) => p.is_visible).length;
+        return {
+            total: allProducts.length,
+            live,
+            hidden: allProducts.length - live,
+            lookbook: allProducts.filter((p) => p.show_in_lookbook).length,
+        };
+    }, [allProducts]);
 
-    const toggleLookbook = useCallback(async (productId, currentLookbook) => {
-        const nextStatus = !currentLookbook;
-        setTogglingId(productId);
+    const handleEdit = useCallback(
+        (slug) => {
+            navigate(`/admin/products/${slug}/edit`);
+        },
+        [navigate]
+    );
 
-        queryClient.setQueryData(['admin-products'], oldData => {
-            if (!oldData) return oldData;
-            return oldData.map(p => p.id === productId ? { ...p, show_in_lookbook: nextStatus } : p);
-        });
-
-        try {
-            const token = localStorage.getItem('admin_token') || sessionStorage.getItem('admin_token');
-            const response = await axios.put(`/api/v1/admin/products/${productId}`,
-                { show_in_lookbook: nextStatus },
-                { headers: { 'Authorization': `Bearer ${token}` } }
-            );
-            if (!response.data.success) throw new Error('Failed to update');
-        } catch (error) {
-            console.error('Failed to toggle lookbook:', error);
-            queryClient.invalidateQueries(['admin-products']);
-            toast.error('Failed to update lookbook status.');
-        } finally {
-            setTogglingId(null);
-        }
-    }, [queryClient]);
-
-    const toggleVisibility = useCallback(async (productId, currentVisibility) => {
-        const nextStatus = !currentVisibility;
-        setTogglingId(productId);
-
-        queryClient.setQueryData(['admin-products'], oldData => {
-            if (!oldData) return oldData;
-            return oldData.map(p => p.id === productId ? { ...p, is_visible: nextStatus } : p);
-        });
-
-        try {
-            const token = localStorage.getItem('admin_token') || sessionStorage.getItem('admin_token');
-            const response = await axios.put(`/api/v1/admin/products/${productId}`,
-                { is_visible: nextStatus },
-                { headers: { 'Authorization': `Bearer ${token}` } }
-            );
-            if (!response.data.success) throw new Error('Failed to update');
-        } catch (error) {
-            console.error('Failed to toggle visibility:', error);
-            queryClient.invalidateQueries(['admin-products']);
-            toast.error('Failed to update product visibility.');
-        } finally {
-            setTogglingId(null);
-        }
-    }, [queryClient]);
-
-    const handleDeleteProduct = useCallback(async () => {
-        if (!deletingProduct) return;
-        setIsDeleting(true);
-        try {
-            const token = localStorage.getItem('admin_token') || sessionStorage.getItem('admin_token');
-            const response = await axios.delete(`/api/v1/admin/products/${deletingProduct.id}`, {
-                headers: { 'Authorization': `Bearer ${token}` }
+    const patchProduct = useCallback(
+        async (productId, payload, field, failMessage) => {
+            setTogglingId(productId);
+            queryClient.setQueryData(['admin-products'], (oldData) => {
+                if (!oldData) return oldData;
+                return oldData.map((p) =>
+                    p.id === productId ? { ...p, ...payload } : p
+                );
             });
-            if (response.data.success) {
+            try {
+                const response = await axios.put(
+                    `/api/v1/admin/products/${productId}`,
+                    payload,
+                    {
+                        headers: { Authorization: `Bearer ${authToken()}` },
+                    }
+                );
+                if (!response.data.success) throw new Error('Failed to update');
+            } catch (error) {
+                console.error(`Failed to toggle ${field}:`, error);
                 queryClient.invalidateQueries(['admin-products']);
-                toast.success('Product deleted');
-            } else {
-                throw new Error(response.data.message || 'Unknown error');
+                flash(failMessage);
+            } finally {
+                setTogglingId(null);
             }
-        } catch (error) {
-            console.error('Deletion failed!', error);
-            toast.error('Failed to delete product: ' + (error.response?.data?.message || error.message));
-        } finally {
-            setIsDeleting(false);
-            setDeletingProduct(null);
-        }
-    }, [deletingProduct, queryClient]);
+        },
+        [queryClient, flash]
+    );
 
-    /* ---- Render ---- */
+    const toggleLookbook = useCallback(
+        (productId, currentLookbook) =>
+            patchProduct(
+                productId,
+                { show_in_lookbook: !currentLookbook },
+                'lookbook',
+                'Could not change the lookbook status.'
+            ),
+        [patchProduct]
+    );
+
+    const toggleVisibility = useCallback(
+        (productId, currentVisibility) =>
+            patchProduct(
+                productId,
+                { is_visible: !currentVisibility },
+                'visibility',
+                'Could not change the visibility.'
+            ),
+        [patchProduct]
+    );
+
+    const handleDelete = useCallback(
+        async (product) => {
+            const ok = await confirm({
+                title: `Delete ${product.name}?`,
+                message:
+                    'The product and its images are removed for good. This cannot be undone.',
+                confirmLabel: 'Delete',
+                cancelLabel: 'Cancel',
+                danger: true,
+            });
+            if (!ok) return;
+
+            try {
+                const response = await axios.delete(
+                    `/api/v1/admin/products/${product.id}`,
+                    {
+                        headers: { Authorization: `Bearer ${authToken()}` },
+                    }
+                );
+                if (response.data.success) {
+                    queryClient.invalidateQueries(['admin-products']);
+                    flash(`${product.name} deleted.`);
+                } else {
+                    throw new Error(response.data.message || 'Unknown error');
+                }
+            } catch (error) {
+                console.error('Deletion failed!', error);
+                flash(
+                    'Could not delete it: ' +
+                        (error.response?.data?.message || error.message)
+                );
+            }
+        },
+        [confirm, queryClient, flash]
+    );
+
+    const figures = [
+        { label: 'Products', value: stats.total },
+        { label: 'Live', value: stats.live },
+        { label: 'Hidden', value: stats.hidden },
+        { label: 'In lookbook', value: stats.lookbook },
+    ];
+
+    const collectionOptions = useMemo(
+        () => [{ name: 'All collections', slug: 'all' }, ...collections],
+        [collections]
+    );
+
     return (
-        <div className="space-y-6 pb-20">
-            {/* Delete Modal */}
-            {deletingProduct && (
-                <DeleteModal
-                    productName={deletingProduct.name}
-                    onConfirm={handleDeleteProduct}
-                    onCancel={() => { setDeletingProduct(null); setIsDeleting(false); }}
-                    isDeleting={isDeleting}
-                />
-            )}
-
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div className="mx-auto max-w-[1240px] px-4 py-6 font-sans text-foreground sm:px-6 sm:py-8">
+            <header className="flex flex-col gap-4 border-b border-border pb-5 lg:flex-row lg:items-end lg:justify-between">
                 <div>
-                    <h1 className="text-2xl font-serif text-gray-900 dark:text-foreground">Product Library</h1>
-                    <p className="text-xs text-gray-500 dark:text-muted-foreground mt-1">{filteredProducts.length} product{filteredProducts.length !== 1 ? 's' : ''} total</p>
+                    <p
+                        className={`${MICRO} text-[#7a5c40] dark:text-[#b18a62]`}
+                    >
+                        Catalogue
+                    </p>
+                    <h1 className="mt-2 font-serif text-[clamp(26px,2.6vw,34px)] leading-[1.1] text-foreground">
+                        Product library
+                    </h1>
+                    <p className="mt-1.5 text-[12.5px] tabular-nums text-muted-foreground">
+                        {filteredProducts.length} shown · {stats.live} live
+                    </p>
                 </div>
-                <div className="flex gap-2">
+
+                <div className="flex flex-wrap items-center gap-2">
                     <button
+                        type="button"
                         onClick={() => navigate('/admin/collections')}
-                        className="flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-widest rounded-lg border border-black/10 dark:border-border text-gray-700 dark:text-foreground hover:bg-black/5 dark:hover:bg-white/5 transition-all"
+                        className={GHOST}
                     >
-                        <FolderPlus size={14} /> Collections
+                        <FolderPlus size={13} strokeWidth={1.6} />
+                        Collections
                     </button>
                     <button
+                        type="button"
                         onClick={() => navigate('/admin/products/bulk')}
-                        className="flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-widest rounded-lg border border-black/10 dark:border-border text-gray-700 dark:text-foreground hover:bg-black/5 dark:hover:bg-white/5 transition-all"
+                        className={GHOST}
                     >
-                        <Plus size={14} /> Bulk Upload
+                        <Upload size={13} strokeWidth={1.6} />
+                        Bulk
                     </button>
                     <button
+                        type="button"
                         onClick={() => navigate('/admin/products/new')}
-                        className="flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-widest rounded-lg bg-primary text-white dark:text-black hover:bg-black dark:hover:bg-white transition-all"
+                        className="inline-flex h-10 items-center gap-2 bg-primary px-4 text-[11px] uppercase tracking-[0.14em] text-primary-foreground transition-colors duration-150 hover:opacity-90"
                     >
-                        <Plus size={14} /> New Product
+                        <Plus size={13} strokeWidth={1.8} />
+                        New product
                     </button>
                 </div>
-            </div>
+            </header>
 
-            {/* Filters */}
-            <div className="flex flex-col sm:flex-row gap-3">
-                <div className="relative flex-grow">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-muted-foreground" size={16} />
-                    <input
-                        type="text"
-                        placeholder="Search by name or slug..."
-                        value={searchInput}
-                        onChange={(e) => setSearchInput(e.target.value)}
-                        className="w-full bg-white dark:bg-card border border-black/10 dark:border-border rounded-xl py-2.5 pl-10 pr-4 text-sm text-gray-900 dark:text-foreground focus:border-primary outline-none transition-all"
-                    />
-                </div>
-                <CustomDropdown
-                    selected={selectedCollection}
-                    options={[{ name: 'All Collections', slug: 'all' }, ...collections]}
-                    onChange={setSelectedCollection}
-                    className="sm:w-56"
-                    icon={Search}
-                />
-            </div>
+            <div className="mt-4 space-y-4">
+                {notice && (
+                    <p className="border-l-2 border-l-primary bg-secondary px-4 py-3 text-[12.5px] text-foreground">
+                        {notice}
+                    </p>
+                )}
 
-            {/* Loading State */}
-            {loading && allProducts.length === 0 ? (
-                <div className="py-32 flex flex-col items-center justify-center gap-3">
-                    <LumaSpin size="lg" />
-                    <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-400 dark:text-muted-foreground/50">Loading products...</p>
-                </div>
-            ) : (
-                <>
-                    {/* Table Header */}
-                    <div className="hidden md:flex items-center gap-4 px-5 py-2.5 text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-muted-foreground border-b border-black/5 dark:border-border">
-                        <div className="w-10" />
-                        <div className="flex-1">Product</div>
-                        <div className="hidden sm:block w-24">Collection</div>
-                        <div className="w-20 text-right">Price</div>
-                        <div className="w-16 text-center">Featured</div>
-                        <div className="w-24">Status</div>
-                        <div className="w-16 text-center">Lookbook</div>
-                        <div className="w-32 text-right">Actions</div>
-                    </div>
-
-                    {/* Product List */}
-                    <div className="border border-black/5 dark:border-border rounded-2xl overflow-hidden bg-white dark:bg-card">
-                        {visibleProducts.length > 0 ? (
-                            visibleProducts.map(product => (
-                                <ProductRow
-                                    key={product.id}
-                                    product={product}
-                                    onEdit={handleEdit}
-                                    onDelete={setDeletingProduct}
-                                    onToggleVisibility={toggleVisibility}
-                                    onToggleLookbook={toggleLookbook}
-                                    isToggling={togglingId === product.id}
-                                />
-                            ))
-                        ) : (
-                            <div className="py-16 text-center">
-                                <ShoppingBag className="mx-auto text-gray-300 dark:text-muted-foreground/20 mb-3" size={36} />
-                                <p className="text-xs font-bold uppercase tracking-widest text-gray-400 dark:text-muted-foreground/50">
-                                    {searchTerm || selectedCollection !== 'all' ? 'No products match your filters' : 'No products yet — create your first one'}
-                                </p>
-                            </div>
-                        )}
-                    </div>
-
-                    {/* Pagination */}
-                    {totalPages > 1 && (
-                        <div className="flex items-center justify-between">
-                            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-muted-foreground/50 tabular-nums">
-                                {((currentPage - 1) * ITEMS_PER_PAGE) + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, filteredProducts.length)} of {filteredProducts.length}
+                <section className="grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-4">
+                    {figures.map((f) => (
+                        <div key={f.label} className="bg-card px-4 py-3.5">
+                            <p className={MICRO}>{f.label}</p>
+                            <p className="mt-1.5 text-[18px] leading-none tabular-nums text-foreground">
+                                {f.value}
                             </p>
-                            <div className="flex items-center gap-1">
-                                <button
-                                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                                    disabled={currentPage === 1}
-                                    className="p-1.5 rounded-lg text-gray-400 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-all"
-                                >
-                                    <ChevronLeft size={14} />
-                                </button>
-                                {pageRange[0] > 1 && (
-                                    <>
-                                        <button onClick={() => setCurrentPage(1)} className="w-7 h-7 rounded-lg text-[10px] font-bold text-gray-500 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5 transition-all">1</button>
-                                        {pageRange[0] > 2 && <span className="text-[10px] text-gray-300 dark:text-muted-foreground/30 px-0.5">…</span>}
-                                    </>
-                                )}
-                                {pageRange.map(p => (
-                                    <button
-                                        key={p}
-                                        onClick={() => setCurrentPage(p)}
-                                        className={`w-7 h-7 rounded-lg text-[10px] font-bold transition-all ${
-                                            p === currentPage
-                                                ? 'bg-primary text-white dark:text-black'
-                                                : 'text-gray-500 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5'
-                                        }`}
-                                    >
-                                        {p}
-                                    </button>
-                                ))}
-                                {pageRange[pageRange.length - 1] < totalPages && (
-                                    <>
-                                        {pageRange[pageRange.length - 1] < totalPages - 1 && <span className="text-[10px] text-gray-300 dark:text-muted-foreground/30 px-0.5">…</span>}
-                                        <button onClick={() => setCurrentPage(totalPages)} className="w-7 h-7 rounded-lg text-[10px] font-bold text-gray-500 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5 transition-all">{totalPages}</button>
-                                    </>
-                                )}
-                                <button
-                                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                                    disabled={currentPage === totalPages}
-                                    className="p-1.5 rounded-lg text-gray-400 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-all"
-                                >
-                                    <ChevronRight size={14} />
-                                </button>
+                        </div>
+                    ))}
+                </section>
+
+                <section className="flex flex-col gap-2 border border-border bg-card p-2 sm:flex-row sm:items-center">
+                    <div className="relative flex-1">
+                        <Search
+                            size={13}
+                            strokeWidth={1.6}
+                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                        />
+                        <input
+                            type="text"
+                            placeholder="Name or slug"
+                            value={searchInput}
+                            onChange={(e) => setSearchInput(e.target.value)}
+                            className="h-[46px] w-full border border-border bg-secondary pl-9 pr-3 text-[13px] text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground focus:border-foreground/40"
+                        />
+                    </div>
+
+                    <div className="sm:w-64">
+                        <HouseSelect
+                            id="product-collection"
+                            ariaLabel="Filter by collection"
+                            variant="control"
+                            value={selectedCollection}
+                            onChange={setSelectedCollection}
+                            options={collectionOptions}
+                            placeholder="All collections"
+                        />
+                    </div>
+                </section>
+
+                {loading && allProducts.length === 0 ? (
+                    <div className="flex justify-center border border-border bg-card py-24">
+                        <LumaSpin size="lg" />
+                    </div>
+                ) : (
+                    <>
+                        <div className="hidden items-center gap-4 border-b border-border px-4 py-2 md:flex">
+                            <div className="w-11" />
+                            <div className={`${MICRO} flex-1`}>Product</div>
+                            <div className={`${MICRO} hidden w-28 sm:block`}>
+                                Collection
+                            </div>
+                            <div className={`${MICRO} w-20 text-right`}>
+                                Price
+                            </div>
+                            <div className="w-16" />
+                            <div className={`${MICRO} w-24`}>Status</div>
+                            <div className={`${MICRO} hidden w-24 lg:block`}>
+                                Lookbook
+                            </div>
+                            <div className={`${MICRO} w-[132px] text-right`}>
+                                Actions
                             </div>
                         </div>
-                    )}
-                </>
-            )}
+
+                        <div className="border border-border bg-card md:border-t-0">
+                            {visibleProducts.length > 0 ? (
+                                visibleProducts.map((product) => (
+                                    <ProductRow
+                                        key={product.id}
+                                        product={product}
+                                        onEdit={handleEdit}
+                                        onDelete={handleDelete}
+                                        onToggleVisibility={toggleVisibility}
+                                        onToggleLookbook={toggleLookbook}
+                                        isToggling={togglingId === product.id}
+                                    />
+                                ))
+                            ) : (
+                                <div className="px-6 py-16 text-center">
+                                    <p className="text-[13px] text-foreground">
+                                        {searchTerm ||
+                                        selectedCollection !== 'all'
+                                            ? 'Nothing matches those filters'
+                                            : 'No products yet'}
+                                    </p>
+                                    <p className="mt-1 text-[12px] text-muted-foreground">
+                                        {searchTerm ||
+                                        selectedCollection !== 'all'
+                                            ? 'Clear the search or pick another collection.'
+                                            : 'A product carries its images, price and stock.'}
+                                    </p>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="flex items-center justify-between gap-3">
+                            <p className="text-[11px] tabular-nums text-muted-foreground">
+                                {filteredProducts.length
+                                    ? `${(currentPage - 1) * ITEMS_PER_PAGE + 1}–${Math.min(
+                                          currentPage * ITEMS_PER_PAGE,
+                                          filteredProducts.length
+                                      )} of ${filteredProducts.length}`
+                                    : 'Nothing to show'}
+                            </p>
+
+                            {totalPages > 1 && (
+                                <div className="flex items-center gap-1">
+                                    <button
+                                        type="button"
+                                        title="Previous page"
+                                        onClick={() =>
+                                            setCurrentPage((p) =>
+                                                Math.max(1, p - 1)
+                                            )
+                                        }
+                                        disabled={currentPage === 1}
+                                        className={`${ICON_BTN} h-8 w-8`}
+                                    >
+                                        <ChevronLeft
+                                            size={13}
+                                            strokeWidth={1.6}
+                                        />
+                                    </button>
+
+                                    {pageRange[0] > 1 && (
+                                        <>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setCurrentPage(1)
+                                                }
+                                                className="h-8 min-w-8 border border-border px-2 text-[11px] tabular-nums text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
+                                            >
+                                                1
+                                            </button>
+                                            {pageRange[0] > 2 && (
+                                                <span className="px-0.5 text-[10px] text-muted-foreground">
+                                                    …
+                                                </span>
+                                            )}
+                                        </>
+                                    )}
+
+                                    {pageRange.map((p) => (
+                                        <button
+                                            key={p}
+                                            type="button"
+                                            onClick={() => setCurrentPage(p)}
+                                            className={`h-8 min-w-8 border px-2 text-[11px] tabular-nums transition-colors duration-150 ${
+                                                p === currentPage
+                                                    ? 'border-foreground/30 bg-secondary text-foreground'
+                                                    : 'border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground'
+                                            }`}
+                                        >
+                                            {p}
+                                        </button>
+                                    ))}
+
+                                    {pageRange[pageRange.length - 1] <
+                                        totalPages && (
+                                        <>
+                                            {pageRange[pageRange.length - 1] <
+                                                totalPages - 1 && (
+                                                <span className="px-0.5 text-[10px] text-muted-foreground">
+                                                    …
+                                                </span>
+                                            )}
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setCurrentPage(totalPages)
+                                                }
+                                                className="h-8 min-w-8 border border-border px-2 text-[11px] tabular-nums text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
+                                            >
+                                                {totalPages}
+                                            </button>
+                                        </>
+                                    )}
+
+                                    <button
+                                        type="button"
+                                        title="Next page"
+                                        onClick={() =>
+                                            setCurrentPage((p) =>
+                                                Math.min(totalPages, p + 1)
+                                            )
+                                        }
+                                        disabled={currentPage === totalPages}
+                                        className={`${ICON_BTN} h-8 w-8`}
+                                    >
+                                        <ChevronRight
+                                            size={13}
+                                            strokeWidth={1.6}
+                                        />
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </>
+                )}
+            </div>
         </div>
     );
 };
