@@ -482,7 +482,7 @@ const variantLabel = (variant) =>
 // The shared DatePicker renders a button with its own padding, radius and an
 // inner text-xs span. Wrapping it and forcing those down keeps the field on the
 // same 36px baseline as the arrows, with the date reading as body text.
-const FIELD_BOX = 'flex h-9 min-w-0 shrink items-center gap-1.5 border border-border px-2.5 sm:gap-2 sm:px-3';
+const FIELD_BOX = 'flex h-9 min-w-0 shrink items-center gap-1.5 border border-border sm:gap-2';
 // The wrapper is a flex box, not an inline span: an inline span around a block
 // div makes the row centre the span's line box instead of the button, which is
 // what put the date slightly high inside its field.
@@ -495,7 +495,7 @@ const DateField = ({ value, onChange, minDate, placeholder, width = 'w-[100px] s
             showIcon={false}
             showChevron={false}
             className="w-full self-stretch"
-            inputClassName="h-full border-0 bg-transparent px-0 py-0 text-[12.5px] leading-none tabular-nums shadow-none hover:border-0"
+            inputClassName="h-full border-0 bg-transparent px-2.5 py-0 text-[12.5px] leading-none tabular-nums shadow-none hover:border-0 sm:px-3"
             placeholder={placeholder}
         />
     </div>
@@ -939,7 +939,7 @@ const DailyReportManager = () => {
                                 value={selectedDate}
                                 onChange={(e) => { const v = e.target.value; setSelectedDate(v); if (v > periodEnd) setPeriodEnd(v); }}
                                 placeholder="From"
-                                width="w-[92px] sm:w-[118px]"
+                                width="w-[88px] sm:w-[104px]"
                             />
                             <span className="shrink-0 text-[11px] text-muted-foreground">to</span>
                             <DateField
@@ -947,7 +947,7 @@ const DailyReportManager = () => {
                                 minDate={selectedDate}
                                 onChange={(e) => { const v = e.target.value; setPeriodEnd(v); if (v < selectedDate) setSelectedDate(v); }}
                                 placeholder="To"
-                                width="w-[92px] sm:w-[118px]"
+                                width="w-[88px] sm:w-[104px]"
                             />
                         </div>
                     )}
@@ -958,7 +958,7 @@ const DailyReportManager = () => {
                                 value={selectedDate}
                                 onChange={(e) => setSelectedDate(e.target.value)}
                                 placeholder="Select date"
-                                width="w-[118px] sm:w-[132px]"
+                                width="w-[104px] sm:w-[112px]"
                             />
                         </div>
                     )}
@@ -969,7 +969,7 @@ const DailyReportManager = () => {
                                 value={selectedWeekStart}
                                 onChange={(e) => setSelectedWeekStart(getWeekStart(e.target.value))}
                                 placeholder="Week of"
-                                width="w-[118px] sm:w-[132px]"
+                                width="w-[104px] sm:w-[112px]"
                             />
                         </div>
                     )}
@@ -979,7 +979,7 @@ const DailyReportManager = () => {
                             <select
                                 value={selectedMonth}
                                 onChange={(e) => setSelectedMonth(parseInt(e.target.value, 10))}
-                                className="cursor-pointer bg-transparent text-[12.5px] text-foreground outline-none"
+                                className="h-full cursor-pointer bg-transparent px-2.5 text-[12.5px] text-foreground outline-none sm:px-3"
                                 aria-label="Month"
                             >
                                 {MONTH_NAMES.map((name, idx) => (
