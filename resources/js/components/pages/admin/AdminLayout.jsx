@@ -158,7 +158,7 @@ const SidebarBody = ({ onNavigate, onClose }) => {
 
     return (
         <>
-            <div className="flex h-14 flex-shrink-0 items-center gap-2.5 border-b border-border px-4">
+            <div className="flex h-16 flex-shrink-0 items-center gap-2.5 border-b border-border px-4">
                 <div className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-[6px] border border-border text-[11px] font-medium text-foreground">
                     AL
                 </div>
