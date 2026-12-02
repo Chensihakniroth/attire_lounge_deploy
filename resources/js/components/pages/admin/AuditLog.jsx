@@ -1,66 +1,93 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { History, User, Clock, Activity, Search, Filter, ChevronLeft, ChevronRight, Eye, Info, AlertCircle, PlusCircle, RefreshCw, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import axios from 'axios';
-import { motion, AnimatePresence } from 'framer-motion';
-import { LumaSpin } from "@/components/ui/luma-spin";
 import ErrorBoundary from '../../common/ErrorBoundary.jsx';
+import { LumaSpin } from '@/components/ui/luma-spin';
 
-const ActionFilter = ({ value, onChange }) => {
-    const [isOpen, setIsOpen] = useState(false);
-    const options = [
-        { value: '', label: 'All Actions', icon: Filter },
-        { value: 'created', label: 'Created', icon: PlusCircle, color: 'text-green-500' },
-        { value: 'updated', label: 'Updated', icon: RefreshCw, color: 'text-blue-500' },
-        { value: 'deleted', label: 'Deleted', icon: Trash2, color: 'text-red-500' },
-    ];
+const MICRO =
+    'text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground';
+const ICON_BTN =
+    'inline-flex h-8 w-8 items-center justify-center border border-border text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground disabled:pointer-events-none disabled:opacity-40';
+const SOFT = 'shadow-[0_32px_64px_-40px_rgba(13,53,66,0.55)]';
 
-    const currentOption = options.find(opt => opt.value === value) || options[0];
+const FILTERS = [
+    { value: '', label: 'All' },
+    { value: 'created', label: 'Created' },
+    { value: 'updated', label: 'Updated' },
+    { value: 'deleted', label: 'Deleted' },
+];
+
+/** An action is ink, not a colour chip. Only things that went wrong get tone. */
+const actionTone = (action) => {
+    if (action === 'deleted') return 'text-destructive';
+    if (action === 'failed_login' || action === 'unauthorized_access_attempt')
+        return 'text-destructive';
+    if (action === 'created') return 'text-foreground';
+    if (action === 'updated') return 'text-foreground';
+    return 'text-muted-foreground';
+};
+
+const actionLabel = (action) => (action || 'unknown').replace(/_/g, ' ');
+
+const modelName = (modelType) =>
+    (modelType || '').split('\\').pop() || 'Record';
+
+const shortTime = (iso) => {
+    const d = new Date(iso);
+    return {
+        date: d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }),
+        time: d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+};
+
+const Fact = ({ label, children, mono }) => (
+    <div className="flex items-baseline justify-between gap-6 border-b border-border py-2 last:border-0">
+        <span className={MICRO}>{label}</span>
+        <span
+            className={`text-right text-[12px] text-foreground ${mono ? 'tabular-nums' : ''}`}
+        >
+            {children}
+        </span>
+    </div>
+);
+
+const Changes = ({ changes }) => {
+    const entries = changes ? Object.entries(changes) : [];
+    if (!entries.length) return null;
 
     return (
-        <div className="relative z-50">
-            <motion.button
-                whileTap={{ scale: 0.98 }}
-                onClick={() => setIsOpen(!isOpen)}
-                className="flex items-center gap-4 bg-white dark:bg-card border border-black/5 dark:border-border rounded-2xl py-3.5 px-6 text-xs font-bold uppercase tracking-[0.2em] text-gray-900 dark:text-foreground hover:border-primary/30 transition-all shadow-none"
-            >
-                <currentOption.icon size={14} className={currentOption.color || 'text-gray-400'} />
-                <span>{currentOption.label}</span>
-                <ChevronRight size={14} className={`text-gray-400 transition-transform duration-300 ${isOpen ? 'rotate-90' : ''}`} />
-            </motion.button>
-
-            <AnimatePresence>
-                {isOpen && (
-                    <>
-                        <div className="fixed inset-0 z-[-1]" onClick={() => setIsOpen(false)} />
-                        <motion.div
-                            initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                            transition={{ duration: 0.2, ease: "easeOut" }}
-                            className="absolute right-0 mt-3 w-56 bg-white dark:bg-card border border-black/5 dark:border-border rounded-2xl overflow-hidden py-2 z-[100]"
-                        >
-                            {options.map((option) => (
-                                <button
-                                    key={option.value}
-                                    onClick={() => {
-                                        onChange(option.value);
-                                        setIsOpen(false);
-                                    }}
-                                    className={`w-full flex items-center gap-4 px-6 py-3.5 text-xs font-bold uppercase tracking-widest transition-all ${
-                                        value === option.value 
-                                            ? 'bg-black dark:bg-white text-white dark:text-black' 
-                                            : 'text-gray-500 dark:text-attire-silver/60 hover:bg-black/5 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white'
-                                    }`}
-                                >
-                                    <option.icon size={14} className={value === option.value ? '' : (option.color || 'text-gray-400')} />
-                                    <span>{option.label}</span>
-                                </button>
-                            ))}
-                        </motion.div>
-                    </>
-                )}
-            </AnimatePresence>
-        </div>
+        <section>
+            <h3 className={`${MICRO} mb-2`}>Changes</h3>
+            <div className="border border-border">
+                {entries.map(([key, value]) => (
+                    <div
+                        key={key}
+                        className="border-b border-border px-3 py-2.5 last:border-0"
+                    >
+                        <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                            {key.replace(/_/g, ' ')}
+                        </p>
+                        <p className="mt-1 flex flex-wrap items-baseline gap-2 text-[12px]">
+                            <span className="text-muted-foreground line-through">
+                                {value?.old === null || value?.old === undefined
+                                    ? 'null'
+                                    : String(value.old)}
+                            </span>
+                            <ChevronRight
+                                size={11}
+                                strokeWidth={1.5}
+                                className="text-muted-foreground"
+                            />
+                            <span className="text-foreground">
+                                {value?.new === null || value?.new === undefined
+                                    ? 'null'
+                                    : String(value.new)}
+                            </span>
+                        </p>
+                    </div>
+                ))}
+            </div>
+        </section>
     );
 };
 
@@ -70,330 +97,365 @@ const AuditLog = () => {
     const [pagination, setPagination] = useState({
         current_page: 1,
         last_page: 1,
-        total: 0
+        total: 0,
     });
-    const [filters, setFilters] = useState({
-        action: '',
-        per_page: 20
-    });
+    const [filters, setFilters] = useState({ action: '', per_page: 20 });
     const [selectedActivity, setSelectedActivity] = useState(null);
 
-    const fetchActivities = useCallback(async (page = 1) => {
-        setLoading(true);
-        try {
-            const token = localStorage.getItem('admin_token') || sessionStorage.getItem('admin_token');
-            const response = await axios.get('/api/v1/admin/activities', {
-                params: {
-                    page,
-                    per_page: filters.per_page,
-                    action: filters.action
-                },
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
-
-            if (response.data.success) {
-                setActivities(response.data.data.data);
-                setPagination({
-                    current_page: response.data.data.current_page,
-                    last_page: response.data.data.last_page,
-                    total: response.data.data.total
+    const fetchActivities = useCallback(
+        async (page = 1) => {
+            setLoading(true);
+            try {
+                const token =
+                    localStorage.getItem('admin_token') ||
+                    sessionStorage.getItem('admin_token');
+                const response = await axios.get('/api/v1/admin/activities', {
+                    params: {
+                        page,
+                        per_page: filters.per_page,
+                        action: filters.action,
+                    },
+                    headers: { Authorization: `Bearer ${token}` },
                 });
+
+                if (response.data.success) {
+                    setActivities(response.data.data.data);
+                    setPagination({
+                        current_page: response.data.data.current_page,
+                        last_page: response.data.data.last_page,
+                        total: response.data.data.total,
+                    });
+                }
+            } catch (error) {
+                console.error('Error fetching audit logs:', error);
+            } finally {
+                setLoading(false);
             }
-        } catch (error) {
-            console.error('Error fetching audit logs:', error);
-        } finally {
-            setLoading(false);
-        }
-    }, [filters]);
+        },
+        [filters]
+    );
 
     useEffect(() => {
         fetchActivities();
     }, [fetchActivities]);
 
+    useEffect(() => {
+        if (!selectedActivity) return;
+        const onKey = (e) => e.key === 'Escape' && setSelectedActivity(null);
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [selectedActivity]);
+
     const handlePageChange = (newPage) => {
-        if (newPage >= 1 && newPage <= pagination.last_page) {
+        if (newPage >= 1 && newPage <= pagination.last_page)
             fetchActivities(newPage);
-        }
     };
 
-    const getActionColor = (action) => {
-        switch (action) {
-            case 'created': return 'text-green-500 bg-green-500/10 border-green-500/20';
-            case 'updated': return 'text-primary bg-primary/10 border-primary/20';
-            case 'deleted': return 'text-red-500 bg-red-500/10 border-red-500/20';
-            case 'failed_login':
-            case 'unauthorized_access_attempt':
-                return 'text-orange-500 bg-orange-500/10 border-orange-500/20 animate-pulse';
-            case 'logged_in': return 'text-purple-500 bg-purple-500/10 border-purple-500/20';
-            default: return 'text-gray-500 bg-gray-500/10 border-gray-500/20';
-        }
-    };
-
-    const formatChanges = (changes) => {
-        if (!changes || Object.keys(changes).length === 0) return null;
-        
-        return (
-            <div className="mt-4 space-y-3">
-                <p className="text-xs font-bold text-gray-400 dark:text-muted-foreground/40 uppercase tracking-widest border-b border-black/5 dark:border-border pb-2">Changes</p>
-                <div className="grid grid-cols-1 gap-2">
-                    {Object.entries(changes).map(([key, value]) => (
-                        <div key={key} className="text-[11px] bg-black/5 dark:bg-background p-3 rounded-xl border border-black/5 dark:border-border">
-                            <span className="font-bold text-gray-900 dark:text-foreground uppercase tracking-wider">{key.replace(/_/g, ' ')}:</span>
-                            <div className="mt-2 flex flex-col gap-1">
-                                <div className="flex items-center gap-2">
-                                    <span className="px-2 py-0.5 bg-red-500/10 text-red-500 rounded border border-red-500/10 line-through opacity-60">
-                                        {value.old === null ? 'null' : String(value.old)}
-                                    </span>
-                                    <ChevronRight size={10} className="text-gray-300 dark:text-border" />
-                                    <span className="px-2 py-0.5 bg-green-500/10 text-green-500 rounded border border-green-500/10">
-                                        {value.new === null ? 'null' : String(value.new)}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </div>
-        );
-    };
+    const row = selectedActivity
+        ? shortTime(selectedActivity.created_at)
+        : null;
 
     return (
         <ErrorBoundary>
-            <div className="p-8 space-y-8 font-sans">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="mx-auto max-w-[1240px] px-4 py-6 font-sans text-foreground sm:px-6 sm:py-8">
+                <header className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <h1 className="text-2xl font-serif text-gray-900 dark:text-foreground uppercase tracking-[0.2em] mb-1">
-                            Audit Logs
-                        </h1>
-                        <p className="text-sm text-gray-500 dark:text-muted-foreground/60 uppercase tracking-widest">
-                            System Activity Tracking
+                        <p
+                            className={`${MICRO} text-[#7a5c40] dark:text-[#b18a62]`}
+                        >
+                            System
                         </p>
+                        <h1 className="mt-2 font-serif text-[clamp(26px,2.6vw,34px)] leading-[1.1] text-foreground">
+                            Audit log
+                        </h1>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3">
-                        <ActionFilter 
-                            value={filters.action} 
-                            onChange={(val) => setFilters({ ...filters, action: val })} 
-                        />
+                    {/* the filter is four words, not a dropdown with icons */}
+                    <div className="flex items-center gap-px border border-border bg-border">
+                        {FILTERS.map((f) => {
+                            const active = filters.action === f.value;
+                            return (
+                                <button
+                                    key={f.value || 'all'}
+                                    type="button"
+                                    onClick={() =>
+                                        setFilters({
+                                            ...filters,
+                                            action: f.value,
+                                        })
+                                    }
+                                    className={`h-9 px-3.5 text-[11px] uppercase tracking-[0.14em] transition-colors duration-150 ${
+                                        active
+                                            ? 'bg-primary text-primary-foreground'
+                                            : 'bg-card text-muted-foreground hover:text-foreground'
+                                    }`}
+                                >
+                                    {f.label}
+                                </button>
+                            );
+                        })}
                     </div>
-                </div>
+                </header>
 
-                <div className="bg-white dark:bg-card border border-black/5 dark:border-border rounded-xl shadow-none overflow-hidden min-h-[400px]">
+                <section className="mt-5 border border-border bg-card">
                     <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse">
+                        <table className="w-full">
                             <thead>
-                                <tr className="border-b border-black/5 dark:border-border bg-black/[0.02] dark:bg-background">
-                                    <th className="px-8 py-6 text-xs font-bold text-gray-400 dark:text-muted-foreground/40 uppercase tracking-[0.2em]">User</th>
-                                    <th className="px-8 py-6 text-xs font-bold text-gray-400 dark:text-muted-foreground/40 uppercase tracking-[0.2em]">Action</th>
-                                    <th className="px-8 py-6 text-xs font-bold text-gray-400 dark:text-muted-foreground/40 uppercase tracking-[0.2em]">Details</th>
-                                    <th className="px-8 py-6 text-xs font-bold text-gray-400 dark:text-muted-foreground/40 uppercase tracking-[0.2em]">IP Address</th>
-                                    <th className="px-8 py-6 text-xs font-bold text-gray-400 dark:text-muted-foreground/40 uppercase tracking-[0.2em]">Time</th>
-                                    <th className="px-8 py-6 text-xs font-bold text-gray-400 dark:text-muted-foreground/40 uppercase tracking-[0.2em]">Actions</th>
+                                <tr className="border-b border-border">
+                                    {[
+                                        'User',
+                                        'Action',
+                                        'Detail',
+                                        'Address',
+                                        'Time',
+                                    ].map((h) => (
+                                        <th
+                                            key={h}
+                                            className={`${MICRO} px-4 py-2.5 text-left font-medium whitespace-nowrap`}
+                                        >
+                                            {h}
+                                        </th>
+                                    ))}
+                                    <th
+                                        className={`${MICRO} px-4 py-2.5 text-right font-medium`}
+                                    />
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-black/5 dark:divide-border">
+                            <tbody>
                                 {loading ? (
                                     <tr>
-                                        <td colSpan="6" className="py-32">
-                                            <div className="flex flex-col items-center justify-center space-y-4">
-                                                <LumaSpin size="xl" />
-                                                <p className="text-[10px] font-black uppercase tracking-[0.4em] text-gray-400 dark:text-muted-foreground/40">Syncing Audit Trails...</p>
+                                        <td colSpan={6} className="py-24">
+                                            <div className="flex justify-center">
+                                                <LumaSpin size="lg" />
                                             </div>
                                         </td>
                                     </tr>
-                                ) : activities.length > 0 ? (
-                                    activities.map((activity) => (
-                                        <tr key={activity.id} className="border-b border-black/5 dark:border-border last:border-0 group hover:bg-black/[0.01] dark:hover:bg-white/[0.01] transition-colors">
-                                            <td className="px-8 py-6">
-                                                <div className="flex items-center gap-3">
-                                                    <div className="h-8 w-8 rounded-full bg-black/5 dark:bg-background flex items-center justify-center border border-black/5 dark:border-border">
-                                                        <User size={14} className="text-gray-400 dark:text-muted-foreground/60" />
-                                                    </div>
-                                                    <div>
-                                                        <p className="text-xs font-bold text-gray-900 dark:text-foreground uppercase tracking-wider">{activity.user?.name || 'System'}</p>
-                                                        <p className="text-xs text-gray-400 dark:text-muted-foreground/40 font-mono">{activity.user?.email || 'N/A'}</p>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td className="px-8 py-6">
-                                                <span className={`px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-widest border ${getActionColor(activity.action)}`}>
-                                                    {activity.action}
-                                                </span>
-                                            </td>
-                                            <td className="px-8 py-6">
-                                                <p className="text-xs text-gray-600 dark:text-foreground/80 line-clamp-1 max-w-xs">{activity.details}</p>
-                                            </td>
-                                            <td className="px-8 py-6">
-                                                <span className="text-xs font-mono text-gray-400 dark:text-attire-silver/40">{activity.ip_address}</span>
-                                            </td>
-                                            <td className="px-8 py-6">
-                                                <div className="flex flex-col">
-                                                    <span className="text-xs text-gray-900 dark:text-foreground font-medium">{new Date(activity.created_at).toLocaleDateString()}</span>
-                                                    <span className="text-xs text-gray-400 dark:text-muted-foreground/40 font-mono">{new Date(activity.created_at).toLocaleTimeString()}</span>
-                                                </div>
-                                            </td>
-                                            <td className="px-8 py-6">
-                                                <button 
-                                                    onClick={() => setSelectedActivity(activity)}
-                                                    className="p-3 bg-black/5 dark:bg-background rounded-xl text-gray-400 dark:text-muted-foreground/60 hover:text-primary hover:bg-primary/10 transition-all border border-transparent dark:border-border"
-                                                >
-                                                    <Eye size={16} />
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    ))
-                                ) : (
+                                ) : activities.length === 0 ? (
                                     <tr>
-                                        <td colSpan="6" className="px-8 py-20 text-center">
-                                            <div className="w-16 h-16 bg-black/5 dark:bg-background rounded-full flex items-center justify-center mx-auto mb-4 border border-black/5 dark:border-border">
-                                                <Activity className="text-gray-400 dark:text-muted-foreground/20" />
-                                            </div>
-                                            <p className="text-gray-400 dark:text-muted-foreground/40 text-xs uppercase tracking-widest">No activities recorded yet.</p>
+                                        <td
+                                            colSpan={6}
+                                            className="px-4 py-16 text-center text-[12px] text-muted-foreground"
+                                        >
+                                            Nothing recorded
                                         </td>
                                     </tr>
+                                ) : (
+                                    activities.map((activity) => {
+                                        const t = shortTime(
+                                            activity.created_at
+                                        );
+                                        return (
+                                            <tr
+                                                key={activity.id}
+                                                className="border-b border-border last:border-0"
+                                            >
+                                                <td className="px-4 py-3">
+                                                    <p className="text-[12.5px] text-foreground">
+                                                        {activity.user?.name ||
+                                                            'System'}
+                                                    </p>
+                                                    <p className="text-[11px] text-muted-foreground">
+                                                        {activity.user?.email ||
+                                                            'automated'}
+                                                    </p>
+                                                </td>
+                                                <td
+                                                    className={`px-4 py-3 text-[12px] capitalize ${actionTone(activity.action)}`}
+                                                >
+                                                    {actionLabel(
+                                                        activity.action
+                                                    )}
+                                                </td>
+                                                <td className="max-w-[380px] px-4 py-3">
+                                                    <p className="truncate text-[12px] text-muted-foreground">
+                                                        {activity.details}
+                                                    </p>
+                                                </td>
+                                                <td className="px-4 py-3 text-[11.5px] tabular-nums text-muted-foreground">
+                                                    {activity.ip_address}
+                                                </td>
+                                                <td className="px-4 py-3 whitespace-nowrap text-[11.5px] tabular-nums text-muted-foreground">
+                                                    {t.date}
+                                                    <span className="ml-2 text-foreground">
+                                                        {t.time}
+                                                    </span>
+                                                </td>
+                                                <td className="px-4 py-3 text-right">
+                                                    <button
+                                                        type="button"
+                                                        title="Open record"
+                                                        onClick={() =>
+                                                            setSelectedActivity(
+                                                                activity
+                                                            )
+                                                        }
+                                                        className={ICON_BTN}
+                                                    >
+                                                        <ChevronRight
+                                                            size={13}
+                                                            strokeWidth={1.5}
+                                                        />
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })
                                 )}
                             </tbody>
                         </table>
                     </div>
 
-                    {pagination.last_page > 1 && (
-                        <div className="px-8 py-6 border-t border-black/5 dark:border-border flex items-center justify-between">
-                            <p className="text-xs font-bold text-gray-500 dark:text-muted-foreground/40 uppercase tracking-widest">
-                                Showing {activities.length} activities
-                            </p>
-                            <div className="flex items-center gap-2">
-                                <button
-                                    onClick={() => handlePageChange(pagination.current_page - 1)}
-                                    disabled={pagination.current_page === 1}
-                                    className="p-2 border border-black/5 dark:border-border rounded-xl disabled:opacity-30 hover:text-primary transition-all"
-                                >
-                                    <ChevronLeft size={16} />
-                                </button>
-                                <button
-                                    onClick={() => handlePageChange(pagination.current_page + 1)}
-                                    disabled={pagination.current_page === pagination.last_page}
-                                    className="p-2 border border-black/5 dark:border-border rounded-xl disabled:opacity-30 hover:text-primary transition-all"
-                                >
-                                    <ChevronRight size={16} />
-                                </button>
-                            </div>
-                        </div>
-                    )}
-                </div>
-
-                {/* Activity Detail Modal ✨ */}
-                <AnimatePresence>
-                    {selectedActivity && (
-                        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-6">
-                            <motion.div 
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                exit={{ opacity: 0 }}
-                                onClick={() => setSelectedActivity(null)}
-                                className="absolute inset-0 bg-black/80"
-                            />
-                            
-                            <motion.div
-                                initial={{ opacity: 0, scale: 0.95, y: 20 }}
-                                animate={{ opacity: 1, scale: 1, y: 0 }}
-                                exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                                className="relative w-full max-w-2xl bg-white dark:bg-card border border-black/5 dark:border-border rounded-[2.5rem] overflow-hidden shadow-none z-[10000]"
+                    <footer className="flex items-center justify-between gap-3 border-t border-border px-4 py-2.5">
+                        <p className="text-[11px] tabular-nums text-muted-foreground">
+                            {pagination.total
+                                ? `${activities.length} of ${pagination.total}`
+                                : 'Nothing to show'}
+                        </p>
+                        <div className="flex items-center gap-1.5">
+                            <button
+                                type="button"
+                                title="Previous page"
+                                onClick={() =>
+                                    handlePageChange(
+                                        pagination.current_page - 1
+                                    )
+                                }
+                                disabled={pagination.current_page === 1}
+                                className={ICON_BTN}
                             >
-                                <div className="p-8 border-b border-black/5 dark:border-border bg-black/[0.02] dark:bg-background flex justify-between items-center">
-                                    <div className="flex items-center gap-4">
-                                        <div className={`p-3 rounded-2xl border ${getActionColor(selectedActivity.action)}`}>
-                                            <Activity size={20} />
-                                        </div>
-                                        <div>
-                                            <h2 className="text-xl font-serif text-gray-900 dark:text-foreground">Activity Detail</h2>
-                                            <p className="text-xs font-bold text-gray-400 dark:text-muted-foreground/40 uppercase tracking-widest mt-0.5">Reference ID: #{selectedActivity.id}</p>
-                                        </div>
-                                    </div>
-                                    <button 
-                                        onClick={() => setSelectedActivity(null)} 
-                                        className="p-3 bg-black/5 dark:bg-background rounded-full text-gray-400 hover:text-gray-900 dark:hover:text-foreground transition-all border border-transparent dark:border-border"
-                                    >
-                                        <ChevronRight size={20} className="rotate-90 md:rotate-0" />
-                                    </button>
-                                </div>
-
-                                <div className="p-8 max-h-[70vh] overflow-y-auto attire-scrollbar space-y-8">
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                        <div className="space-y-4">
-                                            <div>
-                                                <p className="text-xs font-bold text-gray-400 dark:text-muted-foreground/20 uppercase tracking-[0.2em] mb-2">Performed By</p>
-                                                <div className="flex items-center gap-3 bg-black/5 dark:bg-background p-4 rounded-2xl border border-black/5 dark:border-border">
-                                                    <div className="h-10 w-10 rounded-full bg-black/5 dark:bg-card flex items-center justify-center border border-black/5 dark:border-border">
-                                                        <User size={18} className="text-gray-400 dark:text-muted-foreground/60" />
-                                                    </div>
-                                                    <div>
-                                                        <p className="text-sm font-bold text-gray-900 dark:text-foreground uppercase tracking-wider">{selectedActivity.user?.name || 'System'}</p>
-                                                        <p className="text-xs text-gray-400 dark:text-muted-foreground/40 font-mono">{selectedActivity.user?.email || 'automated-system'}</p>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <div>
-                                                <p className="text-xs font-bold text-gray-400 dark:text-muted-foreground/20 uppercase tracking-[0.2em] mb-2">Contextual Data</p>
-                                                <div className="space-y-2">
-                                                    <div className="flex items-center justify-between p-3 bg-black/5 dark:bg-background rounded-xl border border-black/5 dark:border-border">
-                                                        <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">Model</span>
-                                                        <span className="text-xs font-mono text-gray-900 dark:text-foreground">{selectedActivity.model_type.split('\\').pop()}</span>
-                                                    </div>
-                                                    <div className="flex items-center justify-between p-3 bg-black/5 dark:bg-background rounded-xl border border-black/5 dark:border-border">
-                                                        <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">Object ID</span>
-                                                        <span className="text-xs font-mono text-gray-900 dark:text-foreground">#{selectedActivity.model_id}</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div className="space-y-4">
-                                            <div>
-                                                <p className="text-xs font-bold text-gray-400 dark:text-muted-foreground/20 uppercase tracking-[0.2em] mb-2">Metadata</p>
-                                                <div className="space-y-2">
-                                                    <div className="flex items-center gap-3 p-3 bg-black/5 dark:bg-background rounded-xl border border-black/5 dark:border-border">
-                                                        <Clock size={12} className="text-primary" />
-                                                        <span className="text-xs font-mono text-gray-900 dark:text-foreground">{new Date(selectedActivity.created_at).toLocaleString()}</span>
-                                                    </div>
-                                                    <div className="flex items-center gap-3 p-3 bg-black/5 dark:bg-background rounded-xl border border-black/5 dark:border-border">
-                                                        <Info size={12} className="text-primary" />
-                                                        <span className="text-xs font-mono text-gray-900 dark:text-foreground">{selectedActivity.ip_address}</span>
-                                                    </div>
-                                                    <div className="p-3 bg-black/5 dark:bg-background rounded-xl border border-black/5 dark:border-border overflow-hidden">
-                                                        <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">User Agent</p>
-                                                        <p className="text-[11px] font-mono text-gray-600 dark:text-muted-foreground/40 break-all leading-tight">{selectedActivity.user_agent}</p>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div className="space-y-4">
-                                        <div>
-                                            <p className="text-xs font-bold text-gray-400 dark:text-muted-foreground/20 uppercase tracking-[0.2em] mb-2">Description</p>
-                                            <div className="p-4 bg-black/5 dark:bg-background rounded-2xl border border-black/5 dark:border-border italic text-sm text-gray-700 dark:text-foreground/80">
-                                                "{selectedActivity.details}"
-                                            </div>
-                                        </div>
-
-                                        {formatChanges(selectedActivity.changes)}
-                                    </div>
-
-                                    <div className="pt-4">
-                                        <button 
-                                            onClick={() => setSelectedActivity(null)}
-                                            className="w-full py-4 bg-primary text-white dark:text-black rounded-2xl text-[11px] font-bold uppercase tracking-[0.3em] hover:scale-[1.02] active:scale-[0.98] transition-all shadow-none"
-                                        >
-                                            Close Record
-                                        </button>
-                                    </div>
-                                </div>
-                            </motion.div>
+                                <ChevronLeft size={14} strokeWidth={1.5} />
+                            </button>
+                            <span className="px-1 text-[11px] tabular-nums text-muted-foreground">
+                                {pagination.current_page} /{' '}
+                                {pagination.last_page}
+                            </span>
+                            <button
+                                type="button"
+                                title="Next page"
+                                onClick={() =>
+                                    handlePageChange(
+                                        pagination.current_page + 1
+                                    )
+                                }
+                                disabled={
+                                    pagination.current_page ===
+                                    pagination.last_page
+                                }
+                                className={ICON_BTN}
+                            >
+                                <ChevronRight size={14} strokeWidth={1.5} />
+                            </button>
                         </div>
-                    )}
-                </AnimatePresence>
+                    </footer>
+                </section>
             </div>
+
+            {/* the record */}
+            {selectedActivity && (
+                <div className="fixed inset-0 z-[9999] flex items-start justify-center overflow-y-auto p-4 sm:items-center sm:p-6">
+                    <div
+                        className="fixed inset-0 bg-[#0d3542]/40"
+                        onClick={() => setSelectedActivity(null)}
+                        aria-hidden="true"
+                    />
+
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Activity record"
+                        className={`relative z-10 w-full max-w-[680px] border border-border bg-card ${SOFT}`}
+                    >
+                        <header className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
+                            <div>
+                                <p className={MICRO}>
+                                    Record #{selectedActivity.id}
+                                </p>
+                                <p
+                                    className={`mt-1.5 text-[15px] capitalize ${actionTone(selectedActivity.action)}`}
+                                >
+                                    {actionLabel(selectedActivity.action)}
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setSelectedActivity(null)}
+                                title="Close"
+                                className={ICON_BTN}
+                            >
+                                <X size={14} strokeWidth={1.5} />
+                            </button>
+                        </header>
+
+                        <div className="max-h-[70vh] overflow-y-auto px-5 py-4">
+                            <section className="mb-4">
+                                <h3 className={`${MICRO} mb-2`}>
+                                    Performed by
+                                </h3>
+                                <div className="border border-border px-3 py-2.5">
+                                    <p className="text-[12.5px] text-foreground">
+                                        {selectedActivity.user?.name ||
+                                            'System'}
+                                    </p>
+                                    <p className="text-[11px] text-muted-foreground">
+                                        {selectedActivity.user?.email ||
+                                            'automated'}
+                                    </p>
+                                </div>
+                            </section>
+
+                            <section className="mb-4">
+                                <h3 className={`${MICRO} mb-2`}>Context</h3>
+                                <div className="border border-border px-3 py-1">
+                                    <Fact label="Model">
+                                        {modelName(selectedActivity.model_type)}
+                                    </Fact>
+                                    <Fact label="Object" mono>
+                                        #{selectedActivity.model_id}
+                                    </Fact>
+                                    <Fact label="Time" mono>
+                                        {row.date} {row.time}
+                                    </Fact>
+                                    <Fact label="Address" mono>
+                                        {selectedActivity.ip_address}
+                                    </Fact>
+                                </div>
+                            </section>
+
+                            {selectedActivity.details && (
+                                <section className="mb-4">
+                                    <h3 className={`${MICRO} mb-2`}>Detail</h3>
+                                    <p className="border-l-2 border-border pl-3 text-[12.5px] leading-[1.6] text-foreground">
+                                        {selectedActivity.details}
+                                    </p>
+                                </section>
+                            )}
+
+                            <Changes changes={selectedActivity.changes} />
+
+                            {selectedActivity.user_agent && (
+                                <section className="mt-4">
+                                    <h3 className={`${MICRO} mb-2`}>
+                                        User agent
+                                    </h3>
+                                    <p className="text-[11px] leading-[1.5] break-all text-muted-foreground">
+                                        {selectedActivity.user_agent}
+                                    </p>
+                                </section>
+                            )}
+                        </div>
+
+                        <footer className="flex items-center justify-end border-t border-border px-5 py-3">
+                            <button
+                                type="button"
+                                onClick={() => setSelectedActivity(null)}
+                                className="inline-flex h-9 items-center bg-primary px-5 text-[12.5px] font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90"
+                            >
+                                Close
+                            </button>
+                        </footer>
+                    </div>
+                </div>
+            )}
         </ErrorBoundary>
     );
 };
