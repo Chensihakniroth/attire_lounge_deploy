@@ -28,17 +28,23 @@ const QuickEditCell = ({ value, prefix, onSave, onClose }) => {
 
     return (
         <div className="absolute inset-0 z-50 bg-secondary flex items-center px-4 ring-2 ring-inset ring-primary translate-y-0">
-            {prefix && <span className="text-[14px] font-black text-primary mr-2">{prefix}</span>}
+            {prefix && (
+                <span className="text-[14px] font-medium text-primary mr-2">
+                    {prefix}
+                </span>
+            )}
             <input
                 ref={inputRef}
                 value={val}
-                onChange={e => setVal(e.target.value)}
+                onChange={(e) => setVal(e.target.value)}
                 onKeyDown={handleKeyDown}
                 onBlur={onClose}
-                className="flex-1 bg-transparent border-none outline-none text-[15.5px] font-black text-gray-900 dark:text-white"
+                className="flex-1 bg-transparent border-none outline-none text-[15.5px] font-medium text-foreground"
             />
             <div className="flex items-center gap-1 ml-2">
-                <div className="px-2 py-1 bg-black/5 dark:bg-white/5 border border-black/25 dark:border-white/10 rounded text-[10px] font-black uppercase text-primary">Enter: Save</div>
+                <div className="px-2 py-1 bg-secondary border border-black/25 rounded text-[10px] font-medium uppercase text-primary">
+                    Enter: Save
+                </div>
             </div>
         </div>
     );

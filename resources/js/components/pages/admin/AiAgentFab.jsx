@@ -19,7 +19,7 @@ export default function AiAgentFab({ variant = 'fab' }) {
             !!(
                 localStorage.getItem('admin_token') ||
                 sessionStorage.getItem('admin_token')
-            ),
+            )
         );
     }, []);
 
@@ -39,9 +39,13 @@ export default function AiAgentFab({ variant = 'fab' }) {
                 onClick={() => navigate('/admin/ai')}
                 aria-label="Open the AI assistant"
                 title="Ask Attire AI"
-                className="group flex items-center gap-2 rounded-[8px] border border-border bg-secondary px-2.5 py-2 transition-colors duration-150 hover:bg-white/[0.07] sm:px-3"
+                className="group flex items-center gap-2 border border-border bg-secondary px-2.5 py-2 transition-colors duration-150 hover:bg-white/[0.07] sm:px-3"
             >
-                <Bot size={15} strokeWidth={1.5} className="text-muted-foreground group-hover:text-foreground" />
+                <Bot
+                    size={15}
+                    strokeWidth={1.5}
+                    className="text-muted-foreground group-hover:text-foreground"
+                />
                 <span className="hidden text-[12px] font-medium text-foreground sm:block">
                     AI
                 </span>
@@ -55,10 +59,10 @@ export default function AiAgentFab({ variant = 'fab' }) {
                 type="button"
                 onClick={() => navigate('/admin/ai')}
                 aria-label="Open the AI assistant"
-                className="group relative flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-black/25 transition-[background-color,transform] duration-150 hover:bg-primary/90 active:scale-[0.97]"
+                className="group relative flex h-12 w-12 items-center justify-center  bg-primary text-primary-foreground shadow-[0_24px_48px_-32px_rgba(13,53,66,0.45)] shadow-black/25 transition-[background-color,transform] duration-150 hover:bg-primary/90 active:scale-[0.97]"
             >
                 <Bot size={20} strokeWidth={1.5} />
-                <span className="pointer-events-none absolute bottom-full right-0 mb-2 whitespace-nowrap rounded-[8px] border border-border bg-card px-2.5 py-1.5 text-[12px] text-foreground opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
+                <span className="pointer-events-none absolute bottom-full right-0 mb-2 whitespace-nowrap border border-border bg-card px-2.5 py-1.5 text-[12px] text-foreground opacity-0 shadow-[0_24px_48px_-32px_rgba(13,53,66,0.45)] transition-opacity duration-150 group-hover:opacity-100">
                     Ask Attire AI
                 </span>
             </button>
