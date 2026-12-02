@@ -173,7 +173,7 @@ const Navigation = () => {
               >
                 <Heart size={17} strokeWidth={1.6} className="transition-transform duration-300 group-hover:scale-110" />
                 {favorites.length > 0 && (
-                  <span className="min-w-[18px] rounded-full border border-current px-1.5 text-center text-[9.5px] tabular-nums leading-[16px]">
+                  <span className="min-w-[18px] border border-current px-1.5 text-center text-[9.5px] tabular-nums leading-[16px]">
                     {favorites.length}
                   </span>
                 )}

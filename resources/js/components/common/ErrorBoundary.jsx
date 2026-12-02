@@ -17,14 +17,18 @@ class ErrorBoundary extends React.Component {
     render() {
         if (this.state.hasError) {
             return (
-                <div className="min-h-screen flex items-center justify-center bg-gray-50">
-                    <div className="text-center p-8">
-                        <div className="text-4xl mb-4">⚠️</div>
-                        <h2 className="text-2xl font-semibold mb-4">Something went wrong</h2>
-                        <p className="text-gray-600 mb-6">We're working to fix this issue.</p>
+                <div className="flex min-h-[100dvh] items-center justify-center bg-[#faf8f3] px-6">
+                    <div className="w-full max-w-[420px] border-t border-[#0d3542]/12 pt-10">
+                        <h2 className="font-serif text-[clamp(22px,2.4vw,30px)] leading-[1.2] tracking-[-0.005em] text-[#0d3542]">
+                            Something went wrong
+                        </h2>
+                        <p className="mt-4 max-w-[46ch] text-[15px] font-light leading-[1.7] text-[#35505a]/85">
+                            We're working to fix this issue.
+                        </p>
                         <button
+                            type="button"
                             onClick={() => window.location.reload()}
-                            className="bg-attire-charcoal text-white px-6 py-2 rounded-full hover:bg-attire-dark transition"
+                            className="mt-8 border border-[#0d3542]/80 px-[20px] py-[10px] text-[10.5px] uppercase tracking-[0.18em] text-[#0d3542] transition-colors duration-300 hover:bg-[#0d3542] hover:text-[#faf8f3] active:translate-y-px"
                         >
                             Reload Page
                         </button>
