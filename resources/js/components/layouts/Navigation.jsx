@@ -160,7 +160,7 @@ const Navigation = () => {
               className="site-nav-ink absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 px-2"
             >
               <span className="site-nav-ink site-nav-hover whitespace-nowrap font-serif text-[13px] uppercase tracking-[0.26em] sm:text-[15px] sm:tracking-[0.3em] md:text-[17px]">
-                Attire Lounge
+                Attire Lounge Official
               </span>
             </Link>
 
