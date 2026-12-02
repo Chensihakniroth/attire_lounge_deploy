@@ -1,13 +1,26 @@
 import React, { useState, useEffect } from 'react';
 import {
-    User, Mail, Key, Shield, Check, AlertCircle, Loader2,
-    ChevronLeft, Edit, Save, Trash2, ShieldCheck, Lock, Info
+    AlertCircle,
+    Check,
+    Key,
+    Lock,
+    Save,
+    ShieldCheck,
+    User,
 } from 'lucide-react';
-import { LumaSpin } from '@/components/ui/luma-spin';
 import axios from 'axios';
-import { motion, AnimatePresence } from 'framer-motion';
 import ErrorBoundary from '../../common/ErrorBoundary.jsx';
+import { LumaSpin } from '@/components/ui/luma-spin';
 import { useAdmin } from './AdminContext';
+
+const MICRO =
+    'text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground';
+
+const FIELD =
+    'h-10 w-full border border-border bg-card px-3 text-[13px] text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground focus:border-foreground/40';
+
+const LABEL =
+    'text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground';
 
 const ProfileEditor = () => {
     const { user, userRoles } = useAdmin();
@@ -15,7 +28,7 @@ const ProfileEditor = () => {
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState(null);
     const [success, setSuccess] = useState(null);
-    
+
     const [formData, setFormData] = useState({
         name: user?.name || '',
         email: user?.email || '',
@@ -26,28 +39,30 @@ const ProfileEditor = () => {
 
     useEffect(() => {
         if (user) {
-            setFormData(prev => ({
+            setFormData((prev) => ({
                 ...prev,
                 name: user.name,
-                email: user.email
+                email: user.email,
             }));
         }
 
         const fetchProfile = async () => {
             if (!user) setLoading(true);
             try {
-                const token = localStorage.getItem('admin_token') || sessionStorage.getItem('admin_token');
+                const token =
+                    localStorage.getItem('admin_token') ||
+                    sessionStorage.getItem('admin_token');
                 const res = await axios.get('/api/v1/admin/user', {
-                    headers: { 'Authorization': `Bearer ${token}` }
+                    headers: { Authorization: `Bearer ${token}` },
                 });
-                setFormData(prev => ({
+                setFormData((prev) => ({
                     ...prev,
                     name: res.data.name,
                     email: res.data.email,
                 }));
             } catch (err) {
                 console.error('Error fetching profile:', err);
-                if (!user) setError('Could not load your profile details, honey. (｡>﹏<｡)');
+                if (!user) setError('Could not load your profile.');
             } finally {
                 setLoading(false);
             }
@@ -62,13 +77,15 @@ const ProfileEditor = () => {
         setSuccess(null);
 
         try {
-            const token = localStorage.getItem('admin_token') || sessionStorage.getItem('admin_token');
-            const res = await axios.put('/api/v1/user/profile', formData, {
-                headers: { 'Authorization': `Bearer ${token}` }
+            const token =
+                localStorage.getItem('admin_token') ||
+                sessionStorage.getItem('admin_token');
+            await axios.put('/api/v1/user/profile', formData, {
+                headers: { Authorization: `Bearer ${token}` },
             });
-            
-            setSuccess('Profile updated successfully! (ﾉ´ヮ`)ﾉ*:･ﾟ✧');
-            setFormData(prev => ({
+
+            setSuccess('Profile saved.');
+            setFormData((prev) => ({
                 ...prev,
                 current_password: '',
                 password: '',
@@ -76,145 +93,240 @@ const ProfileEditor = () => {
             }));
         } catch (err) {
             console.error('Error saving profile:', err);
-            setError(err.response?.data?.message || 'Failed to update profile. Please check your current password!');
+            setError(
+                err.response?.data?.message ||
+                    'Could not save. Check your current password.'
+            );
         } finally {
             setSaving(false);
         }
     };
 
+    const set = (field) => (e) =>
+        setFormData({ ...formData, [field]: e.target.value });
+
     if (loading) {
         return (
-            <div className="min-h-[60vh] flex flex-col items-center justify-center gap-6">
+            <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
                 <LumaSpin size="lg" />
-                <p className="text-[11px] font-black uppercase tracking-[0.4em] text-gray-400 dark:text-muted-foreground/40 text-center">Loading Profile...</p>
             </div>
         );
     }
 
+    const role = userRoles?.[0] || 'Member';
+    const initial = formData.name
+        ? formData.name.substring(0, 1).toUpperCase()
+        : null;
+
     return (
         <ErrorBoundary>
-            <div className="max-w-4xl mx-auto space-y-10 pb-24 font-sans">
-                {/* Header */}
-                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-                    <div>
-                        <h1 className="text-4xl font-serif text-gray-900 dark:text-foreground mb-2">My Profile</h1>
-                        <p className="text-gray-400 dark:text-muted-foreground text-sm tracking-widest">Manage your account information</p>
-                    </div>
-                    <div className="flex items-center gap-3 bg-black/5 dark:bg-card p-4 rounded-xl border border-black/5 dark:border-border shadow-none">
-                        <ShieldCheck size={18} className="text-primary" />
-                        <div>
-                            <p className="text-[9px] font-black text-gray-500 uppercase tracking-widest leading-none mb-1">Account Role</p>
-                            <p className="text-gray-900 dark:text-foreground font-bold text-xs uppercase tracking-wider">{userRoles[0] || 'Member'}</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-                    {/* Left Info Sidebar */}
-                    <div className="lg:col-span-1 space-y-6">
-                        <div className="bg-white dark:bg-card p-8 rounded-xl border border-black/5 dark:border-border shadow-none">
-                            <div className="w-24 h-24 rounded-lg bg-black/5 dark:bg-background flex items-center justify-center text-primary mx-auto mb-6 shadow-none border border-black/5 dark:border-border">
-                                {formData.name ? (
-                                    <span className="text-3xl font-serif">{formData.name.substring(0, 1)}</span>
-                                ) : (
-                                    <User size={32} strokeWidth={1.5} />
-                                )}
-                            </div>
-                            <div className="text-center space-y-1">
-                                <h3 className="text-lg font-bold text-gray-900 dark:text-foreground uppercase tracking-wider">{formData.name}</h3>
-                                <p className="text-xs text-gray-400 dark:text-muted-foreground truncate">{formData.email}</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Right Main Form */}
-                    <motion.div 
-                        initial={{ opacity: 0, x: 20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        className="lg:col-span-2 space-y-6"
+            <div className="mx-auto max-w-[1040px] px-4 py-6 font-sans text-foreground sm:px-6 sm:py-8">
+                <header className="border-b border-border pb-5">
+                    <p
+                        className={`${MICRO} text-[#7a5c40] dark:text-[#b18a62]`}
                     >
-                        <form 
-                            onSubmit={handleSubmit}
-                            className="bg-white dark:bg-card border border-black/5 dark:border-border rounded-xl p-10 overflow-hidden relative space-y-10"
-                        >
-                            <div className="flex items-center gap-4 mb-10">
-                                <div className="w-1.5 h-8 bg-primary rounded-full" />
-                                <h2 className="text-2xl font-serif text-gray-900 dark:text-foreground">Account Details</h2>
-                            </div>
+                        Account
+                    </p>
+                    <h1 className="mt-2 font-serif text-[clamp(26px,2.6vw,34px)] leading-[1.1] text-foreground">
+                        Your profile
+                    </h1>
+                </header>
 
-                            <AnimatePresence mode="wait">
-                                {error && (
-                                    <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="p-4 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-center gap-3 text-red-500 text-xs">
-                                        <AlertCircle size={14} />
-                                        <span>{error}</span>
-                                    </motion.div>
-                                )}
-                                {success && (
-                                    <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="p-4 bg-green-500/10 border border-green-500/20 rounded-2xl flex items-center gap-3 text-green-500 text-xs">
-                                        <Check size={14} />
-                                        <span>{success}</span>
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
+                <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[260px_1fr]">
+                    {/* identity */}
+                    <aside className="border border-border bg-card">
+                        <div className="flex h-[132px] items-center justify-center border-b border-border">
+                            {initial ? (
+                                <span className="font-serif text-[40px] leading-none text-primary">
+                                    {initial}
+                                </span>
+                            ) : (
+                                <User
+                                    size={30}
+                                    strokeWidth={1.25}
+                                    className="text-muted-foreground"
+                                />
+                            )}
+                        </div>
+                        <div className="px-4 py-4">
+                            <p className="text-[14px] text-foreground">
+                                {formData.name || 'Unnamed'}
+                            </p>
+                            <p className="mt-0.5 truncate text-[12px] text-muted-foreground">
+                                {formData.email || 'No email'}
+                            </p>
+                        </div>
+                        <div className="flex items-center gap-2 border-t border-border px-4 py-3">
+                            <ShieldCheck
+                                size={13}
+                                strokeWidth={1.5}
+                                className="text-muted-foreground"
+                            />
+                            <span className={MICRO}>Role</span>
+                            <span className="ml-auto text-[11px] uppercase tracking-[0.14em] text-foreground">
+                                {role}
+                            </span>
+                        </div>
+                    </aside>
 
-                            <div className="space-y-8">
-                                <div className="space-y-6">
-                                    <p className="text-[10px] font-black text-primary uppercase tracking-[0.3em] ml-1">Personal Information</p>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                        <div className="space-y-2">
-                                            <label className="text-[10px] font-bold text-gray-400 dark:text-muted-foreground/50 uppercase tracking-widest ml-1">Name</label>
-                                            <input type="text" required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full bg-black/5 dark:bg-background border border-black/5 dark:border-border rounded-xl py-3.5 px-6 text-gray-900 dark:text-foreground text-sm focus:border-primary outline-none transition-all placeholder:text-gray-300 dark:placeholder-[white/10]" />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <label className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 dark:text-muted-foreground/50 ml-1">Email</label>
-                                            <input type="email" required value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} className="w-full bg-black/5 dark:bg-background border border-black/5 dark:border-border rounded-xl py-3.5 px-6 text-gray-900 dark:text-foreground text-sm focus:border-primary outline-none transition-all placeholder:text-gray-300 dark:placeholder-[white/10]" />
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="space-y-6">
-                                    <p className="text-[10px] font-black text-gray-500 uppercase tracking-[0.3em] ml-1">Change Password</p>
-                                    <div className="space-y-6">
-                                        <div className="space-y-2">
-                                            <label className="text-[10px] font-bold text-gray-400 dark:text-muted-foreground/50 uppercase tracking-widest ml-1">New Password</label>
-                                            <div className="relative group">
-                                                <Lock className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 dark:text-muted-foreground/30 group-focus-within:text-primary transition-colors" size={16} />
-                                                <input type="password" placeholder="Leave empty to keep current password" value={formData.password} onChange={e => setFormData({...formData, password: e.target.value})} className="w-full bg-black/5 dark:bg-background border border-black/5 dark:border-border rounded-xl py-3.5 pl-14 pr-6 text-gray-900 dark:text-foreground text-sm focus:border-primary outline-none transition-all placeholder:text-gray-400 dark:placeholder:text-muted-foreground/30" />
-                                            </div>
-                                        </div>
-                                        {formData.password && (
-                                            <div className="space-y-2">
-                                                <label className="text-[10px] font-bold text-gray-400 dark:text-muted-foreground/50 uppercase tracking-widest ml-1">Confirm New Password</label>
-                                                <div className="relative group">
-                                                    <Lock className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 dark:text-muted-foreground/30 group-focus-within:text-primary transition-colors" size={16} />
-                                                    <input type="password" required={!!formData.password} value={formData.password_confirmation} onChange={e => setFormData({...formData, password_confirmation: e.target.value})} className="w-full bg-black/5 dark:bg-background border border-black/5 dark:border-border rounded-xl py-3.5 pl-14 pr-6 text-gray-900 dark:text-foreground text-sm focus:border-primary outline-none transition-all" />
-                                                </div>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <div className="pt-6 border-t border-black/5 dark:border-border space-y-6">
-                                    <div className="space-y-2">
-                                        <label className="text-[10px] font-bold text-rose-500 uppercase tracking-widest ml-1">Current Password</label>
-                                        <div className="relative group">
-                                            <Key className="absolute left-5 top-1/2 -translate-y-1/2 text-rose-500/30 group-focus-within:text-rose-500 transition-colors" size={16} />
-                                            <input type="password" required placeholder="Type your current password to save changes" value={formData.current_password} onChange={e => setFormData({...formData, current_password: e.target.value})} className="w-full bg-rose-500/5 dark:bg-background border border-rose-500/20 dark:border-rose-500/10 rounded-xl py-3.5 pl-14 pr-6 text-gray-900 dark:text-foreground text-sm focus:border-rose-500 outline-none transition-all placeholder:text-gray-400 dark:placeholder:text-muted-foreground/30" />
-                                        </div>
-                                    </div>
-
-                                    <button 
-                                        type="submit" 
-                                        disabled={saving}
-                                        className="w-full py-4 bg-primary text-white dark:text-black rounded-xl text-[11px] font-black uppercase tracking-[0.2em] hover:opacity-90 transition-all flex items-center justify-center gap-2 group disabled:opacity-50 shadow-none border-none"
+                    {/* form */}
+                    <form
+                        onSubmit={handleSubmit}
+                        className="border border-border bg-card"
+                    >
+                        <section className="border-b border-border px-5 py-5">
+                            <h2 className="text-[13px] font-medium uppercase tracking-[0.16em] text-foreground">
+                                Personal
+                            </h2>
+                            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <div className="space-y-1.5">
+                                    <label
+                                        className={LABEL}
+                                        htmlFor="profile-name"
                                     >
-                                        {saving ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
-                                        {saving ? 'Saving...' : 'Save Profile'}
-                                    </button>
+                                        Name
+                                    </label>
+                                    <input
+                                        id="profile-name"
+                                        type="text"
+                                        required
+                                        value={formData.name}
+                                        onChange={set('name')}
+                                        className={FIELD}
+                                    />
+                                </div>
+                                <div className="space-y-1.5">
+                                    <label
+                                        className={LABEL}
+                                        htmlFor="profile-email"
+                                    >
+                                        Email
+                                    </label>
+                                    <input
+                                        id="profile-email"
+                                        type="email"
+                                        required
+                                        value={formData.email}
+                                        onChange={set('email')}
+                                        className={FIELD}
+                                    />
                                 </div>
                             </div>
-                        </form>
-                    </motion.div>
+                        </section>
+
+                        <section className="border-b border-border px-5 py-5">
+                            <h2 className="text-[13px] font-medium uppercase tracking-[0.16em] text-foreground">
+                                Password
+                            </h2>
+                            <div className="mt-4 space-y-4">
+                                <div className="space-y-1.5">
+                                    <label
+                                        className={LABEL}
+                                        htmlFor="profile-password"
+                                    >
+                                        New password
+                                    </label>
+                                    <div className="relative">
+                                        <Lock
+                                            size={13}
+                                            strokeWidth={1.5}
+                                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                                        />
+                                        <input
+                                            id="profile-password"
+                                            type="password"
+                                            value={formData.password}
+                                            onChange={set('password')}
+                                            placeholder="Leave empty to keep the current one"
+                                            className={`${FIELD} pl-9`}
+                                        />
+                                    </div>
+                                </div>
+
+                                {formData.password && (
+                                    <div className="space-y-1.5">
+                                        <label
+                                            className={LABEL}
+                                            htmlFor="profile-password-confirm"
+                                        >
+                                            Confirm new password
+                                        </label>
+                                        <div className="relative">
+                                            <Lock
+                                                size={13}
+                                                strokeWidth={1.5}
+                                                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                                            />
+                                            <input
+                                                id="profile-password-confirm"
+                                                type="password"
+                                                required
+                                                value={
+                                                    formData.password_confirmation
+                                                }
+                                                onChange={set(
+                                                    'password_confirmation'
+                                                )}
+                                                className={`${FIELD} pl-9`}
+                                            />
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </section>
+
+                        <section className="px-5 py-5">
+                            <h2 className="text-[13px] font-medium uppercase tracking-[0.16em] text-foreground">
+                                Confirm
+                            </h2>
+                            <div className="mt-4 space-y-1.5">
+                                <label
+                                    className={`${LABEL} flex items-center gap-1.5`}
+                                    htmlFor="profile-current"
+                                >
+                                    <Key size={11} strokeWidth={1.5} /> Current
+                                    password
+                                </label>
+                                <input
+                                    id="profile-current"
+                                    type="password"
+                                    required
+                                    value={formData.current_password}
+                                    onChange={set('current_password')}
+                                    placeholder="Required to save changes"
+                                    className={FIELD}
+                                />
+                            </div>
+
+                            {error && (
+                                <p className="mt-4 flex items-center gap-2 border-l-2 border-destructive pl-2.5 text-[12px] text-destructive">
+                                    <AlertCircle size={13} strokeWidth={1.5} />{' '}
+                                    {error}
+                                </p>
+                            )}
+                            {success && (
+                                <p className="mt-4 flex items-center gap-2 border-l-2 border-primary pl-2.5 text-[12px] text-foreground">
+                                    <Check size={13} strokeWidth={1.5} />{' '}
+                                    {success}
+                                </p>
+                            )}
+
+                            <div className="mt-5 flex items-center justify-end gap-3">
+                                <button
+                                    type="submit"
+                                    disabled={saving}
+                                    className="inline-flex h-9 items-center gap-2 bg-primary px-5 text-[12.5px] font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-60"
+                                >
+                                    {saving ? (
+                                        <LumaSpin size="sm" />
+                                    ) : (
+                                        <Save size={13} strokeWidth={1.5} />
+                                    )}
+                                    {saving ? 'Saving' : 'Save'}
+                                </button>
+                            </div>
+                        </section>
+                    </form>
                 </div>
             </div>
         </ErrorBoundary>
