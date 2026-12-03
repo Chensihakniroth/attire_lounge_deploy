@@ -1,20 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import axios from 'axios';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Zap, X } from 'lucide-react';
 import OrderLedger from './OrderLedger';
 import InvoicePanel from './InvoicePanel';
 import QuickAccessDeck from './QuickAccessDeck';
-import { Zap } from 'lucide-react';
 import { usePOS } from './POSContext';
 import InvoiceHistoryPanel from './InvoiceHistoryPanel';
 import ProductSearchModal from './ProductSearchModal';
-import ModernModal from '../../common/ModernModal';
 import { useAdmin } from '../admin/AdminContext';
 
 const POSInterface = () => {
     const { activeOutlet } = useAdmin();
-    const { isHistoryOpen, setIsHistoryOpen, isServiceOpen, setIsServiceOpen, loadInvoiceIntoCart, cloneInvoiceIntoCart } = usePOS();
+    const {
+        isHistoryOpen,
+        setIsHistoryOpen,
+        isServiceOpen,
+        setIsServiceOpen,
+        loadInvoiceIntoCart,
+        cloneInvoiceIntoCart,
+    } = usePOS();
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const [searchParams, setSearchParams] = useSearchParams();
 
@@ -22,7 +27,7 @@ const POSInterface = () => {
     useEffect(() => {
         const action = searchParams.get('action');
         const invoiceId = searchParams.get('invoice');
-        
+
         if (action && invoiceId) {
             // StrictMode defense: check actual window URL before processing
             const currentUrl = new URL(window.location.href);
@@ -31,9 +36,10 @@ const POSInterface = () => {
                 currentUrl.searchParams.delete('action');
                 currentUrl.searchParams.delete('invoice');
                 window.history.replaceState({}, '', currentUrl.toString());
-                
-                axios.get(`/api/v1/admin/pos/invoices/${invoiceId}`)
-                    .then(res => {
+
+                axios
+                    .get(`/api/v1/admin/pos/invoices/${invoiceId}`)
+                    .then((res) => {
                         const invoiceData = res.data.data || res.data;
                         if (invoiceData) {
                             if (action === 'clone') {
@@ -43,7 +49,9 @@ const POSInterface = () => {
                             }
                         }
                     })
-                    .catch(err => console.error("Failed to load invoice for action", err));
+                    .catch((err) =>
+                        console.error('Failed to load invoice for action', err)
+                    );
             }
         }
     }, [searchParams, cloneInvoiceIntoCart, loadInvoiceIntoCart]);
@@ -54,35 +62,49 @@ const POSInterface = () => {
             try {
                 // Preload Categories
                 if (!window.__posCategoryCache) {
-                    const catRes = await axios.get('/api/v1/admin/pos/products/categories');
+                    const catRes = await axios.get(
+                        '/api/v1/admin/pos/products/categories'
+                    );
                     window.__posCategoryCache = catRes.data;
                 }
 
                 // Preload Products (Initial Empty Search)
                 if (!window.__posProductCache) window.__posProductCache = {};
-                
+
                 const cacheKey = JSON.stringify({
                     categories: [],
                     stockStatus: 'all',
-                    name: "",
-                    attribute: "",
-                    code: "",
+                    name: '',
+                    attribute: '',
+                    code: '',
                 });
 
                 if (!window.__posProductCache[cacheKey]) {
-                    const prodRes = await axios.get('/api/v1/admin/pos/products', {
-                        params: { name: '', attribute: '', code: '', category: '', in_stock: '', per_page: 100 }
-                    });
+                    const prodRes = await axios.get(
+                        '/api/v1/admin/pos/products',
+                        {
+                            params: {
+                                name: '',
+                                attribute: '',
+                                code: '',
+                                category: '',
+                                in_stock: '',
+                                per_page: 100,
+                            },
+                        }
+                    );
                     window.__posProductCache[cacheKey] = prodRes.data.data;
                 }
 
                 // Preload Services
                 if (!window.__posServiceCache) {
-                    const serviceRes = await axios.get('/api/v1/admin/pos/products/services');
+                    const serviceRes = await axios.get(
+                        '/api/v1/admin/pos/products/services'
+                    );
                     window.__posServiceCache = serviceRes.data;
                 }
             } catch (err) {
-                console.error("Failed to preload POS cache:", err);
+                console.error('Failed to preload POS cache:', err);
             }
         };
 
@@ -93,7 +115,11 @@ const POSInterface = () => {
     useEffect(() => {
         const handleKeyDown = (e) => {
             // Only trigger if not already in an input
-            if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+            if (
+                e.key === '/' &&
+                document.activeElement.tagName !== 'INPUT' &&
+                document.activeElement.tagName !== 'TEXTAREA'
+            ) {
                 e.preventDefault();
                 setIsSearchOpen(true);
             }
@@ -104,67 +130,71 @@ const POSInterface = () => {
     }, []);
 
     return (
-        <div className="flex-1 flex flex-col md:flex-row overflow-hidden w-full h-full relative">
+        <div className="relative flex h-full w-full flex-1 flex-col overflow-hidden md:flex-row">
             {/* Left Column: Product Selection & Services */}
-            <div className="flex-1 flex flex-col overflow-hidden border-r border-black/15 dark:border-white/10 bg-black/[0.01] dark:bg-white/[0.01] relative">
+            <div className="relative flex flex-1 flex-col overflow-hidden border-r border-border">
                 {/* Active Order Ledger - Main Workspace */}
                 <div className="flex-1 overflow-hidden">
                     <OrderLedger onSearchClick={() => setIsSearchOpen(true)} />
                 </div>
 
-                {/* Stealthy Service Toggle Button */}
+                {/* Quick access sits in the flow, not floating over the ledger */}
                 {!isServiceOpen && (
-                    <motion.button
-                        initial={{ opacity: 0, x: -10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        whileHover={{ scale: 1.05, x: 5 }}
-                        whileTap={{ scale: 0.95 }}
-                        onClick={() => setIsServiceOpen(true)}
-                        className="absolute bottom-8 left-0 pl-4 pr-6 py-2.5 rounded-r-full bg-black/10 dark:bg-white/5 text-gray-400 hover:bg-attire-accent hover:text-gray-900 dark:hover:text-white border border-l-0 border-black/10 dark:border-white/10 backdrop-blur-md transition-all z-30 group flex items-center gap-3 shadow-sm hover:shadow-attire-accent/20"
-                    >
-                        <Zap size={16} className="group-hover:fill-current" />
-                        <span className="text-[10px] font-black uppercase tracking-[0.2em] opacity-0 group-hover:opacity-100 transition-opacity w-0 group-hover:w-auto overflow-hidden whitespace-nowrap">Quick Access</span>
-                    </motion.button>
+                    <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border bg-card px-4 py-2">
+                        <p className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+                            Services & quick items
+                        </p>
+                        <button
+                            onClick={() => setIsServiceOpen(true)}
+                            className="inline-flex h-8 items-center gap-1.5 border border-border px-3 text-[10px] uppercase tracking-[0.14em] text-foreground transition-colors duration-150 hover:bg-secondary"
+                        >
+                            <Zap size={12} strokeWidth={1.8} />
+                            Quick access
+                        </button>
+                    </div>
                 )}
 
-                {/* Quick Services - Tactical Slide-up Overlay (No Backdrop) */}
-                <AnimatePresence>
-                    {isServiceOpen && (
-                        <motion.div 
-                            initial={{ y: '100%' }}
-                            animate={{ y: 0 }}
-                            exit={{ y: '100%' }}
-                            transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-                            className="absolute inset-x-0 bottom-0 h-[450px] border-t-2 border-black/15 dark:border-border p-6 bg-background shadow-none z-[100] flex flex-col"
-                        >
-                            <QuickAccessDeck onClose={() => setIsServiceOpen(false)} />
-                        </motion.div>
-                    )}
-                </AnimatePresence>
+                {/* Quick Services - in-flow panel over the ledger column */}
+                {isServiceOpen && (
+                    <div className="absolute inset-x-0 bottom-0 z-40 flex h-[450px] flex-col border-t border-border bg-background">
+                        <div className="flex shrink-0 items-center justify-end border-b border-border px-2 py-1.5">
+                            <button
+                                onClick={() => setIsServiceOpen(false)}
+                                aria-label="Close quick access"
+                                className="grid h-7 w-7 place-items-center border border-transparent text-muted-foreground transition-colors duration-150 hover:border-border hover:text-foreground"
+                            >
+                                <X size={13} strokeWidth={1.8} />
+                            </button>
+                        </div>
+                        <div className="flex-1 overflow-hidden">
+                            <QuickAccessDeck
+                                onClose={() => setIsServiceOpen(false)}
+                            />
+                        </div>
+                    </div>
+                )}
             </div>
 
             {/* Right Column: Active Invoice & Checkout */}
-            <div className="w-full md:w-[400px] xl:w-[450px] flex flex-col overflow-hidden bg-background">
+            <div className="flex w-full flex-col overflow-hidden bg-background md:w-[400px] xl:w-[450px]">
                 <InvoicePanel />
             </div>
 
             {/* Overlays */}
-            <AnimatePresence>
-                {isHistoryOpen && (
-                    <InvoiceHistoryPanel key="history-panel" onClose={() => setIsHistoryOpen(false)} />
-                )}
-            </AnimatePresence>
+            {isHistoryOpen && (
+                <InvoiceHistoryPanel
+                    key="history-panel"
+                    onClose={() => setIsHistoryOpen(false)}
+                />
+            )}
 
-            <AnimatePresence>
-                {isSearchOpen && (
-                    <ProductSearchModal 
-                        key="product-search"
-                        isOpen={isSearchOpen} 
-                        onClose={() => setIsSearchOpen(false)} 
-                    />
-                )}
-            </AnimatePresence>
-
+            {isSearchOpen && (
+                <ProductSearchModal
+                    key="product-search"
+                    isOpen={isSearchOpen}
+                    onClose={() => setIsSearchOpen(false)}
+                />
+            )}
         </div>
     );
 };

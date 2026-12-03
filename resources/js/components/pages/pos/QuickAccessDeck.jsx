@@ -2,74 +2,105 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import { useQuery } from '@tanstack/react-query';
 import { usePOS } from './POSContext';
-import { Zap, Loader2, ChevronDown, ShoppingBag, Package, Scissors, Search, ArrowLeft } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowLeft, Package } from 'lucide-react';
 import { useAdmin } from '../admin/AdminContext';
+
+const MICRO =
+    'text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground';
 
 const QuickAccessDeck = ({ onClose }) => {
     const { activeOutlet } = useAdmin();
-    const [activeTab, setActiveTab] = useState(activeOutlet === 'attire_lounge' ? 'services' : 'drinks');
+    const [activeTab, setActiveTab] = useState(
+        activeOutlet === 'attire_lounge' ? 'services' : 'drinks'
+    );
     const [selectedCategory, setSelectedCategory] = useState(null);
     const { addItem } = usePOS();
 
     // Map user-friendly names to DB categories (garments excluded — use full catalog)
     const accessoryGroups = [
-        { id: 'necktie',    label: 'Neck Tie',             cats: ['NECK TIE'] },
-        { id: 'bowtie',     label: 'Bow Tie',              cats: ['BOW TIE'] },
-        { id: 'ascot',      label: 'Ascot',                cats: ['CRAVAT'] },
-        { id: 'scarf',      label: 'Scarf',                cats: ['SCARF'] },
-        { id: 'pocket',     label: 'Pocket Square',        cats: ['POCKET SQUARE'] },
-        { id: 'lapelpin',   label: 'Lapel & Collar Pin',   cats: ['LAPEL PIN', 'COLLAR PIN'] },
-        { id: 'cufflinks',  label: 'Cufflinks',            cats: ['CUFFLINKS'] },
-        { id: 'tieclip',    label: 'Tie Clip',             cats: ['TIE CLIP'] },
-        { id: 'button',     label: 'Button',               cats: ['BUTTON'] },
-        { id: 'waist',      label: 'Waist & Support',      cats: ['CUMMERBUND', 'SUSPENDERS', 'BELT'] },
-        { id: 'timepieces', label: 'Timepieces & Jewelry', cats: ['POCKET WATCH', 'JEWELRY'] },
-        { id: 'bags',       label: 'Bags & Boxes',         cats: ['BAG', 'BOX'] },
+        { id: 'necktie', label: 'Neck Tie', cats: ['NECK TIE'] },
+        { id: 'bowtie', label: 'Bow Tie', cats: ['BOW TIE'] },
+        { id: 'ascot', label: 'Ascot', cats: ['CRAVAT'] },
+        { id: 'scarf', label: 'Scarf', cats: ['SCARF'] },
+        { id: 'pocket', label: 'Pocket Square', cats: ['POCKET SQUARE'] },
+        {
+            id: 'lapelpin',
+            label: 'Lapel & Collar Pin',
+            cats: ['LAPEL PIN', 'COLLAR PIN'],
+        },
+        { id: 'cufflinks', label: 'Cufflinks', cats: ['CUFFLINKS'] },
+        { id: 'tieclip', label: 'Tie Clip', cats: ['TIE CLIP'] },
+        { id: 'button', label: 'Button', cats: ['BUTTON'] },
+        {
+            id: 'waist',
+            label: 'Waist & Support',
+            cats: ['CUMMERBUND', 'SUSPENDERS', 'BELT'],
+        },
+        {
+            id: 'timepieces',
+            label: 'Timepieces & Jewelry',
+            cats: ['POCKET WATCH', 'JEWELRY'],
+        },
+        { id: 'bags', label: 'Bags & Boxes', cats: ['BAG', 'BOX'] },
     ];
 
     // Query for Services
     const { data: services = [], isLoading: loadingServices } = useQuery({
         queryKey: ['quick-access-services', activeOutlet],
         queryFn: async () => {
-            const { data } = await axios.get('/api/v1/admin/pos/products/services', {
-                headers: { 'X-Active-Outlet': activeOutlet }
-            });
+            const { data } = await axios.get(
+                '/api/v1/admin/pos/products/services',
+                {
+                    headers: { 'X-Active-Outlet': activeOutlet },
+                }
+            );
             return data || [];
         },
         staleTime: 5 * 60 * 1000,
     });
 
     // Query for Categories
-    const { data: drinkCategories = [], isLoading: loadingCategories } = useQuery({
-        queryKey: ['quick-access-categories', activeOutlet],
-        queryFn: async () => {
-            const { data } = await axios.get('/api/v1/admin/pos/products/categories', {
-                headers: { 'X-Active-Outlet': activeOutlet }
-            });
-            return (data || []).filter(Boolean).map(cat => ({
-                id: cat.toLowerCase().replace(/\s+/g, '-'),
-                label: cat,
-                cats: [cat]
-            }));
-        },
-        staleTime: 5 * 60 * 1000,
-    });
+    const { data: drinkCategories = [], isLoading: loadingCategories } =
+        useQuery({
+            queryKey: ['quick-access-categories', activeOutlet],
+            queryFn: async () => {
+                const { data } = await axios.get(
+                    '/api/v1/admin/pos/products/categories',
+                    {
+                        headers: { 'X-Active-Outlet': activeOutlet },
+                    }
+                );
+                return (data || []).filter(Boolean).map((cat) => ({
+                    id: cat.toLowerCase().replace(/\s+/g, '-'),
+                    label: cat,
+                    cats: [cat],
+                }));
+            },
+            staleTime: 5 * 60 * 1000,
+        });
 
     // Query for Products in Selected Category
-    const { data: categoryProducts = [], isLoading: loadingProducts } = useQuery({
-        queryKey: ['quick-access-products', selectedCategory?.id, activeOutlet],
-        queryFn: async () => {
-            if (!selectedCategory) return [];
-            const { data } = await axios.get('/api/v1/admin/pos/products', {
-                params: { category: selectedCategory.cats.join(','), per_page: 200 },
-                headers: { 'X-Active-Outlet': activeOutlet }
-            });
-            return data.data || [];
-        },
-        enabled: !!selectedCategory,
-        staleTime: 2 * 60 * 1000,
-    });
+    const { data: categoryProducts = [], isLoading: loadingProducts } =
+        useQuery({
+            queryKey: [
+                'quick-access-products',
+                selectedCategory?.id,
+                activeOutlet,
+            ],
+            queryFn: async () => {
+                if (!selectedCategory) return [];
+                const { data } = await axios.get('/api/v1/admin/pos/products', {
+                    params: {
+                        category: selectedCategory.cats.join(','),
+                        per_page: 200,
+                    },
+                    headers: { 'X-Active-Outlet': activeOutlet },
+                });
+                return data.data || [];
+            },
+            enabled: !!selectedCategory,
+            staleTime: 2 * 60 * 1000,
+        });
 
     const handleCategoryClick = (group) => {
         setSelectedCategory(group);
@@ -77,201 +108,191 @@ const QuickAccessDeck = ({ onClose }) => {
 
     const loading = loadingServices || loadingCategories;
 
-    if (loading) return (
-        <div className="h-full flex items-center justify-center bg-black/[0.02] dark:bg-white/[0.01] rounded-2xl animate-pulse">
-            <Loader2 className="animate-spin text-attire-accent opacity-30" size={32} />
-        </div>
-    );
+    if (loading) {
+        return (
+            <div className="flex h-full items-center justify-center">
+                <p className={MICRO}>Loading quick access</p>
+            </div>
+        );
+    }
+
+    const tabs = [
+        {
+            id: 'drinks',
+            label: 'Drinks',
+            show:
+                ['caffeine', 'kravat'].includes(activeOutlet) &&
+                drinkCategories.length > 0,
+        },
+        { id: 'services', label: 'Services', show: services.length > 0 },
+        {
+            id: 'accessories',
+            label: 'Accessories',
+            show: activeOutlet === 'attire_lounge',
+        },
+    ].filter((t) => t.show);
+
+    const title = selectedCategory
+        ? selectedCategory.label
+        : activeTab === 'drinks'
+          ? 'Drinks & brews'
+          : activeTab === 'services'
+            ? 'Services'
+            : 'Accessories';
 
     return (
-        <div className="h-full flex flex-col font-sans select-none overflow-hidden">
-            {/* Functional Header */}
-            <div className="flex items-center justify-between mb-6 px-1">
-                <div className="flex items-center gap-4">
-                    <div className="p-2 rounded-xl bg-attire-accent/10 dark:bg-white/5 border border-attire-accent/20 text-attire-accent">
-                        {activeTab === 'services' ? <Scissors size={18} /> : <ShoppingBag size={18} />}
-                    </div>
-                    <div>
-                        <h3 className="text-[14px] font-black uppercase tracking-[0.3em] text-gray-900 dark:text-white leading-none mb-1">
-                            {selectedCategory ? selectedCategory.label : (activeTab === 'drinks' ? 'Cold Drinks & Brews' : (activeTab === 'services' ? 'Tactical Services' : 'Quick Accessories'))}
-                        </h3>
-                        <p className="text-[9px] text-gray-500 dark:text-muted-foreground uppercase tracking-widest font-bold">
-                            {selectedCategory ? `${categoryProducts.length} items found` : 'Deep Access Terminal'}
-                        </p>
-                    </div>
+        <div className="flex h-full select-none flex-col overflow-hidden font-sans">
+            {/* Header */}
+            <div className="flex shrink-0 items-center justify-between gap-4 border-b border-border px-4 py-2.5">
+                <div className="min-w-0">
+                    <p className="truncate text-[13px] text-foreground">
+                        {title}
+                    </p>
+                    <p className={`mt-0.5 truncate ${MICRO}`}>
+                        {selectedCategory
+                            ? `${categoryProducts.length} item${categoryProducts.length === 1 ? '' : 's'}`
+                            : 'Tap a group to open it'}
+                    </p>
                 </div>
 
-                <div className="flex items-center gap-2">
-                    {/* Tab Switcher */}
-                    {!selectedCategory && (
-                        <div className="flex p-1 bg-black/5 dark:bg-white/5 rounded-xl border border-black/5 dark:border-white/5 mr-4">
-                            {['caffeine', 'kravat'].includes(activeOutlet) && drinkCategories.length > 0 && (
-                                <button
-                                    onClick={() => setActiveTab('drinks')}
-                                    className={`px-4 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all ${activeTab === 'drinks' ? 'bg-white dark:bg-card text-attire-accent shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
-                                >
-                                    Drinks
-                                </button>
-                            )}
-                            {services.length > 0 && (
-                                <button
-                                    onClick={() => setActiveTab('services')}
-                                    className={`px-4 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all ${activeTab === 'services' ? 'bg-white dark:bg-card text-attire-accent shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
-                                >
-                                    Services
-                                </button>
-                            )}
-                            {activeOutlet === 'attire_lounge' && (
-                                <button
-                                    onClick={() => setActiveTab('accessories')}
-                                    className={`px-4 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all ${activeTab === 'accessories' ? 'bg-white dark:bg-card text-attire-accent shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
-                                >
-                                    Accessories
-                                </button>
-                            )}
-                        </div>
-                    )}
-
-                    {selectedCategory && (
-                        <button 
+                <div className="flex shrink-0 items-center gap-2">
+                    {selectedCategory ? (
+                        <button
                             onClick={() => setSelectedCategory(null)}
-                            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-[9px] font-black uppercase tracking-widest text-gray-500 hover:text-attire-accent transition-all"
+                            className="inline-flex h-8 items-center gap-1.5 border border-border px-2.5 text-[10px] uppercase tracking-[0.14em] text-foreground transition-colors duration-150 hover:bg-secondary"
                         >
-                            <ArrowLeft size={14} /> Back
+                            <ArrowLeft size={12} strokeWidth={1.8} />
+                            Back
                         </button>
+                    ) : (
+                        tabs.length > 0 && (
+                            <div className="flex border border-border">
+                                {tabs.map((t) => (
+                                    <button
+                                        key={t.id}
+                                        onClick={() => setActiveTab(t.id)}
+                                        className={`px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] transition-colors duration-150 ${
+                                            activeTab === t.id
+                                                ? 'bg-primary text-primary-foreground'
+                                                : 'text-muted-foreground hover:text-foreground'
+                                        }`}
+                                    >
+                                        {t.label}
+                                    </button>
+                                ))}
+                            </div>
+                        )
                     )}
 
-                    <button 
+                    <button
                         onClick={onClose}
-                        className="flex items-center gap-2 px-4 py-2 rounded-xl bg-black/10 dark:bg-white/5 border border-black/15 dark:border-white/10 text-[9px] font-black uppercase tracking-widest text-gray-500 dark:text-muted-foreground hover:bg-red-500/10 hover:text-red-500 transition-all group"
+                        className="h-8 border border-border px-3 text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors duration-150 hover:text-foreground"
                     >
-                        Close <ChevronDown size={14} className="group-hover:translate-y-0.5 transition-transform" />
+                        Close
                     </button>
                 </div>
             </div>
 
-            {/* Content Deck */}
-            <div className="flex-1 overflow-y-auto attire-scrollbar pb-4 pr-1">
-                <AnimatePresence mode="wait">
-                    {/* Category View (Drinks) */}
-                    {activeTab === 'drinks' && !selectedCategory && (
-                        <motion.div 
-                            key="drink-groups"
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -10 }}
-                            className="grid grid-cols-4 gap-4"
-                        >
-                            {drinkCategories.length === 0 ? (
-                                <div className="col-span-4 h-40 flex flex-col items-center justify-center text-center opacity-30">
-                                    <Package size={40} className="mb-4" />
-                                    <p className="text-[10px] font-black uppercase tracking-widest">No Drink Categories Found</p>
-                                </div>
-                            ) : (
-                                drinkCategories.map((group) => (
-                                    <button
-                                        key={group.id}
-                                        onClick={() => handleCategoryClick(group)}
-                                        className="flex flex-col items-start justify-center p-5 rounded-2xl bg-black/[0.04] dark:bg-white/[0.03] border border-black/5 dark:border-white/5 hover:border-attire-accent/40 hover:bg-white dark:hover:bg-white/[0.06] transition-all group"
-                                    >
-                                        <span className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-900 dark:text-white group-hover:text-attire-accent transition-colors leading-snug">{group.label}</span>
-                                        <span className="text-[9px] font-bold uppercase tracking-widest text-gray-400 mt-1.5">Quick Select</span>
-                                    </button>
-                                ))
-                            )}
-                        </motion.div>
-                    )}
-
-                    {/* Category View (Accessories) */}
-                    {activeTab === 'accessories' && !selectedCategory && (
-                        <motion.div 
-                            key="accessory-groups"
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -10 }}
-                            className="grid grid-cols-4 gap-4"
-                        >
-                            {accessoryGroups.map((group) => (
+            {/* Content */}
+            <div className="attire-scrollbar flex-1 overflow-y-auto p-3">
+                {selectedCategory ? (
+                    loadingProducts ? (
+                        <p className={`py-10 text-center ${MICRO}`}>Loading</p>
+                    ) : categoryProducts.length === 0 ? (
+                        <div className="flex flex-col items-center justify-center py-12 text-center">
+                            <Package
+                                size={24}
+                                strokeWidth={1.4}
+                                className="text-muted-foreground/40"
+                            />
+                            <p className="mt-3 text-[13px] text-foreground">
+                                Nothing in here
+                            </p>
+                            <p className="mt-1 text-[11.5px] text-muted-foreground">
+                                This group has no stock on the till.
+                            </p>
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-px border border-border bg-border">
+                            {categoryProducts.map((p) => (
+                                <button
+                                    key={p.id}
+                                    onClick={() => addItem(p)}
+                                    className="flex flex-col items-start gap-1 bg-card p-3 text-left transition-colors duration-150 hover:bg-secondary"
+                                >
+                                    <span className="font-mono text-[9.5px] uppercase tracking-wide text-muted-foreground/70">
+                                        {p.sku}
+                                    </span>
+                                    <span className="line-clamp-2 w-full text-[12px] leading-snug text-foreground">
+                                        {p.display_name || p.name}
+                                    </span>
+                                    <span className="mt-auto font-mono text-[12.5px] tabular-nums text-foreground">
+                                        ${parseFloat(p.price).toLocaleString()}
+                                    </span>
+                                </button>
+                            ))}
+                        </div>
+                    )
+                ) : activeTab === 'services' ? (
+                    <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-px border border-border bg-border">
+                        {services.map((service) => (
+                            <button
+                                key={service.id}
+                                onClick={() => {
+                                    addItem({ ...service, is_service: true });
+                                }}
+                                className="flex min-h-[80px] flex-col items-start gap-1 bg-card p-3 text-left transition-colors duration-150 hover:bg-secondary"
+                            >
+                                <span className="line-clamp-2 w-full text-[12px] leading-snug text-foreground">
+                                    {service.name}
+                                </span>
+                                <span className="mt-auto font-mono text-[12.5px] tabular-nums text-foreground">
+                                    $
+                                    {parseFloat(service.price).toLocaleString()}
+                                </span>
+                            </button>
+                        ))}
+                    </div>
+                ) : activeTab === 'drinks' ? (
+                    drinkCategories.length === 0 ? (
+                        <p className={`py-10 text-center ${MICRO}`}>
+                            No drink categories
+                        </p>
+                    ) : (
+                        <div className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-px border border-border bg-border">
+                            {drinkCategories.map((group) => (
                                 <button
                                     key={group.id}
                                     onClick={() => handleCategoryClick(group)}
-                                    className="flex flex-col items-start justify-center p-5 rounded-2xl bg-black/[0.04] dark:bg-white/[0.03] border border-black/5 dark:border-white/5 hover:border-attire-accent/40 hover:bg-white dark:hover:bg-white/[0.06] transition-all group"
+                                    className="flex flex-col items-start gap-1 bg-card p-3 text-left transition-colors duration-150 hover:bg-secondary"
                                 >
-                                    <span className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-900 dark:text-white group-hover:text-attire-accent transition-colors leading-snug">{group.label}</span>
-                                    <span className="text-[9px] font-bold uppercase tracking-widest text-gray-400 mt-1.5">{group.cats.length} categories</span>
+                                    <span className="text-[12px] uppercase tracking-[0.08em] text-foreground">
+                                        {group.label}
+                                    </span>
+                                    <span className={MICRO}>Open</span>
                                 </button>
                             ))}
-                        </motion.div>
-                    )}
-
-                    {/* Product View (When category selected) */}
-                    {selectedCategory && (
-                        <motion.div 
-                            key="category-products"
-                            initial={{ opacity: 0, scale: 0.98 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.98 }}
-                            className="flex flex-wrap gap-4"
-                        >
-                            {loadingProducts ? (
-                                <div className="w-full h-40 flex items-center justify-center">
-                                    <Loader2 className="animate-spin text-attire-accent/30" size={24} />
-                                </div>
-                            ) : categoryProducts.length === 0 ? (
-                                <div className="w-full h-40 flex flex-col items-center justify-center text-center opacity-30">
-                                    <Package size={40} className="mb-4" />
-                                    <p className="text-[10px] font-black uppercase tracking-widest">No Inventory in Sector</p>
-                                </div>
-                            ) : (
-                                categoryProducts.map((p) => (
-                                    <motion.button
-                                        key={p.id}
-                                        whileTap={{ scale: 0.95 }}
-                                        onClick={() => addItem(p)}
-                                        className="flex flex-col items-start p-4 w-[180px] rounded-2xl bg-black/[0.04] dark:bg-white/[0.03] border border-black/10 dark:border-white/10 hover:border-attire-accent/60 hover:bg-white dark:hover:bg-white/[0.06] transition-all group"
-                                    >
-                                        <span className="text-[8px] font-black text-gray-400 uppercase tracking-widest mb-1">{p.sku}</span>
-                                        <p className="text-[12px] font-black uppercase tracking-wider text-gray-900 dark:text-white mb-2 line-clamp-2 w-full text-left group-hover:text-attire-accent transition-colors">
-                                            {p.display_name || p.name}
-                                        </p>
-                                        <span className="mt-auto text-[13px] font-mono font-black text-attire-accent">
-                                            ${parseFloat(p.price).toLocaleString()}
-                                        </span>
-                                    </motion.button>
-                                ))
-                            )}
-                        </motion.div>
-                    )}
-
-                    {/* Services View */}
-                    {activeTab === 'services' && (
-                        <motion.div 
-                            key="services-deck"
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -10 }}
-                            className="flex flex-wrap gap-3 justify-start content-start"
-                        >
-                            {services.map((service) => (
-                                <motion.button
-                                    key={service.id}
-                                    whileTap={{ scale: 0.95 }}
-                                    onClick={() => {
-                                        addItem({ ...service, is_service: true });
-                                    }}
-                                    className="flex flex-col items-start justify-center text-left p-4 w-[160px] min-h-[90px] rounded-2xl bg-black/[0.04] dark:bg-white/[0.03] border border-black/10 dark:border-white/10 hover:border-attire-accent/60 hover:bg-white dark:hover:bg-white/[0.06] transition-all group shadow-none"
-                                >
-                                    <p className="text-[12px] font-black uppercase tracking-[0.05em] text-gray-900 dark:text-white leading-tight mb-2 group-hover:text-attire-accent transition-colors line-clamp-2 w-full">
-                                        {service.name}
-                                    </p>
-                                    <span className="text-[13px] font-mono font-black text-attire-accent">
-                                        ${parseFloat(service.price).toLocaleString()}
-                                    </span>
-                                </motion.button>
-                            ))}
-                        </motion.div>
-                    )}
-                </AnimatePresence>
+                        </div>
+                    )
+                ) : (
+                    <div className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-px border border-border bg-border">
+                        {accessoryGroups.map((group) => (
+                            <button
+                                key={group.id}
+                                onClick={() => handleCategoryClick(group)}
+                                className="flex flex-col items-start gap-1 bg-card p-3 text-left transition-colors duration-150 hover:bg-secondary"
+                            >
+                                <span className="text-[12px] uppercase tracking-[0.08em] text-foreground">
+                                    {group.label}
+                                </span>
+                                <span className={MICRO}>
+                                    {group.cats.length} categor
+                                    {group.cats.length === 1 ? 'y' : 'ies'}
+                                </span>
+                            </button>
+                        ))}
+                    </div>
+                )}
             </div>
         </div>
     );
