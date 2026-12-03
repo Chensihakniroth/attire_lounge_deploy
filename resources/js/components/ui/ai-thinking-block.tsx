@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
 import { ThinkingOrb, OrbState } from './thinking-orb';
 
 export interface LiveToolCall {
@@ -20,11 +19,11 @@ export interface AIThinkingBlockProps {
 }
 
 export function AIThinkingBlock({
-    outletName = "Attire Lounge",
+    outletName = 'Attire Lounge',
     thinkingText,
     liveTools = [],
-    state = "working",
-    className = ""
+    state = 'working',
+    className = '',
 }: AIThinkingBlockProps) {
     const [timer, setTimer] = useState(0);
     const [orbState, setOrbState] = useState<OrbState>(state);
@@ -34,7 +33,12 @@ export function AIThinkingBlock({
     }, [state]);
 
     useEffect(() => {
-        const states: OrbState[] = ['searching', 'solving', 'working', 'composing'];
+        const states: OrbState[] = [
+            'searching',
+            'solving',
+            'working',
+            'composing',
+        ];
         const interval = setInterval(() => {
             setTimer((prev) => {
                 const next = prev + 1;
@@ -60,27 +64,22 @@ export function AIThinkingBlock({
     }
 
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 3 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -3, transition: { duration: 0.15 } }}
-            className={`inline-flex items-center gap-2.5 py-1 ${className}`}
-        >
+        <div className={`inline-flex items-center gap-2.5 py-1 ${className}`}>
             {/* Minimal Orb */}
             <div className="relative flex h-5 w-5 shrink-0 items-center justify-center">
                 <ThinkingOrb state={orbState} size={20} theme="auto" />
             </div>
 
             {/* Clean Status Label */}
-            <p className="text-[13px] font-semibold text-foreground dark:text-[#0d3542] truncate">
+            <p className="truncate text-[13px] text-foreground">
                 {displayStatus}
             </p>
 
             {/* Timer Badge */}
-            <span className="rounded-md bg-muted dark:bg-white/10 px-2 py-0.5 font-mono text-[11px] font-medium text-muted-foreground dark:text-[#0d3542]/70">
+            <span className="border border-border px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">
                 {timer}s
             </span>
-        </motion.div>
+        </div>
     );
 }
 

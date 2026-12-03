@@ -71,29 +71,26 @@ export function ConfirmProvider({ children }) {
                 maxWidth="max-w-md"
             >
                 {state && (
-                    <div className="p-6">
-                        <div className="flex items-start gap-4">
-                            <span
-                                className={cn(
-                                    'w-10 h-10 shrink-0 rounded-xl flex items-center justify-center',
-                                    state.danger
-                                        ? 'bg-rose-500/10 text-rose-500'
-                                        : 'bg-primary/10 text-primary'
-                                )}
-                            >
-                                <AlertTriangle size={18} />
-                            </span>
+                    <div className="p-5">
+                        <div className="flex items-start gap-3">
+                            {state.danger && (
+                                <AlertTriangle
+                                    size={15}
+                                    strokeWidth={1.8}
+                                    className="mt-0.5 shrink-0 text-destructive"
+                                />
+                            )}
                             {state.message && (
-                                <p className="flex-1 min-w-0 pt-1 text-[13px] leading-relaxed text-gray-700 dark:text-foreground">
+                                <p className="min-w-0 flex-1 text-[13px] leading-relaxed text-foreground">
                                     {state.message}
                                 </p>
                             )}
                         </div>
-                        <div className="flex justify-end gap-3 mt-6">
+                        <div className="mt-5 flex justify-end gap-2 border-t border-border pt-4">
                             <button
                                 type="button"
                                 onClick={() => settle(false)}
-                                className="h-10 px-5 rounded-lg border border-black/10 dark:border-[#0d3542]/12 text-gray-500 dark:text-muted-foreground text-[11px] font-bold uppercase tracking-widest hover:bg-black/5 dark:hover:bg-white/5 transition-all"
+                                className="h-10 border border-border px-4 text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground transition-colors duration-150 hover:text-foreground"
                             >
                                 {state.cancelLabel}
                             </button>
@@ -101,10 +98,10 @@ export function ConfirmProvider({ children }) {
                                 type="button"
                                 onClick={() => settle(true)}
                                 className={cn(
-                                    'h-10 px-5 rounded-lg text-[#0d3542] text-[11px] font-bold uppercase tracking-widest transition-all',
+                                    'h-10 px-4 text-[10.5px] uppercase tracking-[0.14em] transition-colors duration-150',
                                     state.danger
-                                        ? 'bg-rose-500 hover:bg-rose-600'
-                                        : 'bg-primary dark:text-black hover:opacity-90'
+                                        ? 'bg-destructive text-primary-foreground hover:opacity-90'
+                                        : 'bg-primary text-primary-foreground hover:opacity-90'
                                 )}
                             >
                                 {state.confirmLabel}

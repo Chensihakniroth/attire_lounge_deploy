@@ -1,26 +1,69 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import {
-    AlertCircle, Banknote, Check, ChevronLeft, ChevronRight,
-    Clock, Copy, CreditCard, Download, QrCode, RefreshCw,
-    Target, Trash2, Undo2, Wallet, X,
+    AlertCircle,
+    Banknote,
+    Check,
+    ChevronLeft,
+    ChevronRight,
+    Clock,
+    Copy,
+    CreditCard,
+    Download,
+    QrCode,
+    RefreshCw,
+    Target,
+    Trash2,
+    Undo2,
+    Wallet,
+    X,
 } from 'lucide-react';
 import DatePicker from '../../ui/DatePicker';
+import HouseSelect from '../../common/HouseSelect';
+import { useConfirm } from '../../ui/confirm-dialog';
 import { useAdmin } from './AdminContext';
 import { useNavigate } from 'react-router-dom';
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 const authHeaders = () => {
-    const token = localStorage.getItem('admin_token') || sessionStorage.getItem('admin_token');
+    const token =
+        localStorage.getItem('admin_token') ||
+        sessionStorage.getItem('admin_token');
     return { Authorization: `Bearer ${token}` };
 };
 
-const fmt = (n) => `$${parseFloat(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const fmt = (n) =>
+    `$${parseFloat(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const fmtNum = (n) => parseFloat(n || 0).toLocaleString('en-US');
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTHS = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+];
+const MONTH_NAMES = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+];
 
 // ─── Timezone-safe local date helpers ─────────────────────────────────────────
 export const toLocalDateStr = (d = new Date()) => {
@@ -33,7 +76,13 @@ export const toLocalDateStr = (d = new Date()) => {
 export const parseLocalDate = (dateStr) => {
     if (!dateStr) return new Date();
     const parts = String(dateStr).split('T')[0].split('-').map(Number);
-    if (parts.length < 3 || isNaN(parts[0]) || isNaN(parts[1]) || isNaN(parts[2])) return new Date();
+    if (
+        parts.length < 3 ||
+        isNaN(parts[0]) ||
+        isNaN(parts[1]) ||
+        isNaN(parts[2])
+    )
+        return new Date();
     return new Date(parts[0], parts[1] - 1, parts[2]);
 };
 
@@ -60,7 +109,10 @@ const formatWeekRange = (startStr) => {
     const start = parseLocalDate(startStr);
     const end = new Date(start);
     end.setDate(end.getDate() + 6);
-    if (start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()) {
+    if (
+        start.getMonth() === end.getMonth() &&
+        start.getFullYear() === end.getFullYear()
+    ) {
         return `${start.toLocaleDateString('en-US', { month: 'short' })} ${start.getDate()} - ${end.getDate()}, ${end.getFullYear()}`;
     }
     return `${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - ${end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
@@ -69,7 +121,11 @@ const formatPeriodRange = (startStr, endStr) => {
     const start = parseLocalDate(startStr);
     const end = parseLocalDate(endStr);
     const yearOpts = { month: 'short', day: 'numeric', year: 'numeric' };
-    if (start.getFullYear() === end.getFullYear() && start.getMonth() === end.getMonth() && start.getDate() === end.getDate()) {
+    if (
+        start.getFullYear() === end.getFullYear() &&
+        start.getMonth() === end.getMonth() &&
+        start.getDate() === end.getDate()
+    ) {
         return start.toLocaleDateString('en-US', yearOpts);
     }
     if (start.getFullYear() === end.getFullYear()) {
@@ -78,12 +134,15 @@ const formatPeriodRange = (startStr, endStr) => {
     return `${start.toLocaleDateString('en-US', yearOpts)} - ${end.toLocaleDateString('en-US', yearOpts)}`;
 };
 const periodSpanDays = (startStr, endStr) =>
-    Math.round((parseLocalDate(endStr) - parseLocalDate(startStr)) / 86400000) + 1;
+    Math.round((parseLocalDate(endStr) - parseLocalDate(startStr)) / 86400000) +
+    1;
 
 // ─── outlet-aware unit label ────────────────────────────────────────────────
 const useUnitLabel = (outlet) => {
-    if (outlet === 'kravat' || outlet === 'caffeine') return { sold: 'Cups Sold', unit: 'cups', shortUnit: 'cups' };
-    if (outlet === 'attire_lounge') return { sold: 'Items Sold', unit: 'items', shortUnit: 'items' };
+    if (outlet === 'kravat' || outlet === 'caffeine')
+        return { sold: 'Cups Sold', unit: 'cups', shortUnit: 'cups' };
+    if (outlet === 'attire_lounge')
+        return { sold: 'Items Sold', unit: 'items', shortUnit: 'items' };
     return { sold: 'Pairs Sold', unit: 'pairs', shortUnit: 'pairs' }; // nile (default)
 };
 
@@ -117,7 +176,9 @@ const fillDays = (data, year, month) => {
     if (!year || !month) return data || [];
     const daysInMonth = new Date(year, month, 0).getDate();
     const lookup = {};
-    (data || []).forEach(d => { lookup[d.day] = d; });
+    (data || []).forEach((d) => {
+        lookup[d.day] = d;
+    });
     const filled = [];
     for (let day = 1; day <= daysInMonth; day++) {
         const key = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
@@ -129,7 +190,9 @@ const fillDays = (data, year, month) => {
 const fillPeriodDays = (data, startStr, endStr) => {
     if (!startStr || !endStr) return data || [];
     const lookup = {};
-    (data || []).forEach(d => { lookup[d.day] = d; });
+    (data || []).forEach((d) => {
+        lookup[d.day] = d;
+    });
     const filled = [];
     const cur = new Date(startStr + 'T00:00:00');
     const end = new Date(endStr + 'T00:00:00');
@@ -155,7 +218,8 @@ const downloadCSV = (rows, filename) => {
     };
 
     // Prepend UTF-8 BOM (\uFEFF) so Excel properly decodes Unicode characters and currency formats
-    const csvContent = '\uFEFF' + rows.map(r => r.map(formatCell).join(',')).join('\r\n');
+    const csvContent =
+        '\uFEFF' + rows.map((r) => r.map(formatCell).join(',')).join('\r\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -172,12 +236,17 @@ const exportDailyCSV = (daily, selectedDate, outlet, endDate) => {
     const outletName = getOutletName(outlet).toUpperCase();
     const isPeriod = !!endDate;
     const rangeLabel = isPeriod
-        ? (endDate === selectedDate ? selectedDate : `${selectedDate} to ${endDate}`)
+        ? endDate === selectedDate
+            ? selectedDate
+            : `${selectedDate} to ${endDate}`
         : selectedDate;
     const rows = [];
 
     // Title
-    rows.push([`${outletName} — ${isPeriod ? 'PERIOD SALES REPORT' : 'DAILY SALES REPORT'}`, rangeLabel]);
+    rows.push([
+        `${outletName} — ${isPeriod ? 'PERIOD SALES REPORT' : 'DAILY SALES REPORT'}`,
+        rangeLabel,
+    ]);
     rows.push(['Generated At', new Date().toLocaleString('en-US')]);
     rows.push([]);
 
@@ -185,22 +254,46 @@ const exportDailyCSV = (daily, selectedDate, outlet, endDate) => {
     rows.push(['SUMMARY KEY PERFORMANCE INDICATORS']);
     rows.push(['Metric', 'Value']);
     if (isPeriod) rows.push(['Period Range', rangeLabel]);
-    rows.push(['Total Revenue ($)', parseFloat(daily?.total_revenue || 0).toFixed(2)]);
-    rows.push(['Net Revenue ($)', parseFloat(daily?.net_revenue || 0).toFixed(2)]);
-    rows.push(['Total Refunds ($)', parseFloat(daily?.total_refunds || 0).toFixed(2)]);
+    rows.push([
+        'Total Revenue ($)',
+        parseFloat(daily?.total_revenue || 0).toFixed(2),
+    ]);
+    rows.push([
+        'Net Revenue ($)',
+        parseFloat(daily?.net_revenue || 0).toFixed(2),
+    ]);
+    rows.push([
+        'Total Refunds ($)',
+        parseFloat(daily?.total_refunds || 0).toFixed(2),
+    ]);
     rows.push([unitLabel.sold, daily?.total_items ?? 0]);
     rows.push(['Invoice Count', daily?.invoice_count ?? 0]);
-    rows.push(['Avg Order Value ($)', parseFloat(daily?.avg_order_value || 0).toFixed(2)]);
+    rows.push([
+        'Avg Order Value ($)',
+        parseFloat(daily?.avg_order_value || 0).toFixed(2),
+    ]);
     rows.push([]);
 
     // Daily Breakdown (for period)
     if (isPeriod) {
         rows.push(['DAILY BREAKDOWN']);
-        rows.push(['Date', 'Day of Week', 'Revenue ($)', 'Invoices', 'Avg / Order ($)']);
-        const filled = fillPeriodDays(daily?.daily_breakdown ?? [], selectedDate, endDate || selectedDate);
-        filled.forEach(d => {
+        rows.push([
+            'Date',
+            'Day of Week',
+            'Revenue ($)',
+            'Invoices',
+            'Avg / Order ($)',
+        ]);
+        const filled = fillPeriodDays(
+            daily?.daily_breakdown ?? [],
+            selectedDate,
+            endDate || selectedDate
+        );
+        filled.forEach((d) => {
             const dateObj = new Date(d.day + 'T00:00:00');
-            const weekday = dateObj.toLocaleDateString('en-US', { weekday: 'short' });
+            const weekday = dateObj.toLocaleDateString('en-US', {
+                weekday: 'short',
+            });
             const rev = parseFloat(d.revenue || 0);
             const invs = parseInt(d.invoices || 0);
             const avg = invs > 0 ? (rev / invs).toFixed(2) : '0.00';
@@ -213,8 +306,12 @@ const exportDailyCSV = (daily, selectedDate, outlet, endDate) => {
     if (daily?.category_breakdown && daily.category_breakdown.length > 0) {
         rows.push(['CATEGORY BREAKDOWN']);
         rows.push(['Category', 'Qty Sold', 'Revenue ($)']);
-        daily.category_breakdown.forEach(c => {
-            rows.push([c.category || 'Uncategorized', c.total_qty || 0, parseFloat(c.total_revenue || 0).toFixed(2)]);
+        daily.category_breakdown.forEach((c) => {
+            rows.push([
+                c.category || 'Uncategorized',
+                c.total_qty || 0,
+                parseFloat(c.total_revenue || 0).toFixed(2),
+            ]);
         });
         rows.push([]);
     }
@@ -222,9 +319,21 @@ const exportDailyCSV = (daily, selectedDate, outlet, endDate) => {
     // Top Sellers
     if (daily?.top_sellers && daily.top_sellers.length > 0) {
         rows.push(['TOP SELLING PRODUCTS']);
-        rows.push(['Product Name', 'Variant', 'SKU', 'Qty Sold', 'Revenue ($)']);
-        daily.top_sellers.forEach(p => {
-            rows.push([p.product_name || '', p.product_variant || '', p.product_sku || '', p.total_qty || 0, parseFloat(p.total_revenue || 0).toFixed(2)]);
+        rows.push([
+            'Product Name',
+            'Variant',
+            'SKU',
+            'Qty Sold',
+            'Revenue ($)',
+        ]);
+        daily.top_sellers.forEach((p) => {
+            rows.push([
+                p.product_name || '',
+                p.product_variant || '',
+                p.product_sku || '',
+                p.total_qty || 0,
+                parseFloat(p.total_revenue || 0).toFixed(2),
+            ]);
         });
         rows.push([]);
     }
@@ -233,8 +342,11 @@ const exportDailyCSV = (daily, selectedDate, outlet, endDate) => {
     if (daily?.payment_breakdown && daily.payment_breakdown.length > 0) {
         rows.push(['PAYMENT METHODS BREAKDOWN']);
         rows.push(['Payment Method', 'Total Amount ($)']);
-        daily.payment_breakdown.forEach(p => {
-            rows.push([p.method.toUpperCase(), parseFloat(p.total || 0).toFixed(2)]);
+        daily.payment_breakdown.forEach((p) => {
+            rows.push([
+                p.method.toUpperCase(),
+                parseFloat(p.total || 0).toFixed(2),
+            ]);
         });
         rows.push([]);
     }
@@ -242,15 +354,45 @@ const exportDailyCSV = (daily, selectedDate, outlet, endDate) => {
     // Detailed Invoices / Transactions
     if (daily?.invoices && daily.invoices.length > 0) {
         rows.push(['TRANSACTION DETAILS']);
-        rows.push(['Invoice #', 'Date', 'Time', 'Customer', 'Items Qty', 'Grand Total ($)', 'Payment Methods', 'Status']);
-        daily.invoices.forEach(inv => {
-            const dateStr = inv.date || (inv.created_at ? inv.created_at.split('T')[0] : '');
-            const timeStr = inv.created_at ? new Date(inv.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '';
-            const customerName = inv.order_source === 'woocommerce' || inv.wc_order_id
-                ? 'Website'
-                : inv.customer ? `${inv.customer.first_name || ''} ${inv.customer.last_name || ''}`.trim() : 'Walk-in';
-            const itemsQty = inv.items?.reduce((sum, it) => sum + (it.quantity || 0), 0) || 0;
-            const payMethods = (inv.payments ?? []).map(p => `${p.method.toUpperCase()} ($${parseFloat(p.amount || 0).toFixed(2)})`).join('; ') || (inv.order_source === 'woocommerce' || inv.wc_order_id ? 'WC' : 'N/A');
+        rows.push([
+            'Invoice #',
+            'Date',
+            'Time',
+            'Customer',
+            'Items Qty',
+            'Grand Total ($)',
+            'Payment Methods',
+            'Status',
+        ]);
+        daily.invoices.forEach((inv) => {
+            const dateStr =
+                inv.date ||
+                (inv.created_at ? inv.created_at.split('T')[0] : '');
+            const timeStr = inv.created_at
+                ? new Date(inv.created_at).toLocaleTimeString('en-US', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                  })
+                : '';
+            const customerName =
+                inv.order_source === 'woocommerce' || inv.wc_order_id
+                    ? 'Website'
+                    : inv.customer
+                      ? `${inv.customer.first_name || ''} ${inv.customer.last_name || ''}`.trim()
+                      : 'Walk-in';
+            const itemsQty =
+                inv.items?.reduce((sum, it) => sum + (it.quantity || 0), 0) ||
+                0;
+            const payMethods =
+                (inv.payments ?? [])
+                    .map(
+                        (p) =>
+                            `${p.method.toUpperCase()} ($${parseFloat(p.amount || 0).toFixed(2)})`
+                    )
+                    .join('; ') ||
+                (inv.order_source === 'woocommerce' || inv.wc_order_id
+                    ? 'WC'
+                    : 'N/A');
             rows.push([
                 inv.invoice_number || `#${inv.id}`,
                 dateStr,
@@ -259,41 +401,69 @@ const exportDailyCSV = (daily, selectedDate, outlet, endDate) => {
                 itemsQty,
                 parseFloat(inv.grand_total || 0).toFixed(2),
                 payMethods,
-                (inv.status || 'completed').toUpperCase()
+                (inv.status || 'completed').toUpperCase(),
             ]);
         });
     }
 
     const slug = (outlet || 'store').replace(/_/g, '-');
-    downloadCSV(rows, isPeriod
-        ? `${slug}-period-report-${selectedDate}-to-${endDate || selectedDate}.csv`
-        : `${slug}-daily-report-${selectedDate}.csv`);
+    downloadCSV(
+        rows,
+        isPeriod
+            ? `${slug}-period-report-${selectedDate}-to-${endDate || selectedDate}.csv`
+            : `${slug}-daily-report-${selectedDate}.csv`
+    );
 };
 
-const exportMonthlyCSV = (monthly, selectedYear, selectedMonth, outlet, targetRevenue, currentTarget) => {
+const exportMonthlyCSV = (
+    monthly,
+    selectedYear,
+    selectedMonth,
+    outlet,
+    targetRevenue,
+    currentTarget
+) => {
     const unitLabel = useUnitLabel(outlet);
     const outletName = getOutletName(outlet).toUpperCase();
     const monthName = MONTH_NAMES[selectedMonth - 1];
     const rows = [];
 
     // Title
-    rows.push([`${outletName} — MONTHLY SALES REPORT`, `${monthName} ${selectedYear}`]);
+    rows.push([
+        `${outletName} — MONTHLY SALES REPORT`,
+        `${monthName} ${selectedYear}`,
+    ]);
     rows.push(['Generated At', new Date().toLocaleString('en-US')]);
     rows.push([]);
 
     // Summary
     rows.push(['SUMMARY KEY PERFORMANCE INDICATORS']);
     rows.push(['Metric', 'Value']);
-    rows.push(['Total Revenue ($)', parseFloat(monthly?.total_revenue || 0).toFixed(2)]);
-    rows.push(['Net Revenue ($)', parseFloat(monthly?.net_revenue || 0).toFixed(2)]);
-    rows.push(['Total Refunds ($)', parseFloat(monthly?.total_refunds || 0).toFixed(2)]);
+    rows.push([
+        'Total Revenue ($)',
+        parseFloat(monthly?.total_revenue || 0).toFixed(2),
+    ]);
+    rows.push([
+        'Net Revenue ($)',
+        parseFloat(monthly?.net_revenue || 0).toFixed(2),
+    ]);
+    rows.push([
+        'Total Refunds ($)',
+        parseFloat(monthly?.total_refunds || 0).toFixed(2),
+    ]);
     rows.push([unitLabel.sold, monthly?.total_items ?? 0]);
-    rows.push(['Monthly Target ($)', targetRevenue > 0 ? parseFloat(targetRevenue).toFixed(2) : 'Not set']);
+    rows.push([
+        'Monthly Target ($)',
+        targetRevenue > 0 ? parseFloat(targetRevenue).toFixed(2) : 'Not set',
+    ]);
     if (targetRevenue > 0) {
         const achieved = parseFloat(monthly?.net_revenue ?? 0);
         const pct = Math.min((achieved / targetRevenue) * 100, 100);
         rows.push(['Target Achieved %', `${pct.toFixed(1)}%`]);
-        rows.push(['Remaining to Target ($)', Math.max(targetRevenue - achieved, 0).toFixed(2)]);
+        rows.push([
+            'Remaining to Target ($)',
+            Math.max(targetRevenue - achieved, 0).toFixed(2),
+        ]);
     }
     if (currentTarget?.notes) {
         rows.push(['Target Notes', currentTarget.notes]);
@@ -302,11 +472,23 @@ const exportMonthlyCSV = (monthly, selectedYear, selectedMonth, outlet, targetRe
 
     // Daily Breakdown
     rows.push(['DAILY BREAKDOWN']);
-    rows.push(['Date', 'Day of Week', 'Revenue ($)', 'Invoices', 'Avg / Order ($)']);
-    const filled = fillDays(monthly?.daily_breakdown ?? [], selectedYear, selectedMonth);
-    filled.forEach(d => {
+    rows.push([
+        'Date',
+        'Day of Week',
+        'Revenue ($)',
+        'Invoices',
+        'Avg / Order ($)',
+    ]);
+    const filled = fillDays(
+        monthly?.daily_breakdown ?? [],
+        selectedYear,
+        selectedMonth
+    );
+    filled.forEach((d) => {
         const dateObj = new Date(d.day + 'T00:00:00');
-        const weekday = dateObj.toLocaleDateString('en-US', { weekday: 'short' });
+        const weekday = dateObj.toLocaleDateString('en-US', {
+            weekday: 'short',
+        });
         const rev = parseFloat(d.revenue || 0);
         const invs = parseInt(d.invoices || 0);
         const avg = invs > 0 ? (rev / invs).toFixed(2) : '0.00';
@@ -318,8 +500,12 @@ const exportMonthlyCSV = (monthly, selectedYear, selectedMonth, outlet, targetRe
     if (monthly?.category_breakdown && monthly.category_breakdown.length > 0) {
         rows.push(['CATEGORY BREAKDOWN']);
         rows.push(['Category', 'Qty Sold', 'Revenue ($)']);
-        monthly.category_breakdown.forEach(c => {
-            rows.push([c.category || 'Uncategorized', c.total_qty || 0, parseFloat(c.total_revenue || 0).toFixed(2)]);
+        monthly.category_breakdown.forEach((c) => {
+            rows.push([
+                c.category || 'Uncategorized',
+                c.total_qty || 0,
+                parseFloat(c.total_revenue || 0).toFixed(2),
+            ]);
         });
         rows.push([]);
     }
@@ -327,9 +513,21 @@ const exportMonthlyCSV = (monthly, selectedYear, selectedMonth, outlet, targetRe
     // Top Sellers
     if (monthly?.top_sellers && monthly.top_sellers.length > 0) {
         rows.push(['TOP SELLING PRODUCTS']);
-        rows.push(['Product Name', 'Variant', 'SKU', 'Qty Sold', 'Revenue ($)']);
-        monthly.top_sellers.forEach(p => {
-            rows.push([p.product_name || '', p.product_variant || '', p.product_sku || '', p.total_qty || 0, parseFloat(p.total_revenue || 0).toFixed(2)]);
+        rows.push([
+            'Product Name',
+            'Variant',
+            'SKU',
+            'Qty Sold',
+            'Revenue ($)',
+        ]);
+        monthly.top_sellers.forEach((p) => {
+            rows.push([
+                p.product_name || '',
+                p.product_variant || '',
+                p.product_sku || '',
+                p.total_qty || 0,
+                parseFloat(p.total_revenue || 0).toFixed(2),
+            ]);
         });
         rows.push([]);
     }
@@ -338,14 +536,20 @@ const exportMonthlyCSV = (monthly, selectedYear, selectedMonth, outlet, targetRe
     if (monthly?.payment_breakdown && monthly.payment_breakdown.length > 0) {
         rows.push(['PAYMENT METHODS BREAKDOWN']);
         rows.push(['Payment Method', 'Total Amount ($)']);
-        monthly.payment_breakdown.forEach(p => {
-            rows.push([p.method.toUpperCase(), parseFloat(p.total || 0).toFixed(2)]);
+        monthly.payment_breakdown.forEach((p) => {
+            rows.push([
+                p.method.toUpperCase(),
+                parseFloat(p.total || 0).toFixed(2),
+            ]);
         });
         rows.push([]);
     }
 
     const slug = (outlet || 'store').replace(/_/g, '-');
-    downloadCSV(rows, `${slug}-monthly-report-${selectedYear}-${String(selectedMonth).padStart(2, '0')}.csv`);
+    downloadCSV(
+        rows,
+        `${slug}-monthly-report-${selectedYear}-${String(selectedMonth).padStart(2, '0')}.csv`
+    );
 };
 
 const exportWeeklyCSV = (weekly, weekStart, outlet) => {
@@ -362,21 +566,45 @@ const exportWeeklyCSV = (weekly, weekStart, outlet) => {
     // Summary
     rows.push(['SUMMARY KEY PERFORMANCE INDICATORS']);
     rows.push(['Metric', 'Value']);
-    rows.push(['Week Period', `${getWeekStart(weekStart)} to ${getWeekEnd(weekStart)}`]);
-    rows.push(['Total Revenue ($)', parseFloat(weekly?.total_revenue || 0).toFixed(2)]);
-    rows.push(['Net Revenue ($)', parseFloat(weekly?.net_revenue || 0).toFixed(2)]);
-    rows.push(['Total Refunds ($)', parseFloat(weekly?.total_refunds || 0).toFixed(2)]);
+    rows.push([
+        'Week Period',
+        `${getWeekStart(weekStart)} to ${getWeekEnd(weekStart)}`,
+    ]);
+    rows.push([
+        'Total Revenue ($)',
+        parseFloat(weekly?.total_revenue || 0).toFixed(2),
+    ]);
+    rows.push([
+        'Net Revenue ($)',
+        parseFloat(weekly?.net_revenue || 0).toFixed(2),
+    ]);
+    rows.push([
+        'Total Refunds ($)',
+        parseFloat(weekly?.total_refunds || 0).toFixed(2),
+    ]);
     rows.push([unitLabel.sold, weekly?.total_items ?? 0]);
     rows.push(['Invoice Count', weekly?.invoice_count ?? 0]);
     rows.push([]);
 
     // Daily Breakdown
     rows.push(['DAILY BREAKDOWN']);
-    rows.push(['Date', 'Day of Week', 'Revenue ($)', 'Invoices', 'Avg / Order ($)']);
-    const filled = fillPeriodDays(weekly?.daily_breakdown ?? [], getWeekStart(weekStart), getWeekEnd(weekStart));
-    filled.forEach(d => {
+    rows.push([
+        'Date',
+        'Day of Week',
+        'Revenue ($)',
+        'Invoices',
+        'Avg / Order ($)',
+    ]);
+    const filled = fillPeriodDays(
+        weekly?.daily_breakdown ?? [],
+        getWeekStart(weekStart),
+        getWeekEnd(weekStart)
+    );
+    filled.forEach((d) => {
         const dateObj = new Date(d.day + 'T00:00:00');
-        const weekday = dateObj.toLocaleDateString('en-US', { weekday: 'short' });
+        const weekday = dateObj.toLocaleDateString('en-US', {
+            weekday: 'short',
+        });
         const rev = parseFloat(d.revenue || 0);
         const invs = parseInt(d.invoices || 0);
         const avg = invs > 0 ? (rev / invs).toFixed(2) : '0.00';
@@ -388,8 +616,12 @@ const exportWeeklyCSV = (weekly, weekStart, outlet) => {
     if (weekly?.category_breakdown && weekly.category_breakdown.length > 0) {
         rows.push(['CATEGORY BREAKDOWN']);
         rows.push(['Category', 'Qty Sold', 'Revenue ($)']);
-        weekly.category_breakdown.forEach(c => {
-            rows.push([c.category || 'Uncategorized', c.total_qty || 0, parseFloat(c.total_revenue || 0).toFixed(2)]);
+        weekly.category_breakdown.forEach((c) => {
+            rows.push([
+                c.category || 'Uncategorized',
+                c.total_qty || 0,
+                parseFloat(c.total_revenue || 0).toFixed(2),
+            ]);
         });
         rows.push([]);
     }
@@ -397,9 +629,21 @@ const exportWeeklyCSV = (weekly, weekStart, outlet) => {
     // Top Sellers
     if (weekly?.top_sellers && weekly.top_sellers.length > 0) {
         rows.push(['TOP SELLING PRODUCTS']);
-        rows.push(['Product Name', 'Variant', 'SKU', 'Qty Sold', 'Revenue ($)']);
-        weekly.top_sellers.forEach(p => {
-            rows.push([p.product_name || '', p.product_variant || '', p.product_sku || '', p.total_qty || 0, parseFloat(p.total_revenue || 0).toFixed(2)]);
+        rows.push([
+            'Product Name',
+            'Variant',
+            'SKU',
+            'Qty Sold',
+            'Revenue ($)',
+        ]);
+        weekly.top_sellers.forEach((p) => {
+            rows.push([
+                p.product_name || '',
+                p.product_variant || '',
+                p.product_sku || '',
+                p.total_qty || 0,
+                parseFloat(p.total_revenue || 0).toFixed(2),
+            ]);
         });
         rows.push([]);
     }
@@ -407,15 +651,45 @@ const exportWeeklyCSV = (weekly, weekStart, outlet) => {
     // Detailed Invoices
     if (weekly?.invoices && weekly.invoices.length > 0) {
         rows.push(['TRANSACTION DETAILS']);
-        rows.push(['Invoice #', 'Date', 'Time', 'Customer', 'Items Qty', 'Grand Total ($)', 'Payment Methods', 'Status']);
-        weekly.invoices.forEach(inv => {
-            const dateStr = inv.date || (inv.created_at ? inv.created_at.split('T')[0] : '');
-            const timeStr = inv.created_at ? new Date(inv.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '';
-            const customerName = inv.order_source === 'woocommerce' || inv.wc_order_id
-                ? 'Website'
-                : inv.customer ? `${inv.customer.first_name || ''} ${inv.customer.last_name || ''}`.trim() : 'Walk-in';
-            const itemsQty = inv.items?.reduce((sum, it) => sum + (it.quantity || 0), 0) || 0;
-            const payMethods = (inv.payments ?? []).map(p => `${p.method.toUpperCase()} ($${parseFloat(p.amount || 0).toFixed(2)})`).join('; ') || (inv.order_source === 'woocommerce' || inv.wc_order_id ? 'WC' : 'N/A');
+        rows.push([
+            'Invoice #',
+            'Date',
+            'Time',
+            'Customer',
+            'Items Qty',
+            'Grand Total ($)',
+            'Payment Methods',
+            'Status',
+        ]);
+        weekly.invoices.forEach((inv) => {
+            const dateStr =
+                inv.date ||
+                (inv.created_at ? inv.created_at.split('T')[0] : '');
+            const timeStr = inv.created_at
+                ? new Date(inv.created_at).toLocaleTimeString('en-US', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                  })
+                : '';
+            const customerName =
+                inv.order_source === 'woocommerce' || inv.wc_order_id
+                    ? 'Website'
+                    : inv.customer
+                      ? `${inv.customer.first_name || ''} ${inv.customer.last_name || ''}`.trim()
+                      : 'Walk-in';
+            const itemsQty =
+                inv.items?.reduce((sum, it) => sum + (it.quantity || 0), 0) ||
+                0;
+            const payMethods =
+                (inv.payments ?? [])
+                    .map(
+                        (p) =>
+                            `${p.method.toUpperCase()} ($${parseFloat(p.amount || 0).toFixed(2)})`
+                    )
+                    .join('; ') ||
+                (inv.order_source === 'woocommerce' || inv.wc_order_id
+                    ? 'WC'
+                    : 'N/A');
             rows.push([
                 inv.invoice_number || `#${inv.id}`,
                 dateStr,
@@ -424,13 +698,16 @@ const exportWeeklyCSV = (weekly, weekStart, outlet) => {
                 itemsQty,
                 parseFloat(inv.grand_total || 0).toFixed(2),
                 payMethods,
-                (inv.status || 'completed').toUpperCase()
+                (inv.status || 'completed').toUpperCase(),
             ]);
         });
     }
 
     const slug = (outlet || 'store').replace(/_/g, '-');
-    downloadCSV(rows, `${slug}-weekly-report-${getWeekStart(weekStart)}-to-${getWeekEnd(weekStart)}.csv`);
+    downloadCSV(
+        rows,
+        `${slug}-weekly-report-${getWeekStart(weekStart)}-to-${getWeekEnd(weekStart)}.csv`
+    );
 };
 
 // ─── house primitives ────────────────────────────────────────────────────────
@@ -439,16 +716,23 @@ const exportWeeklyCSV = (weekly, weekStart, outlet) => {
 // figure an operator acts on; nothing here is ornament.
 const MICRO = 'text-[10px] font-medium uppercase tracking-[0.16em]';
 const QUIET = `${MICRO} text-muted-foreground`;
-const BTN = 'inline-flex items-center gap-2 border border-foreground/25 px-3 py-2 text-[10px] font-medium uppercase tracking-[0.16em] text-foreground transition-colors hover:bg-foreground hover:text-background disabled:cursor-not-allowed disabled:opacity-40';
-const ICON = 'inline-flex h-9 w-9 shrink-0 items-center justify-center border border-border text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground';
-const ROW_ACTION = 'inline-flex h-7 w-7 items-center justify-center text-muted-foreground transition-colors hover:text-foreground';
+const BTN =
+    'inline-flex items-center gap-2 border border-foreground/25 px-3 py-2 text-[10px] font-medium uppercase tracking-[0.16em] text-foreground transition-colors hover:bg-foreground hover:text-background disabled:cursor-not-allowed disabled:opacity-40';
+const ICON =
+    'inline-flex h-9 w-9 shrink-0 items-center justify-center border border-border text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground';
+const ROW_ACTION =
+    'inline-flex h-7 w-7 items-center justify-center text-muted-foreground transition-colors hover:text-foreground';
 
 const Panel = ({ title, meta, action, children, className = '' }) => (
     <section className={`border border-border bg-card ${className}`}>
         {(title || action) && (
             <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-2.5">
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    {title && <h2 className="text-[12.5px] font-medium text-foreground">{title}</h2>}
+                    {title && (
+                        <h2 className="text-[12.5px] font-medium text-foreground">
+                            {title}
+                        </h2>
+                    )}
                     {meta && <span className={QUIET}>{meta}</span>}
                 </div>
                 {action}
@@ -461,14 +745,23 @@ const Panel = ({ title, meta, action, children, className = '' }) => (
 const Metric = ({ label, value, sub, tone = 'text-foreground' }) => (
     <div className="bg-card px-4 py-4">
         <p className={QUIET}>{label}</p>
-        <p className={`mt-2 text-[20px] leading-none tabular-nums ${tone}`}>{value}</p>
-        {sub && <p className="mt-2 text-[11.5px] leading-none text-muted-foreground">{sub}</p>}
+        <p className={`mt-2 text-[20px] leading-none tabular-nums ${tone}`}>
+            {value}
+        </p>
+        {sub && (
+            <p className="mt-2 text-[11.5px] leading-none text-muted-foreground">
+                {sub}
+            </p>
+        )}
     </div>
 );
 
 const Meter = ({ pct }) => (
     <div className="h-[2px] w-full bg-border">
-        <div className="h-full bg-primary" style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} />
+        <div
+            className="h-full bg-primary"
+            style={{ width: `${Math.max(0, Math.min(100, pct))}%` }}
+        />
     </div>
 );
 
@@ -481,11 +774,18 @@ const variantLabel = (variant) =>
 
 // The field, its inset and the date inside it are one box: the trigger owns the
 // padding, so the text centres in the box you can actually see.
-const FIELD_BOX = 'flex h-9 min-w-0 shrink items-center gap-1.5 border border-border sm:gap-2';
+const FIELD_BOX =
+    'flex h-9 min-w-0 shrink items-center gap-1.5 border border-border sm:gap-2';
 // The wrapper is a flex box, not an inline span: an inline span around a block
 // div makes the row centre the span's line box instead of the button, which is
 // what put the date slightly high inside its field.
-const DateField = ({ value, onChange, minDate, placeholder, width = 'w-[100px] sm:w-[122px]' }) => (
+const DateField = ({
+    value,
+    onChange,
+    minDate,
+    placeholder,
+    width = 'w-[100px] sm:w-[122px]',
+}) => (
     <div className={`${width} flex min-w-0 items-center self-stretch`}>
         <DatePicker
             value={value}
@@ -500,10 +800,14 @@ const DateField = ({ value, onChange, minDate, placeholder, width = 'w-[100px] s
     </div>
 );
 
-const Empty = ({ children }) => <p className={`${QUIET} px-4 py-10 text-center`}>{children}</p>;
+const Empty = ({ children }) => (
+    <p className={`${QUIET} px-4 py-10 text-center`}>{children}</p>
+);
 
 const Th = ({ children, className = '' }) => (
-    <th className={`${QUIET} px-4 py-2.5 text-left font-medium ${className}`}>{children}</th>
+    <th className={`${QUIET} px-4 py-2.5 text-left font-medium ${className}`}>
+        {children}
+    </th>
 );
 
 const Seg = ({ value, onChange, items }) => (
@@ -515,7 +819,9 @@ const Seg = ({ value, onChange, items }) => (
                 onClick={() => onChange(key)}
                 aria-pressed={value === key}
                 className={`flex h-9 items-center px-3 text-[10px] font-medium uppercase tracking-[0.16em] transition-colors ${
-                    value === key ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'
+                    value === key
+                        ? 'bg-foreground text-background'
+                        : 'text-muted-foreground hover:text-foreground'
                 }`}
             >
                 {label}
@@ -532,27 +838,49 @@ const TrendBars = ({ data, height = 132 }) => {
     const max = Math.max(...points.map((d) => parseFloat(d.revenue || 0)), 0);
     const todayStr = toLocalDateStr();
     const dayOf = (d) => parseInt(String(d.day).slice(-2), 10);
-    const showLabel = (d, i) => points.length <= 14 || i === 0 || i === points.length - 1 || dayOf(d) % 5 === 0;
+    const showLabel = (d, i) =>
+        points.length <= 14 ||
+        i === 0 ||
+        i === points.length - 1 ||
+        dayOf(d) % 5 === 0;
 
     return (
         <div className="px-4 pb-3 pt-5">
-            <div className="flex items-end gap-[3px] border-b border-border" style={{ height }}>
+            <div
+                className="flex items-end gap-[3px] border-b border-border"
+                style={{ height }}
+            >
                 {points.map((d, i) => {
                     const revenue = parseFloat(d.revenue || 0);
-                    const pct = max > 0 && revenue > 0 ? Math.max((revenue / max) * 100, 3) : 0;
+                    const pct =
+                        max > 0 && revenue > 0
+                            ? Math.max((revenue / max) * 100, 3)
+                            : 0;
                     return (
-                        <div key={d.day || i} className="group relative flex h-full flex-1 items-end">
+                        <div
+                            key={d.day || i}
+                            className="group relative flex h-full flex-1 items-end"
+                        >
                             <div
                                 className={`w-full transition-colors ${
-                                    d.day === todayStr ? 'bg-primary' : 'bg-primary/40 group-hover:bg-primary'
+                                    d.day === todayStr
+                                        ? 'bg-primary'
+                                        : 'bg-primary/40 group-hover:bg-primary'
                                 }`}
                                 style={{ height: `${pct}%` }}
                             />
                             <span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1 hidden -translate-x-1/2 whitespace-nowrap border border-border bg-card px-2 py-1 text-[10px] tabular-nums text-foreground group-hover:block">
-                                {new Date(d.day + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                                {new Date(
+                                    d.day + 'T00:00:00'
+                                ).toLocaleDateString('en-US', {
+                                    month: 'short',
+                                    day: 'numeric',
+                                })}
                                 {'  '}
                                 {fmt(revenue)}
-                                {d.invoices ? `  ${d.invoices} ${d.invoices === 1 ? 'order' : 'orders'}` : ''}
+                                {d.invoices
+                                    ? `  ${d.invoices} ${d.invoices === 1 ? 'order' : 'orders'}`
+                                    : ''}
                             </span>
                         </div>
                     );
@@ -560,7 +888,10 @@ const TrendBars = ({ data, height = 132 }) => {
             </div>
             <div className="mt-2 flex gap-[3px]">
                 {points.map((d, i) => (
-                    <span key={`axis-${d.day || i}`} className="flex-1 text-center text-[9px] tabular-nums text-muted-foreground">
+                    <span
+                        key={`axis-${d.day || i}`}
+                        className="flex-1 text-center text-[9px] tabular-nums text-muted-foreground"
+                    >
                         {showLabel(d, i) ? dayOf(d) : ''}
                     </span>
                 ))}
@@ -574,8 +905,14 @@ const StatStrip = ({ items }) => (
         {items.map((item) => (
             <div key={item.label} className="bg-card px-4 py-3">
                 <p className={QUIET}>{item.label}</p>
-                <p className="mt-1.5 text-[13px] tabular-nums text-foreground">{item.value}</p>
-                {item.sub && <p className="mt-1 text-[11px] text-muted-foreground">{item.sub}</p>}
+                <p className="mt-1.5 text-[13px] tabular-nums text-foreground">
+                    {item.value}
+                </p>
+                {item.sub && (
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                        {item.sub}
+                    </p>
+                )}
             </div>
         ))}
     </div>
@@ -583,6 +920,7 @@ const StatStrip = ({ items }) => (
 
 // ─── Main Component ──────────────────────────────────────────────────────────
 const DailyReportManager = () => {
+    const { confirm } = useConfirm();
     const { activeOutlet } = useAdmin();
     const navigate = useNavigate();
     const today = toLocalDateStr();
@@ -593,8 +931,12 @@ const DailyReportManager = () => {
     const [periodEnd, setPeriodEnd] = useState(today);
     const [sellerMode, setSellerMode] = useState('top'); // 'top' | 'lowest'
     const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
-    const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
-    const [selectedWeekStart, setSelectedWeekStart] = useState(getWeekStart(today));
+    const [selectedMonth, setSelectedMonth] = useState(
+        new Date().getMonth() + 1
+    );
+    const [selectedWeekStart, setSelectedWeekStart] = useState(
+        getWeekStart(today)
+    );
 
     const [dailyData, setDailyData] = useState(null);
     const [monthlyData, setMonthlyData] = useState(null);
@@ -623,9 +965,10 @@ const DailyReportManager = () => {
         setLoading(true);
         setError('');
         try {
-            const params = dailyMode === 'period'
-                ? { date: selectedDate, end_date: periodEnd }
-                : { date: selectedDate };
+            const params =
+                dailyMode === 'period'
+                    ? { date: selectedDate, end_date: periodEnd }
+                    : { date: selectedDate };
             const res = await axios.get('/api/v1/admin/sales-report/daily', {
                 params,
                 headers: { ...authHeaders(), 'X-Active-Outlet': activeOutlet },
@@ -633,7 +976,9 @@ const DailyReportManager = () => {
             setDailyData(res.data);
         } catch (e) {
             failure(e, 'Could not load the daily figures.');
-        } finally { setLoading(false); }
+        } finally {
+            setLoading(false);
+        }
     }, [selectedDate, periodEnd, dailyMode, activeOutlet]);
 
     const fetchMonthly = useCallback(async () => {
@@ -647,7 +992,9 @@ const DailyReportManager = () => {
             setMonthlyData(res.data);
         } catch (e) {
             failure(e, 'Could not load the monthly figures.');
-        } finally { setLoading(false); }
+        } finally {
+            setLoading(false);
+        }
     }, [selectedYear, selectedMonth, activeOutlet]);
 
     const fetchWeekly = useCallback(async () => {
@@ -661,7 +1008,9 @@ const DailyReportManager = () => {
             setWeeklyData(res.data);
         } catch (e) {
             failure(e, 'Could not load the weekly figures.');
-        } finally { setLoading(false); }
+        } finally {
+            setLoading(false);
+        }
     }, [selectedWeekStart, activeOutlet]);
 
     const fetchTargets = useCallback(async () => {
@@ -671,7 +1020,9 @@ const DailyReportManager = () => {
                 headers: { ...authHeaders(), 'X-Active-Outlet': activeOutlet },
             });
             setTargets(res.data || []);
-        } catch (e) { console.error(e); }
+        } catch (e) {
+            console.error(e);
+        }
     }, [selectedYear, activeOutlet]);
 
     useEffect(() => {
@@ -685,10 +1036,20 @@ const DailyReportManager = () => {
     }, [view, selectedYear, fetchTargets]);
 
     // ── target ───────────────────────────────────────────────────────────────
-    const currentTarget = (targets || []).find((t) => t.year === selectedYear && t.month === selectedMonth) || null;
-    const targetRevenue = currentTarget?.target_revenue ? parseFloat(currentTarget.target_revenue) : 0;
-    const netRevenue = parseFloat(monthlyData?.net_revenue ?? monthlyData?.total_revenue ?? 0);
-    const targetPct = targetRevenue > 0 ? Math.min((netRevenue / targetRevenue) * 100, 100) : 0;
+    const currentTarget =
+        (targets || []).find(
+            (t) => t.year === selectedYear && t.month === selectedMonth
+        ) || null;
+    const targetRevenue = currentTarget?.target_revenue
+        ? parseFloat(currentTarget.target_revenue)
+        : 0;
+    const netRevenue = parseFloat(
+        monthlyData?.net_revenue ?? monthlyData?.total_revenue ?? 0
+    );
+    const targetPct =
+        targetRevenue > 0
+            ? Math.min((netRevenue / targetRevenue) * 100, 100)
+            : 0;
 
     const openTargetEditor = () => {
         setTargetInput(targetRevenue > 0 ? String(targetRevenue) : '');
@@ -701,18 +1062,29 @@ const DailyReportManager = () => {
         setSavingTarget(true);
         setError('');
         try {
-            await axios.post('/api/v1/admin/sales-report/targets', {
-                year: selectedYear,
-                month: selectedMonth,
-                target_revenue: parseFloat(targetInput),
-                notes: targetNotes || null,
-            }, { headers: { ...authHeaders(), 'X-Active-Outlet': activeOutlet } });
+            await axios.post(
+                '/api/v1/admin/sales-report/targets',
+                {
+                    year: selectedYear,
+                    month: selectedMonth,
+                    target_revenue: parseFloat(targetInput),
+                    notes: targetNotes || null,
+                },
+                {
+                    headers: {
+                        ...authHeaders(),
+                        'X-Active-Outlet': activeOutlet,
+                    },
+                }
+            );
             await fetchTargets();
             await fetchMonthly();
             setEditingTarget(false);
         } catch (e) {
             failure(e, 'Could not save the target.');
-        } finally { setSavingTarget(false); }
+        } finally {
+            setSavingTarget(false);
+        }
     };
 
     // ── delete invoice ───────────────────────────────────────────────────────
@@ -727,9 +1099,15 @@ const DailyReportManager = () => {
         setDeleting(true);
         setDeleteError('');
         try {
-            await axios.delete(`/api/v1/admin/pos/invoices/${deletingInvoice.id}`, {
-                headers: { ...authHeaders(), 'X-Active-Outlet': activeOutlet },
-            });
+            await axios.delete(
+                `/api/v1/admin/pos/invoices/${deletingInvoice.id}`,
+                {
+                    headers: {
+                        ...authHeaders(),
+                        'X-Active-Outlet': activeOutlet,
+                    },
+                }
+            );
             if (view === 'daily') await fetchDaily();
             else if (view === 'weekly') await fetchWeekly();
             else await fetchMonthly();
@@ -737,17 +1115,29 @@ const DailyReportManager = () => {
             setDeletingInvoice(null);
         } catch (e) {
             console.error('Delete failed:', e);
-            setDeleteError(e?.response?.data?.message || 'Could not delete this receipt.');
+            setDeleteError(
+                e?.response?.data?.message || 'Could not delete this receipt.'
+            );
         } finally {
             setDeleting(false);
         }
     };
 
     const voidInvoice = async (invoice) => {
-        if (!window.confirm('Void this invoice? Stock will be restored and the invoice will be marked as voided.')) return;
+        const ok = await confirm({
+            title: 'Void this invoice?',
+            message:
+                'Stock is restored and the invoice is marked voided. This is how a sale gets undone.',
+            confirmLabel: 'Void invoice',
+            cancelLabel: 'Keep it',
+            danger: true,
+        });
+        if (!ok) return;
         setError('');
         try {
-            await axios.post(`/api/v1/admin/pos/invoices/${invoice.id}/void`, { reason: 'Voided from admin' });
+            await axios.post(`/api/v1/admin/pos/invoices/${invoice.id}/void`, {
+                reason: 'Voided from admin',
+            });
             await refresh();
         } catch (e) {
             failure(e, 'Could not void this invoice.');
@@ -756,12 +1146,16 @@ const DailyReportManager = () => {
 
     // ── navigation ───────────────────────────────────────────────────────────
     const prevMonth = () => {
-        if (selectedMonth === 1) { setSelectedMonth(12); setSelectedYear((y) => y - 1); }
-        else setSelectedMonth((m) => m - 1);
+        if (selectedMonth === 1) {
+            setSelectedMonth(12);
+            setSelectedYear((y) => y - 1);
+        } else setSelectedMonth((m) => m - 1);
     };
     const nextMonth = () => {
-        if (selectedMonth === 12) { setSelectedMonth(1); setSelectedYear((y) => y + 1); }
-        else setSelectedMonth((m) => m + 1);
+        if (selectedMonth === 12) {
+            setSelectedMonth(1);
+            setSelectedYear((y) => y + 1);
+        } else setSelectedMonth((m) => m + 1);
     };
 
     const prevDay = () => {
@@ -785,69 +1179,146 @@ const DailyReportManager = () => {
     const prevWeek = () => setSelectedWeekStart((prev) => addDays(prev, -7));
     const nextWeek = () => setSelectedWeekStart((prev) => addDays(prev, 7));
 
-    const go = (dir) => (view === 'daily' ? (dir < 0 ? prevDay : nextDay) : view === 'weekly' ? (dir < 0 ? prevWeek : nextWeek) : (dir < 0 ? prevMonth : nextMonth));
+    const go = (dir) =>
+        view === 'daily'
+            ? dir < 0
+                ? prevDay
+                : nextDay
+            : view === 'weekly'
+              ? dir < 0
+                  ? prevWeek
+                  : nextWeek
+              : dir < 0
+                ? prevMonth
+                : nextMonth;
 
     const jumpToday = () => {
         const todayStr = toLocalDateStr();
-        if (view === 'daily') { setSelectedDate(todayStr); setPeriodEnd(todayStr); }
-        else if (view === 'weekly') setSelectedWeekStart(getWeekStart(todayStr));
-        else { const now = new Date(); setSelectedYear(now.getFullYear()); setSelectedMonth(now.getMonth() + 1); }
+        if (view === 'daily') {
+            setSelectedDate(todayStr);
+            setPeriodEnd(todayStr);
+        } else if (view === 'weekly')
+            setSelectedWeekStart(getWeekStart(todayStr));
+        else {
+            const now = new Date();
+            setSelectedYear(now.getFullYear());
+            setSelectedMonth(now.getMonth() + 1);
+        }
     };
 
     // ── derived ──────────────────────────────────────────────────────────────
-    const data = view === 'daily' ? dailyData : view === 'weekly' ? weeklyData : monthlyData;
-    const sellers = sellerMode === 'top' ? (data?.top_sellers ?? []) : (data?.lowest_sellers ?? []);
+    const data =
+        view === 'daily'
+            ? dailyData
+            : view === 'weekly'
+              ? weeklyData
+              : monthlyData;
+    const sellers =
+        sellerMode === 'top'
+            ? (data?.top_sellers ?? [])
+            : (data?.lowest_sellers ?? []);
     const unitLabel = useUnitLabel(activeOutlet);
     const invoices = data?.invoices ?? [];
     const breakdown = data?.daily_breakdown ?? [];
 
-    const refresh = () => (view === 'daily' ? fetchDaily() : view === 'weekly' ? fetchWeekly() : fetchMonthly());
+    const refresh = () =>
+        view === 'daily'
+            ? fetchDaily()
+            : view === 'weekly'
+              ? fetchWeekly()
+              : fetchMonthly();
     const exportCurrent = () => {
-        if (view === 'daily') exportDailyCSV(dailyData, selectedDate, activeOutlet, dailyMode === 'period' ? periodEnd : undefined);
-        else if (view === 'weekly') exportWeeklyCSV(weeklyData, selectedWeekStart, activeOutlet);
-        else exportMonthlyCSV(monthlyData, selectedYear, selectedMonth, activeOutlet, targetRevenue, currentTarget);
+        if (view === 'daily')
+            exportDailyCSV(
+                dailyData,
+                selectedDate,
+                activeOutlet,
+                dailyMode === 'period' ? periodEnd : undefined
+            );
+        else if (view === 'weekly')
+            exportWeeklyCSV(weeklyData, selectedWeekStart, activeOutlet);
+        else
+            exportMonthlyCSV(
+                monthlyData,
+                selectedYear,
+                selectedMonth,
+                activeOutlet,
+                targetRevenue,
+                currentTarget
+            );
     };
 
     const isDay = view === 'daily' && dailyMode === 'day';
-    const orderCount = parseInt(data?.invoice_count ?? 0, 10)
-        || breakdown.reduce((sum, d) => sum + (d.invoices || 0), 0)
-        || invoices.length;
+    const orderCount =
+        parseInt(data?.invoice_count ?? 0, 10) ||
+        breakdown.reduce((sum, d) => sum + (d.invoices || 0), 0) ||
+        invoices.length;
 
-    const reportTitle = view === 'monthly'
-        ? 'Monthly report'
-        : view === 'weekly'
-        ? 'Weekly report'
-        : dailyMode === 'period'
-        ? 'Period report'
-        : 'Daily report';
+    const reportTitle =
+        view === 'monthly'
+            ? 'Monthly report'
+            : view === 'weekly'
+              ? 'Weekly report'
+              : dailyMode === 'period'
+                ? 'Period report'
+                : 'Daily report';
 
-    const rangeLabel = view === 'daily'
-        ? (dailyMode === 'period'
-            ? `${formatPeriodRange(selectedDate, periodEnd)}  ·  ${periodSpanDays(selectedDate, periodEnd)} days`
-            : new Date(selectedDate + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))
-        : view === 'weekly'
-        ? formatWeekRange(selectedWeekStart)
-        : `${MONTH_NAMES[selectedMonth - 1]} ${selectedYear}`;
+    const rangeLabel =
+        view === 'daily'
+            ? dailyMode === 'period'
+                ? `${formatPeriodRange(selectedDate, periodEnd)}  ·  ${periodSpanDays(selectedDate, periodEnd)} days`
+                : new Date(selectedDate + 'T00:00:00').toLocaleDateString(
+                      'en-US',
+                      {
+                          weekday: 'long',
+                          day: 'numeric',
+                          month: 'long',
+                          year: 'numeric',
+                      }
+                  )
+            : view === 'weekly'
+              ? formatWeekRange(selectedWeekStart)
+              : `${MONTH_NAMES[selectedMonth - 1]} ${selectedYear}`;
 
-    const periodDays = dailyMode === 'period' ? periodSpanDays(selectedDate, periodEnd) : 1;
+    const periodDays =
+        dailyMode === 'period' ? periodSpanDays(selectedDate, periodEnd) : 1;
     const weekDays = 7;
     const monthDays = new Date(selectedYear, selectedMonth, 0).getDate();
     const now = new Date();
-    const monthElapsed = selectedYear === now.getFullYear() && selectedMonth === now.getMonth() + 1
-        ? now.getDate()
-        : monthDays;
+    const monthElapsed =
+        selectedYear === now.getFullYear() &&
+        selectedMonth === now.getMonth() + 1
+            ? now.getDate()
+            : monthDays;
 
-    const spanForStrip = view === 'monthly' ? monthElapsed : view === 'weekly' ? weekDays : periodDays;
-    const daysWithSales = breakdown.filter((d) => parseFloat(d.revenue || 0) > 0);
+    const spanForStrip =
+        view === 'monthly'
+            ? monthElapsed
+            : view === 'weekly'
+              ? weekDays
+              : periodDays;
+    const daysWithSales = breakdown.filter(
+        (d) => parseFloat(d.revenue || 0) > 0
+    );
     const bestDay = daysWithSales.length
-        ? daysWithSales.reduce((a, b) => (parseFloat(a.revenue) >= parseFloat(b.revenue) ? a : b))
+        ? daysWithSales.reduce((a, b) =>
+              parseFloat(a.revenue) >= parseFloat(b.revenue) ? a : b
+          )
         : null;
-    const avgPerDay = spanForStrip > 0 ? parseInt(data?.total_items ?? 0, 10) / spanForStrip : 0;
+    const avgPerDay =
+        spanForStrip > 0
+            ? parseInt(data?.total_items ?? 0, 10) / spanForStrip
+            : 0;
 
     const stripItems = [
         {
             label: 'Best day',
-            value: bestDay ? new Date(bestDay.day + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' }) : 'None',
+            value: bestDay
+                ? new Date(bestDay.day + 'T00:00:00').toLocaleDateString(
+                      'en-US',
+                      { weekday: 'short', day: 'numeric', month: 'short' }
+                  )
+                : 'None',
         },
         {
             label: 'Average per day',
@@ -859,7 +1330,10 @@ const DailyReportManager = () => {
         },
         {
             label: view === 'monthly' ? 'Projected month' : 'Net revenue',
-            value: view === 'monthly' ? fmtNum(Math.round(avgPerDay * monthDays)) : fmt(data?.net_revenue ?? data?.total_revenue),
+            value:
+                view === 'monthly'
+                    ? fmtNum(Math.round(avgPerDay * monthDays))
+                    : fmt(data?.net_revenue ?? data?.total_revenue),
         },
     ];
 
@@ -868,25 +1342,46 @@ const DailyReportManager = () => {
             {/* ── header ── */}
             <header className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p className={`${MICRO} text-[#7a5c40] dark:text-[#b18a62]`}>
+                    <p
+                        className={`${MICRO} text-[#7a5c40] dark:text-[#b18a62]`}
+                    >
                         {getOutletName(activeOutlet)} · Operations
                     </p>
                     <h1 className="mt-2 font-serif text-[clamp(21px,2vw,27px)] leading-tight text-foreground">
                         {reportTitle}
                     </h1>
-                    <p className="mt-1.5 text-[12.5px] text-muted-foreground">{rangeLabel}</p>
+                    <p className="mt-1.5 text-[12.5px] text-muted-foreground">
+                        {rangeLabel}
+                    </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
                     <Seg
                         value={view}
                         onChange={setView}
-                        items={[['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly']]}
+                        items={[
+                            ['daily', 'Daily'],
+                            ['weekly', 'Weekly'],
+                            ['monthly', 'Monthly'],
+                        ]}
                     />
-                    <button type="button" onClick={refresh} className={ICON} title="Refresh" aria-label="Refresh">
-                        <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+                    <button
+                        type="button"
+                        onClick={refresh}
+                        className={ICON}
+                        title="Refresh"
+                        aria-label="Refresh"
+                    >
+                        <RefreshCw
+                            size={14}
+                            className={loading ? 'animate-spin' : ''}
+                        />
                     </button>
-                    <button type="button" onClick={exportCurrent} className={BTN}>
+                    <button
+                        type="button"
+                        onClick={exportCurrent}
+                        className={BTN}
+                    >
                         <Download size={13} /> Export
                     </button>
                 </div>
@@ -905,14 +1400,20 @@ const DailyReportManager = () => {
                         <Seg
                             value={dailyMode}
                             onChange={setDailyMode}
-                            items={[['day', 'Day'], ['period', 'Period']]}
+                            items={[
+                                ['day', 'Day'],
+                                ['period', 'Period'],
+                            ]}
                         />
                     ) : (
-                        <span className={QUIET}>{view === 'weekly' ? 'Week of' : 'Month'}</span>
+                        <span className={QUIET}>
+                            {view === 'weekly' ? 'Week of' : 'Month'}
+                        </span>
                     )}
                     {view === 'daily' && dailyMode === 'period' && (
                         <span className="text-[11px] text-muted-foreground">
-                            {periodSpanDays(selectedDate, periodEnd)} days selected
+                            {periodSpanDays(selectedDate, periodEnd)} days
+                            selected
                         </span>
                     )}
                 </div>
@@ -932,15 +1433,25 @@ const DailyReportManager = () => {
                         <div className={FIELD_BOX}>
                             <DateField
                                 value={selectedDate}
-                                onChange={(e) => { const v = e.target.value; setSelectedDate(v); if (v > periodEnd) setPeriodEnd(v); }}
+                                onChange={(e) => {
+                                    const v = e.target.value;
+                                    setSelectedDate(v);
+                                    if (v > periodEnd) setPeriodEnd(v);
+                                }}
                                 placeholder="From"
                                 width="w-[100px] sm:w-[112px]"
                             />
-                            <span className="shrink-0 text-[11px] text-muted-foreground">to</span>
+                            <span className="shrink-0 text-[11px] text-muted-foreground">
+                                to
+                            </span>
                             <DateField
                                 value={periodEnd}
                                 minDate={selectedDate}
-                                onChange={(e) => { const v = e.target.value; setPeriodEnd(v); if (v < selectedDate) setSelectedDate(v); }}
+                                onChange={(e) => {
+                                    const v = e.target.value;
+                                    setPeriodEnd(v);
+                                    if (v < selectedDate) setSelectedDate(v);
+                                }}
                                 placeholder="To"
                                 width="w-[100px] sm:w-[112px]"
                             />
@@ -951,7 +1462,9 @@ const DailyReportManager = () => {
                         <div className={FIELD_BOX}>
                             <DateField
                                 value={selectedDate}
-                                onChange={(e) => setSelectedDate(e.target.value)}
+                                onChange={(e) =>
+                                    setSelectedDate(e.target.value)
+                                }
                                 placeholder="Select date"
                                 width="w-[108px] sm:w-[120px]"
                             />
@@ -962,7 +1475,11 @@ const DailyReportManager = () => {
                         <div className={FIELD_BOX}>
                             <DateField
                                 value={selectedWeekStart}
-                                onChange={(e) => setSelectedWeekStart(getWeekStart(e.target.value))}
+                                onChange={(e) =>
+                                    setSelectedWeekStart(
+                                        getWeekStart(e.target.value)
+                                    )
+                                }
                                 placeholder="Week of"
                                 width="w-[108px] sm:w-[120px]"
                             />
@@ -971,26 +1488,32 @@ const DailyReportManager = () => {
 
                     {view === 'monthly' && (
                         <div className={FIELD_BOX}>
-                            <select
-                                value={selectedMonth}
-                                onChange={(e) => setSelectedMonth(parseInt(e.target.value, 10))}
-                                className="h-full cursor-pointer bg-transparent px-2.5 text-[12.5px] text-foreground outline-none sm:px-3"
-                                aria-label="Month"
-                            >
-                                {MONTH_NAMES.map((name, idx) => (
-                                    <option key={name} value={idx + 1} className="bg-card text-foreground">{name}</option>
-                                ))}
-                            </select>
-                            <select
-                                value={selectedYear}
-                                onChange={(e) => setSelectedYear(parseInt(e.target.value, 10))}
-                                className="cursor-pointer bg-transparent text-[12.5px] tabular-nums text-foreground outline-none"
-                                aria-label="Year"
-                            >
-                                {[2024, 2025, 2026, 2027].map((yr) => (
-                                    <option key={yr} value={yr} className="bg-card text-foreground">{yr}</option>
-                                ))}
-                            </select>
+                            <HouseSelect
+                                id="report-month"
+                                ariaLabel="Month"
+                                variant="inline"
+                                value={String(selectedMonth)}
+                                onChange={(val) =>
+                                    setSelectedMonth(parseInt(val, 10))
+                                }
+                                options={MONTH_NAMES.map((name, idx) => ({
+                                    label: name,
+                                    value: String(idx + 1),
+                                }))}
+                            />
+                            <HouseSelect
+                                id="report-year"
+                                ariaLabel="Year"
+                                variant="inline"
+                                value={String(selectedYear)}
+                                onChange={(val) =>
+                                    setSelectedYear(parseInt(val, 10))
+                                }
+                                options={[2024, 2025, 2026, 2027].map((yr) => ({
+                                    label: String(yr),
+                                    value: String(yr),
+                                }))}
+                            />
                         </div>
                     )}
 
@@ -1019,7 +1542,12 @@ const DailyReportManager = () => {
             {loading ? (
                 <div className="mt-4 space-y-4">
                     <div className="grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-4">
-                        {[0, 1, 2, 3].map((i) => <div key={i} className="h-[76px] animate-pulse bg-card" />)}
+                        {[0, 1, 2, 3].map((i) => (
+                            <div
+                                key={i}
+                                className="h-[76px] animate-pulse bg-card"
+                            />
+                        ))}
                     </div>
                     <div className="h-[260px] animate-pulse border border-border bg-card" />
                 </div>
@@ -1027,16 +1555,31 @@ const DailyReportManager = () => {
                 <div className="mt-4 space-y-4">
                     {/* ── figures ── */}
                     <div className="grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-4">
-                        <Metric label={unitLabel.sold} value={fmtNum(data?.total_items)} />
-                        <Metric label="Total sales" value={fmt(data?.total_revenue)} />
+                        <Metric
+                            label={unitLabel.sold}
+                            value={fmtNum(data?.total_items)}
+                        />
+                        <Metric
+                            label="Total sales"
+                            value={fmt(data?.total_revenue)}
+                        />
                         <Metric
                             label="Refunds"
                             value={fmt(data?.total_refunds)}
-                            tone={parseFloat(data?.total_refunds || 0) > 0 ? 'text-destructive' : 'text-foreground'}
+                            tone={
+                                parseFloat(data?.total_refunds || 0) > 0
+                                    ? 'text-destructive'
+                                    : 'text-foreground'
+                            }
                         />
-                        {isDay
-                            ? <Metric label="Average order" value={fmt(data?.avg_order_value)} />
-                            : <Metric label="Orders" value={fmtNum(orderCount)} />}
+                        {isDay ? (
+                            <Metric
+                                label="Average order"
+                                value={fmt(data?.avg_order_value)}
+                            />
+                        ) : (
+                            <Metric label="Orders" value={fmtNum(orderCount)} />
+                        )}
                     </div>
 
                     {/* ── daily ── */}
@@ -1052,52 +1595,163 @@ const DailyReportManager = () => {
                                                 <Th>Time</Th>
                                                 <Th>Invoice</Th>
                                                 <Th>Client</Th>
-                                                <Th className="text-right">Items</Th>
-                                                <Th className="text-right">Total</Th>
-                                                <Th className="text-right">Payment</Th>
-                                                <Th className="text-right"> </Th>
+                                                <Th className="text-right">
+                                                    Items
+                                                </Th>
+                                                <Th className="text-right">
+                                                    Total
+                                                </Th>
+                                                <Th className="text-right">
+                                                    Payment
+                                                </Th>
+                                                <Th className="text-right">
+                                                    {' '}
+                                                </Th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-border">
                                             {invoices.map((inv) => (
                                                 <tr key={inv.id}>
                                                     <td className="px-4 py-3 text-[12.5px] tabular-nums text-muted-foreground">
-                                                        {new Date(inv.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                                                        {new Date(
+                                                            inv.created_at
+                                                        ).toLocaleTimeString(
+                                                            'en-US',
+                                                            {
+                                                                hour: '2-digit',
+                                                                minute: '2-digit',
+                                                            }
+                                                        )}
                                                     </td>
-                                                    <td className="px-4 py-3 text-[12.5px] text-foreground">{inv.invoice_number}</td>
                                                     <td className="px-4 py-3 text-[12.5px] text-foreground">
-                                                        {inv.order_source === 'woocommerce' || inv.wc_order_id ? (
-                                                            <span className={QUIET}>Online store</span>
+                                                        {inv.invoice_number}
+                                                    </td>
+                                                    <td className="px-4 py-3 text-[12.5px] text-foreground">
+                                                        {inv.order_source ===
+                                                            'woocommerce' ||
+                                                        inv.wc_order_id ? (
+                                                            <span
+                                                                className={
+                                                                    QUIET
+                                                                }
+                                                            >
+                                                                Online store
+                                                            </span>
                                                         ) : inv.customer ? (
                                                             `${inv.customer.first_name || ''} ${inv.customer.last_name || ''}`.trim()
                                                         ) : (
-                                                            <span className="text-muted-foreground">Walk-in</span>
+                                                            <span className="text-muted-foreground">
+                                                                Walk-in
+                                                            </span>
                                                         )}
                                                     </td>
                                                     <td className="px-4 py-3 text-right text-[12.5px] tabular-nums text-muted-foreground">
-                                                        {inv.items?.reduce((sum, item) => sum + item.quantity, 0) || 0}
+                                                        {inv.items?.reduce(
+                                                            (sum, item) =>
+                                                                sum +
+                                                                item.quantity,
+                                                            0
+                                                        ) || 0}
                                                     </td>
-                                                    <td className="px-4 py-3 text-right text-[12.5px] tabular-nums text-foreground">{fmt(inv.grand_total)}</td>
+                                                    <td className="px-4 py-3 text-right text-[12.5px] tabular-nums text-foreground">
+                                                        {fmt(inv.grand_total)}
+                                                    </td>
                                                     <td className="px-4 py-3 text-right text-[11.5px] uppercase tracking-[0.12em] text-muted-foreground">
-                                                        {(inv.payments ?? []).length
-                                                            ? (inv.payments ?? []).map((pay) => pay.method.replaceAll('_', ' ')).join(' + ')
-                                                            : inv.order_source === 'woocommerce' || inv.wc_order_id ? 'Website' : '—'}
+                                                        {(inv.payments ?? [])
+                                                            .length
+                                                            ? (
+                                                                  inv.payments ??
+                                                                  []
+                                                              )
+                                                                  .map((pay) =>
+                                                                      pay.method.replaceAll(
+                                                                          '_',
+                                                                          ' '
+                                                                      )
+                                                                  )
+                                                                  .join(' + ')
+                                                            : inv.order_source ===
+                                                                    'woocommerce' ||
+                                                                inv.wc_order_id
+                                                              ? 'Website'
+                                                              : '—'}
                                                     </td>
                                                     <td className="px-4 py-3">
                                                         <div className="flex items-center justify-end gap-0.5">
-                                                            <button type="button" onClick={() => navigate(`/admin/pos?action=clone&invoice=${inv.id}`)} className={ROW_ACTION} title="Clone invoice" aria-label="Clone invoice">
-                                                                <Copy size={13} />
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    navigate(
+                                                                        `/admin/pos?action=clone&invoice=${inv.id}`
+                                                                    )
+                                                                }
+                                                                className={
+                                                                    ROW_ACTION
+                                                                }
+                                                                title="Clone invoice"
+                                                                aria-label="Clone invoice"
+                                                            >
+                                                                <Copy
+                                                                    size={13}
+                                                                />
                                                             </button>
-                                                            <button type="button" onClick={() => navigate(`/admin/pos?action=refund&invoice=${inv.id}`)} className={ROW_ACTION} title="Refund" aria-label="Refund">
-                                                                <Undo2 size={13} />
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    navigate(
+                                                                        `/admin/pos?action=refund&invoice=${inv.id}`
+                                                                    )
+                                                                }
+                                                                className={
+                                                                    ROW_ACTION
+                                                                }
+                                                                title="Refund"
+                                                                aria-label="Refund"
+                                                            >
+                                                                <Undo2
+                                                                    size={13}
+                                                                />
                                                             </button>
-                                                            {!['void', 'refunded'].includes(inv.status) && (
-                                                                <button type="button" onClick={() => voidInvoice(inv)} className={ROW_ACTION} title="Void invoice" aria-label="Void invoice">
-                                                                    <X size={13} />
+                                                            {![
+                                                                'void',
+                                                                'refunded',
+                                                            ].includes(
+                                                                inv.status
+                                                            ) && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() =>
+                                                                        voidInvoice(
+                                                                            inv
+                                                                        )
+                                                                    }
+                                                                    className={
+                                                                        ROW_ACTION
+                                                                    }
+                                                                    title="Void invoice"
+                                                                    aria-label="Void invoice"
+                                                                >
+                                                                    <X
+                                                                        size={
+                                                                            13
+                                                                        }
+                                                                    />
                                                                 </button>
                                                             )}
-                                                            <button type="button" onClick={() => openDeleteConfirm(inv)} className={`${ROW_ACTION} hover:text-destructive`} title="Delete receipt" aria-label="Delete receipt">
-                                                                <Trash2 size={13} />
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    openDeleteConfirm(
+                                                                        inv
+                                                                    )
+                                                                }
+                                                                className={`${ROW_ACTION} hover:text-destructive`}
+                                                                title="Delete receipt"
+                                                                aria-label="Delete receipt"
+                                                            >
+                                                                <Trash2
+                                                                    size={13}
+                                                                />
                                                             </button>
                                                         </div>
                                                     </td>
@@ -1113,14 +1767,34 @@ const DailyReportManager = () => {
                     {/* ── period / weekly / monthly trend ── */}
                     {!(view === 'daily' && dailyMode === 'day') && (
                         <Panel
-                            title={view === 'monthly' ? 'Revenue, day by day' : view === 'weekly' ? 'Seven days' : 'Revenue across the period'}
+                            title={
+                                view === 'monthly'
+                                    ? 'Revenue, day by day'
+                                    : view === 'weekly'
+                                      ? 'Seven days'
+                                      : 'Revenue across the period'
+                            }
                         >
                             <TrendBars
-                                data={view === 'monthly'
-                                    ? fillDays(breakdown, selectedYear, selectedMonth)
-                                    : view === 'weekly'
-                                    ? fillPeriodDays(breakdown, getWeekStart(selectedWeekStart), getWeekEnd(selectedWeekStart))
-                                    : fillPeriodDays(breakdown, selectedDate, periodEnd)}
+                                data={
+                                    view === 'monthly'
+                                        ? fillDays(
+                                              breakdown,
+                                              selectedYear,
+                                              selectedMonth
+                                          )
+                                        : view === 'weekly'
+                                          ? fillPeriodDays(
+                                                breakdown,
+                                                getWeekStart(selectedWeekStart),
+                                                getWeekEnd(selectedWeekStart)
+                                            )
+                                          : fillPeriodDays(
+                                                breakdown,
+                                                selectedDate,
+                                                periodEnd
+                                            )
+                                }
                                 height={view === 'monthly' ? 168 : 148}
                             />
                             <StatStrip items={stripItems} />
@@ -1132,21 +1806,36 @@ const DailyReportManager = () => {
                         <Panel
                             title="Monthly target"
                             meta={currentTarget?.notes || undefined}
-                            action={!editingTarget && (
-                                <button type="button" onClick={openTargetEditor} className={QUIET} title="Edit target">
-                                    {targetRevenue > 0 ? 'Edit' : 'Set target'}
-                                </button>
-                            )}
+                            action={
+                                !editingTarget && (
+                                    <button
+                                        type="button"
+                                        onClick={openTargetEditor}
+                                        className={QUIET}
+                                        title="Edit target"
+                                    >
+                                        {targetRevenue > 0
+                                            ? 'Edit'
+                                            : 'Set target'}
+                                    </button>
+                                )
+                            }
                         >
                             {editingTarget ? (
                                 <div className="space-y-3 px-4 py-4">
                                     <div className="grid gap-3 sm:grid-cols-[200px_1fr]">
                                         <label className="block">
-                                            <span className={QUIET}>Target revenue</span>
+                                            <span className={QUIET}>
+                                                Target revenue
+                                            </span>
                                             <input
                                                 type="number"
                                                 value={targetInput}
-                                                onChange={(e) => setTargetInput(e.target.value)}
+                                                onChange={(e) =>
+                                                    setTargetInput(
+                                                        e.target.value
+                                                    )
+                                                }
                                                 placeholder="20000"
                                                 className="mt-1.5 w-full border-b border-border bg-transparent px-0 py-1.5 text-[13px] tabular-nums text-foreground outline-none focus:border-foreground/40"
                                             />
@@ -1155,17 +1844,44 @@ const DailyReportManager = () => {
                                             <span className={QUIET}>Note</span>
                                             <input
                                                 value={targetNotes}
-                                                onChange={(e) => setTargetNotes(e.target.value)}
+                                                onChange={(e) =>
+                                                    setTargetNotes(
+                                                        e.target.value
+                                                    )
+                                                }
                                                 placeholder="Optional"
                                                 className="mt-1.5 w-full border-b border-border bg-transparent px-0 py-1.5 text-[13px] text-foreground outline-none focus:border-foreground/40"
                                             />
                                         </label>
                                     </div>
                                     <div className="flex items-center gap-2 pt-1">
-                                        <button type="button" onClick={saveTarget} disabled={savingTarget || !targetInput || isNaN(targetInput)} className={BTN}>
-                                            {savingTarget ? <RefreshCw size={12} className="animate-spin" /> : <Check size={12} />} Save target
+                                        <button
+                                            type="button"
+                                            onClick={saveTarget}
+                                            disabled={
+                                                savingTarget ||
+                                                !targetInput ||
+                                                isNaN(targetInput)
+                                            }
+                                            className={BTN}
+                                        >
+                                            {savingTarget ? (
+                                                <RefreshCw
+                                                    size={12}
+                                                    className="animate-spin"
+                                                />
+                                            ) : (
+                                                <Check size={12} />
+                                            )}{' '}
+                                            Save target
                                         </button>
-                                        <button type="button" onClick={() => setEditingTarget(false)} className={`${QUIET} px-2`}>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setEditingTarget(false)
+                                            }
+                                            className={`${QUIET} px-2`}
+                                        >
                                             Cancel
                                         </button>
                                     </div>
@@ -1173,9 +1889,12 @@ const DailyReportManager = () => {
                             ) : targetRevenue > 0 ? (
                                 <div className="px-4 py-4">
                                     <div className="flex flex-wrap items-baseline justify-between gap-3">
-                                        <p className="text-[24px] leading-none tabular-nums text-foreground">{fmt(netRevenue)}</p>
+                                        <p className="text-[24px] leading-none tabular-nums text-foreground">
+                                            {fmt(netRevenue)}
+                                        </p>
                                         <p className={`${QUIET} tabular-nums`}>
-                                            {Math.round(targetPct)}% of {fmt(targetRevenue)}
+                                            {Math.round(targetPct)}% of{' '}
+                                            {fmt(targetRevenue)}
                                         </p>
                                     </div>
                                     <div className="mt-3">
@@ -1190,9 +1909,15 @@ const DailyReportManager = () => {
                             ) : (
                                 <div className="px-4 py-4">
                                     <p className="text-[12.5px] text-muted-foreground">
-                                        No target set for {MONTH_NAMES[selectedMonth - 1]} {selectedYear}.
+                                        No target set for{' '}
+                                        {MONTH_NAMES[selectedMonth - 1]}{' '}
+                                        {selectedYear}.
                                     </p>
-                                    <button type="button" onClick={openTargetEditor} className={`${BTN} mt-3`}>
+                                    <button
+                                        type="button"
+                                        onClick={openTargetEditor}
+                                        className={`${BTN} mt-3`}
+                                    >
                                         <Target size={12} /> Set a target
                                     </button>
                                 </div>
@@ -1202,14 +1927,21 @@ const DailyReportManager = () => {
 
                     {/* ── sellers ── */}
                     <Panel
-                        title={sellerMode === 'top' ? 'Best sellers' : 'Slowest movers'}
-                        action={(
+                        title={
+                            sellerMode === 'top'
+                                ? 'Best sellers'
+                                : 'Slowest movers'
+                        }
+                        action={
                             <Seg
                                 value={sellerMode}
                                 onChange={setSellerMode}
-                                items={[['top', 'Best'], ['lowest', 'Slowest']]}
+                                items={[
+                                    ['top', 'Best'],
+                                    ['lowest', 'Slowest'],
+                                ]}
                             />
-                        )}
+                        }
                     >
                         {sellers.length === 0 ? (
                             <Empty>No sales recorded for this period</Empty>
@@ -1220,25 +1952,43 @@ const DailyReportManager = () => {
                                         <tr className="border-b border-border">
                                             <Th className="w-12">#</Th>
                                             <Th>Piece</Th>
-                                            <Th className="text-right">{unitLabel.sold}</Th>
-                                            <Th className="text-right">Revenue</Th>
+                                            <Th className="text-right">
+                                                {unitLabel.sold}
+                                            </Th>
+                                            <Th className="text-right">
+                                                Revenue
+                                            </Th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-border">
                                         {sellers.map((item, i) => (
-                                            <tr key={`${item.product_sku || item.product_name}-${i}`}>
-                                                <td className="px-4 py-3 text-[11.5px] tabular-nums text-muted-foreground">{i + 1}</td>
+                                            <tr
+                                                key={`${item.product_sku || item.product_name}-${i}`}
+                                            >
+                                                <td className="px-4 py-3 text-[11.5px] tabular-nums text-muted-foreground">
+                                                    {i + 1}
+                                                </td>
                                                 <td className="px-4 py-3">
-                                                    <p className="text-[12.5px] text-foreground">{item.product_name}</p>
+                                                    <p className="text-[12.5px] text-foreground">
+                                                        {item.product_name}
+                                                    </p>
                                                     <p className="mt-0.5 text-[11px] text-muted-foreground">
                                                         {item.product_variant
-                                                            ? variantLabel(item.product_variant)
+                                                            ? variantLabel(
+                                                                  item.product_variant
+                                                              )
                                                             : 'No variant'}
-                                                        {item.product_sku ? `  ·  ${item.product_sku}` : ''}
+                                                        {item.product_sku
+                                                            ? `  ·  ${item.product_sku}`
+                                                            : ''}
                                                     </p>
                                                 </td>
-                                                <td className="px-4 py-3 text-right text-[12.5px] tabular-nums text-foreground">{fmtNum(item.total_qty)}</td>
-                                                <td className="px-4 py-3 text-right text-[12.5px] tabular-nums text-foreground">{fmt(item.total_revenue)}</td>
+                                                <td className="px-4 py-3 text-right text-[12.5px] tabular-nums text-foreground">
+                                                    {fmtNum(item.total_qty)}
+                                                </td>
+                                                <td className="px-4 py-3 text-right text-[12.5px] tabular-nums text-foreground">
+                                                    {fmt(item.total_revenue)}
+                                                </td>
                                             </tr>
                                         ))}
                                     </tbody>
@@ -1254,20 +2004,44 @@ const DailyReportManager = () => {
                                 <Empty>No category sales</Empty>
                             ) : (
                                 <ul className="divide-y divide-border">
-                                    {(data?.category_breakdown ?? []).map((cat, i) => {
-                                        const maxRev = parseFloat(data.category_breakdown[0]?.total_revenue) || 1;
-                                        return (
-                                            <li key={`${cat.category}-${i}`} className="px-4 py-3">
-                                                <div className="flex items-baseline justify-between gap-3">
-                                                    <p className="text-[12.5px] text-foreground">{cat.category || 'Uncategorised'}</p>
-                                                    <p className="text-[12.5px] tabular-nums text-foreground">{fmt(cat.total_revenue)}</p>
-                                                </div>
-                                                <div className="mt-2">
-                                                    <Meter pct={(parseFloat(cat.total_revenue) / maxRev) * 100} />
-                                                </div>
-                                            </li>
-                                        );
-                                    })}
+                                    {(data?.category_breakdown ?? []).map(
+                                        (cat, i) => {
+                                            const maxRev =
+                                                parseFloat(
+                                                    data.category_breakdown[0]
+                                                        ?.total_revenue
+                                                ) || 1;
+                                            return (
+                                                <li
+                                                    key={`${cat.category}-${i}`}
+                                                    className="px-4 py-3"
+                                                >
+                                                    <div className="flex items-baseline justify-between gap-3">
+                                                        <p className="text-[12.5px] text-foreground">
+                                                            {cat.category ||
+                                                                'Uncategorised'}
+                                                        </p>
+                                                        <p className="text-[12.5px] tabular-nums text-foreground">
+                                                            {fmt(
+                                                                cat.total_revenue
+                                                            )}
+                                                        </p>
+                                                    </div>
+                                                    <div className="mt-2">
+                                                        <Meter
+                                                            pct={
+                                                                (parseFloat(
+                                                                    cat.total_revenue
+                                                                ) /
+                                                                    maxRev) *
+                                                                100
+                                                            }
+                                                        />
+                                                    </div>
+                                                </li>
+                                            );
+                                        }
+                                    )}
                                 </ul>
                             )}
                         </Panel>
@@ -1277,24 +2051,53 @@ const DailyReportManager = () => {
                                 <Empty>No payments recorded</Empty>
                             ) : (
                                 <ul className="divide-y divide-border">
-                                    {(data?.payment_breakdown ?? []).map((pay, i) => {
-                                        const total = data.payment_breakdown.reduce((sum, row) => sum + parseFloat(row.total), 0) || 1;
-                                        const pct = (parseFloat(pay.total) / total) * 100;
-                                        return (
-                                            <li key={`${pay.method}-${i}`} className="px-4 py-3">
-                                                <div className="flex items-baseline justify-between gap-3">
-                                                    <p className="flex items-center gap-2 text-[12.5px] capitalize text-foreground">
-                                                        <span className="text-muted-foreground">{PAY_ICONS[pay.method] ?? <Banknote size={13} />}</span>
-                                                        {pay.method.replaceAll('_', ' ')}
-                                                    </p>
-                                                    <p className="text-[12.5px] tabular-nums text-foreground">{fmt(pay.total)}</p>
-                                                </div>
-                                                <div className="mt-2">
-                                                    <Meter pct={pct} />
-                                                </div>
-                                            </li>
-                                        );
-                                    })}
+                                    {(data?.payment_breakdown ?? []).map(
+                                        (pay, i) => {
+                                            const total =
+                                                data.payment_breakdown.reduce(
+                                                    (sum, row) =>
+                                                        sum +
+                                                        parseFloat(row.total),
+                                                    0
+                                                ) || 1;
+                                            const pct =
+                                                (parseFloat(pay.total) /
+                                                    total) *
+                                                100;
+                                            return (
+                                                <li
+                                                    key={`${pay.method}-${i}`}
+                                                    className="px-4 py-3"
+                                                >
+                                                    <div className="flex items-baseline justify-between gap-3">
+                                                        <p className="flex items-center gap-2 text-[12.5px] capitalize text-foreground">
+                                                            <span className="text-muted-foreground">
+                                                                {PAY_ICONS[
+                                                                    pay.method
+                                                                ] ?? (
+                                                                    <Banknote
+                                                                        size={
+                                                                            13
+                                                                        }
+                                                                    />
+                                                                )}
+                                                            </span>
+                                                            {pay.method.replaceAll(
+                                                                '_',
+                                                                ' '
+                                                            )}
+                                                        </p>
+                                                        <p className="text-[12.5px] tabular-nums text-foreground">
+                                                            {fmt(pay.total)}
+                                                        </p>
+                                                    </div>
+                                                    <div className="mt-2">
+                                                        <Meter pct={pct} />
+                                                    </div>
+                                                </li>
+                                            );
+                                        }
+                                    )}
                                 </ul>
                             )}
                         </Panel>
@@ -1302,47 +2105,88 @@ const DailyReportManager = () => {
 
                     {/* ── transactions for weekly / period ── */}
                     {view !== 'monthly' && invoices.length > 0 && (
-                        <Panel
-                            title="Transactions"
-                        >
+                        <Panel title="Transactions">
                             <div className="overflow-x-auto">
                                 <table className="w-full">
                                     <thead>
                                         <tr className="border-b border-border">
                                             <Th>Invoice</Th>
                                             <Th>Client</Th>
-                                            <Th className="text-right">Items</Th>
-                                            <Th className="text-right">Total</Th>
-                                            <Th className="text-right">Payment</Th>
+                                            <Th className="text-right">
+                                                Items
+                                            </Th>
+                                            <Th className="text-right">
+                                                Total
+                                            </Th>
+                                            <Th className="text-right">
+                                                Payment
+                                            </Th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-border">
                                         {invoices.map((inv) => (
                                             <tr key={inv.id}>
                                                 <td className="px-4 py-3">
-                                                    <p className="text-[12.5px] text-foreground">{inv.invoice_number}</p>
+                                                    <p className="text-[12.5px] text-foreground">
+                                                        {inv.invoice_number}
+                                                    </p>
                                                     <p className="mt-0.5 text-[11px] tabular-nums text-muted-foreground">
-                                                        {new Date(inv.created_at).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}
+                                                        {new Date(
+                                                            inv.created_at
+                                                        ).toLocaleDateString(
+                                                            'en-US',
+                                                            {
+                                                                day: 'numeric',
+                                                                month: 'short',
+                                                            }
+                                                        )}
                                                         {'  '}
-                                                        {new Date(inv.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                                                        {new Date(
+                                                            inv.created_at
+                                                        ).toLocaleTimeString(
+                                                            'en-US',
+                                                            {
+                                                                hour: '2-digit',
+                                                                minute: '2-digit',
+                                                            }
+                                                        )}
                                                     </p>
                                                 </td>
                                                 <td className="px-4 py-3 text-[12.5px] text-foreground">
-                                                    {inv.order_source === 'woocommerce' || inv.wc_order_id ? (
-                                                        <span className={QUIET}>Online store</span>
+                                                    {inv.order_source ===
+                                                        'woocommerce' ||
+                                                    inv.wc_order_id ? (
+                                                        <span className={QUIET}>
+                                                            Online store
+                                                        </span>
                                                     ) : inv.customer ? (
                                                         `${inv.customer.first_name || ''} ${inv.customer.last_name || ''}`.trim()
                                                     ) : (
-                                                        <span className="text-muted-foreground">Walk-in</span>
+                                                        <span className="text-muted-foreground">
+                                                            Walk-in
+                                                        </span>
                                                     )}
                                                 </td>
                                                 <td className="px-4 py-3 text-right text-[12.5px] tabular-nums text-muted-foreground">
-                                                    {inv.items?.reduce((sum, item) => sum + item.quantity, 0) || 0}
+                                                    {inv.items?.reduce(
+                                                        (sum, item) =>
+                                                            sum + item.quantity,
+                                                        0
+                                                    ) || 0}
                                                 </td>
-                                                <td className="px-4 py-3 text-right text-[12.5px] tabular-nums text-foreground">{fmt(inv.grand_total)}</td>
+                                                <td className="px-4 py-3 text-right text-[12.5px] tabular-nums text-foreground">
+                                                    {fmt(inv.grand_total)}
+                                                </td>
                                                 <td className="px-4 py-3 text-right text-[11.5px] uppercase tracking-[0.12em] text-muted-foreground">
                                                     {(inv.payments ?? []).length
-                                                        ? (inv.payments ?? []).map((pay) => pay.method.replaceAll('_', ' ')).join(' + ')
+                                                        ? (inv.payments ?? [])
+                                                              .map((pay) =>
+                                                                  pay.method.replaceAll(
+                                                                      '_',
+                                                                      ' '
+                                                                  )
+                                                              )
+                                                              .join(' + ')
                                                         : '—'}
                                                 </td>
                                             </tr>
@@ -1359,17 +2203,30 @@ const DailyReportManager = () => {
             {deleteConfirmVisible && deletingInvoice && (
                 <div
                     className="fixed inset-0 z-50 flex items-center justify-center bg-[#0d3542]/35 p-4"
-                    onClick={(e) => { if (e.target === e.currentTarget) { setDeleteConfirmVisible(false); setDeletingInvoice(null); } }}
+                    onClick={(e) => {
+                        if (e.target === e.currentTarget) {
+                            setDeleteConfirmVisible(false);
+                            setDeletingInvoice(null);
+                        }
+                    }}
                 >
                     <div className="w-full max-w-[420px] border border-border bg-card">
                         <div className="border-b border-border px-5 py-3">
-                            <h2 className="text-[13px] font-medium text-foreground">Delete receipt</h2>
-                            <p className={`${QUIET} mt-1`}>This cannot be undone</p>
+                            <h2 className="text-[13px] font-medium text-foreground">
+                                Delete receipt
+                            </h2>
+                            <p className={`${QUIET} mt-1`}>
+                                This cannot be undone
+                            </p>
                         </div>
                         <div className="px-5 py-4">
                             <p className="text-[12.5px] leading-relaxed text-foreground">
-                                Delete invoice <span className="tabular-nums">{deletingInvoice.invoice_number}</span>?
-                                Stock is returned to inventory and the transaction leaves the record.
+                                Delete invoice{' '}
+                                <span className="tabular-nums">
+                                    {deletingInvoice.invoice_number}
+                                </span>
+                                ? Stock is returned to inventory and the
+                                transaction leaves the record.
                             </p>
                             {deleteError && (
                                 <p className="mt-3 flex items-center gap-2 text-[12px] text-destructive">
@@ -1380,7 +2237,10 @@ const DailyReportManager = () => {
                         <div className="flex items-center justify-end gap-2 border-t border-border px-5 py-3">
                             <button
                                 type="button"
-                                onClick={() => { setDeleteConfirmVisible(false); setDeletingInvoice(null); }}
+                                onClick={() => {
+                                    setDeleteConfirmVisible(false);
+                                    setDeletingInvoice(null);
+                                }}
                                 disabled={deleting}
                                 className={`${QUIET} px-2 py-1 disabled:opacity-40`}
                             >
@@ -1392,7 +2252,14 @@ const DailyReportManager = () => {
                                 disabled={deleting}
                                 className="inline-flex items-center gap-2 border border-destructive px-3 py-2 text-[10px] font-medium uppercase tracking-[0.16em] text-destructive transition-colors hover:bg-destructive hover:text-destructive-foreground disabled:opacity-40"
                             >
-                                {deleting ? <RefreshCw size={12} className="animate-spin" /> : <Trash2 size={12} />}
+                                {deleting ? (
+                                    <RefreshCw
+                                        size={12}
+                                        className="animate-spin"
+                                    />
+                                ) : (
+                                    <Trash2 size={12} />
+                                )}
                                 {deleting ? 'Deleting' : 'Delete receipt'}
                             </button>
                         </div>

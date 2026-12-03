@@ -121,7 +121,7 @@ const ProductRow = React.memo(
                                     return (
                                         <span
                                             key={idx}
-                                            className={`inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.16em] ${isSize ? 'bg-destructive/10 text-destructive border border-red-500/20' : attr.color ? '' : 'bg-secondary text-muted-foreground '}`}
+                                            className={`inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.16em] ${isSize ? 'bg-destructive/10 text-destructive border border-destructive/30' : attr.color ? '' : 'bg-secondary text-muted-foreground '}`}
                                             style={
                                                 attr.color
                                                     ? {
@@ -172,9 +172,7 @@ const ProductRow = React.memo(
                             />
                         ) : (
                             <div className="flex items-center justify-end gap-1">
-                                <span className="drop-shadow-sm">
-                                    {p.stock_qty}
-                                </span>
+                                <span>{p.stock_qty}</span>
                                 <Box size={14} className="opacity-60" />
                             </div>
                         )}
@@ -1305,7 +1303,7 @@ const ProductsPage = () => {
                 </div>
 
                 {/* SKU Template Preview */}
-                <div className="p-6 bg-primary/5 rounded-3xl border border-primary/10">
+                <div className="border border-border bg-secondary p-5">
                     <div className="flex items-center justify-between mb-4">
                         <span className="text-[10px] font-medium text-primary uppercase tracking-[0.2em]">
                             SKU Template Preview
@@ -1314,7 +1312,7 @@ const ProductsPage = () => {
                             <div className="flex items-center gap-2">
                                 <Badge
                                     variant="outline"
-                                    className="bg-primary/10 text-primary border-emerald-500/20 px-3 py-1"
+                                    className="border border-primary/40 bg-transparent px-2.5 py-1 text-primary"
                                 >
                                     {totalToCreate} Products to Create
                                 </Badge>
@@ -1344,7 +1342,7 @@ const ProductsPage = () => {
                 {is2D ? (
                     <div className="space-y-6 animate-in zoom-in-95 duration-500">
                         <div className="flex items-center gap-4">
-                            <div className="h-1 w-10 bg-primary rounded-full" />
+                            <div className="h-px w-10 bg-primary" />
                             <h3 className="text-xs font-medium uppercase tracking-[0.4em] text-primary ">
                                 Stock Grid
                             </h3>
@@ -1416,7 +1414,7 @@ const ProductsPage = () => {
                     /* The Matrix Grid — 1D (single attribute, flat list) */
                     <div className="space-y-6 animate-in zoom-in-95 duration-500">
                         <div className="flex items-center gap-4">
-                            <div className="h-1 w-10 bg-primary rounded-full" />
+                            <div className="h-px w-10 bg-primary" />
                             <h3 className="text-xs font-medium uppercase tracking-[0.4em] text-primary">
                                 Stock List
                             </h3>
@@ -1819,7 +1817,7 @@ const ProductsPage = () => {
                                                                                     />
                                                                                 )}
                                                                             </button>
-                                                                            <div className="h-1 w-8 bg-primary rounded-full" />
+                                                                            <div className="h-px w-8 bg-primary" />
                                                                             <span className="text-[12px] font-medium uppercase tracking-[0.18em] text-primary">
                                                                                 {
                                                                                     group.name
@@ -2130,7 +2128,7 @@ const ProductsPage = () => {
                                                 )
                                             }
                                             disabled={deleteMutation.isPending}
-                                            className="h-12 px-6 text-[11px] font-medium uppercase tracking-[0.2em] border-red-500/30 text-destructive hover:bg-destructive hover:text-primary-foreground hover:border-red-500 transition-colors duration-150"
+                                            className="h-12 px-6 text-[11px] font-medium uppercase tracking-[0.2em] border-destructive/40 text-destructive hover:bg-destructive hover:text-primary-foreground hover:border-destructive transition-colors duration-150"
                                         >
                                             <Trash2
                                                 size={14}
@@ -2513,25 +2511,33 @@ const ProductsPage = () => {
                                         icon={Eye}
                                     >
                                         <div className="space-y-3">
-                                            <div className="p-4 bg-card border border-border shadow-sm">
+                                            <div className="border border-border bg-card p-4">
                                                 <label className="flex items-center gap-3 cursor-pointer">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={
-                                                            formData.is_active
+                                                    <button
+                                                        type="button"
+                                                        role="checkbox"
+                                                        aria-checked={
+                                                            !!formData.is_active
                                                         }
-                                                        onChange={(e) =>
+                                                        onClick={() =>
                                                             setFormData(
                                                                 (f) => ({
                                                                     ...f,
                                                                     is_active:
-                                                                        e.target
-                                                                            .checked,
+                                                                        !f.is_active,
                                                                 })
                                                             )
                                                         }
-                                                        className="w-4 h-4 text-primary bg-card border-gray-300 focus:ring-primary"
-                                                    />
+                                                        className={`grid h-4 w-4 shrink-0 place-items-center border transition-colors duration-150 ${formData.is_active ? 'border-primary bg-primary' : 'border-border hover:border-foreground/40'}`}
+                                                    >
+                                                        {formData.is_active && (
+                                                            <Check
+                                                                size={10}
+                                                                strokeWidth={3}
+                                                                className="text-primary-foreground"
+                                                            />
+                                                        )}
+                                                    </button>
                                                     <div>
                                                         <span className="text-xs font-medium uppercase tracking-[0.16em] text-foreground">
                                                             Active Product
@@ -2542,30 +2548,37 @@ const ProductsPage = () => {
                                                     </div>
                                                 </label>
                                             </div>
-                                            <div className="p-4 bg-card border border-border shadow-sm">
+                                            <div className="border border-border bg-card p-4">
                                                 <label className="flex items-center gap-3 cursor-pointer">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={
-                                                            formData.is_service
+                                                    <button
+                                                        type="button"
+                                                        role="checkbox"
+                                                        aria-checked={
+                                                            !!formData.is_service
                                                         }
-                                                        onChange={(e) =>
+                                                        onClick={() =>
                                                             setFormData(
                                                                 (f) => ({
                                                                     ...f,
                                                                     is_service:
-                                                                        e.target
-                                                                            .checked,
-                                                                    stock_qty: e
-                                                                        .target
-                                                                        .checked
-                                                                        ? ''
-                                                                        : f.stock_qty,
+                                                                        !f.is_service,
+                                                                    stock_qty:
+                                                                        !f.is_service
+                                                                            ? ''
+                                                                            : f.stock_qty,
                                                                 })
                                                             )
                                                         }
-                                                        className="w-4 h-4 text-primary bg-card border-gray-300 focus:ring-primary"
-                                                    />
+                                                        className={`grid h-4 w-4 shrink-0 place-items-center border transition-colors duration-150 ${formData.is_service ? 'border-primary bg-primary' : 'border-border hover:border-foreground/40'}`}
+                                                    >
+                                                        {formData.is_service && (
+                                                            <Check
+                                                                size={10}
+                                                                strokeWidth={3}
+                                                                className="text-primary-foreground"
+                                                            />
+                                                        )}
+                                                    </button>
                                                     <div>
                                                         <span className="text-xs font-medium uppercase tracking-[0.16em] text-foreground">
                                                             Service Item
@@ -2603,10 +2616,7 @@ const ProductsPage = () => {
                                     onClick={handleBulkEditClick}
                                     className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors group"
                                 >
-                                    <Command
-                                        size={12}
-                                        className="group-hover:scale-110 transition-transform"
-                                    />
+                                    <Command size={12} className="" />
                                     <span className="text-[10px] font-medium uppercase tracking-[0.2em]">
                                         Bulk Edit
                                     </span>
@@ -2618,10 +2628,7 @@ const ProductsPage = () => {
                                     }
                                     className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors group"
                                 >
-                                    <Printer
-                                        size={12}
-                                        className="group-hover:scale-110 transition-transform"
-                                    />
+                                    <Printer size={12} className="" />
                                     <span className="text-[10px] font-medium uppercase tracking-[0.2em]">
                                         Print Labels
                                     </span>
@@ -2668,12 +2675,9 @@ const ProductsPage = () => {
                                                 )
                                             );
                                     }}
-                                    className="flex items-center gap-2 text-red-400 hover:text-destructive transition-colors group"
+                                    className="group flex items-center gap-2 text-destructive transition-colors hover:opacity-80"
                                 >
-                                    <Trash2
-                                        size={12}
-                                        className="group-hover:scale-110 transition-transform"
-                                    />
+                                    <Trash2 size={12} className="" />
                                     <span className="text-[10px] font-medium uppercase tracking-[0.2em]">
                                         Delete
                                     </span>
