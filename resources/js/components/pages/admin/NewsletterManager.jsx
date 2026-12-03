@@ -1,48 +1,72 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Mail, Search, Trash2, ChevronLeft, ChevronRight, Phone, Download, AlertCircle, Check } from 'lucide-react';
+import {
+    Search,
+    Trash2,
+    ChevronLeft,
+    ChevronRight,
+    Download,
+    Mail,
+} from 'lucide-react';
 import axios from 'axios';
-import { motion, AnimatePresence } from 'framer-motion';
-import { LumaSpin } from "@/components/ui/luma-spin";
+import { LumaSpin } from '@/components/ui/luma-spin';
 import ErrorBoundary from '../../common/ErrorBoundary.jsx';
-import { useToast } from '@/components/ui/toast';
 import { useConfirm } from '@/components/ui/confirm-dialog';
+
+const MICRO =
+    'text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground';
+const ICON_BTN =
+    'inline-flex h-8 w-8 items-center justify-center border border-border text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground disabled:pointer-events-none disabled:opacity-40';
+
+const authHeaders = () => ({
+    Authorization: `Bearer ${
+        localStorage.getItem('admin_token') ||
+        sessionStorage.getItem('admin_token')
+    }`,
+});
 
 const NewsletterManager = () => {
     const [subscribers, setSubscribers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
+    const [searchInput, setSearchInput] = useState('');
     const [pagination, setPagination] = useState({
         current_page: 1,
         last_page: 1,
-        total: 0
+        total: 0,
     });
     const [deleting, setDeleting] = useState(null);
-    const { toast } = useToast();
+    const [notice, setNotice] = useState(null);
     const { confirm } = useConfirm();
 
-    const fetchSubscribers = useCallback(async (page = 1) => {
-        setLoading(true);
-        try {
-            const token = localStorage.getItem('admin_token') || sessionStorage.getItem('admin_token');
-            const response = await axios.get('/api/v1/admin/newsletter-subscriptions', {
-                params: { page, search },
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
+    const fetchSubscribers = useCallback(
+        async (page = 1) => {
+            setLoading(true);
+            try {
+                const response = await axios.get(
+                    '/api/v1/admin/newsletter-subscriptions',
+                    {
+                        params: { page, search },
+                        headers: authHeaders(),
+                    }
+                );
 
-            if (response.data.success) {
-                setSubscribers(response.data.data.data);
-                setPagination({
-                    current_page: response.data.data.current_page,
-                    last_page: response.data.data.last_page,
-                    total: response.data.data.total
-                });
+                if (response.data.success) {
+                    setSubscribers(response.data.data.data);
+                    setPagination({
+                        current_page: response.data.data.current_page,
+                        last_page: response.data.data.last_page,
+                        total: response.data.data.total,
+                    });
+                }
+            } catch (error) {
+                console.error('Error fetching subscribers:', error);
+                setNotice('Could not load the subscriber list.');
+            } finally {
+                setLoading(false);
             }
-        } catch (error) {
-            console.error('Error fetching subscribers:', error);
-        } finally {
-            setLoading(false);
-        }
-    }, [search]);
+        },
+        [search]
+    );
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -51,19 +75,31 @@ const NewsletterManager = () => {
         return () => clearTimeout(timer);
     }, [fetchSubscribers]);
 
-    const handleDelete = async (id) => {
-        if (!window.confirm('Are you sure you want to remove this subscriber?')) return;
-        
+    useEffect(() => {
+        const timer = setTimeout(() => setSearch(searchInput), 400);
+        return () => clearTimeout(timer);
+    }, [searchInput]);
+
+    const handleDelete = async (id, phone) => {
+        const ok = await confirm({
+            title: `Remove ${phone}?`,
+            message:
+                'They stop receiving the SMS newsletter. This cannot be undone.',
+            confirmLabel: 'Remove',
+            cancelLabel: 'Cancel',
+            danger: true,
+        });
+        if (!ok) return;
+
         setDeleting(id);
         try {
-            const token = localStorage.getItem('admin_token') || sessionStorage.getItem('admin_token');
             await axios.delete(`/api/v1/admin/newsletter-subscriptions/${id}`, {
-                headers: { 'Authorization': `Bearer ${token}` }
+                headers: authHeaders(),
             });
             fetchSubscribers(pagination.current_page);
         } catch (error) {
             console.error('Error deleting subscriber:', error);
-            alert('Failed to delete subscriber.');
+            setNotice('Could not remove that subscriber.');
         } finally {
             setDeleting(null);
         }
@@ -73,14 +109,22 @@ const NewsletterManager = () => {
         const headers = ['Phone Number', 'Subscribed At'];
         const csvContent = [
             headers.join(','),
-            ...subscribers.map(sub => `"${sub.phone_number}","${new Date(sub.created_at).toLocaleString()}"`)
+            ...subscribers.map(
+                (sub) =>
+                    `"${sub.phone_number}","${new Date(sub.created_at).toLocaleString()}"`
+            ),
         ].join('\n');
 
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const blob = new Blob([csvContent], {
+            type: 'text/csv;charset=utf-8;',
+        });
         const link = document.createElement('a');
         const url = URL.createObjectURL(blob);
         link.setAttribute('href', url);
-        link.setAttribute('download', `subscribers_${new Date().toISOString().split('T')[0]}.csv`);
+        link.setAttribute(
+            'download',
+            `subscribers_${new Date().toISOString().split('T')[0]}.csv`
+        );
         link.style.visibility = 'hidden';
         document.body.appendChild(link);
         link.click();
@@ -89,122 +133,184 @@ const NewsletterManager = () => {
 
     return (
         <ErrorBoundary>
-            <div className="p-8 space-y-8 font-sans">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="mx-auto max-w-[1240px] px-4 py-6 font-sans text-foreground sm:px-6 sm:py-8">
+                <header className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <h1 className="text-2xl font-serif text-gray-900 dark:text-foreground uppercase tracking-[0.2em] mb-1">
+                        <p
+                            className={`${MICRO} text-[#7a5c40] dark:text-[#b18a62]`}
+                        >
+                            Clients
+                        </p>
+                        <h1 className="mt-2 font-serif text-[clamp(26px,2.6vw,34px)] leading-[1.1] text-foreground">
                             Newsletter
                         </h1>
-                        <p className="text-sm text-gray-500 dark:text-muted-foreground/60 uppercase tracking-widest">
-                            Manage Your Audience
+                        <p className="mt-1.5 text-[12.5px] tabular-nums text-muted-foreground">
+                            {pagination.total} subscribers · SMS
                         </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-4">
-                        <motion.button
-                            whileTap={{ scale: 0.95 }}
-                            onClick={handleExport}
-                            className="flex items-center gap-3 bg-black dark:bg-white text-white dark:text-black rounded-xl py-3 px-6 text-xs font-bold uppercase tracking-[0.2em] hover:opacity-90 transition-all shadow-none"
-                        >
-                            <Download size={14} />
-                            <span>Export CSV</span>
-                        </motion.button>
-                    </div>
-                </div>
+                    <button
+                        type="button"
+                        onClick={handleExport}
+                        className="inline-flex h-10 items-center gap-2 self-start border border-border px-3.5 text-[11px] uppercase tracking-[0.14em] text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground sm:self-auto"
+                    >
+                        <Download size={13} strokeWidth={1.6} />
+                        Export CSV
+                    </button>
+                </header>
 
-                <div className="bg-white dark:bg-card border border-black/5 dark:border-border rounded-xl shadow-none overflow-hidden min-h-[400px]">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse">
-                            <thead>
-                                <tr className="border-b border-black/5 dark:border-border bg-black/[0.02] dark:bg-background">
-                                    <th className="px-8 py-6 text-xs font-bold text-gray-500 dark:text-muted-foreground/40 uppercase tracking-[0.2em]">Contact Information</th>
-                                    <th className="px-8 py-6 text-xs font-bold text-gray-500 dark:text-muted-foreground/40 uppercase tracking-[0.2em]">Status</th>
-                                    <th className="px-8 py-6 text-xs font-bold text-gray-500 dark:text-muted-foreground/40 uppercase tracking-[0.2em]">Joined Date</th>
-                                    <th className="px-8 py-6 text-xs font-bold text-gray-500 dark:text-muted-foreground/40 uppercase tracking-[0.2em] text-right">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-black/5 dark:divide-border">
-                                {loading ? (
-                                    <tr>
-                                        <td colSpan="4" className="py-32 text-center">
-                                            <div className="flex flex-col items-center justify-center space-y-4">
-                                                <LumaSpin size="xl" />
-                                                <p className="text-[10px] font-black uppercase tracking-[0.4em] text-gray-400 dark:text-muted-foreground/40">Gathering Subscribers...</p>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ) : subscribers.length > 0 ? (
-                                    subscribers.map((sub) => (
-                                        <tr key={sub.id} className="border-b border-black/5 dark:border-white/5 last:border-0 group hover:bg-black/[0.01] dark:hover:bg-white/[0.01] transition-colors">
-                                            <td className="px-8 py-6">
-                                                <div className="flex items-center gap-4">
-                                                    <div className="h-10 w-10 rounded-full bg-black/5 dark:bg-white/5 flex items-center justify-center border border-black/5 dark:border-white/5 group-hover:border-attire-accent/30 transition-colors">
-                                                        <Phone size={16} className="text-gray-400 dark:text-attire-silver group-hover:text-attire-accent transition-colors" />
-                                                    </div>
-                                                    <div>
-                                                        <p className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider">{sub.phone_number}</p>
-                                                        <p className="text-xs text-gray-400 dark:text-attire-silver/40 font-mono italic">SMS Channel</p>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td className="px-8 py-6">
-                                                <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-widest border text-green-500 bg-green-500/10 border-green-500/20">
-                                                    Active
-                                                </span>
-                                            </td>
-                                            <td className="px-8 py-6">
-                                                <div className="flex flex-col">
-                                                    <span className="text-xs text-gray-900 dark:text-white font-medium">{new Date(sub.created_at).toLocaleDateString()}</span>
-                                                    <span className="text-xs text-gray-400 dark:text-attire-silver/40 font-mono">{new Date(sub.created_at).toLocaleTimeString()}</span>
-                                                </div>
-                                            </td>
-                                            <td className="px-8 py-6 text-right">
-                                                <button 
-                                                    onClick={() => handleDelete(sub.id)}
-                                                    disabled={deleting === sub.id}
-                                                    className="p-3 bg-red-500/10 text-red-500 rounded-xl hover:bg-red-500 hover:text-white transition-all disabled:opacity-50"
-                                                >
-                                                    <Trash2 size={16} />
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    ))
-                                ) : (
-                                    <tr>
-                                        <td colSpan="4" className="px-8 py-20 text-center">
-                                            <div className="w-16 h-16 bg-black/5 dark:bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4 border border-black/5 dark:border-white/5">
-                                                <Mail className="text-gray-400 dark:text-attire-silver/30" />
-                                            </div>
-                                            <p className="text-gray-400 dark:text-attire-silver/60 text-xs uppercase tracking-widest">No subscribers found.</p>
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
+                <div className="mt-4 space-y-4">
+                    {notice && (
+                        <p className="border-l-2 border-l-primary bg-secondary px-4 py-3 text-[12.5px] text-foreground">
+                            {notice}
+                        </p>
+                    )}
+
+                    <section className="flex items-center gap-2 border border-border bg-card p-2">
+                        <div className="relative flex-1">
+                            <Search
+                                size={13}
+                                strokeWidth={1.6}
+                                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                            />
+                            <input
+                                type="text"
+                                placeholder="Search a phone number"
+                                value={searchInput}
+                                onChange={(e) => setSearchInput(e.target.value)}
+                                className="h-[46px] w-full border border-border bg-secondary pl-9 pr-3 text-[13px] text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground focus:border-foreground/40"
+                            />
+                        </div>
+                    </section>
+
+                    <section className="border border-border bg-card">
+                        <div className="hidden items-center gap-4 border-b border-border px-4 py-2 sm:flex">
+                            <div className={`${MICRO} flex-1`}>Number</div>
+                            <div className={`${MICRO} w-24`}>Channel</div>
+                            <div className={`${MICRO} w-24`}>Status</div>
+                            <div className={`${MICRO} w-40`}>Joined</div>
+                            <div className={`${MICRO} w-8 text-right`} />
+                        </div>
+
+                        {loading ? (
+                            <div className="flex justify-center py-24">
+                                <LumaSpin size="lg" />
+                            </div>
+                        ) : subscribers.length === 0 ? (
+                            <div className="px-6 py-16 text-center">
+                                <Mail
+                                    size={18}
+                                    strokeWidth={1.4}
+                                    className="mx-auto text-muted-foreground/60"
+                                />
+                                <p className="mt-3 text-[13px] text-foreground">
+                                    {search
+                                        ? 'No number matches that'
+                                        : 'No subscribers yet'}
+                                </p>
+                                <p className="mt-1 text-[12px] text-muted-foreground">
+                                    {search
+                                        ? 'Try a shorter search.'
+                                        : 'Numbers collected on the storefront land here.'}
+                                </p>
+                            </div>
+                        ) : (
+                            <div>
+                                {subscribers.map((sub) => (
+                                    <div
+                                        key={sub.id}
+                                        className="flex flex-wrap items-center gap-4 border-b border-border px-4 py-3 last:border-0 hover:bg-secondary/50"
+                                    >
+                                        <p className="min-w-0 flex-1 font-mono text-[13px] tabular-nums text-foreground">
+                                            {sub.phone_number}
+                                        </p>
+
+                                        <p className="w-24 shrink-0 text-[11.5px] text-muted-foreground">
+                                            SMS
+                                        </p>
+
+                                        <div className="flex w-24 shrink-0 items-center gap-1.5">
+                                            <span className="h-1.5 w-1.5 bg-primary" />
+                                            <span className={MICRO}>
+                                                Active
+                                            </span>
+                                        </div>
+
+                                        <div className="w-40 shrink-0">
+                                            <p className="text-[12px] tabular-nums text-foreground">
+                                                {new Date(
+                                                    sub.created_at
+                                                ).toLocaleDateString()}
+                                            </p>
+                                            <p className="mt-0.5 font-mono text-[10.5px] tabular-nums text-muted-foreground">
+                                                {new Date(
+                                                    sub.created_at
+                                                ).toLocaleTimeString()}
+                                            </p>
+                                        </div>
+
+                                        <div className="flex w-8 shrink-0 justify-end">
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    handleDelete(
+                                                        sub.id,
+                                                        sub.phone_number
+                                                    )
+                                                }
+                                                disabled={deleting === sub.id}
+                                                title="Remove subscriber"
+                                                aria-label={`Remove ${sub.phone_number}`}
+                                                className={`${ICON_BTN} hover:border-destructive/40 hover:text-destructive`}
+                                            >
+                                                <Trash2
+                                                    size={12}
+                                                    strokeWidth={1.6}
+                                                />
+                                            </button>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </section>
 
                     {pagination.last_page > 1 && (
-                        <div className="px-8 py-6 border-t border-black/5 dark:border-border flex items-center justify-between">
-                            <p className="text-xs font-bold text-gray-500 dark:text-muted-foreground/40 uppercase tracking-widest">
-                                Showing {subscribers.length} subscribers
+                        <div className="flex items-center justify-between gap-3">
+                            <p className="text-[11px] tabular-nums text-muted-foreground">
+                                Page {pagination.current_page} of{' '}
+                                {pagination.last_page} · {subscribers.length}{' '}
+                                shown
                             </p>
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-1">
                                 <button
-                                    onClick={() => fetchSubscribers(pagination.current_page - 1)}
+                                    type="button"
+                                    title="Previous page"
+                                    onClick={() =>
+                                        fetchSubscribers(
+                                            pagination.current_page - 1
+                                        )
+                                    }
                                     disabled={pagination.current_page === 1}
-                                    className="p-2 border border-black/5 dark:border-border rounded-xl disabled:opacity-30 hover:text-primary transition-all"
+                                    className={ICON_BTN}
                                 >
-                                    <ChevronLeft size={16} />
+                                    <ChevronLeft size={13} strokeWidth={1.6} />
                                 </button>
-                                <span className="text-xs font-bold text-gray-900 dark:text-white uppercase tracking-[0.2em] px-4">
-                                    Page {pagination.current_page} of {pagination.last_page}
-                                </span>
                                 <button
-                                    onClick={() => fetchSubscribers(pagination.current_page + 1)}
-                                    disabled={pagination.current_page === pagination.last_page}
-                                    className="p-2 border border-black/5 dark:border-border rounded-xl disabled:opacity-30 hover:text-primary transition-all"
+                                    type="button"
+                                    title="Next page"
+                                    onClick={() =>
+                                        fetchSubscribers(
+                                            pagination.current_page + 1
+                                        )
+                                    }
+                                    disabled={
+                                        pagination.current_page ===
+                                        pagination.last_page
+                                    }
+                                    className={ICON_BTN}
                                 >
-                                    <ChevronRight size={16} />
+                                    <ChevronRight size={13} strokeWidth={1.6} />
                                 </button>
                             </div>
                         </div>
