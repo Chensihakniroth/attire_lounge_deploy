@@ -16,7 +16,6 @@ import {
     Calendar,
     ShoppingBag,
 } from 'lucide-react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useToast } from '../../ui/toast';
 import { useAdmin } from './AdminContext';
 import { AIThinkingBlock } from '../../ui/ai-thinking-block';
@@ -622,7 +621,6 @@ export default function AiAgentChat() {
     const listRef = useRef(null);
     const bottomRef = useRef(null);
     const textareaRef = useRef(null);
-    const reduceMotion = useReducedMotion();
 
     // Re-sync history when the account or active outlet changes.
     useEffect(() => {
@@ -1165,110 +1163,88 @@ export default function AiAgentChat() {
                             </span>
                             <ChevronDown size={13} />
                         </button>
+                        {modelPanelOpen && (
+                            <>
+                                <div
+                                    className="fixed inset-0 z-20"
+                                    onClick={() => setModelPanelOpen(false)}
+                                />
+                                <div className="absolute right-0 top-full z-30 mt-1.5 w-[19rem] border border-border bg-popover p-3 shadow-[0_24px_48px_-32px_rgba(13,53,66,0.45)]">
+                                    <div className="mb-3 flex items-center justify-between">
+                                        <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                            Model
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setModelPanelOpen(false)
+                                            }
+                                            className="p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                        >
+                                            <X size={13} />
+                                        </button>
+                                    </div>
 
-                        <AnimatePresence>
-                            {modelPanelOpen && (
-                                <>
-                                    <div
-                                        className="fixed inset-0 z-20"
-                                        onClick={() => setModelPanelOpen(false)}
-                                    />
-                                    <motion.div
-                                        initial={
-                                            reduceMotion
-                                                ? false
-                                                : { opacity: 0, y: -4 }
-                                        }
-                                        animate={{ opacity: 1, y: 0 }}
-                                        exit={
-                                            reduceMotion
-                                                ? undefined
-                                                : { opacity: 0, y: -4 }
-                                        }
-                                        transition={{ duration: 0.14 }}
-                                        className="absolute right-0 top-full z-30 mt-1.5 w-[19rem] border border-border bg-popover p-3 shadow-[0_24px_48px_-32px_rgba(13,53,66,0.45)]"
-                                    >
-                                        <div className="mb-3 flex items-center justify-between">
-                                            <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                    <div className="space-y-2.5">
+                                        <label className="block">
+                                            <span className="mb-1 block text-[11px] font-medium text-muted-foreground">
+                                                Provider URL
+                                            </span>
+                                            <input
+                                                value={modelSettings.api_base}
+                                                onChange={(e) =>
+                                                    setModelSettings(
+                                                        (prev) => ({
+                                                            ...prev,
+                                                            api_base:
+                                                                e.target.value,
+                                                        })
+                                                    )
+                                                }
+                                                className="h-[40px] w-full border border-border bg-secondary px-2.5 text-[12px] text-foreground outline-none transition-colors duration-150 focus:border-foreground/40"
+                                            />
+                                        </label>
+
+                                        <label className="block">
+                                            <span className="mb-1 block text-[11px] font-medium text-muted-foreground">
                                                 Model
                                             </span>
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    setModelPanelOpen(false)
+                                            <HouseSelect
+                                                id="ai-model"
+                                                ariaLabel="Model"
+                                                variant="control"
+                                                value={modelSettings.model}
+                                                onChange={(v) =>
+                                                    setModelSettings(
+                                                        (prev) => ({
+                                                            ...prev,
+                                                            model: v,
+                                                        })
+                                                    )
                                                 }
-                                                className="p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                                            >
-                                                <X size={13} />
-                                            </button>
-                                        </div>
+                                                options={(
+                                                    modelSettings.available_models ||
+                                                    []
+                                                ).map((option) => ({
+                                                    label: option,
+                                                    value: option,
+                                                }))}
+                                                placeholder="Pick a model"
+                                            />
+                                        </label>
 
-                                        <div className="space-y-2.5">
-                                            <label className="block">
-                                                <span className="mb-1 block text-[11px] font-medium text-muted-foreground">
-                                                    Provider URL
-                                                </span>
-                                                <input
-                                                    value={
-                                                        modelSettings.api_base
-                                                    }
-                                                    onChange={(e) =>
-                                                        setModelSettings(
-                                                            (prev) => ({
-                                                                ...prev,
-                                                                api_base:
-                                                                    e.target
-                                                                        .value,
-                                                            })
-                                                        )
-                                                    }
-                                                    className="h-[40px] w-full border border-border bg-secondary px-2.5 text-[12px] text-foreground outline-none transition-colors duration-150 focus:border-foreground/40"
-                                                />
-                                            </label>
-
-                                            <label className="block">
-                                                <span className="mb-1 block text-[11px] font-medium text-muted-foreground">
-                                                    Model
-                                                </span>
-                                                <HouseSelect
-                                                    id="ai-model"
-                                                    ariaLabel="Model"
-                                                    variant="control"
-                                                    value={modelSettings.model}
-                                                    onChange={(v) =>
-                                                        setModelSettings(
-                                                            (prev) => ({
-                                                                ...prev,
-                                                                model: v,
-                                                            })
-                                                        )
-                                                    }
-                                                    options={(
-                                                        modelSettings.available_models ||
-                                                        []
-                                                    ).map((option) => ({
-                                                        label: option,
-                                                        value: option,
-                                                    }))}
-                                                    placeholder="Pick a model"
-                                                />
-                                            </label>
-
-                                            <button
-                                                type="button"
-                                                onClick={handleModelChange}
-                                                disabled={savingModel}
-                                                className="h-[40px] w-full bg-primary text-[10.5px] uppercase tracking-[0.16em] text-primary-foreground transition-colors duration-150 hover:opacity-90 disabled:opacity-50"
-                                            >
-                                                {savingModel
-                                                    ? 'Saving...'
-                                                    : 'Save'}
-                                            </button>
-                                        </div>
-                                    </motion.div>
-                                </>
-                            )}
-                        </AnimatePresence>
+                                        <button
+                                            type="button"
+                                            onClick={handleModelChange}
+                                            disabled={savingModel}
+                                            className="h-[40px] w-full bg-primary text-[10.5px] uppercase tracking-[0.16em] text-primary-foreground transition-colors duration-150 hover:opacity-90 disabled:opacity-50"
+                                        >
+                                            {savingModel ? 'Saving...' : 'Save'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </>
+                        )}
                     </div>
 
                     {messages.length > 0 && (
@@ -1314,17 +1290,7 @@ export default function AiAgentChat() {
                 <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col px-4 py-6 sm:px-6">
                     {messages.length === 0 ? (
                         <div className="my-auto flex flex-col items-center py-6 text-center">
-                            <motion.div
-                                initial={
-                                    reduceMotion ? false : { opacity: 0, y: 8 }
-                                }
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{
-                                    duration: 0.3,
-                                    ease: [0.16, 1, 0.3, 1],
-                                }}
-                                className="flex w-full flex-col items-center"
-                            >
+                            <div className="flex w-full flex-col items-center">
                                 <img
                                     src={outletLogo}
                                     alt=""
@@ -1346,28 +1312,16 @@ export default function AiAgentChat() {
                                     </span>
                                     .
                                 </p>
-                            </motion.div>
+                            </div>
 
                             <div className="mt-8 grid w-full max-w-xl grid-cols-1 gap-2 sm:grid-cols-2">
                                 {SUGGESTIONS.map((item, idx) => {
                                     const Icon = item.icon;
 
                                     return (
-                                        <motion.button
+                                        <button
                                             key={item.title}
-                                            initial={
-                                                reduceMotion
-                                                    ? false
-                                                    : { opacity: 0, y: 6 }
-                                            }
-                                            animate={{ opacity: 1, y: 0 }}
-                                            transition={{
-                                                duration: 0.24,
-                                                delay: reduceMotion
-                                                    ? 0
-                                                    : idx * 0.04,
-                                                ease: [0.16, 1, 0.3, 1],
-                                            }}
+
                                             type="button"
                                             onClick={() => {
                                                 setInputValue(item.prompt);
@@ -1387,7 +1341,7 @@ export default function AiAgentChat() {
                                                     {item.desc}
                                                 </span>
                                             </span>
-                                        </motion.button>
+                                        </button>
                                     );
                                 })}
                             </div>
@@ -1402,18 +1356,9 @@ export default function AiAgentChat() {
                                     !loading;
 
                                 return (
-                                    <motion.div
+                                    <div
                                         key={idx}
-                                        initial={
-                                            reduceMotion
-                                                ? false
-                                                : { opacity: 0, y: 4 }
-                                        }
-                                        animate={{ opacity: 1, y: 0 }}
-                                        transition={{
-                                            duration: 0.22,
-                                            ease: [0.16, 1, 0.3, 1],
-                                        }}
+
                                         className={`group flex flex-col ${
                                             isUser ? 'items-end' : 'items-start'
                                         }`}
@@ -1537,7 +1482,7 @@ export default function AiAgentChat() {
                                                 )}
                                             </div>
                                         )}
-                                    </motion.div>
+                                    </div>
                                 );
                             })}
 
@@ -1633,32 +1578,21 @@ export default function AiAgentChat() {
             </div>
 
             {/* Scroll to top */}
-            <AnimatePresence>
-                {showScrollTop && (
-                    <motion.button
-                        initial={
-                            reduceMotion ? false : { opacity: 0, scale: 0.9 }
-                        }
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={
-                            reduceMotion
-                                ? undefined
-                                : { opacity: 0, scale: 0.9 }
-                        }
-                        type="button"
-                        onClick={() =>
-                            listRef.current?.scrollTo({
-                                top: 0,
-                                behavior: 'smooth',
-                            })
-                        }
-                        className="fixed bottom-32 right-6 z-20 flex h-8 w-8 items-center justify-center border border-border bg-card text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground sm:right-10"
-                        title="Scroll to top"
-                    >
-                        <ArrowUp size={15} />
-                    </motion.button>
-                )}
-            </AnimatePresence>
+            {showScrollTop && (
+                <button
+                    type="button"
+                    onClick={() =>
+                        listRef.current?.scrollTo({
+                            top: 0,
+                            behavior: 'smooth',
+                        })
+                    }
+                    className="fixed bottom-32 right-6 z-20 flex h-8 w-8 items-center justify-center border border-border bg-card text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground sm:right-10"
+                    title="Scroll to top"
+                >
+                    <ArrowUp size={15} />
+                </button>
+            )}
         </div>
     );
 }
