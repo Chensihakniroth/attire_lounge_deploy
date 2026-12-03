@@ -1,83 +1,51 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, Check, AlertCircle, RefreshCw, ChevronLeft, Plus, Trash2, ImageIcon, Sparkles, Loader2 } from 'lucide-react';
+import { Check, X, RefreshCw, ChevronLeft, Plus, Trash2 } from 'lucide-react';
 import axios from 'axios';
+import { LumaSpin } from '../../ui/luma-spin';
+import HouseSelect from '../../common/HouseSelect';
 import { useAdmin } from './AdminContext';
-import { useToast } from '@/components/ui/toast';
 import { useConfirm } from '@/components/ui/confirm-dialog';
+import { Section, Field, inputBase } from './common/FormPrimitives';
 
-const CustomDropdown = ({ selected, options, onChange, icon: Icon = RefreshCw, className = "", label = "Select Option" }) => {
-    const [isOpen, setIsOpen] = useState(false);
-    const selectedItem = options.find(o => o.id === selected || o.name === selected);
-    const displayName = selectedItem ? selectedItem.name : label;
+const MICRO =
+    'text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground';
+const MAX_PRODUCTS = 10;
 
-    return (
-        <div className={`relative ${className}`}>
-            <button
-                type="button"
-                onClick={() => setIsOpen(!isOpen)}
-                className="w-full bg-black/5 dark:bg-background border border-black/5 dark:border-border rounded-xl py-4 px-6 text-gray-900 dark:text-foreground text-sm text-left focus:border-primary outline-none transition-all cursor-pointer flex items-center justify-between group"
-            >
-                <div className="flex items-center gap-3">
-                    <Icon className="text-gray-400 dark:text-muted-foreground/50 group-hover:text-primary transition-colors" size={18} />
-                    <span className="truncate">{displayName}</span>
-                </div>
-                <div className={`transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}>
-                    <ChevronDown size={16} className="text-gray-300 dark:text-muted-foreground/30" />
-                </div>
-            </button>
+const AVAILABILITY = [
+    { name: 'In stock', value: 'In Stock' },
+    { name: 'Low stock', value: 'Low Stock' },
+    { name: 'Out of stock', value: 'Out of Stock' },
+];
 
-            {isOpen && (
-                <>
-                    <div className="fixed inset-0 z-[60]" onClick={() => setIsOpen(false)} />
-                    <motion.div
-                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        className="absolute top-full left-0 right-0 mt-2 z-[70] bg-white dark:bg-card border border-black/5 dark:border-border rounded-xl overflow-hidden shadow-none backdrop-blur-xl"
-                    >
-                        <div className="max-h-60 overflow-y-auto p-2 scrollbar-hide">
-                            {options.map((opt, idx) => (
-                                <button
-                                    key={opt.id}
-                                    type="button"
-                                    onClick={() => { onChange(opt.id); setIsOpen(false); }}
-                                    className={`w-full text-left px-4 py-3 rounded-lg text-xs font-bold uppercase tracking-widest transition-all ${idx > 0 ? 'mt-1' : ''} ${(selected === opt.id) ? 'bg-primary text-white dark:text-black' : 'text-gray-500 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-background hover:text-gray-900 dark:hover:text-foreground'}`}
-                                >
-                                    {opt.name}
-                                </button>
-                            ))}
-                        </div>
-                    </motion.div>
-                </>
-            )}
-        </div>
-    );
-};
-
-const ChevronDown = ({ size, className }) => (
-    <svg 
-        width={size} 
-        height={size} 
-        viewBox="0 0 24 24" 
-        fill="none" 
-        stroke="currentColor" 
-        strokeWidth="2" 
-        strokeLinecap="round" 
-        strokeLinejoin="round" 
-        className={className}
-    >
-        <path d="m6 9 6 6 6-6"/>
-    </svg>
-);
+const SIZES = [
+    'XS',
+    'S',
+    'M',
+    'L',
+    'XL',
+    'XXL',
+    '28',
+    '30',
+    '32',
+    '34',
+    '36',
+    '38',
+    '44',
+    '46',
+    '48',
+    '50',
+    '52',
+    '54',
+    '56',
+];
 
 const BulkProductEditor = () => {
     const navigate = useNavigate();
     const { setIsEditing } = useAdmin();
+    const { confirm } = useConfirm();
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState(null);
-    const { toast } = useToast();
-    const { confirm } = useConfirm();
     const [formData, setFormData] = useState({
         base_name: '',
         price: '',
@@ -92,7 +60,7 @@ const BulkProductEditor = () => {
         sizing: [],
         category_id: '',
         collection_id: '',
-        images: []
+        images: [],
     });
 
     const [categories, setCategories] = useState([]);
@@ -104,6 +72,10 @@ const BulkProductEditor = () => {
         return () => setIsEditing(false);
     }, [setIsEditing]);
 
+    const updateField = (key, value) =>
+        setFormData((prev) => ({ ...prev, [key]: value }));
+
+    /* ─── Compression ─────────────────────────────────────────────── */
     const compressImage = (file) => {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
@@ -114,8 +86,8 @@ const BulkProductEditor = () => {
                 img.onload = () => {
                     const canvas = document.createElement('canvas');
                     const ctx = canvas.getContext('2d');
-                    
-                    // Increased to 2000px to maintain high resolution for zooming
+
+                    // 2000px keeps enough resolution for the storefront zoom.
                     const MAX_WIDTH = 2000;
                     const MAX_HEIGHT = 2000;
                     let width = img.width;
@@ -136,31 +108,38 @@ const BulkProductEditor = () => {
                     canvas.width = width;
                     canvas.height = height;
 
-                    // This makes a massive difference for downsampling sharpness in the browser
                     ctx.imageSmoothingEnabled = true;
-                    ctx.imageSmoothingQuality = "high";
-                    
+                    ctx.imageSmoothingQuality = 'high';
                     ctx.drawImage(img, 0, 0, width, height);
 
-                    let quality = 0.95; // Start extremely high
-                    const targetSize = 800 * 1024; // 800KB max
-                    
+                    let quality = 0.95;
+                    const targetSize = 800 * 1024;
+
                     const tryCompress = () => {
-                        canvas.toBlob((blob) => {
-                            // Don't let quality drop below 0.65 to prevent JPEG artifacts taking over
-                            if (blob.size > targetSize && quality > 0.65) {
-                                quality -= 0.05; // Drop slower for finer tuning
-                                tryCompress();
-                            } else {
-                                const compressedFile = new File([blob], file.name.replace(/\.[^/.]+$/, "") + ".jpg", {
-                                    type: 'image/jpeg',
-                                    lastModified: Date.now()
-                                });
-                                resolve(compressedFile);
-                            }
-                        }, 'image/jpeg', quality);
+                        canvas.toBlob(
+                            (blob) => {
+                                // Never below 0.65, or the JPEG artifacts take over.
+                                if (blob.size > targetSize && quality > 0.65) {
+                                    quality -= 0.05;
+                                    tryCompress();
+                                } else {
+                                    const compressedFile = new File(
+                                        [blob],
+                                        file.name.replace(/\.[^/.]+$/, '') +
+                                            '.jpg',
+                                        {
+                                            type: 'image/jpeg',
+                                            lastModified: Date.now(),
+                                        }
+                                    );
+                                    resolve(compressedFile);
+                                }
+                            },
+                            'image/jpeg',
+                            quality
+                        );
                     };
-                    
+
                     tryCompress();
                 };
                 img.onerror = reject;
@@ -169,21 +148,25 @@ const BulkProductEditor = () => {
         });
     };
 
+    /* ─── Upload ──────────────────────────────────────────────────── */
     const handleMultipleImageUpload = async (e) => {
         const files = Array.from(e.target.files);
         if (files.length === 0) return;
 
-        if (formData.images.length + files.length > 10) {
-            toast.error("Maximum 10 products can be uploaded at once.");
+        if (formData.images.length + files.length > MAX_PRODUCTS) {
+            setError(
+                `A batch is ten products at most. You have ${MAX_PRODUCTS - formData.images.length} left.`
+            );
             return;
         }
 
         if (!formData.collection_id) {
             const ok = await confirm({
-                title: 'No collection selected',
-                message: 'The images will be uploaded to the general assets folder. Continue?',
+                title: 'No collection picked',
+                message:
+                    'The photos go to the general assets folder instead. You can still attach them to products.',
+                confirmLabel: 'Upload',
                 cancelLabel: 'Cancel',
-                confirmLabel: 'Continue',
             });
             if (!ok) return;
         }
@@ -195,64 +178,91 @@ const BulkProductEditor = () => {
             for (let i = 0; i < files.length; i++) {
                 const originalFile = files[i];
                 let fileToUpload = originalFile;
-                
-                // Compress only if it's an image that's likely large (e.g. over 500kb)
-                if (originalFile.type.startsWith('image/') && originalFile.size > 500 * 1024) {
+
+                if (
+                    originalFile.type.startsWith('image/') &&
+                    originalFile.size > 500 * 1024
+                ) {
                     try {
                         fileToUpload = await compressImage(originalFile);
-                    } catch (e) {
-                        console.warn("Compression failed, using original file", e);
+                    } catch (err) {
+                        console.warn(
+                            'Compression failed, using the original',
+                            err
+                        );
                     }
                 }
-                
-                const formDataUpload = new FormData();
-                formDataUpload.append('image', fileToUpload);
-                if (formData.collection_id) {
-                    formDataUpload.append('collection_id', formData.collection_id);
-                }
 
-                const response = await axios.post('/api/v1/admin/images/upload', formDataUpload, {
-                    headers: { 'Content-Type': 'multipart/form-data' }
-                });
-                
-                if (response.data.url) {
-                    uploadedUrls.push(response.data.url);
-                }
+                const upload = new FormData();
+                upload.append('image', fileToUpload);
+                if (formData.collection_id)
+                    upload.append('collection_id', formData.collection_id);
+
+                const response = await axios.post(
+                    '/api/v1/admin/images/upload',
+                    upload,
+                    {
+                        headers: { 'Content-Type': 'multipart/form-data' },
+                    }
+                );
+
+                if (response.data.url) uploadedUrls.push(response.data.url);
             }
-            
-            setFormData(prev => ({
+
+            setFormData((prev) => ({
                 ...prev,
-                images: [...prev.images, ...uploadedUrls]
+                images: [...prev.images, ...uploadedUrls],
             }));
+            setError(null);
         } catch (err) {
-            console.error("❌ Bulk Upload Failed at Step:", uploadedUrls.length + 1);
-            console.error("Error Detail:", err.response?.data || err.message);
-            setError('Failed to upload some images. Please check the console for details.');
+            console.error(
+                'Bulk upload failed at step',
+                uploadedUrls.length + 1,
+                err.response?.data || err.message
+            );
+            setError(
+                `That batch stopped at photo ${uploadedUrls.length + 1}. ${
+                    err.response?.data?.message ||
+                    'Check the file and try again.'
+                }`
+            );
         } finally {
             setUploading(false);
         }
     };
 
     const handleRemoveImage = (indexToRemove) => {
-        setFormData(prev => ({
+        setFormData((prev) => ({
             ...prev,
-            images: prev.images.filter((_, index) => index !== indexToRemove)
+            images: prev.images.filter((_, index) => index !== indexToRemove),
         }));
     };
 
+    /* ─── Metadata ────────────────────────────────────────────────── */
     useEffect(() => {
         const fetchMetadata = async () => {
             try {
                 const [catsRes, collsRes] = await Promise.all([
                     axios.get('/api/v1/products/categories'),
-                    axios.get('/api/v1/products/collections')
+                    axios.get('/api/v1/products/collections'),
                 ]);
-                
+
                 if (catsRes.data?.success) {
-                    setCategories(catsRes.data.data.map(c => typeof c === 'object' ? { name: c.name, id: c.id } : { name: c, id: c }));
+                    setCategories(
+                        catsRes.data.data.map((c) =>
+                            typeof c === 'object'
+                                ? { name: c.name, id: c.id }
+                                : { name: c, id: c }
+                        )
+                    );
                 }
                 if (collsRes.data?.success) {
-                    setCollections(collsRes.data.data.map(c => ({ name: c.name, id: c.id })));
+                    setCollections(
+                        collsRes.data.data.map((c) => ({
+                            name: c.name,
+                            id: c.id,
+                        }))
+                    );
                 }
             } catch (err) {
                 console.error('Failed to fetch metadata:', err);
@@ -261,286 +271,450 @@ const BulkProductEditor = () => {
         fetchMetadata();
     }, []);
 
+    /* ─── Submit ──────────────────────────────────────────────────── */
     const handleSubmit = async (e) => {
         e.preventDefault();
-        
+
         if (!formData.category_id) {
-            setError("Please select a category.");
+            setError('Pick a category before saving.');
             return;
         }
 
         if (formData.images.length === 0) {
-            setError("Please upload at least one masterpiece photo.");
+            setError('Add at least one photo. Each photo becomes one product.');
             return;
         }
 
         setSaving(true);
         setError(null);
         try {
-            const response = await axios.post('/api/v1/admin/products/bulk', formData);
-            if (response.data.success) {
-                navigate('/admin/products');
-            }
+            const response = await axios.post(
+                '/api/v1/admin/products/bulk',
+                formData
+            );
+            if (response.data.success) navigate('/admin/products');
         } catch (err) {
             console.error('Failed to save bulk products:', err);
-            setError(err.response?.data?.message || 'Failed to create masterpieces. Please try again.');
+            setError(
+                err.response?.data?.message ||
+                    'Could not create the batch. Try again.'
+            );
         } finally {
             setSaving(false);
         }
     };
 
+    const toggleSize = (size) => {
+        setFormData((prev) => ({
+            ...prev,
+            sizing: prev.sizing.includes(size)
+                ? prev.sizing.filter((s) => s !== size)
+                : [...prev.sizing, size],
+        }));
+    };
+
+    const categoryOptions = categories.map((c) => ({
+        value: String(c.id),
+        label: c.name,
+    }));
+    const collectionOptions = collections.map((c) => ({
+        value: String(c.id),
+        label: c.name,
+    }));
+    const availabilityOptions = AVAILABILITY.map((a) => ({
+        value: a.value,
+        label: a.name,
+    }));
+    const remaining = MAX_PRODUCTS - formData.images.length;
+
     return (
-        <div className="min-h-screen bg-gray-50 dark:bg-background flex flex-col transition-colors duration-300 font-sans">
-            <div className="sticky top-0 z-20 bg-white/80 dark:bg-background/80 backdrop-blur-xl border-b border-black/5 dark:border-border">
-                <div className="max-w-4xl mx-auto px-6 h-24 flex justify-between items-center">
-                    <div className="flex items-center gap-6">
-                        <button 
-                            onClick={() => navigate('/admin/products')}
-                            className="p-3 hover:bg-black/5 dark:hover:bg-white/5 rounded-full transition-all text-gray-400 dark:text-muted-foreground hover:text-primary"
-                        >
-                            <ChevronLeft size={24} />
-                        </button>
-                        <div>
-                            <div className="flex items-center gap-2">
-                                <h2 className="text-2xl font-serif text-gray-900 dark:text-foreground">Bulk Add Products</h2>
-                                <Plus className="text-primary w-5 h-5" />
+        <div className="mx-auto max-w-[1180px] px-4 pb-24 font-sans text-foreground sm:px-6">
+            <form onSubmit={handleSubmit}>
+                <header className="sticky top-0 z-20 -mx-4 border-b border-border bg-background/95 px-4 backdrop-blur-sm sm:-mx-6 sm:px-6">
+                    <div className="flex flex-wrap items-center justify-between gap-3 py-4">
+                        <div className="flex min-w-0 items-center gap-3">
+                            <button
+                                type="button"
+                                onClick={() => navigate('/admin/products')}
+                                title="Back to the library"
+                                className="inline-flex h-8 w-8 shrink-0 items-center justify-center border border-border text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
+                            >
+                                <ChevronLeft size={14} strokeWidth={1.6} />
+                            </button>
+
+                            <div className="min-w-0">
+                                <p
+                                    className={`${MICRO} text-[#7a5c40] dark:text-[#b18a62]`}
+                                >
+                                    Catalogue · Bulk
+                                </p>
+                                <h1 className="mt-1 truncate font-serif text-[22px] leading-none text-foreground">
+                                    Bulk add
+                                </h1>
                             </div>
-                            <p className="text-gray-400 dark:text-muted-foreground text-[10px] uppercase tracking-widest mt-1 opacity-50">
-                                1 photo = 1 unique product
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                            <span className="hidden text-[11px] tabular-nums text-muted-foreground sm:block">
+                                {formData.images.length} of {MAX_PRODUCTS}{' '}
+                                photos
+                            </span>
+
+                            <button
+                                type="button"
+                                onClick={() => navigate('/admin/products')}
+                                className="h-10 border border-border px-4 text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
+                            >
+                                Cancel
+                            </button>
+
+                            <button
+                                type="submit"
+                                disabled={
+                                    saving || formData.images.length === 0
+                                }
+                                className="flex h-10 items-center gap-2 bg-primary px-6 text-[10.5px] uppercase tracking-[0.16em] text-primary-foreground transition-colors duration-150 hover:opacity-90 disabled:pointer-events-none disabled:opacity-40"
+                            >
+                                {saving ? (
+                                    <RefreshCw
+                                        size={13}
+                                        className="animate-spin"
+                                        strokeWidth={1.6}
+                                    />
+                                ) : (
+                                    <Check size={13} strokeWidth={1.8} />
+                                )}
+                                {formData.images.length === 0
+                                    ? 'Add photos'
+                                    : `Save ${formData.images.length} ${
+                                          formData.images.length === 1
+                                              ? 'product'
+                                              : 'products'
+                                      }`}
+                            </button>
+                        </div>
+                    </div>
+
+                    {error && (
+                        <div className="pb-3">
+                            <div className="flex items-start gap-3 border-l-2 border-l-destructive bg-secondary px-4 py-2.5">
+                                <p className="flex-1 text-[12.5px] text-foreground">
+                                    {error}
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={() => setError(null)}
+                                    aria-label="Dismiss"
+                                    className="text-muted-foreground hover:text-foreground"
+                                >
+                                    <X size={13} strokeWidth={1.6} />
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </header>
+
+                <div className="mt-6 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+                    {/* ── Left ─────────────────────────────────────────── */}
+                    <div className="space-y-5">
+                        <Section
+                            title="Batch"
+                            subtitle="Shared by every product in it"
+                        >
+                            <div className="space-y-[22px]">
+                                <div className="grid grid-cols-1 gap-x-[20px] gap-y-[22px] sm:grid-cols-2">
+                                    <Field label="Price">
+                                        <div className="relative">
+                                            <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[13.5px] text-muted-foreground">
+                                                $
+                                            </span>
+                                            <input
+                                                type="number"
+                                                step="0.01"
+                                                name="price"
+                                                value={formData.price}
+                                                onChange={(e) =>
+                                                    updateField(
+                                                        'price',
+                                                        e.target.value
+                                                    )
+                                                }
+                                                className={`${inputBase} pl-8 tabular-nums`}
+                                                placeholder="0.00"
+                                                required
+                                            />
+                                        </div>
+                                    </Field>
+                                    <Field label="Availability">
+                                        <HouseSelect
+                                            id="bulk-availability"
+                                            ariaLabel="Availability"
+                                            variant="control"
+                                            value={formData.availability}
+                                            onChange={(val) =>
+                                                updateField('availability', val)
+                                            }
+                                            options={availabilityOptions}
+                                            placeholder="Pick availability"
+                                        />
+                                    </Field>
+                                </div>
+                                <Field label="Base name">
+                                    <input
+                                        type="text"
+                                        name="base_name"
+                                        value={formData.base_name}
+                                        onChange={(e) =>
+                                            updateField(
+                                                'base_name',
+                                                e.target.value
+                                            )
+                                        }
+                                        className={inputBase}
+                                        placeholder="Ametora"
+                                        required
+                                    />
+                                </Field>
+                                <Field label="Description">
+                                    <textarea
+                                        name="description"
+                                        value={formData.description}
+                                        onChange={(e) =>
+                                            updateField(
+                                                'description',
+                                                e.target.value
+                                            )
+                                        }
+                                        rows={4}
+                                        className={`${inputBase} resize-none leading-[1.6]`}
+                                        placeholder="The line that shows under every product in this batch."
+                                    />
+                                </Field>
+                            </div>
+                        </Section>
+
+                        <Section
+                            title="Photography"
+                            subtitle={`${formData.images.length} of ${MAX_PRODUCTS} · one photo, one product`}
+                        >
+                            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
+                                {remaining > 0 && (
+                                    <label
+                                        className={`flex aspect-square cursor-pointer flex-col items-center justify-center border border-dashed border-border transition-colors duration-150 hover:border-foreground/30 ${
+                                            uploading
+                                                ? 'pointer-events-none opacity-50'
+                                                : ''
+                                        }`}
+                                    >
+                                        <input
+                                            type="file"
+                                            className="hidden"
+                                            accept="image/*"
+                                            multiple
+                                            onChange={handleMultipleImageUpload}
+                                        />
+                                        <Plus
+                                            size={15}
+                                            strokeWidth={1.6}
+                                            className="mb-1 text-muted-foreground"
+                                        />
+                                        <span className="text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
+                                            Add photos
+                                        </span>
+                                    </label>
+                                )}
+
+                                {uploading && (
+                                    <div className="flex aspect-square flex-col items-center justify-center gap-1.5 border border-border bg-secondary">
+                                        <LumaSpin size="sm" />
+                                        <span className="text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
+                                            Uploading
+                                        </span>
+                                    </div>
+                                )}
+
+                                {formData.images.map((url, idx) => (
+                                    <div
+                                        key={`${url}-${idx}`}
+                                        className="group relative aspect-square overflow-hidden border border-border"
+                                    >
+                                        <img
+                                            src={url}
+                                            alt=""
+                                            className="h-full w-full object-cover"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                handleRemoveImage(idx)
+                                            }
+                                            title="Remove this photo"
+                                            aria-label="Remove this photo"
+                                            className="absolute right-1 top-1 inline-flex h-6 w-6 items-center justify-center border border-border bg-card text-muted-foreground transition-colors duration-150 hover:border-destructive/40 hover:text-destructive"
+                                        >
+                                            <Trash2
+                                                size={11}
+                                                strokeWidth={1.6}
+                                            />
+                                        </button>
+                                        <span className="absolute bottom-1 left-1 border border-border bg-card px-1.5 py-0.5 text-[8.5px] uppercase tracking-[0.14em] text-foreground">
+                                            {idx + 1}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <p className="mt-3 text-[11.5px] text-muted-foreground">
+                                {formData.base_name
+                                    ? `Named ${formData.base_name}, ${formData.base_name} I, ${formData.base_name} II, and so on.`
+                                    : 'Set the base name and the photos are numbered from it.'}{' '}
+                                Large photos are resized to 2000px before they
+                                upload.
+                            </p>
+                        </Section>
+
+                        <Section
+                            title="Material & craft"
+                            subtitle="Shared by every product in it"
+                        >
+                            <div className="grid grid-cols-1 gap-x-[20px] gap-y-[22px] sm:grid-cols-3">
+                                <Field label="Fabric">
+                                    <input
+                                        type="text"
+                                        name="fabric"
+                                        value={formData.fabric}
+                                        onChange={(e) =>
+                                            updateField(
+                                                'fabric',
+                                                e.target.value
+                                            )
+                                        }
+                                        className={inputBase}
+                                        placeholder="Merino wool"
+                                    />
+                                </Field>
+                                <Field label="Silhouette">
+                                    <input
+                                        type="text"
+                                        name="silhouette"
+                                        value={formData.silhouette}
+                                        onChange={(e) =>
+                                            updateField(
+                                                'silhouette',
+                                                e.target.value
+                                            )
+                                        }
+                                        className={inputBase}
+                                        placeholder="Relaxed"
+                                    />
+                                </Field>
+                                <Field label="Details">
+                                    <input
+                                        type="text"
+                                        name="details"
+                                        value={formData.details}
+                                        onChange={(e) =>
+                                            updateField(
+                                                'details',
+                                                e.target.value
+                                            )
+                                        }
+                                        className={inputBase}
+                                        placeholder="Horn buttons"
+                                    />
+                                </Field>
+                            </div>
+                        </Section>
+
+                        <Section
+                            title="Sizing"
+                            subtitle={`${formData.sizing.length} selected`}
+                        >
+                            <div className="flex flex-wrap gap-1.5">
+                                {SIZES.map((size) => {
+                                    const selected =
+                                        formData.sizing.includes(size);
+                                    return (
+                                        <button
+                                            key={size}
+                                            type="button"
+                                            onClick={() => toggleSize(size)}
+                                            aria-pressed={selected}
+                                            className={`h-8 min-w-8 border px-2.5 text-[11.5px] tabular-nums transition-colors duration-150 ${
+                                                selected
+                                                    ? 'border-primary bg-primary text-primary-foreground'
+                                                    : 'border-border bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground'
+                                            }`}
+                                        >
+                                            {size}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                            <p className="mt-3 text-[11.5px] text-muted-foreground">
+                                The same sizes are written to every product in
+                                the batch.
+                            </p>
+                        </Section>
+                    </div>
+
+                    {/* ── Right ────────────────────────────────────────── */}
+                    <div className="space-y-5 lg:sticky lg:top-[92px]">
+                        <Section title="Classification">
+                            <div className="space-y-[22px]">
+                                <Field label="Category">
+                                    <HouseSelect
+                                        id="bulk-category"
+                                        ariaLabel="Category"
+                                        variant="control"
+                                        value={String(
+                                            formData.category_id || ''
+                                        )}
+                                        onChange={(val) =>
+                                            updateField('category_id', val)
+                                        }
+                                        options={categoryOptions}
+                                        placeholder="Pick a category"
+                                    />
+                                </Field>
+                                <Field label="Collection">
+                                    <HouseSelect
+                                        id="bulk-collection"
+                                        ariaLabel="Collection"
+                                        variant="control"
+                                        value={String(
+                                            formData.collection_id || ''
+                                        )}
+                                        onChange={(val) =>
+                                            updateField('collection_id', val)
+                                        }
+                                        options={collectionOptions}
+                                        placeholder="Pick a collection"
+                                    />
+                                </Field>
+                            </div>
+                        </Section>
+
+                        <div className="border border-border bg-card px-4 py-3.5">
+                            <p className={MICRO}>How this works</p>
+                            <p className="mt-2 text-[12px] leading-[1.6] text-muted-foreground">
+                                Every photo becomes its own product with the
+                                details above. The first photo of the batch is
+                                the first product. Ten at a time.
+                            </p>
+                        </div>
+
+                        <div className="border border-border bg-card px-4 py-3.5">
+                            <p className={MICRO}>Defaults</p>
+                            <p className="mt-2 text-[12px] leading-[1.6] text-muted-foreground">
+                                New arrivals, live on the storefront, not
+                                featured. Adjust each one afterwards from the
+                                library.
                             </p>
                         </div>
                     </div>
-                    <div className="flex items-center gap-4">
-                        <button 
-                            onClick={() => navigate('/admin/products')}
-                            className="p-3 hover:bg-black/5 dark:hover:bg-white/5 rounded-full transition-all text-gray-400 dark:text-muted-foreground hover:text-primary"
-                        >
-                            <X size={24} />
-                        </button>
-                    </div>
                 </div>
-            </div>
-
-            <div className="flex-grow w-full max-w-4xl mx-auto px-6 py-12">
-                <form onSubmit={handleSubmit} className="space-y-12">
-                    <AnimatePresence>
-                        {error && (
-                            <motion.div 
-                                initial={{ opacity: 0, x: -10 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                exit={{ opacity: 0, x: 10 }}
-                                className="p-4 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-center gap-3 text-red-600 dark:text-red-400 text-sm"
-                            >
-                                <AlertCircle size={18} />
-                                <span>{error}</span>
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
-
-                    <div className="space-y-3">
-                        <label className="text-[10px] font-bold text-gray-400 dark:text-muted-foreground/50 uppercase tracking-[0.2em] ml-1">Base Product Name</label>
-                        <input 
-                            type="text" 
-                            value={formData.base_name}
-                            onChange={e => setFormData({...formData, base_name: e.target.value})}
-                            className="w-full bg-black/5 dark:bg-background border border-black/5 dark:border-border rounded-xl py-3.5 px-6 text-gray-900 dark:text-foreground text-sm focus:border-primary outline-none transition-all placeholder:text-gray-300 dark:placeholder:text-muted-foreground/30"
-                            placeholder="e.g., Ametora (Names will be Ametora, Ametora I, Ametora II...)"
-                            required
-                        />
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                        <div className="space-y-3">
-                            <label className="text-[10px] font-bold text-gray-400 dark:text-muted-foreground/50 uppercase tracking-[0.2em] ml-1">Price ($)</label>
-                            <input 
-                                type="number" 
-                                step="0.01"
-                                value={formData.price}
-                                onChange={e => setFormData({...formData, price: e.target.value})}
-                                className="w-full bg-black/5 dark:bg-background border border-black/5 dark:border-border rounded-xl py-3.5 px-6 text-gray-900 dark:text-foreground text-sm focus:border-primary outline-none transition-all font-mono"
-                                placeholder="0.00"
-                                required
-                            />
-                        </div>
-                        <div className="space-y-3">
-                            <label className="text-[10px] font-bold text-gray-400 dark:text-attire-silver/50 uppercase tracking-[0.2em] ml-1">Availability</label>
-                            <CustomDropdown 
-                                selected={formData.availability}
-                                options={[
-                                    { name: 'In Stock', slug: 'In Stock' },
-                                    { name: 'Low Stock', slug: 'Low Stock' },
-                                    { name: 'Out of Stock', slug: 'Out of Stock' }
-                                ]}
-                                onChange={val => setFormData({...formData, availability: val})}
-                                icon={RefreshCw}
-                            />
-                        </div>
-                    </div>
-
-                    <div className="space-y-3">
-                        <label className="text-[10px] font-bold text-gray-400 dark:text-muted-foreground/50 uppercase tracking-[0.2em] ml-1">Description</label>
-                        <textarea 
-                            value={formData.description}
-                            onChange={e => setFormData({...formData, description: e.target.value})}
-                            rows={5}
-                            className="w-full bg-black/5 dark:bg-background border border-black/5 dark:border-border rounded-xl py-3.5 px-6 text-gray-900 dark:text-foreground text-sm focus:border-primary outline-none transition-all resize-none leading-relaxed placeholder:text-gray-300 dark:placeholder:text-muted-foreground/30"
-                            placeholder="Shared description for all products in this batch..."
-                        />
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                        <div className="space-y-3">
-                            <label className="text-[10px] font-bold text-gray-400 dark:text-attire-silver/50 uppercase tracking-[0.2em] ml-1">Category</label>
-                            <CustomDropdown 
-                                selected={formData.category_id}
-                                options={categories}
-                                onChange={val => setFormData({...formData, category_id: val})}
-                                icon={ImageIcon}
-                                label="Select a Category"
-                            />
-                        </div>
-                        <div className="space-y-3">
-                            <label className="text-[10px] font-bold text-gray-400 dark:text-attire-silver/50 uppercase tracking-[0.2em] ml-1">Collection</label>
-                            <CustomDropdown 
-                                selected={formData.collection_id}
-                                options={collections}
-                                onChange={val => setFormData({...formData, collection_id: val})}
-                                icon={ImageIcon}
-                                label="Select a Collection"
-                            />
-                        </div>
-                    </div>
-
-                    <div className="space-y-6">
-                        <div className="flex items-center justify-between ml-1">
-                            <label className="text-[10px] font-bold text-gray-400 dark:text-attire-silver/50 uppercase tracking-[0.2em]">Imagery (1 Photo = 1 Product)</label>
-                            <span className="text-[9px] text-gray-400 dark:text-attire-silver/30 font-bold uppercase tracking-widest">{formData.images.length}/10 Products</span>
-                        </div>
-                        
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-                            {formData.images.length < 10 && (
-                                <label className={`aspect-square rounded-xl border-2 border-dashed border-black/10 dark:border-border flex flex-col items-center justify-center cursor-pointer hover:border-primary hover:bg-black/5 dark:hover:bg-card transition-all group ${uploading ? 'pointer-events-none opacity-50' : ''}`}>
-                                    <input 
-                                        type="file" 
-                                        className="hidden" 
-                                        accept="image/*"
-                                        multiple
-                                        onChange={handleMultipleImageUpload}
-                                    />
-                                    <div className="w-10 h-10 rounded-full bg-black/5 dark:bg-background flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-                                        <Plus size={20} className="text-gray-400 dark:text-muted-foreground" />
-                                    </div>
-                                    <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-muted-foreground/40 group-hover:text-primary transition-colors">Add Photos</span>
-                                </label>
-                            )}
-
-                            <AnimatePresence mode="popLayout">
-                                {uploading && (
-                                    <motion.div 
-                                        key="uploading-placeholder"
-                                        initial={{ opacity: 0, scale: 0.8 }}
-                                        animate={{ opacity: 1, scale: 1 }}
-                                        exit={{ opacity: 0, scale: 0.8 }}
-                                        className="aspect-square rounded-xl border border-primary/30 bg-primary/5 flex flex-col items-center justify-center gap-2"
-                                    >
-                                        <Loader2 className="animate-spin" size={16} />
-                                        <span className="text-[8px] font-bold uppercase tracking-widest text-primary">Uploading...</span>
-                                    </motion.div>
-                                )}
-                                {formData.images.map((url, idx) => (
-                                    <motion.div 
-                                        key={url}
-                                        layout
-                                        initial={{ opacity: 0, scale: 0.8 }}
-                                        animate={{ opacity: 1, scale: 1 }}
-                                        exit={{ opacity: 0, scale: 0.8 }}
-                                        className="aspect-square rounded-xl overflow-hidden border border-black/5 dark:border-border relative group"
-                                    >
-                                        <img src={url} alt="" className="w-full h-full object-cover" />
-                                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                            <button 
-                                                type="button"
-                                                onClick={() => handleRemoveImage(idx)}
-                                                className="w-10 h-10 rounded-full bg-red-500 text-white flex items-center justify-center hover:scale-110 transition-transform shadow-none"
-                                            >
-                                                <Trash2 size={18} />
-                                            </button>
-                                        </div>
-                                        <div className="absolute bottom-2 left-2 right-2 px-2 py-1 bg-black/60 backdrop-blur-md text-white text-[8px] font-bold uppercase tracking-widest rounded-md border border-white/10 text-center">
-                                            Product {idx + 1}
-                                        </div>
-                                    </motion.div>
-                                ))}
-                            </AnimatePresence>
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                        <div className="space-y-3">
-                            <label className="text-[10px] font-bold text-gray-400 dark:text-muted-foreground/50 uppercase tracking-[0.2em] ml-1">Fabric</label>
-                            <input 
-                                type="text" 
-                                value={formData.fabric}
-                                onChange={e => setFormData({...formData, fabric: e.target.value})}
-                                placeholder="Shared fabric details..."
-                                className="w-full bg-black/5 dark:bg-background border border-black/5 dark:border-border rounded-xl py-3.5 px-6 text-gray-900 dark:text-foreground text-sm focus:border-primary outline-none transition-all placeholder:text-gray-300 dark:placeholder:text-muted-foreground/30"
-                            />
-                        </div>
-                        <div className="space-y-3">
-                            <label className="text-[10px] font-bold text-gray-400 dark:text-muted-foreground/50 uppercase tracking-[0.2em] ml-1">Silhouette</label>
-                            <input 
-                                type="text" 
-                                value={formData.silhouette}
-                                onChange={e => setFormData({...formData, silhouette: e.target.value})}
-                                placeholder="Shared silhouette details..."
-                                className="w-full bg-black/5 dark:bg-background border border-black/5 dark:border-border rounded-xl py-3.5 px-6 text-gray-900 dark:text-foreground text-sm focus:border-primary outline-none transition-all placeholder:text-gray-300 dark:placeholder:text-muted-foreground/30"
-                            />
-                        </div>
-                    </div>
-
-                    <div className="space-y-4">
-                        <label className="text-[10px] font-bold text-gray-400 dark:text-muted-foreground/50 uppercase tracking-[0.2em] ml-1">Available Sizes (Applied to all)</label>
-                        <div className="flex flex-wrap gap-2">
-                            {['XS', 'S', 'M', 'L', 'XL', 'XXL', '28', '30', '32', '34', '36', '38', '44', '46', '48', '50', '52', '54', '56'].map(size => {
-                                const isSelected = formData.sizing.includes(size);
-                                return (
-                                    <button
-                                        key={size}
-                                        type="button"
-                                        onClick={() => {
-                                            const newSizing = isSelected
-                                                ? formData.sizing.filter(s => s !== size)
-                                                : [...formData.sizing, size];
-                                            setFormData({ ...formData, sizing: newSizing });
-                                        }}
-                                        className={`px-4 py-2 rounded-lg text-[10px] font-bold transition-all border ${isSelected ? 'bg-primary border-primary text-white dark:text-black' : 'bg-black/5 dark:bg-background border-black/5 dark:border-border text-gray-500 dark:text-muted-foreground hover:text-gray-900 dark:hover:text-foreground hover:bg-black/10 dark:hover:bg-card'}`}
-                                    >
-                                        {size}
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </div>
-
-                    <div className="pt-12 pb-24 border-t border-black/5 dark:border-border flex gap-6">
-                        <button 
-                            type="button"
-                            onClick={() => navigate('/admin/products')}
-                            className="flex-grow py-4 border border-black/5 dark:border-border rounded-xl text-[11px] font-bold uppercase tracking-[0.4em] text-gray-400 dark:text-muted-foreground hover:text-gray-900 dark:hover:text-foreground hover:bg-black/5 dark:hover:bg-card transition-all"
-                        >
-                            Cancel
-                        </button>
-                        <button 
-                            type="submit"
-                            disabled={saving || formData.images.length === 0}
-                            className="flex-grow py-4 bg-primary text-white dark:text-black rounded-xl text-[11px] font-black uppercase tracking-[0.2em] hover:opacity-90 transition-all flex items-center justify-center gap-4 shadow-none disabled:opacity-50 disabled:cursor-not-allowed border-none"
-                        >
-                            {saving ? <Loader2 className="animate-spin" size={16} /> : <Check size={18} />}
-                            {saving ? 'Saving Products...' : `Save ${formData.images.length} Products`}
-                        </button>
-                    </div>
-                </form>
-            </div>
+            </form>
         </div>
     );
 };
