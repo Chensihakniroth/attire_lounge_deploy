@@ -131,12 +131,12 @@ const HouseSelect: React.FC<HouseSelectProps> = ({
 
     const panelClass =
         variant === 'field'
-            ? `absolute left-0 right-0 z-40 mt-1 border border-[#0d3542]/15 bg-[#faf8f3] py-1 shadow-[0_24px_48px_-32px_rgba(13,53,66,0.45)] ${panelClassName}`
+            ? `absolute left-0 right-0 z-40 mt-1 border border-[#0d3542]/15 bg-[#faf8f3] py-1 shadow-[0_24px_48px_-32px_rgba(13,53,66,0.45)] ${panelClassName} animate-panel-in`
             : variant === 'control'
-              ? `absolute left-0 right-0 z-40 mt-1 border border-border bg-background py-1 shadow-[0_24px_48px_-32px_rgba(13,53,66,0.45)] ${panelClassName}`
+              ? `absolute left-0 right-0 z-40 mt-1 border border-border bg-background py-1 shadow-[0_24px_48px_-32px_rgba(13,53,66,0.45)] ${panelClassName} animate-panel-in`
               : variant === 'boxed'
-                ? `absolute left-0 right-0 z-40 mt-2 w-[240px] border border-[#0d3542]/15 bg-[#faf8f3] p-3 shadow-[0_24px_48px_-32px_rgba(13,53,66,0.45)] md:left-auto md:right-0 ${panelClassName}`
-                : `absolute right-0 z-40 mt-2 w-[220px] border border-[#0d3542]/15 bg-[#faf8f3] p-3 shadow-[0_24px_48px_-32px_rgba(13,53,66,0.45)] ${panelClassName}`;
+                ? `absolute left-0 right-0 z-40 mt-2 w-[240px] border border-[#0d3542]/15 bg-[#faf8f3] p-3 shadow-[0_24px_48px_-32px_rgba(13,53,66,0.45)] md:left-auto md:right-0 ${panelClassName} animate-panel-in`
+                : `absolute right-0 z-40 mt-2 w-[220px] border border-[#0d3542]/15 bg-[#faf8f3] p-3 shadow-[0_24px_48px_-32px_rgba(13,53,66,0.45)] ${panelClassName} animate-panel-in`;
 
     return (
         <div ref={rootRef} className="relative">
@@ -156,7 +156,7 @@ const HouseSelect: React.FC<HouseSelectProps> = ({
                 }
                 onClick={() => (isOpen ? close() : open())}
                 onKeyDown={handleTriggerKeyDown}
-                className={triggerClass}
+                className={`${triggerClass} press`}
             >
                 <span
                     className={

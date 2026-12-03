@@ -39,14 +39,10 @@ export default function AiAgentFab({ variant = 'fab' }) {
                 onClick={() => navigate('/admin/ai')}
                 aria-label="Open the AI assistant"
                 title="Ask Attire AI"
-                className="group flex items-center gap-2 border border-border bg-secondary px-2.5 py-2 transition-colors duration-150 hover:bg-white/[0.07] sm:px-3"
+                className="press bar-ghost flex items-center gap-2 px-2.5 py-2 sm:px-3"
             >
-                <Bot
-                    size={15}
-                    strokeWidth={1.5}
-                    className="text-muted-foreground group-hover:text-foreground"
-                />
-                <span className="hidden text-[12px] font-medium text-foreground sm:block">
+                <Bot size={15} strokeWidth={1.5} />
+                <span className="hidden text-[12px] font-medium sm:block">
                     AI
                 </span>
             </button>

@@ -86,8 +86,8 @@ const BespokeSelect = ({
                     role="listbox"
                     className={`absolute left-0 right-0 z-40 border border-border bg-background py-1 shadow-[0_24px_48px_-32px_rgba(13,53,66,0.45)] ${
                         calculatedDirection === 'up'
-                            ? 'bottom-full mb-1'
-                            : 'mt-1'
+                            ? 'animate-panel-in-up bottom-full mb-1'
+                            : 'animate-panel-in mt-1'
                     }`}
                 >
                     <div className="attire-scrollbar max-h-72 overflow-y-auto">

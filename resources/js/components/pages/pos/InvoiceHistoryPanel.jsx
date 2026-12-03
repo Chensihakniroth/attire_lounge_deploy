@@ -123,11 +123,11 @@ const InvoiceHistoryPanel = ({ onClose }) => {
             {/* Backdrop Layer */}
             <div
                 onClick={onClose}
-                className="pointer-events-auto absolute inset-0 bg-foreground/25"
+                className="animate-scrim-in pointer-events-auto absolute inset-0 bg-foreground/25"
             />
 
             {/* Sidebar Panel */}
-            <div className="pointer-events-auto absolute inset-y-0 right-0 flex w-full max-w-md flex-col border-l border-border bg-background font-sans">
+            <div className="animate-sheet-in pointer-events-auto absolute inset-y-0 right-0 flex w-full max-w-md flex-col border-l border-border bg-background font-sans">
                 {/* Header */}
                 <div className="flex items-start justify-between gap-4 border-b border-border px-4 py-3.5">
                     <div>

@@ -146,7 +146,7 @@ const QuickAccessDeck = ({ onClose }) => {
             : 'Accessories';
 
     return (
-        <div className="flex h-full select-none flex-col overflow-hidden font-sans">
+        <div className="animate-rise-in flex h-full select-none flex-col overflow-hidden font-sans">
             {/* Header */}
             <div className="flex shrink-0 items-center justify-between gap-4 border-b border-border px-4 py-2.5">
                 <div className="min-w-0">

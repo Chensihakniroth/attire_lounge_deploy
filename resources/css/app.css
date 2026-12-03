@@ -259,6 +259,49 @@
 }
 
 @layer components {
+    /* ============ BRAND BAR ============ */
+    /* The admin and till headers wear the storefront's navy band: house ink,
+       cream type, one brass hairline under it. It is the only surface in the
+       admin that is dark on purpose, which is what makes it read as the brand
+       and not as a theme setting. `bar-*` are the pieces the header markup
+       borrows so the ink is declared once. */
+    .brand-bar {
+        --bar-ink: #faf8f3;
+        --bar-ink-soft: rgba(250, 248, 243, 0.62);
+        --bar-rule: rgba(245, 168, 28, 0.38);
+        --bar-hover: rgba(250, 248, 243, 0.1);
+        --bar-line: rgba(250, 248, 243, 0.16);
+
+        background-color: #0d3542;
+        color: var(--bar-ink);
+        border-bottom: 1px solid var(--bar-rule);
+    }
+
+    .brand-bar .bar-soft {
+        color: var(--bar-ink-soft);
+    }
+
+    .brand-bar .bar-divider {
+        background-color: var(--bar-line);
+    }
+
+    .brand-bar .bar-ghost {
+        border: 1px solid var(--bar-line);
+        color: var(--bar-ink-soft);
+    }
+
+    .brand-bar .bar-ghost:hover {
+        border-color: rgba(250, 248, 243, 0.38);
+        background-color: var(--bar-hover);
+        color: var(--bar-ink);
+    }
+
+    /* The plate the outlet roundel sits on. The logo is navy ink with a cream
+       monogram, so it needs paper behind it to read against the band. */
+    .brand-bar .bar-plate {
+        background-color: var(--bar-ink);
+    }
+
     /* Button styles */
     .btn-primary {
         @apply bg-gray-900 text-white px-8 py-3 rounded-full font-medium hover:bg-gray-800 transition-all duration-300;
@@ -406,6 +449,45 @@
     /* Custom animations */
     .animate-spin {
         animation: spin 1s linear infinite;
+    }
+
+    /* ---- House motion: the CSS half --------------------------------------
+       framer-motion owns anything that mounts and unmounts (modals, drawers,
+       the shared-layout glides). These cover the things that only need to
+       arrive once: a dropdown panel, the ink answering a press. Same curve as
+       lib/motion.js, so a dropdown and a modal feel like the same product. */
+
+    /* A press reads as the surface giving 1px, not as a button shrinking. */
+    .press {
+        transition-property: translate, color, background-color, border-color,
+            opacity;
+        transition-duration: 120ms;
+        transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .press:active:not(:disabled) {
+        translate: 0 1px;
+    }
+
+    .animate-panel-in {
+        animation: house-panel-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* For a panel that opens upward (the foot of a long table). */
+    .animate-panel-in-up {
+        animation: house-panel-in-up 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .animate-scrim-in {
+        animation: house-scrim-in 160ms ease-out both;
+    }
+
+    .animate-sheet-in {
+        animation: house-sheet-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .animate-rise-in {
+        animation: house-rise-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .animate-fade-in {
@@ -562,6 +644,78 @@
 @keyframes border-beam {
     100% {
         offset-distance: 100%;
+    }
+}
+
+/* House motion keyframes. A panel arrives from the edge it opens toward: down
+   for a menu under its trigger, up for one that had to flip to fit. */
+@keyframes house-panel-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes house-panel-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* A side sheet, a panel rising in a well, a scrim. Same curve, same restraint. */
+@keyframes house-scrim-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes house-sheet-in {
+    from {
+        opacity: 0.4;
+        transform: translateX(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes house-rise-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Anyone who asked the OS for less motion gets state changes without travel.
+   framer-motion honours the same preference through MotionConfig. */
+@media (prefers-reduced-motion: reduce) {
+    .press,
+    .press:active,
+    .animate-panel-in,
+    .animate-panel-in-up,
+    .animate-scrim-in,
+    .animate-sheet-in,
+    .animate-rise-in {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+        translate: none !important;
     }
 }
 
