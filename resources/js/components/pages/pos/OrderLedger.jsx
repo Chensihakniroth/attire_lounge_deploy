@@ -340,7 +340,7 @@ const OrderLedger = ({ onSearchClick }) => {
             {/* Active Order Ledger */}
             <div className="attire-scrollbar flex-1 overflow-y-auto">
                 {activeTab.cartItems.length === 0 ? (
-                    <div className="flex h-full flex-col items-center justify-center p-10 text-center">
+                    <div className="flex h-full flex-col items-center justify-center p-10">
                         <img
                             src={
                                 outletData.logo ||
@@ -349,13 +349,6 @@ const OrderLedger = ({ onSearchClick }) => {
                             alt={outletData.label || 'Attire Lounge'}
                             className="h-auto w-40 opacity-70"
                         />
-                        <p className={`mt-6 ${MICRO}`}>
-                            {outletData.label || 'Attire Lounge'}
-                        </p>
-                        <p className="mt-1.5 max-w-[320px] text-[12.5px] leading-relaxed text-muted-foreground">
-                            Scan a barcode or search a name to start the order.
-                            Each item lands here as its own line.
-                        </p>
                     </div>
                 ) : (
                     <table className="w-full border-collapse text-left">
