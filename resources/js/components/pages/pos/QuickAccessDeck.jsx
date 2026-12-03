@@ -70,7 +70,12 @@ const QuickAccessDeck = ({ onClose }) => {
                         headers: { 'X-Active-Outlet': activeOutlet },
                     }
                 );
-                return (data || []).filter(Boolean).map((cat) => ({
+                const rows = Array.isArray(data)
+                    ? data
+                    : Array.isArray(data?.data)
+                      ? data.data
+                      : [];
+                return rows.filter(Boolean).map((cat) => ({
                     id: cat.toLowerCase().replace(/\s+/g, '-'),
                     label: cat,
                     cats: [cat],

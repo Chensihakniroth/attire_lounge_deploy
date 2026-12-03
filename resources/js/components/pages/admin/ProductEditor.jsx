@@ -287,10 +287,12 @@ const ProductEditor = ({ isNew = false }) => {
         );
     }
 
-    const categoryOptions = categories.map((c) => ({
-        value: String(c.id),
-        label: c.name,
-    }));
+    const categoryOptions = (Array.isArray(categories) ? categories : []).map(
+        (c) => ({
+            value: String(c.id),
+            label: c.name,
+        })
+    );
     const collectionOptions = collections.map((c) => ({
         value: String(c.id),
         label: c.name,

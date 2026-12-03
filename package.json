@@ -29,7 +29,6 @@
         "react-intersection-observer": "^10.0.3",
         "react-router-dom": "^6.20.1",
         "recharts": "^3.8.1",
-        "sweetalert2": "^11.26.24",
         "tailwind-merge": "^3.5.0",
         "thinking-orbs": "^0.3.1"
     },

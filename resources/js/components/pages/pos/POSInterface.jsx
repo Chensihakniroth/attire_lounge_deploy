@@ -65,7 +65,11 @@ const POSInterface = () => {
                     const catRes = await axios.get(
                         '/api/v1/admin/pos/products/categories'
                     );
-                    window.__posCategoryCache = catRes.data;
+                    window.__posCategoryCache = Array.isArray(catRes.data)
+                        ? catRes.data
+                        : Array.isArray(catRes.data?.data)
+                          ? catRes.data.data
+                          : [];
                 }
 
                 // Preload Products (Initial Empty Search)

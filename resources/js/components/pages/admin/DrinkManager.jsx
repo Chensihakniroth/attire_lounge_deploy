@@ -727,7 +727,11 @@ export default function DrinkManager() {
     });
 
     const categories = useMemo(() => {
-        const remoteCats = categoryData || [];
+        const remoteCats = Array.isArray(categoryData)
+            ? categoryData
+            : Array.isArray(categoryData?.data)
+              ? categoryData.data
+              : [];
         let baseCategories = [];
         if (activeOutlet === 'caffeine') {
             baseCategories = ['Espresso', 'Cold', 'Tea', 'Blend'];

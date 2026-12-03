@@ -290,7 +290,7 @@ const ProductCatalog = ({ onSearchClick }) => {
     useEffect(() => {
         const fetchCategories = async () => {
             if (
-                window.__posCategoryCache &&
+                Array.isArray(window.__posCategoryCache) &&
                 window.__posCategoryCache.length > 0
             ) {
                 setCategories(window.__posCategoryCache);
@@ -299,8 +299,15 @@ const ProductCatalog = ({ onSearchClick }) => {
                 const response = await axios.get(
                     '/api/v1/admin/pos/products/categories'
                 );
-                window.__posCategoryCache = response.data;
-                setCategories(response.data);
+                // Rendered with .map(), so anything but an array (an object, an
+                // error body) used to take the whole catalogue down.
+                const list = Array.isArray(response.data)
+                    ? response.data
+                    : Array.isArray(response.data?.data)
+                      ? response.data.data
+                      : [];
+                window.__posCategoryCache = list;
+                setCategories(list);
             } catch (err) {
                 console.error('Failed to fetch categories');
             }
