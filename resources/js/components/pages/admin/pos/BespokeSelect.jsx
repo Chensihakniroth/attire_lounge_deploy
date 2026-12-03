@@ -1,19 +1,21 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, Check, Plus } from 'lucide-react';
 
 /**
- * BespokeSelect — Shared dropdown select component used by PosProductManager and ShoeManager.
- * Supports dynamic direction detection (opens up if not enough space below),
- * action items (styled differently, trigger onAction instead of onChange),
- * and click-outside-to-close.
+ * BespokeSelect — shared dropdown for the POS product manager and the drink manager.
+ *
+ * HouseSelect covers plain choice lists; this exists for the two things it does
+ * not: action items ("+ New category", which call onAction instead of onChange)
+ * and direction detection for panels near the foot of a long table. The look is
+ * HouseSelect's `control` variant exactly, so a dropdown is a dropdown wherever
+ * the user meets one.
  */
 const BespokeSelect = ({
     value,
     options,
     onChange,
     onAction,
-    placeholder = 'Select...',
+    placeholder = 'Select',
     className = '',
     direction = 'down',
 }) => {
@@ -60,69 +62,80 @@ const BespokeSelect = ({
         <div ref={containerRef} className={`relative ${className}`}>
             <button
                 type="button"
+                role="combobox"
+                aria-expanded={isOpen}
                 onClick={() => setIsOpen(!isOpen)}
-                className="w-full bg-secondary p-4 text-[11px] font-medium outline-none border border-black/15 focus:border-primary transition-colors duration-150 uppercase text-foreground flex items-center justify-between group"
+                className="flex h-[46px] w-full items-center justify-between gap-3 border border-border bg-secondary px-3.5 text-left text-[13px] font-medium text-foreground transition-colors duration-150 hover:border-foreground/30 focus:border-foreground/40 focus:outline-none"
             >
                 <span
-                    className={!value ? 'text-gray-400 truncate' : 'truncate'}
+                    className={`truncate ${value ? 'text-foreground' : 'text-muted-foreground'}`}
                 >
                     {value || placeholder}
                 </span>
                 <ChevronDown
                     size={14}
-                    className={`text-primary shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
+                    strokeWidth={1.8}
+                    className={`shrink-0 text-muted-foreground transition-transform duration-300 ${
+                        isOpen ? 'rotate-180' : ''
+                    }`}
                 />
             </button>
-            <AnimatePresence>
-                {isOpen && (
-                    <motion.div
-                        initial={{
-                            opacity: 0,
-                            y: calculatedDirection === 'up' ? 10 : -10,
-                            scale: 0.95,
-                        }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{
-                            opacity: 0,
-                            y: calculatedDirection === 'up' ? 10 : -10,
-                            scale: 0.95,
-                        }}
-                        transition={{ duration: 0.2, ease: 'easeOut' }}
-                        className={`absolute z-100 min-w-full w-max max-w-[300px] mt-2 bg-card border border-border shadow-2xl overflow-hidden py-2 ${calculatedDirection === 'up' ? 'bottom-full mb-2' : ''}`}
-                    >
-                        <div className="max-h-75 overflow-y-auto attire-scrollbar">
-                            {options.map((option, i) => {
-                                const isString = typeof option === 'string';
-                                const label = isString ? option : option.label;
-                                const val = isString ? option : option.value;
-                                const isAction = !isString && option.isAction;
 
-                                return (
-                                    <button
-                                        key={i}
-                                        type="button"
-                                        onClick={() =>
-                                            handleOptionClick(val, isAction)
-                                        }
-                                        className={`w-full px-5 py-4 text-left text-[11px] font-medium uppercase tracking-[0.16em] transition-colors flex items-center justify-between group
- ${
-     val === value
-         ? 'bg-primary/5 text-primary'
-         : isAction
-           ? 'text-primary border-t-2 border-border mt-2'
-           : 'text-gray-600 hover:bg-secondary'
- }`}
-                                    >
-                                        <span>{label}</span>
-                                        {val === value && <Check size={14} />}
-                                        {isAction && <Plus size={14} />}
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+            {isOpen && (
+                <div
+                    role="listbox"
+                    className={`absolute left-0 right-0 z-40 border border-border bg-background py-1 shadow-[0_24px_48px_-32px_rgba(13,53,66,0.45)] ${
+                        calculatedDirection === 'up'
+                            ? 'bottom-full mb-1'
+                            : 'mt-1'
+                    }`}
+                >
+                    <div className="attire-scrollbar max-h-72 overflow-y-auto">
+                        {options.map((option, i) => {
+                            const isString = typeof option === 'string';
+                            const label = isString ? option : option.label;
+                            const val = isString ? option : option.value;
+                            const isAction = !isString && option.isAction;
+                            const isSelected = val === value;
+
+                            return (
+                                <button
+                                    key={i}
+                                    type="button"
+                                    role="option"
+                                    aria-selected={isSelected}
+                                    onClick={() =>
+                                        handleOptionClick(val, isAction)
+                                    }
+                                    className={`flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-[13px] leading-[1.4] transition-colors duration-150 ${
+                                        isAction
+                                            ? 'mt-1 border-t border-border text-foreground hover:bg-secondary'
+                                            : isSelected
+                                              ? 'bg-secondary text-foreground'
+                                              : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+                                    }`}
+                                >
+                                    <span className="truncate">{label}</span>
+                                    {isSelected && (
+                                        <Check
+                                            size={13}
+                                            strokeWidth={2}
+                                            className="shrink-0 text-foreground"
+                                        />
+                                    )}
+                                    {isAction && (
+                                        <Plus
+                                            size={13}
+                                            strokeWidth={1.8}
+                                            className="shrink-0 text-muted-foreground"
+                                        />
+                                    )}
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
         </div>
     );
 };
