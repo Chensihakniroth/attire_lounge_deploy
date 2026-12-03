@@ -16,6 +16,7 @@ import axios from 'axios';
 import OptimizedImage from '../../common/OptimizedImage.jsx';
 import ModernModal from '../../common/ModernModal.jsx';
 import { useConfirm } from '@/components/ui/confirm-dialog';
+import Notice from '../../common/Notice';
 
 const MICRO =
     'text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground';
@@ -37,6 +38,7 @@ const ProductPickerModal = ({ isOpen, onClose, onSelect, existingIds }) => {
     const [search, setSearch] = useState('');
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [searchFailed, setSearchFailed] = useState(false);
 
     const fetchProducts = useCallback(async () => {
         setLoading(true);
@@ -45,8 +47,11 @@ const ProductPickerModal = ({ isOpen, onClose, onSelect, existingIds }) => {
                 params: { per_page: 100, include_hidden: true, search },
             });
             setProducts(data.data || []);
+            setSearchFailed(false);
         } catch {
-            /* the list simply stays as it was */
+            // Stale results under a new search term are worse than none: the
+            // operator would pick a piece that does not match what they typed.
+            setSearchFailed(true);
         } finally {
             setLoading(false);
         }
@@ -83,6 +88,13 @@ const ProductPickerModal = ({ isOpen, onClose, onSelect, existingIds }) => {
                         className="h-[46px] w-full border border-border bg-secondary pl-9 pr-3 text-[13px] text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground focus:border-foreground/40"
                     />
                 </div>
+
+                {searchFailed && (
+                    <Notice tone="error" className="mt-3">
+                        The catalogue did not answer. The list below may not
+                        match what you typed.
+                    </Notice>
+                )}
 
                 <div className="mt-3 max-h-[52vh] overflow-y-auto border border-border">
                     {loading ? (

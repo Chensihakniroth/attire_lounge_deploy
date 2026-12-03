@@ -17,6 +17,7 @@ const InlineSearch = ({ onSearchClick, addItem }) => {
     const [results, setResults] = useState([]);
     const [isOpen, setIsOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+    const [searchFailed, setSearchFailed] = useState(false);
     const inputRef = useRef(null);
     const debounceRef = useRef(null);
     const containerRef = useRef(null);
@@ -125,8 +126,14 @@ const InlineSearch = ({ onSearchClick, addItem }) => {
 
                     setResults(data);
                     setIsOpen(data.length > 0);
+                    setSearchFailed(false);
                 } catch (e) {
                     console.error('Inline search failed', e);
+                    // The previous matches must not stay under a new term, and a
+                    // silent failure here looks exactly like "no such product".
+                    setResults([]);
+                    setIsOpen(false);
+                    setSearchFailed(true);
                 } finally {
                     setIsLoading(false);
                 }
@@ -213,6 +220,16 @@ const InlineSearch = ({ onSearchClick, addItem }) => {
                 </button>
             </div>
 
+            {searchFailed && (
+                <div
+                    role="alert"
+                    className="absolute left-0 right-0 top-full z-50 mt-px border border-border border-l-2 border-l-destructive bg-card px-3 py-2 text-[11.5px] text-foreground"
+                >
+                    Search did not answer, so this is not proof the piece is
+                    missing. Type the code again, or open the full catalogue.
+                </div>
+            )}
+
             {isOpen && (
                 <div className="absolute left-0 right-0 top-full z-50 mt-px border border-border bg-card shadow-[0_24px_48px_-32px_rgba(13,53,66,0.45)]">
                     {results.map((product) => (
@@ -272,7 +289,7 @@ const InlineSearch = ({ onSearchClick, addItem }) => {
     );
 };
 
-const OrderLedger = ({ onSearchClick }) => {
+const OrderLedger = ({ onSearchClick, headerAction }) => {
     const {
         activeTab,
         updateQty,
@@ -330,10 +347,17 @@ const OrderLedger = ({ onSearchClick }) => {
                         </button>
                     </div>
                 ) : (
-                    <InlineSearch
-                        onSearchClick={onSearchClick}
-                        addItem={addItem}
-                    />
+                    <div className="flex items-stretch gap-2">
+                        <div className="min-w-0 flex-1">
+                            <InlineSearch
+                                onSearchClick={onSearchClick}
+                                addItem={addItem}
+                            />
+                        </div>
+                        {headerAction && (
+                            <div className="shrink-0">{headerAction}</div>
+                        )}
+                    </div>
                 )}
             </div>
 

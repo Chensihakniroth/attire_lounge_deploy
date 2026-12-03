@@ -9,62 +9,101 @@ import React from 'react';
 const KHR_RATE = 4100; // USD to KHR exchange rate
 
 // Build a self-contained HTML receipt string matching the physical receipt layout
-const buildReceiptHTML = (invoice, activeOutlet, isRefund = false, refundData = null) => {
+const buildReceiptHTML = (
+    invoice,
+    activeOutlet,
+    isRefund = false,
+    refundData = null
+) => {
     let formattedOutletName = 'Attire Lounge';
     if (activeOutlet === 'caffeine') formattedOutletName = 'CUFFEINE';
     if (activeOutlet === 'kravat') formattedOutletName = 'Kravat';
 
     const items = isRefund && refundData ? refundData.items : invoice.items;
 
-    const grandTotal = isRefund && refundData 
-        ? parseFloat(refundData.total) 
-        : parseFloat(invoice.grand_total || invoice.total || invoice.final_total || 0);
+    const grandTotal =
+        isRefund && refundData
+            ? parseFloat(refundData.total)
+            : parseFloat(
+                  invoice.grand_total ||
+                      invoice.total ||
+                      invoice.final_total ||
+                      0
+              );
 
-    const subtotal = isRefund && refundData
-        ? parseFloat(refundData.total)
-        : parseFloat(invoice.subtotal || invoice.total || 0);
+    const subtotal =
+        isRefund && refundData
+            ? parseFloat(refundData.total)
+            : parseFloat(invoice.subtotal || invoice.total || 0);
 
-    const totalDiscount = isRefund ? 0 : parseFloat(invoice.tier_discount_amt || invoice.total_discount || invoice.discount_amount || 0);
-    const discountPct = isRefund ? 0 : parseFloat(invoice.tier_discount_pct || 0);
+    const totalDiscount = isRefund
+        ? 0
+        : parseFloat(
+              invoice.tier_discount_amt ||
+                  invoice.total_discount ||
+                  invoice.discount_amount ||
+                  0
+          );
+    const discountPct = isRefund
+        ? 0
+        : parseFloat(invoice.tier_discount_pct || 0);
     // Determine discount display: percentage shows "X%", fixed shows "$X"
-    const discountLabel = discountPct > 0 ? `${discountPct}%` : (totalDiscount > 0 ? `$${totalDiscount.toFixed(2)}` : '0%');
+    const discountLabel =
+        discountPct > 0
+            ? `${discountPct}%`
+            : totalDiscount > 0
+              ? `$${totalDiscount.toFixed(2)}`
+              : '0%';
 
     // Calculate total quantity
     let totalQty = 0;
     const itemCount = (items || []).length;
 
     // Build item rows matching: # | Description | Qty | Price | Disc | Amount
-    const itemRows = (items || []).map((item, idx) => {
-        const qty = parseInt(item.quantity) || 0;
-        const unitPrice = parseFloat(item.unit_price) || 0;
-        totalQty += qty;
+    const itemRows = (items || [])
+        .map((item, idx) => {
+            const qty = parseInt(item.quantity) || 0;
+            const unitPrice = parseFloat(item.unit_price) || 0;
+            totalQty += qty;
 
-        // Calculate per-item discount
-        let itemDisc = 0;
-        if (item.discount_type === 'percentage' || item.discount_type === 'percent') {
-            itemDisc = (unitPrice * qty) * (parseFloat(item.discount_value) / 100);
-        } else if (item.discount_type === 'amount' || item.discount_type === 'price') {
-            itemDisc = parseFloat(item.discount_value) || 0;
-        }
+            // Calculate per-item discount
+            let itemDisc = 0;
+            if (
+                item.discount_type === 'percentage' ||
+                item.discount_type === 'percent'
+            ) {
+                itemDisc =
+                    unitPrice * qty * (parseFloat(item.discount_value) / 100);
+            } else if (
+                item.discount_type === 'amount' ||
+                item.discount_type === 'price'
+            ) {
+                itemDisc = parseFloat(item.discount_value) || 0;
+            }
 
-        const lineAmount = (unitPrice * qty) - itemDisc;
-        const discDisplay = itemDisc > 0 ? itemDisc.toFixed(2) : '-';
+            const lineAmount = unitPrice * qty - itemDisc;
+            const discDisplay = itemDisc > 0 ? itemDisc.toFixed(2) : '-';
 
-        // Build description: product name + variant
-        let descHtml = `<div style="font-weight: 900; font-size: 11px;">${item.product_name}</div>`;
-        if (item.product_variant) {
-            const variants = item.product_variant.split(' | ');
-            const variantHtml = variants.map(v => {
-                // Special formatting for Sugar and Milk
-                if (v.toLowerCase().includes('sugar') || v.toLowerCase().includes('milk')) {
-                    return `<div style="margin-top: 1px; font-weight: 700;">${v}</div>`;
-                }
-                return `<div style="margin-top: 1px;">- ${v}</div>`;
-            }).join('');
-            descHtml += `<div style="font-size: 10px; font-weight: normal; margin-top: 2px; padding-left: 0px; color: #000;">${variantHtml}</div>`;
-        }
+            // Build description: product name + variant
+            let descHtml = `<div style="font-weight: 900; font-size: 11px;">${item.product_name}</div>`;
+            if (item.product_variant) {
+                const variants = item.product_variant.split(' | ');
+                const variantHtml = variants
+                    .map((v) => {
+                        // Special formatting for Sugar and Milk
+                        if (
+                            v.toLowerCase().includes('sugar') ||
+                            v.toLowerCase().includes('milk')
+                        ) {
+                            return `<div style="margin-top: 1px; font-weight: 700;">${v}</div>`;
+                        }
+                        return `<div style="margin-top: 1px;">- ${v}</div>`;
+                    })
+                    .join('');
+                descHtml += `<div style="font-size: 10px; font-weight: normal; margin-top: 2px; padding-left: 0px; color: #000;">${variantHtml}</div>`;
+            }
 
-        return `
+            return `
             <tr>
                 <td>${idx + 1}</td>
                 <td style="text-align: left; padding-bottom: 4px;">${descHtml}</td>
@@ -73,13 +112,15 @@ const buildReceiptHTML = (invoice, activeOutlet, isRefund = false, refundData = 
                 <td>${discDisplay}</td>
                 <td>${lineAmount.toFixed(2)}</td>
             </tr>`;
-    }).join('');
+        })
+        .join('');
 
     // Date formatting: DD-MM-YYYY
     const d = new Date(invoice.created_at || invoice.date || Date.now());
     const dateStr = `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
 
-    const sellerName = invoice.cashier?.name || invoice.user?.name || 'alo employee';
+    const sellerName =
+        invoice.cashier?.name || invoice.user?.name || 'alo employee';
     const customerName = invoice.customer?.name || 'Walk-in Customer';
     const customerTel = invoice.customer?.phone || '';
 
@@ -87,7 +128,9 @@ const buildReceiptHTML = (invoice, activeOutlet, isRefund = false, refundData = 
     const grandTotalKHR = Math.round(grandTotal * KHR_RATE);
     const formattedKHR = grandTotalKHR.toLocaleString();
 
-    const showSellerAndCustomer = !['caffeine', 'kravat'].includes(activeOutlet);
+    const showSellerAndCustomer = !['caffeine', 'kravat'].includes(
+        activeOutlet
+    );
 
     return `
 <!DOCTYPE html>
@@ -229,7 +272,9 @@ const buildReceiptHTML = (invoice, activeOutlet, isRefund = false, refundData = 
             <span class="info-dots">:</span>
             <span class="info-value">${dateStr}</span>
         </div>
-        ${showSellerAndCustomer ? `
+        ${
+            showSellerAndCustomer
+                ? `
         <div class="info-row">
             <span class="info-label">Seller</span>
             <span class="info-dots">:</span>
@@ -245,7 +290,9 @@ const buildReceiptHTML = (invoice, activeOutlet, isRefund = false, refundData = 
             <span class="info-dots">:</span>
             <span class="info-value">${customerTel || '...'}</span>
         </div>
-        ` : ''}
+        `
+                : ''
+        }
     </div>
 
     <hr class="divider">
@@ -315,17 +362,27 @@ const buildReceiptHTML = (invoice, activeOutlet, isRefund = false, refundData = 
         </div>
     </div>
 
-    ${!isRefund && invoice.payments && invoice.payments.length > 0 ? `
+    ${
+        !isRefund && invoice.payments && invoice.payments.length > 0
+            ? `
     <hr class="divider">
     <div style="font-size: 10px; font-weight: 700; padding: 2px 0;">
-        ${invoice.payments.map(p => {
-            const method = (p.method || p.payment_method || '').toUpperCase();
-            return `<div class="total-row">
+        ${invoice.payments
+            .map((p) => {
+                const method = (
+                    p.method ||
+                    p.payment_method ||
+                    ''
+                ).toUpperCase();
+                return `<div class="total-row">
                 <span>${method}</span>
                 <span>$ ${parseFloat(p.amount).toFixed(2)}</span>
             </div>`;
-        }).join('')}
-    </div>` : ''}
+            })
+            .join('')}
+    </div>`
+            : ''
+    }
 
     <div style="height: 16px;"></div>
 </body>
@@ -336,15 +393,42 @@ const buildReceiptHTML = (invoice, activeOutlet, isRefund = false, refundData = 
  * Prints the receipt by injecting an iframe with self-contained HTML.
  * This avoids all portal/z-index/CSS stacking context issues.
  */
-export const printReceipt = (invoice, activeOutlet, isRefund = false, refundData = null) => {
+export const printReceipt = (
+    invoice,
+    activeOutlet,
+    isRefund = false,
+    refundData = null,
+    onFailure = null
+) => {
+    // Every path that can fail reports through here. Printing is the one till
+    // action whose success the cashier cannot see, so a silent failure means a
+    // customer walks out without a receipt.
+    const fail = (message) => {
+        console.error('[ThermalReceipt]', message);
+        if (typeof onFailure === 'function') onFailure(message);
+    };
+
     if (!invoice) {
-        console.error('[ThermalReceipt] No invoice data provided for printing.');
+        fail(
+            'No invoice data to print. Use Reprint once the sale has finished saving.'
+        );
         return;
     }
 
-    console.log('[ThermalReceipt] Printing receipt for invoice:', invoice.invoice_number);
+    console.log(
+        '[ThermalReceipt] Printing receipt for invoice:',
+        invoice.invoice_number
+    );
 
-    const html = buildReceiptHTML(invoice, activeOutlet, isRefund, refundData);
+    let html;
+    try {
+        html = buildReceiptHTML(invoice, activeOutlet, isRefund, refundData);
+    } catch (e) {
+        fail(
+            'The receipt could not be built from this invoice. Use Reprint, or print from the admin.'
+        );
+        return;
+    }
 
     // Create a hidden iframe
     const iframe = document.createElement('iframe');
@@ -355,7 +439,14 @@ export const printReceipt = (invoice, activeOutlet, isRefund = false, refundData
     iframe.style.height = '0';
     iframe.style.border = 'none';
     iframe.style.opacity = '0';
-    document.body.appendChild(iframe);
+    try {
+        document.body.appendChild(iframe);
+    } catch (e) {
+        fail(
+            'The browser blocked the print window. Allow pop-ups for this site, then use Reprint.'
+        );
+        return;
+    }
 
     const iframeDoc = iframe.contentWindow.document;
     iframeDoc.open();
@@ -369,9 +460,11 @@ export const printReceipt = (invoice, activeOutlet, isRefund = false, refundData
             iframe.contentWindow.focus();
             iframe.contentWindow.print();
         } catch (e) {
-            console.error('[ThermalReceipt] Print failed:', e);
+            fail(
+                'The receipt did not print. The sale is saved; use Reprint from the invoice history.'
+            );
         }
-        
+
         // Clean up iframe after a delay to allow print dialog to finish
         setTimeout(() => {
             if (iframe.parentNode) document.body.removeChild(iframe);

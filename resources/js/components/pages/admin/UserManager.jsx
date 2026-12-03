@@ -5,6 +5,7 @@ import ErrorBoundary from '../../common/ErrorBoundary.jsx';
 import { LumaSpin } from '@/components/ui/luma-spin';
 import { useToast } from '@/components/ui/toast';
 import { useConfirm } from '@/components/ui/confirm-dialog';
+import Notice from '../../common/Notice';
 
 const MICRO =
     'text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground';
@@ -43,6 +44,7 @@ const UserManager = () => {
     const [editingUser, setEditingUser] = useState(null);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
+    const [loadError, setLoadError] = useState('');
 
     const { toast } = useToast();
     const { confirm } = useConfirm();
@@ -60,9 +62,20 @@ const UserManager = () => {
             const res = await axios.get('/api/v1/admin/users', {
                 headers: authHeader(),
             });
-            if (res.data.success) setUsers(res.data.data);
+            if (res.data.success) {
+                setUsers(res.data.data);
+                setLoadError('');
+            } else {
+                setLoadError(
+                    'The team list came back empty without a reason. Reload it.'
+                );
+            }
         } catch (e) {
             console.error('Error fetching users:', e);
+            setLoadError(
+                e.response?.data?.message ||
+                    'The team list did not load. Nobody can be edited until it does.'
+            );
         } finally {
             setLoading(false);
         }
@@ -190,6 +203,17 @@ const UserManager = () => {
                         Add member
                     </button>
                 </header>
+
+                {loadError && (
+                    <Notice
+                        tone="error"
+                        className="mt-5"
+                        onRetry={fetchUsers}
+                        retryLabel="Reload"
+                    >
+                        {loadError}
+                    </Notice>
+                )}
 
                 <section className="mt-5 border border-border bg-card">
                     {loading ? (

@@ -1,27 +1,13 @@
 import React from 'react';
 
+// A skeleton is a shape, not a comment: Tailwind's own animate-pulse is the
+// animation, and the injected keyframes that used to ride along here were
+// referenced by nothing.
 const Skeleton = ({ className = '' }) => (
-    <>
-        <style
-            dangerouslySetInnerHTML={{
-                __html: `
-            @keyframes pulse-gentle {
-                0%, 100% { opacity: 0.3; }
-                50% { opacity: 0.6; }
-            }
-            .animate-pulse-gentle {
-                animation: pulse-gentle 2s ease-in-out infinite;
-            }
-        `,
-            }}
-        />
-        <div
-            className={`bg-secondary animate-pulse ${className}`}
-            style={{
-                willChange: 'opacity',
-            }}
-        />
-    </>
+    <div
+        className={`bg-secondary animate-pulse ${className}`}
+        style={{ willChange: 'opacity' }}
+    />
 );
 
 export default Skeleton;

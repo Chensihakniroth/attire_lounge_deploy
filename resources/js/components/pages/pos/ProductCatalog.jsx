@@ -10,6 +10,7 @@ import { LumaSpin } from '@/components/ui/luma-spin';
 import axios from 'axios';
 import { usePOS } from './POSContext';
 import HouseSelect from '../../common/HouseSelect';
+import Notice from '../../common/Notice';
 
 const MICRO =
     'text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground';
@@ -276,6 +277,7 @@ const ProductCatalog = ({ onSearchClick }) => {
         window.__posCategoryCache || []
     );
     const [loading, setLoading] = useState(!initialCache);
+    const [loadError, setLoadError] = useState(null);
     const [filters, setFilters] = useState(initialFilters);
     const [selectedProducts, setSelectedProducts] = useState(new Map());
     const [isAnimating, setIsAnimating] = useState(true);
@@ -310,6 +312,11 @@ const ProductCatalog = ({ onSearchClick }) => {
                 setCategories(list);
             } catch (err) {
                 console.error('Failed to fetch categories');
+                setLoadError(
+                    (current) =>
+                        current ||
+                        'The category filters did not load. The list below is still complete.'
+                );
             }
         };
         fetchCategories();
@@ -329,6 +336,7 @@ const ProductCatalog = ({ onSearchClick }) => {
         }
 
         try {
+            setLoadError(null);
             const response = await axios.get('/api/v1/admin/pos/products', {
                 params: {
                     name: filters.name,
@@ -351,6 +359,13 @@ const ProductCatalog = ({ onSearchClick }) => {
             setProducts(response.data.data);
         } catch (err) {
             console.error('Failed to fetch products');
+            // The list is what the till sells from, so a failed fetch has to say
+            // so: an empty grid with the "nothing matches" copy tells the cashier
+            // the shop has no stock, which is a different and worse message.
+            setLoadError(
+                err.response?.data?.message ||
+                    'The catalogue did not load. Your filters may not be applied.'
+            );
         } finally {
             setLoading(false);
         }
@@ -495,12 +510,23 @@ const ProductCatalog = ({ onSearchClick }) => {
                     </div>
 
                     <div className="attire-scrollbar relative flex-1 overflow-y-auto">
+                        {loadError && (
+                            <Notice
+                                tone="error"
+                                className="m-4"
+                                onRetry={fetchProducts}
+                                retryLabel="Reload"
+                            >
+                                {loadError}
+                            </Notice>
+                        )}
+
                         {loading && products.length === 0 ? (
                             <div className="flex h-full flex-col items-center justify-center gap-4">
                                 <LumaSpin size="lg" />
                                 <p className={MICRO}>Loading the catalogue</p>
                             </div>
-                        ) : products.length === 0 ? (
+                        ) : products.length === 0 && !loadError ? (
                             <div className="flex h-full flex-col items-center justify-center p-12 text-center">
                                 <Activity
                                     size={28}

@@ -15,6 +15,7 @@ import { usePOS } from './POSContext';
 import { useAdmin } from '../admin/AdminContext';
 import ModernModal from '../../common/ModernModal';
 import { printReceipt } from './ThermalReceipt';
+import Notice from '../../common/Notice';
 
 const roundCurrency = (val) =>
     Math.round((Number(val || 0) + Number.EPSILON) * 100) / 100;
@@ -47,6 +48,7 @@ const PaymentModal = ({ onClose }) => {
     const [error, setError] = useState(null);
     const [success, setSuccess] = useState(false);
     const [createdInvoice, setCreatedInvoice] = useState(null);
+    const [printError, setPrintError] = useState(null);
 
     const paymentMethods = [
         { name: 'Cash', icon: <Banknote size={15} strokeWidth={1.8} /> },
@@ -146,12 +148,18 @@ const PaymentModal = ({ onClose }) => {
                         'Triggering Refund Print via iframe:',
                         refundInvoiceData
                     );
-                    printReceipt(refundInvoiceData, activeOutlet, true, {
-                        items: activeTab.cartItems.filter(
-                            (item) => item.quantity > 0
-                        ),
-                        total: totals.finalTotal,
-                    });
+                    printReceipt(
+                        refundInvoiceData,
+                        activeOutlet,
+                        true,
+                        {
+                            items: activeTab.cartItems.filter(
+                                (item) => item.quantity > 0
+                            ),
+                            total: totals.finalTotal,
+                        },
+                        setPrintError
+                    );
                 }, 1000);
                 return;
             }
@@ -237,7 +245,13 @@ const PaymentModal = ({ onClose }) => {
                     'Triggering Print via iframe with data:',
                     invoiceData
                 );
-                printReceipt(invoiceData, activeOutlet);
+                printReceipt(
+                    invoiceData,
+                    activeOutlet,
+                    false,
+                    null,
+                    setPrintError
+                );
             }, 1000);
         } catch (err) {
             setError(
@@ -296,9 +310,16 @@ const PaymentModal = ({ onClose }) => {
                         </p>
                     )}
 
+                    {printError && (
+                        <Notice tone="error" className="text-left">
+                            {printError}
+                        </Notice>
+                    )}
+
                     <div className="flex flex-col gap-2 pt-2 sm:flex-row sm:justify-center">
                         <button
-                            onClick={() =>
+                            onClick={() => {
+                                setPrintError(null);
                                 printReceipt(
                                     createdInvoice,
                                     activeOutlet,
@@ -310,9 +331,10 @@ const PaymentModal = ({ onClose }) => {
                                               ),
                                               total: totals.finalTotal,
                                           }
-                                        : null
-                                )
-                            }
+                                        : null,
+                                    setPrintError
+                                );
+                            }}
                             className="h-10 border border-border px-4 text-[10.5px] uppercase tracking-[0.14em] text-foreground transition-colors duration-150 hover:bg-secondary"
                         >
                             Reprint receipt

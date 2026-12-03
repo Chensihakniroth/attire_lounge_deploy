@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { printReceipt } from './ThermalReceipt';
+import Notice from '../../common/Notice';
 import { X, Search, RefreshCcw, Undo2, Copy, Printer } from 'lucide-react';
 import { usePOS } from './POSContext';
 import axios from 'axios';
@@ -25,9 +26,11 @@ const InvoiceHistoryPanel = ({ onClose }) => {
     const [loading, setLoading] = useState(true);
     const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
     const [search, setSearch] = useState('');
+    const [loadError, setLoadError] = useState(null);
 
     const fetchHistory = async () => {
         setLoading(true);
+        setLoadError(null);
         try {
             const response = await axios.get('/api/v1/admin/pos/invoices', {
                 params: { date, search },
@@ -35,6 +38,12 @@ const InvoiceHistoryPanel = ({ onClose }) => {
             setInvoices(response.data.data);
         } catch (err) {
             console.error('Failed to fetch invoice history');
+            // An empty list here reads as "no sales today", which is a very
+            // different thing from "the history did not load".
+            setLoadError(
+                err.response?.data?.message ||
+                    'The invoice history did not load for this date.'
+            );
         } finally {
             setLoading(false);
         }
@@ -56,6 +65,7 @@ const InvoiceHistoryPanel = ({ onClose }) => {
             onClose();
         } catch (err) {
             console.error('Failed to fetch invoice details:', err);
+            setLoadError('That invoice could not be opened. Try again.');
         } finally {
             setLoading(false);
         }
@@ -73,6 +83,7 @@ const InvoiceHistoryPanel = ({ onClose }) => {
             onClose();
         } catch (err) {
             console.error('Failed to fetch invoice for refund:', err);
+            setLoadError('That refund could not be started. Try again.');
         } finally {
             setLoading(false);
         }
@@ -94,6 +105,7 @@ const InvoiceHistoryPanel = ({ onClose }) => {
             onClose();
         } catch (err) {
             console.error('Failed to fetch invoice details:', err);
+            setLoadError('That invoice could not be cloned. Try again.');
         } finally {
             setLoading(false);
         }
@@ -106,9 +118,10 @@ const InvoiceHistoryPanel = ({ onClose }) => {
             );
             const invoiceData = response.data;
             if (!invoiceData) throw new Error('Invoice data is empty');
-            printReceipt(invoiceData, activeOutlet);
+            printReceipt(invoiceData, activeOutlet, false, null, setLoadError);
         } catch (err) {
             console.error('Failed to fetch invoice for reprint:', err);
+            setLoadError('That receipt could not be reprinted. Try again.');
         }
     };
 
@@ -177,6 +190,20 @@ const InvoiceHistoryPanel = ({ onClose }) => {
 
                 {/* List Content */}
                 <div className="attire-scrollbar flex-1 overflow-y-auto">
+                    {loadError && (
+                        <Notice
+                            tone="error"
+                            className="m-3"
+                            onRetry={() => {
+                                setLoadError(null);
+                                fetchHistory();
+                            }}
+                            retryLabel="Reload"
+                        >
+                            {loadError}
+                        </Notice>
+                    )}
+
                     {loading ? (
                         <div className="flex h-full items-center justify-center">
                             <RefreshCcw

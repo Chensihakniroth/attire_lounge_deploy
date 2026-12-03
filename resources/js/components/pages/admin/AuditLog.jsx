@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import axios from 'axios';
 import ErrorBoundary from '../../common/ErrorBoundary.jsx';
 import { LumaSpin } from '@/components/ui/luma-spin';
+import Notice from '../../common/Notice';
 
 const MICRO =
     'text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground';
@@ -94,6 +95,7 @@ const Changes = ({ changes }) => {
 const AuditLog = () => {
     const [activities, setActivities] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState('');
     const [pagination, setPagination] = useState({
         current_page: 1,
         last_page: 1,
@@ -128,6 +130,12 @@ const AuditLog = () => {
                 }
             } catch (error) {
                 console.error('Error fetching audit logs:', error);
+                // An empty audit trail must never be mistaken for a quiet day:
+                // this is the one page that proves what happened.
+                setLoadError(
+                    error.response?.data?.message ||
+                        'The audit trail did not load. Treat the list below as incomplete.'
+                );
             } finally {
                 setLoading(false);
             }
@@ -196,6 +204,20 @@ const AuditLog = () => {
                         })}
                     </div>
                 </header>
+
+                {loadError && (
+                    <Notice
+                        tone="error"
+                        className="mt-5"
+                        onRetry={() => {
+                            setLoadError('');
+                            fetchActivities();
+                        }}
+                        retryLabel="Reload"
+                    >
+                        {loadError}
+                    </Notice>
+                )}
 
                 <section className="mt-5 border border-border bg-card">
                     <div className="overflow-x-auto">

@@ -9,6 +9,7 @@ const InlineCustomerSearch = () => {
     const [results, setResults] = useState([]);
     const [loading, setLoading] = useState(false);
     const [showResults, setShowResults] = useState(false);
+    const [searchFailed, setSearchFailed] = useState(false);
     const [isVipModalOpen, setIsVipModalOpen] = useState(false);
     const { attachCustomer } = usePOS();
     const dropdownRef = useRef(null);
@@ -33,8 +34,14 @@ const InlineCustomerSearch = () => {
             const customers = response.data.data || [];
             setResults(customers);
             setShowResults(customers.length > 0);
+            setSearchFailed(false);
         } catch (error) {
             console.error('Inline search error:', error);
+            // Never leave the previous matches on screen under a new term: on a
+            // till that puts the wrong customer on a sale.
+            setResults([]);
+            setShowResults(false);
+            setSearchFailed(true);
         } finally {
             setLoading(false);
         }
@@ -105,6 +112,16 @@ const InlineCustomerSearch = () => {
                     <UserPlus size={14} strokeWidth={1.8} />
                 </button>
             </div>
+
+            {searchFailed && (
+                <div
+                    role="alert"
+                    className="absolute left-0 right-0 top-full z-[150] mt-px border border-border border-l-2 border-l-destructive bg-card px-3 py-2 text-[11.5px] text-foreground"
+                >
+                    Customer search did not answer. To sell now, add the
+                    customer from the plus button, or search again.
+                </div>
+            )}
 
             {/* Results Dropdown */}
             {showResults && results.length > 0 && (

@@ -17,6 +17,7 @@ import { downloadCSV, fetchAllPages } from '@/utils/csvExport';
 import DatePicker from '../../ui/DatePicker';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 import { useAdmin } from './AdminContext';
+import Notice from '../../common/Notice';
 
 const MICRO =
     'text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground';
@@ -64,6 +65,7 @@ const SalesHistoryManager = () => {
         pending_refunded_count: 0,
     });
     const [exportError, setExportError] = useState('');
+    const [loadError, setLoadError] = useState('');
 
     const outletName = OUTLET_CONFIG?.[activeOutlet]?.label ?? 'Attire Lounge';
 
@@ -84,6 +86,11 @@ const SalesHistoryManager = () => {
             });
         } catch (error) {
             console.error('Fetch invoices failed', error);
+            // An empty table with no explanation reads as a quiet sales day.
+            setLoadError(
+                error.response?.data?.message ||
+                    'The invoice list did not load. The figures below may be stale.'
+            );
         } finally {
             setLoading(false);
         }
@@ -105,6 +112,10 @@ const SalesHistoryManager = () => {
             });
         } catch (error) {
             console.error('Fetch stats failed', error);
+            setLoadError(
+                error.response?.data?.message ||
+                    "The day's totals did not load. The list below is still live."
+            );
         }
     };
 
@@ -344,6 +355,21 @@ const SalesHistoryManager = () => {
 
                 {/* the ledger */}
                 <section className="border border-border bg-card">
+                    {loadError && (
+                        <Notice
+                            tone="error"
+                            className="m-3"
+                            onRetry={() => {
+                                setLoadError('');
+                                fetchInvoices();
+                                fetchStats(date);
+                            }}
+                            retryLabel="Reload"
+                        >
+                            {loadError}
+                        </Notice>
+                    )}
+
                     <div className="overflow-x-auto">
                         <table className="w-full">
                             <thead>

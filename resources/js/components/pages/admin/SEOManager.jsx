@@ -4,6 +4,7 @@ import axios from 'axios';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { LumaSpin } from '@/components/ui/luma-spin';
 import { useAdmin } from './AdminContext';
+import Notice from '../../common/Notice';
 
 const MICRO =
     'text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground';
@@ -53,6 +54,7 @@ const SEOManager = () => {
     });
     const [saving, setSaving] = useState(false);
     const [success, setSuccess] = useState(null);
+    const [saveError, setSaveError] = useState(null);
     const [currentPage, setCurrentPage] = useState(1);
     const ITEMS_PER_PAGE = 15;
 
@@ -168,22 +170,28 @@ const SEOManager = () => {
 
     const saveEdit = async (id) => {
         setSaving(true);
+        setSaveError(null);
         try {
             const url =
                 activeTab === 'products'
                     ? `/api/v1/admin/products/${id}`
                     : `/api/v1/admin/collections/${id}`;
             const res = await axios.put(url, editData);
-            if (res.data.success) {
-                setSuccess(id);
-                setTimeout(() => setSuccess(null), 3000);
-                activeTab === 'products'
-                    ? refreshProducts()
-                    : fetchCollections();
-                setEditId(null);
-            }
+            if (!res.data?.success)
+                throw new Error('The server did not confirm the save.');
+            setSuccess(id);
+            setTimeout(() => setSuccess(null), 3000);
+            activeTab === 'products' ? refreshProducts() : fetchCollections();
+            setEditId(null);
         } catch (err) {
             console.error('Failed to save SEO:', err);
+            // A silent failure here is the worst kind: the field closes and the
+            // operator believes the search snippet is saved.
+            setSaveError(
+                err.response?.data?.message ||
+                    err.message ||
+                    'That did not save. Try again in a moment.'
+            );
         } finally {
             setSaving(false);
         }
@@ -244,6 +252,16 @@ const SEOManager = () => {
             </header>
 
             <div className="mt-4 space-y-4">
+                {saveError && (
+                    <Notice
+                        tone="error"
+                        onRetry={() => setSaveError(null)}
+                        retryLabel="Dismiss"
+                    >
+                        {saveError}
+                    </Notice>
+                )}
+
                 <section className="grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-4">
                     {figures.map((f) => (
                         <div key={f.label} className="bg-card px-4 py-3.5">
