@@ -1,83 +1,96 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { Sparkles, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
+
+const MICRO =
+    'text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground';
 
 const SpendProgressBar = ({ currentSpend, isVip }) => {
-    if (isVip) return (
-        <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-primary/8 border border-primary/15">
-            <ShieldCheck size={14} className="text-primary shrink-0" />
-            <span className="text-[9px] font-black uppercase tracking-[0.2em] text-primary">
-                Platinum VIP · Status Active
-            </span>
-        </div>
-    );
+    if (isVip) {
+        return (
+            <div className="flex items-center gap-2 border border-border px-3 py-2">
+                <ShieldCheck
+                    size={12}
+                    strokeWidth={1.8}
+                    className="shrink-0 text-primary"
+                />
+                <span className="text-[10px] uppercase tracking-[0.16em] text-foreground">
+                    VIP account
+                </span>
+                <span className="text-[10.5px] text-muted-foreground">
+                    tiers do not apply
+                </span>
+            </div>
+        );
+    }
 
     const tiers = [
         { label: '8%', threshold: 500 },
         { label: '10%', threshold: 1000 },
-        { label: '15%', threshold: 1500 }
+        { label: '15%', threshold: 1500 },
     ];
 
     const maxThreshold = 1500;
     const percentage = Math.min(100, (currentSpend / maxThreshold) * 100);
-    const nextTier = tiers.find(t => currentSpend < t.threshold);
+    const nextTier = tiers.find((t) => currentSpend < t.threshold);
 
     return (
-        <div className="space-y-3 px-1">
-            {/* Header */}
-            <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                    <Sparkles size={11} className="text-attire-accent" />
-                    <span className="text-[9px] font-black uppercase tracking-[0.2em] text-gray-400 dark:text-muted-foreground/60">VIP Progress</span>
-                </div>
-                <span className="text-[10px] font-mono font-bold text-gray-900 dark:text-white">
-                    ${currentSpend.toLocaleString()} <span className="text-gray-300 dark:text-muted-foreground/30">/ $1,500</span>
+        <div className="space-y-2">
+            <div className="flex items-baseline justify-between">
+                <span className={MICRO}>Spend tier</span>
+                <span className="font-mono text-[11px] tabular-nums text-foreground">
+                    ${currentSpend.toLocaleString()}
+                    <span className="text-muted-foreground"> / $1,500</span>
                 </span>
             </div>
 
             {/* Track */}
-            <div className="relative h-2 bg-black/5 dark:bg-white/5 rounded-full overflow-hidden">
-                <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${percentage}%` }}
-                    transition={{ duration: 0.8, ease: 'easeOut' }}
-                    className="absolute inset-y-0 left-0 bg-attire-accent dark:bg-primary rounded-full"
+            <div className="relative h-1 w-full bg-secondary">
+                <div
+                    className="absolute inset-y-0 left-0 bg-primary transition-[width] duration-500 ease-out"
+                    style={{ width: `${percentage}%` }}
                 />
-                {/* Tier markers */}
-                {tiers.map((tier, i) => (
-                    <div
-                        key={i}
-                        className={`absolute top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full border-2 transition-colors duration-300 ${
-                            currentSpend >= tier.threshold
-                                ? 'bg-attire-accent dark:bg-primary border-attire-accent dark:border-primary'
-                                : 'bg-white dark:bg-background border-gray-300 dark:border-border'
-                        }`}
-                        style={{ left: `${(tier.threshold / maxThreshold) * 100}%`, transform: 'translate(-50%, -50%)' }}
-                    />
-                ))}
+                {tiers.map((tier) => {
+                    const reached = currentSpend >= tier.threshold;
+                    return (
+                        <span
+                            key={tier.threshold}
+                            className={`absolute inset-y-0 w-px ${
+                                reached ? 'bg-primary' : 'bg-border'
+                            }`}
+                            style={{
+                                left: `${(tier.threshold / maxThreshold) * 100}%`,
+                            }}
+                        />
+                    );
+                })}
             </div>
 
             {/* Tier labels */}
-            <div className="relative h-4">
-                {tiers.map((tier, i) => (
-                    <span
-                        key={i}
-                        className={`absolute text-[7px] font-black uppercase tracking-wider transition-colors duration-300 ${
-                            currentSpend >= tier.threshold
-                                ? 'text-attire-accent dark:text-primary'
-                                : 'text-gray-300 dark:text-muted-foreground/25'
-                        }`}
-                        style={{ left: `${(tier.threshold / maxThreshold) * 100}%`, transform: 'translateX(-50%)' }}
-                    >
-                        {tier.label} · ${tier.threshold}
-                    </span>
-                ))}
+            <div className="relative h-3">
+                {tiers.map((tier) => {
+                    const reached = currentSpend >= tier.threshold;
+                    return (
+                        <span
+                            key={tier.threshold}
+                            className={`absolute -translate-x-1/2 font-mono text-[9.5px] tabular-nums ${
+                                reached
+                                    ? 'text-foreground'
+                                    : 'text-muted-foreground/60'
+                            }`}
+                            style={{
+                                left: `${(tier.threshold / maxThreshold) * 100}%`,
+                            }}
+                        >
+                            {tier.label}
+                        </span>
+                    );
+                })}
             </div>
 
-            {/* Next tier hint */}
             {nextTier && currentSpend > 0 && (
-                <p className="text-[8px] font-bold text-gray-400 dark:text-muted-foreground/40 uppercase tracking-widest text-center">
-                    ${(nextTier.threshold - currentSpend).toLocaleString()} to {nextTier.label} tier
+                <p className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                    ${(nextTier.threshold - currentSpend).toLocaleString()} more
+                    for {nextTier.label} off
                 </p>
             )}
         </div>
