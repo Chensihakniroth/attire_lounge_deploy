@@ -1,416 +1,630 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import axios from 'axios';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
     Search,
-    Package,
+    X,
     ChevronRight,
     RefreshCcw,
-    User,
-    ShoppingBag,
-    Hash,
-    ArrowLeft,
-    Download,
-    Calendar,
-    DollarSign,
+    Undo2,
     Send,
-    Undo2
+    Check,
 } from 'lucide-react';
+import { LumaSpin } from '@/components/ui/luma-spin';
 import { useAdmin } from './AdminContext';
 import { useNavigate } from 'react-router-dom';
+
+const MICRO =
+    'text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground';
+const GHOST =
+    'inline-flex h-10 items-center gap-2 border border-border px-3.5 text-[11px] uppercase tracking-[0.14em] text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground';
+
+const FILTERS = [
+    { id: 'all', label: 'All' },
+    { id: 'today', label: 'Today' },
+    { id: 'week', label: 'Week' },
+    { id: 'month', label: 'Month' },
+];
+
+const STATUS_DOT = {
+    completed: 'bg-foreground',
+    pending: 'bg-primary',
+    refunded: 'bg-destructive',
+};
+
+const money = (v) => Number(parseFloat(v || 0)).toFixed(2);
+
+const formatDate = (dateStr) => {
+    if (!dateStr) return 'No date';
+    return new Date(dateStr).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+    });
+};
+
+const formatTime = (dateStr) => {
+    if (!dateStr) return '';
+    return new Date(dateStr).toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+    });
+};
 
 const OrderManager = () => {
     const { activeOutlet, OUTLET_CONFIG } = useAdmin();
     const navigate = useNavigate();
     const outletData = OUTLET_CONFIG?.[activeOutlet] || { label: 'Nile' };
+
     const [invoices, setInvoices] = useState([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
+    const [searchQuery, setSearchQuery] = useState('');
     const [filter, setFilter] = useState('all');
     const [expandedId, setExpandedId] = useState(null);
     const [notifyingId, setNotifyingId] = useState(null);
+    const [notice, setNotice] = useState(null);
+    const [noticeIsError, setNoticeIsError] = useState(false);
+    const [refreshedAt, setRefreshedAt] = useState(null);
+    const firstLoad = useRef(true);
 
-    const fetchOrders = async () => {
+    const flash = useCallback((message, isError = false) => {
+        setNotice(message);
+        setNoticeIsError(isError);
+        setTimeout(() => {
+            setNotice((current) => (current === message ? null : current));
+            setNoticeIsError(false);
+        }, 3400);
+    }, []);
+
+    useEffect(() => {
+        const timer = setTimeout(() => setSearchQuery(search.trim()), 300);
+        return () => clearTimeout(timer);
+    }, [search]);
+
+    const fetchOrders = useCallback(async () => {
         setLoading(true);
         try {
-            const params = {
-                order_source: 'woocommerce',
-                per_page: 100,
-            };
-
-            if (search) params.search = search;
+            const params = { order_source: 'woocommerce', per_page: 100 };
+            if (searchQuery) params.search = searchQuery;
 
             const now = new Date();
             if (filter === 'today') {
                 params.date = now.toISOString().split('T')[0];
             } else if (filter === 'week') {
-                const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                const weekAgo = new Date(
+                    now.getTime() - 7 * 24 * 60 * 60 * 1000
+                );
                 params.from_date = weekAgo.toISOString().split('T')[0];
             } else if (filter === 'month') {
-                const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+                const monthAgo = new Date(
+                    now.getTime() - 30 * 24 * 60 * 60 * 1000
+                );
                 params.from_date = monthAgo.toISOString().split('T')[0];
             }
 
-            const response = await axios.get('/api/v1/admin/pos/invoices', { params });
+            const response = await axios.get('/api/v1/admin/pos/invoices', {
+                params,
+            });
             setInvoices(response.data.data || []);
+            setRefreshedAt(new Date());
         } catch (err) {
             console.error('Failed to fetch orders:', err);
+            if (!firstLoad.current) flash('Could not load the orders.', true);
+            firstLoad.current = false;
         } finally {
             setLoading(false);
+            firstLoad.current = false;
         }
-    };
+    }, [filter, searchQuery, flash]);
 
     useEffect(() => {
         fetchOrders();
-    }, [filter, search]);
+    }, [fetchOrders]);
 
     const handleNotifyTelegram = async (invoiceId) => {
         setNotifyingId(invoiceId);
         try {
-            const response = await axios.post(`/api/v1/admin/pos/invoices/${invoiceId}/notify-telegram`);
+            const response = await axios.post(
+                `/api/v1/admin/pos/invoices/${invoiceId}/notify-telegram`
+            );
             if (response.data?.success) {
-                alert('✅ Notification sent to Telegram group');
+                flash('Notification sent to the Telegram group.');
             } else {
-                alert('❌ Failed: ' + (response.data?.error || 'Unknown error'));
+                flash(
+                    response.data?.error || 'The notification was refused.',
+                    true
+                );
             }
         } catch (err) {
-            alert('❌ Error: ' + (err.response?.data?.error || err.message));
+            flash(
+                err.response?.data?.error || 'Could not reach Telegram.',
+                true
+            );
         } finally {
             setNotifyingId(null);
         }
     };
 
-    const formatDate = (dateStr) => {
-        const d = new Date(dateStr);
-        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    };
-
-    const formatTime = (dateStr) => {
-        const d = new Date(dateStr);
-        return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-    };
-
-    const getStatusColor = (status) => {
-        switch (status) {
-            case 'completed': return 'text-emerald-500';
-            case 'pending': return 'text-amber-500';
-            case 'refunded': return 'text-red-500';
-            default: return 'text-gray-500';
-        }
-    };
-
-    const getStatusBg = (status) => {
-        switch (status) {
-            case 'completed': return 'bg-emerald-500/10 border-emerald-500/20';
-            case 'pending': return 'bg-amber-500/10 border-amber-500/20';
-            case 'refunded': return 'bg-red-500/10 border-red-500/20';
-            default: return 'bg-gray-500/10 border-gray-500/20';
-        }
-    };
-
-    const totalRevenue = invoices.reduce((sum, inv) => sum + parseFloat(inv.grand_total || 0), 0);
-    const todayOrders = invoices.filter(inv => {
-        const d = new Date(inv.date);
-        const today = new Date();
-        return d.toDateString() === today.toDateString();
+    const totalRevenue = invoices.reduce(
+        (sum, inv) => sum + parseFloat(inv.grand_total || 0),
+        0
+    );
+    const todayOrders = invoices.filter((inv) => {
+        if (!inv.date) return false;
+        return new Date(inv.date).toDateString() === new Date().toDateString();
     }).length;
 
+    const figures = [
+        { label: 'Orders', value: invoices.length },
+        { label: 'Today', value: todayOrders },
+        { label: 'Value', value: `$${totalRevenue.toFixed(2)}` },
+    ];
+
     return (
-        <div className="p-8 space-y-6 font-sans bg-background min-h-screen text-gray-900 dark:text-foreground">
-            {/* Header */}
-            <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                    <button
-                        onClick={() => navigate('/admin')}
-                        className="p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition-colors"
+        <div className="mx-auto mt-4 max-w-[1240px] px-4 pb-16 font-sans text-foreground sm:px-6">
+            <header className="flex flex-col gap-4 border-b border-border pb-5 lg:flex-row lg:items-end lg:justify-between">
+                <div>
+                    <p
+                        className={`${MICRO} text-[#7a5c40] dark:text-[#b18a62]`}
                     >
-                        <ArrowLeft size={20} className="text-gray-500" />
+                        {outletData.label} · Web orders
+                    </p>
+                    <h1 className="mt-2 font-serif text-[clamp(26px,2.6vw,34px)] leading-[1.1] text-foreground">
+                        Orders
+                    </h1>
+                    <p className="mt-1.5 text-[12.5px] tabular-nums text-muted-foreground">
+                        {invoices.length} WooCommerce order
+                        {invoices.length === 1 ? '' : 's'}
+                        {refreshedAt
+                            ? ` · read at ${refreshedAt.toLocaleTimeString(
+                                  'en-US',
+                                  {
+                                      hour: '2-digit',
+                                      minute: '2-digit',
+                                      hour12: false,
+                                  }
+                              )}`
+                            : ''}
+                    </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={fetchOrders}
+                        className={GHOST}
+                    >
+                        <RefreshCcw
+                            size={13}
+                            strokeWidth={1.6}
+                            className={loading ? 'animate-spin' : ''}
+                        />
+                        Refresh
                     </button>
-                    <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-xl bg-secondary flex items-center justify-center">
-                            <ShoppingBag size={24} className="text-white" />
-                        </div>
-                        <div>
-                            <h1 className="text-2xl font-serif text-gray-900 dark:text-foreground uppercase tracking-[0.2em]">
-                                Order Manager
-                            </h1>
-                            <p className="text-sm text-gray-500 dark:text-muted-foreground/60 mt-1 uppercase tracking-widest font-medium">
-                                {outletData.label} — WooCommerce Orders
+                </div>
+            </header>
+
+            <div className="mt-4 space-y-4">
+                {notice && (
+                    <p
+                        className={`border-l-2 bg-secondary px-4 py-3 text-[12.5px] text-foreground ${
+                            noticeIsError
+                                ? 'border-l-destructive'
+                                : 'border-l-primary'
+                        }`}
+                    >
+                        {notice}
+                    </p>
+                )}
+
+                <section className="grid grid-cols-3 gap-px border border-border bg-border">
+                    {figures.map((f) => (
+                        <div key={f.label} className="bg-card px-4 py-3.5">
+                            <p className={MICRO}>{f.label}</p>
+                            <p className="mt-1.5 text-[18px] leading-none tabular-nums text-foreground">
+                                {f.value}
                             </p>
                         </div>
-                    </div>
-                </div>
-                <button
-                    onClick={fetchOrders}
-                    className="flex items-center gap-2 px-4 py-2 bg-black/[0.02] dark:bg-white/[0.02] border border-black/5 dark:border-border rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
-                >
-                    <RefreshCcw size={14} className="text-gray-500" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Refresh</span>
-                </button>
-            </div>
-
-            {/* Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                {[
-                    { label: 'TOTAL ORDERS', value: invoices.length, icon: <ShoppingBag size={20} />, color: 'text-primary' },
-                    { label: 'TODAY', value: todayOrders, icon: <Calendar size={20} />, color: 'text-blue-500' },
-                    { label: 'REVENUE', value: `$${totalRevenue.toFixed(2)}`, icon: <DollarSign size={20} />, color: 'text-emerald-500' },
-                    { label: 'CURRENCY', value: 'USD', icon: <Hash size={20} />, color: 'text-purple-500' },
-                ].map((stat, idx) => (
-                    <div key={idx} className="p-6 bg-white dark:bg-card border border-black/5 dark:border-border rounded-xl shadow-none relative overflow-hidden group">
-                        <div className="flex items-center justify-between relative z-10">
-                            <div className="space-y-1">
-                                <p className="text-[9px] font-black text-gray-500 dark:text-muted-foreground/40 uppercase tracking-widest">
-                                    {stat.label}
-                                </p>
-                                <p className={`text-2xl font-black tracking-tighter ${stat.color}`}>
-                                    {stat.value}
-                                </p>
-                            </div>
-                            <div className={`p-4 rounded-lg bg-black/[0.03] dark:bg-background ${stat.color} group-hover:scale-110 transition-transform border border-black/5 dark:border-border`}>
-                                {stat.icon}
-                            </div>
-                        </div>
-                    </div>
-                ))}
-            </div>
-
-            {/* Search + Filter */}
-            <div className="flex flex-col md:flex-row gap-4 items-center bg-white dark:bg-card p-4 rounded-xl border border-black/5 dark:border-border shadow-none">
-                <div className="relative flex-1 w-full">
-                    <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-                    <input
-                        type="text"
-                        placeholder="Search by WC order ID, customer name..."
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        className="w-full bg-black/[0.02] dark:bg-background border border-black/5 dark:border-border rounded-lg py-3 pl-12 pr-4 text-sm font-bold uppercase tracking-widest outline-none focus:border-primary/50 transition-all placeholder:text-gray-400 dark:placeholder:text-muted-foreground/20"
-                    />
-                </div>
-                <div className="flex gap-2 w-full md:w-auto">
-                    {['all', 'today', 'week', 'month'].map((f) => (
-                        <button
-                            key={f}
-                            onClick={() => setFilter(f)}
-                            className={`flex-1 md:flex-none px-4 py-2.5 rounded-xl border text-[10px] font-black uppercase tracking-widest transition-all ${
-                                filter === f
-                                    ? 'bg-primary text-white dark:text-black border-transparent'
-                                    : 'bg-black/[0.02] dark:bg-background border-black/5 dark:border-border text-gray-500 dark:text-muted-foreground hover:border-primary/30'
-                            }`}
-                        >
-                            {f === 'all' ? 'All' : f === 'today' ? 'Today' : f === 'week' ? 'Week' : 'Month'}
-                        </button>
                     ))}
-                </div>
-            </div>
+                </section>
 
-            {/* Order List */}
-            <div className="bg-white dark:bg-card border border-black/5 dark:border-border rounded-xl shadow-none overflow-hidden min-h-[400px]">
+                <section className="flex flex-col gap-2 border border-border bg-card p-2 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="relative flex-1">
+                        <Search
+                            size={13}
+                            strokeWidth={1.6}
+                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                        />
+                        <input
+                            type="text"
+                            placeholder="Order number or customer name"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            className="h-[46px] w-full border border-border bg-secondary pl-9 pr-8 text-[13px] text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground focus:border-foreground/40"
+                        />
+                        {search && (
+                            <button
+                                type="button"
+                                onClick={() => setSearch('')}
+                                aria-label="Clear search"
+                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                            >
+                                <X size={13} strokeWidth={1.6} />
+                            </button>
+                        )}
+                    </div>
+
+                    <div className="flex items-center gap-px border border-border bg-border">
+                        {FILTERS.map((f) => {
+                            const active = filter === f.id;
+                            return (
+                                <button
+                                    key={f.id}
+                                    type="button"
+                                    onClick={() => {
+                                        setFilter(f.id);
+                                        setExpandedId(null);
+                                    }}
+                                    aria-pressed={active}
+                                    className={`h-[44px] px-3.5 text-[11px] uppercase tracking-[0.12em] transition-colors duration-150 ${
+                                        active
+                                            ? 'bg-secondary text-foreground'
+                                            : 'bg-card text-muted-foreground hover:text-foreground'
+                                    }`}
+                                >
+                                    {f.label}
+                                </button>
+                            );
+                        })}
+                    </div>
+                </section>
+
                 {loading ? (
-                    <div className="flex items-center justify-center h-60">
-                        <RefreshCcw size={32} className="animate-spin text-gray-400" />
+                    <div className="flex justify-center border border-border bg-card py-24">
+                        <LumaSpin size="lg" />
                     </div>
                 ) : invoices.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center h-60 opacity-40">
-                        <ShoppingBag size={64} className="mb-4 text-gray-400" />
-                        <h3 className="text-lg font-bold uppercase tracking-widest text-gray-900 dark:text-white mb-2">
-                            No Orders Yet
-                        </h3>
-                        <p className="text-xs text-gray-500 uppercase tracking-widest">
-                            WooCommerce orders will appear here when customers place orders
+                    <div className="border border-border bg-card px-6 py-16 text-center">
+                        <p className="text-[13px] text-foreground">
+                            No orders yet
+                        </p>
+                        <p className="mt-1 text-[12px] text-muted-foreground">
+                            {searchQuery
+                                ? 'Nothing matches that search.'
+                                : 'WooCommerce orders land here when a customer checks out.'}
                         </p>
                     </div>
                 ) : (
-                    <div className="divide-y divide-black/5 dark:divide-border">
-                        {invoices.map((invoice) => (
-                            <motion.div
-                                key={invoice.id}
-                                layout
-                                className="overflow-hidden"
-                            >
-                                {/* Order Row */}
+                    <div className="border border-border bg-card">
+                        {invoices.map((invoice) => {
+                            const open = expandedId === invoice.id;
+                            const status = invoice.status || 'pending';
+                            return (
                                 <div
-                                    className="p-5 cursor-pointer hover:bg-black/[0.01] dark:hover:bg-white/[0.02] transition-colors"
-                                    onClick={() => setExpandedId(expandedId === invoice.id ? null : invoice.id)}
+                                    key={invoice.id}
+                                    className="border-b border-border last:border-0"
                                 >
-                                    <div className="flex items-center justify-between">
-                                        <div className="flex items-center gap-4">
-                                            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                                                <Hash size={16} className="text-primary" />
-                                            </div>
-                                            <div>
-                                                <p className="text-sm font-black uppercase tracking-wider text-gray-900 dark:text-white">
-                                                    WC Order #{invoice.wc_order_id || invoice.invoice_number}
-                                                </p>
-                                                <div className="flex items-center gap-3 mt-1">
-                                                    <p className="text-[10px] font-bold text-gray-500 dark:text-muted-foreground">
-                                                        {formatDate(invoice.date)} at {formatTime(invoice.created_at)}
-                                                    </p>
-                                                    {invoice.customer && (
-                                                        <span className="text-[10px] font-bold text-gray-400">
-                                                            • {invoice.customer.name}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div className="flex items-center gap-4">
-                                            <span className={`text-[9px] font-black uppercase tracking-widest px-2 py-1 rounded-md border ${getStatusBg(invoice.status)} ${getStatusColor(invoice.status)}`}>
-                                                {invoice.status}
-                                            </span>
-                                            <p className="text-lg font-black text-gray-900 dark:text-white">
-                                                ${parseFloat(invoice.grand_total).toFixed(2)}
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setExpandedId(
+                                                open ? null : invoice.id
+                                            )
+                                        }
+                                        aria-expanded={open}
+                                        className={`flex w-full items-center justify-between gap-4 px-4 py-3.5 text-left transition-colors duration-150 ${
+                                            open
+                                                ? 'bg-secondary'
+                                                : 'hover:bg-secondary/50'
+                                        }`}
+                                    >
+                                        <div className="min-w-0">
+                                            <p className="truncate text-[13px] text-foreground">
+                                                <span className="font-mono text-[11.5px] text-muted-foreground">
+                                                    #
+                                                </span>
+                                                {invoice.wc_order_id ||
+                                                    invoice.invoice_number}
+                                                {invoice.customer?.name && (
+                                                    <span className="text-muted-foreground">
+                                                        {' '}
+                                                        ·{' '}
+                                                        {invoice.customer.name}
+                                                    </span>
+                                                )}
                                             </p>
-                                            {invoice.items_discount > 0 && (
-                                                <span className="text-[10px] font-black text-red-500 bg-red-500/10 border border-red-500/20 px-2 py-1 rounded-md">
-                                                    -${parseFloat(invoice.items_discount).toFixed(2)} off
+                                            <p className="mt-0.5 font-mono text-[10.5px] tabular-nums text-muted-foreground">
+                                                {formatDate(invoice.date)}
+                                                {invoice.created_at
+                                                    ? ` · ${formatTime(invoice.created_at)}`
+                                                    : ''}
+                                            </p>
+                                        </div>
+
+                                        <div className="flex shrink-0 items-center gap-4">
+                                            {parseFloat(
+                                                invoice.items_discount || 0
+                                            ) > 0 && (
+                                                <span className="hidden text-[11px] tabular-nums text-muted-foreground sm:inline">
+                                                    −$
+                                                    {money(
+                                                        invoice.items_discount
+                                                    )}
                                                 </span>
                                             )}
+                                            <span className="inline-flex items-center gap-1.5">
+                                                <span
+                                                    className={`h-1.5 w-1.5 ${
+                                                        STATUS_DOT[status] ||
+                                                        'bg-muted-foreground'
+                                                    }`}
+                                                />
+                                                <span className={MICRO}>
+                                                    {status}
+                                                </span>
+                                            </span>
+                                            <span className="w-[76px] text-right text-[13px] tabular-nums text-foreground">
+                                                ${money(invoice.grand_total)}
+                                            </span>
                                             <ChevronRight
-                                                size={18}
-                                                className={`text-gray-400 transition-transform ${expandedId === invoice.id ? 'rotate-90' : ''}`}
+                                                size={13}
+                                                strokeWidth={1.6}
+                                                className={`text-muted-foreground transition-transform duration-150 ${
+                                                    open ? 'rotate-90' : ''
+                                                }`}
                                             />
                                         </div>
-                                    </div>
-                                </div>
+                                    </button>
 
-                                {/* Expanded Details */}
-                                <AnimatePresence>
-                                    {expandedId === invoice.id && (
-                                        <motion.div
-                                            initial={{ height: 0, opacity: 0 }}
-                                            animate={{ height: 'auto', opacity: 1 }}
-                                            exit={{ height: 0, opacity: 0 }}
-                                            transition={{ duration: 0.2 }}
-                                            className="border-t border-black/5 dark:border-border bg-black/[0.01] dark:bg-background"
-                                        >
-                                            <div className="p-6 space-y-4">
-                                                {/* Customer */}
-                                                {invoice.customer && (
-                                                    <div className="flex items-center gap-3 p-3 bg-white dark:bg-card rounded-xl border border-black/5 dark:border-border">
-                                                        <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                                                            <User size={14} className="text-primary" />
-                                                        </div>
-                                                        <div>
-                                                            <p className="text-xs font-bold text-gray-900 dark:text-white">
-                                                                {invoice.customer.name}
-                                                            </p>
-                                                            {invoice.customer.email && (
-                                                                <p className="text-[10px] text-gray-500">
-                                                                    {invoice.customer.email}
-                                                                </p>
-                                                            )}
-                                                            {invoice.customer.phone && (
-                                                                <p className="text-[10px] text-gray-500">
-                                                                    {invoice.customer.phone}
-                                                                </p>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                )}
-
-                                                {/* Items Table */}
-                                                {invoice.items && invoice.items.length > 0 && (
-                                                    <div className="space-y-2">
-                                                        <p className="text-[9px] font-black uppercase tracking-widest text-gray-500 dark:text-muted-foreground">
-                                                            Items ({invoice.items.length})
+                                    {open && (
+                                        <div className="space-y-5 border-t border-border bg-card px-4 py-5 sm:px-5">
+                                            {invoice.customer && (
+                                                <div className="grid grid-cols-1 gap-px border border-border bg-border sm:grid-cols-3">
+                                                    <div className="bg-card px-4 py-3">
+                                                        <p className={MICRO}>
+                                                            Customer
                                                         </p>
-                                                        <div className="bg-white dark:bg-card rounded-xl border border-black/5 dark:border-border overflow-hidden">
-                                                            <table className="w-full text-left">
-                                                                <thead>
-                                                                    <tr className="border-b border-black/5 dark:border-border">
-                                                                        <th className="px-4 py-2 text-[9px] font-black uppercase tracking-widest text-gray-500">Product</th>
-                                                                        <th className="px-4 py-2 text-[9px] font-black uppercase tracking-widest text-gray-500">SKU</th>
-                                                                        <th className="px-4 py-2 text-[9px] font-black uppercase tracking-widest text-gray-500 text-center">Qty</th>
-                                                                        <th className="px-4 py-2 text-[9px] font-black uppercase tracking-widest text-gray-500 text-right">Price</th>
-                                                                        <th className="px-4 py-2 text-[9px] font-black uppercase tracking-widest text-gray-500 text-right">Total</th>
-                                                                    </tr>
-                                                                </thead>
-                                                                <tbody className="divide-y divide-black/5 dark:divide-border">
-                                                                    {invoice.items.map((item, idx) => (
-                                                                        <tr key={idx}>
-                                                                            <td className="px-4 py-2">
-                                                                                <p className="text-[11px] font-bold text-gray-900 dark:text-white">{item.product_name}</p>
-                                                                                <p className="text-[9px] text-gray-500">Size: {item.product_variant}</p>
+                                                        <p className="mt-1 truncate text-[12.5px] text-foreground">
+                                                            {
+                                                                invoice.customer
+                                                                    .name
+                                                            }
+                                                        </p>
+                                                    </div>
+                                                    <div className="bg-card px-4 py-3">
+                                                        <p className={MICRO}>
+                                                            Email
+                                                        </p>
+                                                        <p className="mt-1 truncate text-[12px] text-muted-foreground">
+                                                            {invoice.customer
+                                                                .email || '—'}
+                                                        </p>
+                                                    </div>
+                                                    <div className="bg-card px-4 py-3">
+                                                        <p className={MICRO}>
+                                                            Phone
+                                                        </p>
+                                                        <p className="mt-1 truncate font-mono text-[12px] text-muted-foreground">
+                                                            {invoice.customer
+                                                                .phone || '—'}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {invoice.items &&
+                                                invoice.items.length > 0 && (
+                                                    <div className="border border-border">
+                                                        <div className="flex items-baseline justify-between border-b border-border px-4 py-2.5">
+                                                            <h3
+                                                                className={
+                                                                    MICRO
+                                                                }
+                                                            >
+                                                                Items ·{' '}
+                                                                {
+                                                                    invoice
+                                                                        .items
+                                                                        .length
+                                                                }
+                                                            </h3>
+                                                            <span
+                                                                className={
+                                                                    MICRO
+                                                                }
+                                                            >
+                                                                {invoice.currency ||
+                                                                    'USD'}
+                                                            </span>
+                                                        </div>
+                                                        <table className="w-full border-collapse text-left">
+                                                            <thead>
+                                                                <tr className="border-b border-border">
+                                                                    <th
+                                                                        className={`px-4 py-2 ${MICRO}`}
+                                                                    >
+                                                                        Product
+                                                                    </th>
+                                                                    <th
+                                                                        className={`hidden px-4 py-2 sm:table-cell ${MICRO}`}
+                                                                    >
+                                                                        SKU
+                                                                    </th>
+                                                                    <th
+                                                                        className={`px-4 py-2 text-right ${MICRO}`}
+                                                                    >
+                                                                        Qty
+                                                                    </th>
+                                                                    <th
+                                                                        className={`hidden px-4 py-2 text-right sm:table-cell ${MICRO}`}
+                                                                    >
+                                                                        Unit
+                                                                    </th>
+                                                                    <th
+                                                                        className={`px-4 py-2 text-right ${MICRO}`}
+                                                                    >
+                                                                        Total
+                                                                    </th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                {invoice.items.map(
+                                                                    (
+                                                                        item,
+                                                                        idx
+                                                                    ) => (
+                                                                        <tr
+                                                                            key={
+                                                                                idx
+                                                                            }
+                                                                            className="border-b border-border last:border-0"
+                                                                        >
+                                                                            <td className="px-4 py-2.5">
+                                                                                <p className="text-[12.5px] text-foreground">
+                                                                                    {
+                                                                                        item.product_name
+                                                                                    }
+                                                                                </p>
+                                                                                {item.product_variant && (
+                                                                                    <p className="mt-0.5 text-[11px] text-muted-foreground">
+                                                                                        {
+                                                                                            item.product_variant
+                                                                                        }
+                                                                                    </p>
+                                                                                )}
                                                                             </td>
-                                                                            <td className="px-4 py-2 text-[10px] font-mono text-gray-500">{item.product_sku}</td>
-                                                                            <td className="px-4 py-2 text-[11px] font-bold text-gray-900 dark:text-white text-center">{item.quantity}</td>
-                                                                            <td className="px-4 py-2 text-[11px] font-bold text-gray-900 dark:text-white text-right">${parseFloat(item.unit_price).toFixed(2)}</td>
-                                                                            <td className="px-4 py-2 text-[11px] font-bold text-gray-900 dark:text-white text-right">${parseFloat(item.line_total).toFixed(2)}</td>
+                                                                            <td className="hidden px-4 py-2.5 font-mono text-[10.5px] text-muted-foreground sm:table-cell">
+                                                                                {item.product_sku ||
+                                                                                    '—'}
+                                                                            </td>
+                                                                            <td className="px-4 py-2.5 text-right text-[12px] tabular-nums text-foreground">
+                                                                                {
+                                                                                    item.quantity
+                                                                                }
+                                                                            </td>
+                                                                            <td className="hidden px-4 py-2.5 text-right text-[12px] tabular-nums text-muted-foreground sm:table-cell">
+                                                                                $
+                                                                                {money(
+                                                                                    item.unit_price
+                                                                                )}
+                                                                            </td>
+                                                                            <td className="px-4 py-2.5 text-right text-[12px] tabular-nums text-foreground">
+                                                                                $
+                                                                                {money(
+                                                                                    item.line_total
+                                                                                )}
+                                                                            </td>
                                                                         </tr>
-                                                                    ))}
-                                                                </tbody>
-                                                            </table>
+                                                                    )
+                                                                )}
+                                                            </tbody>
+                                                        </table>
+                                                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3">
+                                                            <div className="flex flex-wrap items-center gap-4 text-[11.5px] tabular-nums text-muted-foreground">
+                                                                <span>
+                                                                    Subtotal $
+                                                                    {money(
+                                                                        invoice.subtotal
+                                                                    )}
+                                                                </span>
+                                                                {parseFloat(
+                                                                    invoice.items_discount ||
+                                                                        0
+                                                                ) > 0 && (
+                                                                    <span>
+                                                                        Discount
+                                                                        −$
+                                                                        {money(
+                                                                            invoice.items_discount
+                                                                        )}
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                            <span className="text-[13px] tabular-nums text-foreground">
+                                                                Total $
+                                                                {money(
+                                                                    invoice.grand_total
+                                                                )}{' '}
+                                                                {invoice.currency ||
+                                                                    'USD'}
+                                                            </span>
                                                         </div>
                                                     </div>
                                                 )}
 
-                                                {/* Totals */}
-                                                <div className="flex items-center justify-between pt-3 border-t border-black/5 dark:border-border">
-                                                    <div className="flex flex-wrap gap-4">
-                                                        <p className="text-[10px] font-bold text-gray-500">
-                                                            Subtotal: ${parseFloat(invoice.subtotal).toFixed(2)}
-                                                        </p>
-                                                        {invoice.items_discount > 0 && (
-                                                            <p className="text-[10px] font-bold text-red-500">
-                                                                Discount: -${parseFloat(invoice.items_discount).toFixed(2)}
-                                                            </p>
-                                                        )}
-                                                    </div>
-                                                    <p className="text-lg font-black text-gray-900 dark:text-white">
-                                                        Total: ${parseFloat(invoice.grand_total).toFixed(2)} {invoice.currency || 'USD'}
+                                            {invoice.notes && (
+                                                <div>
+                                                    <p className={MICRO}>
+                                                        Notes
                                                     </p>
-                                                </div>
-
-                                                {/* Actions: Refund + Notify */}
-                                                <div className="flex justify-end gap-2 pt-2">
-                                                    <button
-                                                        title="Initiate Refund in POS"
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            navigate(`/admin/pos?action=refund&invoice=${invoice.id}`);
-                                                        }}
-                                                        className="flex items-center gap-2 px-3 py-1.5 text-[9px] font-black uppercase tracking-widest text-red-500 bg-red-500/5 border border-red-500/20 rounded-lg hover:bg-red-500/10 transition-colors"
-                                                    >
-                                                        <Undo2 size={12} /> Refund
-                                                    </button>
-                                                    <button
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            handleNotifyTelegram(invoice.id);
-                                                        }}
-                                                        disabled={notifyingId === invoice.id}
-                                                        className="flex items-center gap-2 px-3 py-1.5 text-[9px] font-black uppercase tracking-widest text-primary bg-primary/5 border border-primary/10 rounded-lg hover:bg-primary/10 transition-colors disabled:opacity-50"
-                                                    >
-                                                        <Send size={12} className={notifyingId === invoice.id ? 'animate-pulse' : ''} />
-                                                        {notifyingId === invoice.id ? 'Sending...' : 'Notify Telegram'}
-                                                    </button>
-                                                </div>
-
-                                                {/* Notes */}
-                                                {invoice.notes && (
-                                                    <p className="text-[10px] text-gray-500 italic bg-black/[0.02] dark:bg-white/[0.02] p-2 rounded-lg">
+                                                    <p className="mt-1 whitespace-pre-line text-[12px] leading-[1.7] text-muted-foreground">
                                                         {invoice.notes}
                                                     </p>
-                                                )}
+                                                </div>
+                                            )}
+
+                                            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        navigate(
+                                                            `/admin/pos?action=refund&invoice=${invoice.id}`
+                                                        )
+                                                    }
+                                                    className="inline-flex h-9 items-center gap-2 border border-border px-3.5 text-[11px] uppercase tracking-[0.14em] text-muted-foreground transition-colors duration-150 hover:border-destructive/40 hover:text-destructive"
+                                                >
+                                                    <Undo2
+                                                        size={12}
+                                                        strokeWidth={1.6}
+                                                    />
+                                                    Refund
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        handleNotifyTelegram(
+                                                            invoice.id
+                                                        )
+                                                    }
+                                                    disabled={
+                                                        notifyingId ===
+                                                        invoice.id
+                                                    }
+                                                    className="inline-flex h-9 items-center gap-2 bg-primary px-4 text-[11px] uppercase tracking-[0.14em] text-primary-foreground transition-colors duration-150 hover:opacity-90 disabled:pointer-events-none disabled:opacity-50"
+                                                >
+                                                    {notifyingId ===
+                                                    invoice.id ? (
+                                                        <RefreshCcw
+                                                            size={12}
+                                                            className="animate-spin"
+                                                        />
+                                                    ) : (
+                                                        <Send
+                                                            size={12}
+                                                            strokeWidth={1.6}
+                                                        />
+                                                    )}
+                                                    {notifyingId === invoice.id
+                                                        ? 'Sending'
+                                                        : 'Notify Telegram'}
+                                                </button>
                                             </div>
-                                        </motion.div>
+                                        </div>
                                     )}
-                                </AnimatePresence>
-                            </motion.div>
-                        ))}
+                                </div>
+                            );
+                        })}
                     </div>
                 )}
-            </div>
 
-            {/* Footer */}
-            <div className="flex items-center justify-between">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">
-                    Showing {invoices.length} WooCommerce order{invoices.length !== 1 ? 's' : ''}
-                </p>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">
-                    Last refreshed: {new Date().toLocaleTimeString()}
-                </p>
+                {!loading && invoices.length > 0 && (
+                    <p className="text-[11px] tabular-nums text-muted-foreground">
+                        Showing {invoices.length} order
+                        {invoices.length === 1 ? '' : 's'} · the latest hundred
+                        for this outlet
+                    </p>
+                )}
             </div>
         </div>
     );
