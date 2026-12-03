@@ -1,5 +1,11 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import React, {
+    useState,
+    useEffect,
+    useCallback,
+    useMemo,
+    useRef,
+} from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
     Trash2,
     Plus,
@@ -370,6 +376,8 @@ const CustomerCard = React.memo(
 const CustomerProfileManager = () => {
     const { stats } = useAdmin();
     const { confirm } = useConfirm();
+    const location = useLocation();
+    const openedFromDetail = useRef(null);
     const [profiles, setProfiles] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showModal, setShowModal] = useState(false);
@@ -612,6 +620,17 @@ const CustomerProfileManager = () => {
         }
         setShowModal(true);
     }, []);
+
+    // Arriving from the profile page with state.editId opens that profile's editor.
+    useEffect(() => {
+        const editId = location.state?.editId;
+        if (!editId || openedFromDetail.current === editId) return;
+        const target = profiles.find((p) => String(p.id) === String(editId));
+        if (target) {
+            openedFromDetail.current = editId;
+            openModal(target);
+        }
+    }, [location.state, profiles, openModal]);
 
     const duplicateProfile = useCallback(
         (profile) => openModal(profile, true),
