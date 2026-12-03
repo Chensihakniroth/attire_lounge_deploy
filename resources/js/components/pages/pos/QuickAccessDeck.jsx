@@ -190,8 +190,10 @@ const QuickAccessDeck = ({ onClose }) => {
                     )}
 
                     <button
+                        type="button"
                         onClick={onClose}
-                        className="h-8 border border-border px-3 text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors duration-150 hover:text-foreground"
+                        title="Close quick access (Esc)"
+                        className="h-9 shrink-0 border border-border px-3 text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
                     >
                         Close
                     </button>

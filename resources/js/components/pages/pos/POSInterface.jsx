@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import axios from 'axios';
-import { Zap, X } from 'lucide-react';
+import { Zap } from 'lucide-react';
 import OrderLedger from './OrderLedger';
 import InvoicePanel from './InvoicePanel';
 import QuickAccessDeck from './QuickAccessDeck';
@@ -133,47 +133,108 @@ const POSInterface = () => {
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, []);
 
+    // Quick access: the trigger, the panel and the focus all live here, because
+    // the button sits in the ledger header and the panel opens over the ledger.
+    const quickAccessRef = useRef(null);
+
+    useEffect(() => {
+        if (!isServiceOpen) return;
+
+        // Move the caret into the panel so a keyboard user is not left behind on
+        // the ledger, and hand it back to the trigger when the panel closes.
+        const frame = requestAnimationFrame(() => {
+            // The panel, not its first button: the deck swaps a loading state for
+            // the real list, which remounts the buttons and drops the caret.
+            document
+                .getElementById('quick-access-panel')
+                ?.focus({ preventScroll: true });
+        });
+
+        return () => cancelAnimationFrame(frame);
+    }, [isServiceOpen]);
+
+    const closeQuickAccess = useCallback(() => {
+        setIsServiceOpen(false);
+        quickAccessRef.current?.focus({ preventScroll: true });
+    }, [setIsServiceOpen]);
+
+    const toggleQuickAccess = useCallback(() => {
+        if (isServiceOpen) closeQuickAccess();
+        else setIsServiceOpen(true);
+    }, [isServiceOpen, closeQuickAccess, setIsServiceOpen]);
+
+    useEffect(() => {
+        const onKey = (e) => {
+            if (e.key === 'F2') {
+                e.preventDefault();
+                toggleQuickAccess();
+                return;
+            }
+            if (e.key === 'Escape' && isServiceOpen) {
+                e.preventDefault();
+                closeQuickAccess();
+            }
+        };
+
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [isServiceOpen, toggleQuickAccess, closeQuickAccess]);
+
+    const quickAccessButton = (
+        <button
+            ref={quickAccessRef}
+            type="button"
+            onClick={toggleQuickAccess}
+            aria-expanded={isServiceOpen}
+            aria-controls="quick-access-panel"
+            aria-keyshortcuts="F2"
+            aria-label="Quick access: services and quick items"
+            title="Services and quick items (F2)"
+            className={`inline-flex h-[46px] items-center gap-2 border px-3.5 text-[10.5px] font-medium uppercase tracking-[0.14em] transition-colors duration-150 sm:px-4 ${
+                isServiceOpen
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border text-foreground hover:border-foreground/35 hover:bg-secondary'
+            }`}
+        >
+            <Zap size={13} strokeWidth={1.9} className="shrink-0" />
+            <span className="hidden whitespace-nowrap sm:inline">Quick access</span>
+            <span
+                aria-hidden="true"
+                className={`hidden shrink-0 text-[9px] tracking-[0.08em] lg:inline ${
+                    isServiceOpen ? 'opacity-60' : 'text-muted-foreground'
+                }`}
+            >
+                F2
+            </span>
+        </button>
+    );
+
     return (
         <div className="relative flex h-full w-full flex-1 flex-col overflow-hidden md:flex-row">
             {/* Left Column: Product Selection & Services */}
             <div className="relative flex flex-1 flex-col overflow-hidden border-r border-border">
                 {/* Active Order Ledger - Main Workspace */}
                 <div className="flex-1 overflow-hidden">
-                    <OrderLedger onSearchClick={() => setIsSearchOpen(true)} />
+                    <OrderLedger
+                        onSearchClick={() => setIsSearchOpen(true)}
+                        headerAction={quickAccessButton}
+                    />
                 </div>
 
-                {/* Quick access sits in the flow, not floating over the ledger */}
-                {!isServiceOpen && (
-                    <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border bg-card px-4 py-2">
-                        <p className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
-                            Services & quick items
-                        </p>
-                        <button
-                            onClick={() => setIsServiceOpen(true)}
-                            className="inline-flex h-8 items-center gap-1.5 border border-border px-3 text-[10px] uppercase tracking-[0.14em] text-foreground transition-colors duration-150 hover:bg-secondary"
-                        >
-                            <Zap size={12} strokeWidth={1.8} />
-                            Quick access
-                        </button>
-                    </div>
-                )}
-
-                {/* Quick Services - in-flow panel over the ledger column */}
+                {/* The panel opens over the ledger column, from the bottom, and
+                    keeps its own title and tabs so the trigger can stay short. */}
                 {isServiceOpen && (
-                    <div className="absolute inset-x-0 bottom-0 z-40 flex h-[450px] flex-col border-t border-border bg-background">
-                        <div className="flex shrink-0 items-center justify-end border-b border-border px-2 py-1.5">
-                            <button
-                                onClick={() => setIsServiceOpen(false)}
-                                aria-label="Close quick access"
-                                className="grid h-7 w-7 place-items-center border border-transparent text-muted-foreground transition-colors duration-150 hover:border-border hover:text-foreground"
-                            >
-                                <X size={13} strokeWidth={1.8} />
-                            </button>
-                        </div>
-                        <div className="flex-1 overflow-hidden">
-                            <QuickAccessDeck
-                                onClose={() => setIsServiceOpen(false)}
-                            />
+                    <div
+                        id="quick-access-panel"
+                        role="dialog"
+                        aria-label="Services and quick items"
+                        tabIndex={-1}
+                        className="absolute inset-x-0 bottom-0 z-40 flex h-[450px] max-h-[calc(100%_-_72px)] flex-col border-t border-border bg-background outline-none"
+                    >
+                        {/* The deck carries its own title, tabs and Close, so this
+                        wrapper adds nothing but height. */}
+                        <div className="min-h-0 flex-1 overflow-hidden">
+                            <QuickAccessDeck onClose={closeQuickAccess} />
                         </div>
                     </div>
                 )}
