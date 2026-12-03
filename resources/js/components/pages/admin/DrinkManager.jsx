@@ -12,7 +12,6 @@ import {
     keepPreviousData,
 } from '@tanstack/react-query';
 import axios from 'axios';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
     X,
     Plus,
@@ -66,8 +65,14 @@ import { LumaSpin } from '@/components/ui/luma-spin';
 import { Button } from '@/components/ui/button';
 import { formatPrice } from '@/helpers/format';
 import { useAdmin } from './AdminContext';
-import { Section, Field, inputBase, SidebarSection } from './common/FormPrimitives';
-import Swal from 'sweetalert2';
+import {
+    Section,
+    Field,
+    inputBase,
+    SidebarSection,
+} from './common/FormPrimitives';
+import { useConfirm } from '@/components/ui/confirm-dialog';
+import HouseSelect from '../../common/HouseSelect';
 import ModernModal from '../../common/ModernModal';
 
 /* ─── Category Icons Map ──────────────────────────────────── */
@@ -95,70 +100,70 @@ const getCatIcon = (cat) => CATEGORY_ICONS[cat] || Coffee;
 /* ─── Category Color Map ──────────────────────────────────── */
 const CATEGORY_COLORS = {
     Espresso: {
-        bg: 'bg-amber-500/10',
-        border: 'border-amber-500/20',
-        text: 'text-amber-600 dark:text-amber-400',
-        fill: 'fill-amber-500',
+        bg: 'bg-secondary',
+        border: 'border-border',
+        text: 'text-muted-foreground',
+        fill: 'fill-current',
     },
     Cold: {
-        bg: 'bg-blue-500/10',
-        border: 'border-blue-500/20',
-        text: 'text-blue-600 dark:text-blue-400',
-        fill: 'fill-blue-500',
+        bg: 'bg-secondary',
+        border: 'border-border',
+        text: 'text-muted-foreground',
+        fill: 'fill-current',
     },
     Tea: {
-        bg: 'bg-green-500/10',
-        border: 'border-green-500/20',
-        text: 'text-green-600 dark:text-green-400',
-        fill: 'fill-green-500',
+        bg: 'bg-secondary',
+        border: 'border-border',
+        text: 'text-foreground',
+        fill: 'fill-current',
     },
     Blend: {
-        bg: 'bg-purple-500/10',
-        border: 'border-purple-500/20',
-        text: 'text-purple-600 dark:text-purple-400',
-        fill: 'fill-purple-500',
+        bg: 'bg-secondary',
+        border: 'border-border',
+        text: 'text-muted-foreground',
+        fill: 'fill-current',
     },
     SIGNATURES: {
-        bg: 'bg-indigo-500/10',
-        border: 'border-indigo-500/20',
-        text: 'text-indigo-600 dark:text-indigo-400',
-        fill: 'fill-indigo-500',
+        bg: 'bg-secondary',
+        border: 'border-border',
+        text: 'text-muted-foreground',
+        fill: 'fill-current',
     },
     CLASSICS: {
-        bg: 'bg-rose-500/10',
-        border: 'border-rose-500/20',
-        text: 'text-rose-600 dark:text-rose-400',
-        fill: 'fill-rose-500',
+        bg: 'bg-secondary',
+        border: 'border-destructive/40',
+        text: 'text-destructive',
+        fill: 'fill-current',
     },
     Gin: {
-        bg: 'bg-cyan-500/10',
-        border: 'border-cyan-500/20',
-        text: 'text-cyan-600 dark:text-cyan-400',
-        fill: 'fill-cyan-500',
+        bg: 'bg-secondary',
+        border: 'border-border',
+        text: 'text-muted-foreground',
+        fill: 'fill-current',
     },
     Whisky: {
-        bg: 'bg-orange-500/10',
-        border: 'border-orange-500/20',
-        text: 'text-orange-600 dark:text-orange-400',
-        fill: 'fill-orange-500',
+        bg: 'bg-secondary',
+        border: 'border-border',
+        text: 'text-muted-foreground',
+        fill: 'fill-current',
     },
     Rum: {
-        bg: 'bg-red-500/10',
-        border: 'border-red-500/20',
-        text: 'text-red-600 dark:text-red-400',
-        fill: 'fill-red-500',
+        bg: 'bg-secondary',
+        border: 'border-destructive/40',
+        text: 'text-destructive',
+        fill: 'fill-current',
     },
     SNACKS: {
-        bg: 'bg-yellow-500/10',
-        border: 'border-yellow-500/20',
-        text: 'text-yellow-600 dark:text-yellow-400',
-        fill: 'fill-yellow-500',
+        bg: 'bg-secondary',
+        border: 'border-border',
+        text: 'text-muted-foreground',
+        fill: 'fill-current',
     },
     default: {
-        bg: 'bg-gray-500/10',
-        border: 'border-gray-500/20',
-        text: 'text-gray-600 dark:text-gray-400',
-        fill: 'fill-gray-500',
+        bg: 'bg-secondary',
+        border: 'border-border',
+        text: 'text-muted-foreground',
+        fill: 'fill-current',
     },
 };
 const getCategoryColor = (cat) =>
@@ -207,78 +212,62 @@ const BespokeSelect = ({
             <button
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className="w-full bg-black/5 dark:bg-white/5 p-4 text-[11px] font-black outline-none border border-black/15 dark:border-white/10 focus:border-primary transition-all uppercase text-gray-900 dark:text-white flex items-center justify-between rounded-xl group"
+                className="w-full bg-secondary p-4 text-[11px] font-medium outline-none border border-border focus:border-primary transition-all uppercase text-foreground flex items-center justify-between group"
             >
                 <span
                     className={
-                        !value
-                            ? 'text-gray-400 dark:text-white/10 truncate'
-                            : 'truncate'
+                        !value ? 'text-muted-foreground truncate' : 'truncate'
                     }
                 >
                     {value || placeholder}
                 </span>
                 <ChevronDown
                     size={14}
-                    className={`text-primary shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
+                    className={`text-primary shrink-0 transition-colors duration-300 ${isOpen ? 'rotate-180' : ''}`}
                 />
             </button>
-            <AnimatePresence>
-                {isOpen && (
-                    <motion.div
-                        initial={{
-                            opacity: 0,
-                            y: calculatedDirection === 'up' ? 10 : -10,
-                            scale: 0.95,
-                        }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{
-                            opacity: 0,
-                            y: calculatedDirection === 'up' ? 10 : -10,
-                            scale: 0.95,
-                        }}
-                        transition={{ duration: 0.2, ease: 'easeOut' }}
-                        className={`absolute z-100 min-w-full w-max max-w-[300px] mt-2 bg-white dark:bg-card border-2 border-black/15 dark:border-border shadow-2xl rounded-2xl overflow-hidden py-2 ${calculatedDirection === 'up' ? 'bottom-full mb-2' : ''}`}
-                    >
-                        <div className="max-h-75 overflow-y-auto attire-scrollbar">
-                            {options.map((option, i) => {
-                                if (!option) return null;
-                                const isString = typeof option === 'string';
-                                const label = isString ? option : option.label;
-                                const val = isString ? option : option.value;
-                                const isAction = !isString && option.isAction;
+            {isOpen && (
+                <div
+                    className={`absolute z-100 min-w-full w-max max-w-[300px] mt-2 bg-card border-2 border-border   overflow-hidden py-2 ${calculatedDirection === 'up' ? 'bottom-full mb-2' : ''}`}
+                >
+                    <div className="max-h-75 overflow-y-auto attire-scrollbar">
+                        {options.map((option, i) => {
+                            if (!option) return null;
+                            const isString = typeof option === 'string';
+                            const label = isString ? option : option.label;
+                            const val = isString ? option : option.value;
+                            const isAction = !isString && option.isAction;
 
-                                return (
-                                    <button
-                                        key={i}
-                                        type="button"
-                                        onClick={() => {
-                                            if (isAction && onAction) {
-                                                onAction(val);
-                                            } else {
-                                                onChange(val);
-                                                setIsOpen(false);
-                                            }
-                                        }}
-                                        className={`w-full px-5 py-4 text-left text-[11px] font-black uppercase tracking-widest transition-colors flex items-center justify-between group
+                            return (
+                                <button
+                                    key={i}
+                                    type="button"
+                                    onClick={() => {
+                                        if (isAction && onAction) {
+                                            onAction(val);
+                                        } else {
+                                            onChange(val);
+                                            setIsOpen(false);
+                                        }
+                                    }}
+                                    className={`w-full px-5 py-4 text-left text-[11px] font-medium uppercase tracking-[0.14em] transition-colors flex items-center justify-between group
                                             ${
                                                 val === value
                                                     ? 'bg-primary/5 text-primary'
                                                     : isAction
-                                                      ? 'text-primary border-t-2 border-black/15 dark:border-border mt-2'
-                                                      : 'text-gray-600 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5'
+                                                      ? 'text-primary border-t-2 border-border mt-2'
+                                                      : 'text-muted-foreground hover:bg-secondary'
                                             }`}
-                                    >
-                                        <span>{label}</span>
-                                        {val === value && <Check size={14} />}
-                                        {isAction && <Plus size={14} />}
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+                                >
+                                    <span>{label}</span>
+                                    {val === value && <Check size={14} />}
+                                    {isAction && <Plus size={14} />}
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
         </div>
     );
 };
@@ -289,19 +278,23 @@ const FilterDropdown = ({
     value,
     options,
     onChange,
-    className = "",
+    className = '',
 }) => {
     const [isOpen, setIsOpen] = useState(false);
     const containerRef = useRef(null);
 
     useEffect(() => {
         const handleClickOutside = (event) => {
-            if (containerRef.current && !containerRef.current.contains(event.target)) {
+            if (
+                containerRef.current &&
+                !containerRef.current.contains(event.target)
+            ) {
                 setIsOpen(false);
             }
         };
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
+        document.addEventListener('mousedown', handleClickOutside);
+        return () =>
+            document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
     const selectedOption = options.find((opt) => opt.value === value);
@@ -311,52 +304,53 @@ const FilterDropdown = ({
             <button
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border transition-all text-[11px] font-black uppercase tracking-widest whitespace-nowrap
-                    ${isOpen
-                        ? "bg-primary text-white dark:text-black border-transparent shadow-lg scale-[1.02]"
-                        : "bg-black/[0.02] dark:bg-background border-black/5 dark:border-border text-gray-500 dark:text-muted-foreground hover:border-primary/30 hover:text-primary"
+                className={`flex items-center gap-2 px-4 py-2.5  border transition-all text-[11px] font-medium uppercase tracking-[0.14em] whitespace-nowrap
+                    ${
+                        isOpen
+                            ? 'bg-primary text-primary-foreground  border-transparent  scale-[1.02]'
+                            : 'bg-secondary border-border text-muted-foreground hover:border-primary/30 hover:text-primary'
                     }`}
             >
-                <Icon size={14} className={isOpen ? "text-white dark:text-black" : "text-gray-400"} />
+                <Icon
+                    size={14}
+                    className={
+                        isOpen
+                            ? 'text-primary-foreground '
+                            : 'text-muted-foreground'
+                    }
+                />
                 <span>{selectedOption ? selectedOption.label : label}</span>
                 <ChevronDown
                     size={14}
-                    className={`transition-transform duration-300 ${isOpen ? "rotate-180" : "opacity-40"}`}
+                    className={`transition-colors duration-300 ${isOpen ? 'rotate-180' : 'opacity-40'}`}
                 />
             </button>
 
-            <AnimatePresence>
-                {isOpen && (
-                    <motion.div
-                        initial={{ opacity: 0, y: -10, scale: 0.95 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                        transition={{ duration: 0.15, ease: "easeOut" }}
-                        className="absolute right-0 md:left-0 z-[100] mt-2 min-w-[200px] bg-white dark:bg-card border-2 border-black/15 dark:border-border shadow-2xl rounded-2xl overflow-hidden py-2"
-                    >
-                        <div className="max-h-80 overflow-y-auto attire-scrollbar">
-                            {options.map((option, i) => (
-                                <button
-                                    key={i}
-                                    type="button"
-                                    onClick={() => {
-                                        onChange(option.value);
-                                        setIsOpen(false);
-                                    }}
-                                    className={`w-full px-5 py-3.5 text-left text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-between group
-                                        ${option.value === value
-                                            ? "bg-primary/5 text-primary"
-                                            : "text-gray-600 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white"
+            {isOpen && (
+                <div className="absolute right-0 md:left-0 z-[100] mt-2 min-w-[200px] bg-card border-2 border-border overflow-hidden py-2">
+                    <div className="max-h-80 overflow-y-auto attire-scrollbar">
+                        {options.map((option, i) => (
+                            <button
+                                key={i}
+                                type="button"
+                                onClick={() => {
+                                    onChange(option.value);
+                                    setIsOpen(false);
+                                }}
+                                className={`w-full px-5 py-3.5 text-left text-[10px] font-medium uppercase tracking-[0.14em] transition-all flex items-center justify-between group
+                                        ${
+                                            option.value === value
+                                                ? 'bg-primary/5 text-primary'
+                                                : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
                                         }`}
-                                >
-                                    <span>{option.label}</span>
-                                    {option.value === value && <Check size={14} />}
-                                </button>
-                            ))}
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+                            >
+                                <span>{option.label}</span>
+                                {option.value === value && <Check size={14} />}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            )}
         </div>
     );
 };
@@ -379,9 +373,9 @@ const QuickEditCell = ({ value, prefix, onSave, onClose }) => {
     };
 
     return (
-        <div className="absolute inset-0 z-50 bg-secondary flex items-center px-4 ring-2 ring-inset ring-primary translate-y-0">
+        <div className="absolute inset-0 z-50 bg-secondary flex items-center px-4 ring-inset ring-primary translate-y-0">
             {prefix && (
-                <span className="text-[14px] font-black text-primary mr-2">
+                <span className="text-[14px] font-medium text-primary mr-2">
                     {prefix}
                 </span>
             )}
@@ -391,10 +385,10 @@ const QuickEditCell = ({ value, prefix, onSave, onClose }) => {
                 onChange={(e) => setVal(e.target.value)}
                 onKeyDown={handleKeyDown}
                 onBlur={onClose}
-                className="flex-1 bg-transparent border-none outline-none text-[15.5px] font-black text-gray-900 dark:text-white"
+                className="flex-1 bg-transparent border-none outline-none text-[15.5px] font-medium text-foreground"
             />
             <div className="flex items-center gap-1 ml-2">
-                <div className="px-2 py-1 bg-black/5 dark:bg-white/5 border border-black/25 dark:border-white/10 rounded text-[10px] font-black uppercase text-primary">
+                <div className="px-2 py-1 bg-secondary border border-border text-[10px] font-medium uppercase text-primary">
                     Enter: Save
                 </div>
             </div>
@@ -432,7 +426,7 @@ const DrinkRow = React.memo(
                         e.stopPropagation();
                         onEdit(d);
                     }}
-                    className={`group cursor-pointer border-b border-black/15 dark:border-border ${isSelected ? 'bg-primary/5' : performanceMode ? '' : 'hover:bg-black/[0.01] dark:hover:bg-white/[0.02]'} ${isFocused ? 'bg-black/[0.03] dark:bg-white/[0.04]' : ''}`}
+                    className={`group cursor-pointer border-b border-border ${isSelected ? 'bg-primary/5' : performanceMode ? '' : 'hover:bg-black/[0.01] '} ${isFocused ? 'bg-black/[0.03] ' : ''}`}
                 >
                     <td className="px-4 py-3 text-center relative">
                         {isFocused && (
@@ -443,36 +437,36 @@ const DrinkRow = React.memo(
                                 e.stopPropagation();
                                 onToggleSelect(d.id);
                             }}
-                            className={`w-5 h-5 rounded-md border-2 flex items-center justify-center ${performanceMode ? '' : 'transition-all'} mx-auto ${isSelected ? 'bg-primary border-primary' : `border-black/25 dark:border-border ${performanceMode ? '' : 'group-hover:border-primary/40'}`}`}
+                            className={`w-5 h-5  border-2 flex items-center justify-center ${performanceMode ? '' : 'transition-all'} mx-auto ${isSelected ? 'bg-primary border-primary' : `border-border ${performanceMode ? '' : 'group-hover:border-primary/40'}`}`}
                         >
                             {isSelected && (
                                 <Check
                                     size={12}
-                                    className="text-white dark:text-black"
+                                    className="text-primary-foreground"
                                 />
                             )}
                         </button>
                     </td>
-                    <td className="px-4 py-3 text-center border-l-2 border-black/15 dark:border-border">
+                    <td className="px-4 py-3 text-center border-l-2 border-border">
                         <div className="flex items-center justify-center gap-2">
                             <div
-                                className={`w-2 h-2 rounded-full ring-2 ${!d.is_active ? 'bg-gray-500 ring-gray-500/30' : d.stock_qty > 0 || d.is_service ? 'bg-emerald-500 ring-emerald-500/30' : 'bg-red-500 ring-red-500/30'}`}
+                                className={`w-2 h-2   ${!d.is_active ? 'bg-secondary ' : d.stock_qty > 0 || d.is_service ? 'bg-secondary ' : 'bg-secondary '}`}
                             />
                         </div>
                     </td>
-                    <td className="px-5 py-3 font-mono font-black tracking-tighter text-primary uppercase text-[12px] border-l-2 border-black/15 dark:border-border text-center">
+                    <td className="px-5 py-3 font-mono font-medium tracking-tighter text-primary uppercase text-[12px] border-l-2 border-border text-center">
                         {d.sku || '—'}
                     </td>
-                    <td className="px-6 py-3 border-l-2 border-black/15 dark:border-border overflow-hidden">
+                    <td className="px-6 py-3 border-l-2 border-border overflow-hidden">
                         <div className="flex items-center gap-3 leading-tight truncate">
                             <div
-                                className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${colorScheme.bg} border ${colorScheme.border}`}
+                                className={`w-8 h-8  flex items-center justify-center shrink-0 ${colorScheme.bg} border ${colorScheme.border}`}
                             >
                                 {d.image_path ? (
                                     <img
                                         src={d.image_path}
                                         alt={d.name}
-                                        className="w-full h-full object-cover rounded-lg"
+                                        className="w-full h-full object-cover"
                                     />
                                 ) : (
                                     <CatIcon
@@ -482,27 +476,27 @@ const DrinkRow = React.memo(
                                 )}
                             </div>
                             <span
-                                className={`font-black uppercase tracking-wider ${performanceMode ? '' : 'group-hover:text-primary transition-colors'} text-[14px] truncate flex items-center gap-2 ${!d.is_active ? 'text-gray-400 opacity-50 line-through' : 'text-gray-900 dark:text-foreground'}`}
+                                className={`font-medium uppercase tracking-wider ${performanceMode ? '' : 'group-hover:text-primary transition-colors'} text-[14px] truncate flex items-center gap-2 ${!d.is_active ? 'text-muted-foreground opacity-50 line-through' : 'text-foreground'}`}
                             >
                                 {d.name}
                                 {!d.is_active && (
-                                    <span className="text-[9px] px-1.5 py-0.5 rounded-sm bg-gray-500/10 text-gray-500 uppercase tracking-widest no-underline">
+                                    <span className="text-[9px] px-1.5 py-0.5 bg-secondary text-muted-foreground uppercase tracking-[0.14em] no-underline">
                                         Archived
                                     </span>
                                 )}
                             </span>
                         </div>
                     </td>
-                    <td className="px-5 py-3 border-l-2 border-black/15 dark:border-border text-center">
+                    <td className="px-5 py-3 border-l-2 border-border text-center">
                         <span
-                            className={`inline-block max-w-[100px] truncate px-2 py-0.5 ${colorScheme.bg} text-[9px] font-black ${colorScheme.text} rounded-md uppercase tracking-[0.2em] border ${colorScheme.border} whitespace-nowrap`}
+                            className={`inline-block max-w-[100px] truncate px-2 py-0.5 ${colorScheme.bg} text-[9px] font-medium ${colorScheme.text}  uppercase tracking-[0.2em] border ${colorScheme.border} whitespace-nowrap`}
                             title={d.category}
                         >
                             {d.category}
                         </span>
                     </td>
                     <td
-                        className={`px-6 py-3 text-right font-mono font-black relative text-[20px] border-l-2 border-black/15 dark:border-border ${isOut ? 'text-red-500' : 'text-emerald-600 dark:text-emerald-400'}`}
+                        className={`px-6 py-3 text-right font-mono font-medium relative text-[20px] border-l-2 border-border ${isOut ? 'text-destructive' : 'text-foreground'}`}
                     >
                         {isFocused && quickEditField === 'stock' ? (
                             <QuickEditCell
@@ -514,7 +508,7 @@ const DrinkRow = React.memo(
                             />
                         ) : (
                             <div className="flex items-center justify-end gap-1">
-                                <span className="drop-shadow-sm">
+                                <span className="drop-">
                                     {d.is_service ? '∞' : d.stock_qty}
                                 </span>
                                 {!d.is_service && (
@@ -523,7 +517,7 @@ const DrinkRow = React.memo(
                             </div>
                         )}
                     </td>
-                    <td className="px-8 py-3 text-center font-mono font-black text-gray-900 dark:text-foreground text-[16px] relative border-l-2 border-black/15 dark:border-border">
+                    <td className="px-8 py-3 text-center font-mono font-medium text-foreground text-[16px] relative border-l-2 border-border">
                         {isFocused && quickEditField === 'price' ? (
                             <QuickEditCell
                                 value={d.price}
@@ -546,7 +540,12 @@ const DrinkRow = React.memo(
 /* ─── Main Component ──────────────────────────────────────── */
 export default function DrinkManager() {
     const queryClient = useQueryClient();
-    const { activeOutlet, performanceMode, OUTLET_CONFIG, stats: apiStats } = useAdmin();
+    const {
+        activeOutlet,
+        performanceMode,
+        OUTLET_CONFIG,
+        stats: apiStats,
+    } = useAdmin();
 
     // State
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -585,6 +584,9 @@ export default function DrinkManager() {
     });
     const [uploading, setUploading] = useState(false);
     const [toast, setToast] = useState(null);
+    const { confirm } = useConfirm();
+    const [newCategoryRow, setNewCategoryRow] = useState(null);
+    const [newCategoryValue, setNewCategoryValue] = useState('');
 
     const handleImageUpload = async (e) => {
         const file = e.target.files[0];
@@ -642,31 +644,31 @@ export default function DrinkManager() {
     }, []);
 
     // API Query
-     const { data, isLoading } = useQuery({
-         queryKey: ['admin-drinks', page, filters, activeOutlet],
-         queryFn: async () => {
-             const params = {
-                 page,
-                 status: filters.status,
-                 category: filters.category,
-                 search: filters.search,
-                 stock_status: filters.stockStatus,
-                 outlet: activeOutlet,
-             };
-             const res = await axios.get('/api/v1/admin/pos/products', {
-                 params,
-                 headers: { 'X-Active-Outlet': activeOutlet },
-             });
-             return res.data;
-         },
-         staleTime: 1000 * 15,
-         placeholderData: keepPreviousData,
-     });
+    const { data, isLoading } = useQuery({
+        queryKey: ['admin-drinks', page, filters, activeOutlet],
+        queryFn: async () => {
+            const params = {
+                page,
+                status: filters.status,
+                category: filters.category,
+                search: filters.search,
+                stock_status: filters.stockStatus,
+                outlet: activeOutlet,
+            };
+            const res = await axios.get('/api/v1/admin/pos/products', {
+                params,
+                headers: { 'X-Active-Outlet': activeOutlet },
+            });
+            return res.data;
+        },
+        staleTime: 1000 * 15,
+        placeholderData: keepPreviousData,
+    });
 
     // Reset page and filters when outlet changes to maintain consistency
     useEffect(() => {
         setPage(1);
-        setFilters(f => ({ ...f, category: '', stockStatus: '' }));
+        setFilters((f) => ({ ...f, category: '', stockStatus: '' }));
         setSelectedDrinksMap({});
         setFocusedId(null);
     }, [activeOutlet]);
@@ -713,9 +715,12 @@ export default function DrinkManager() {
     const { data: categoryData } = useQuery({
         queryKey: ['admin-categories', activeOutlet],
         queryFn: async () => {
-            const res = await axios.get('/api/v1/admin/pos/products/categories', {
-                headers: { 'X-Active-Outlet': activeOutlet },
-            });
+            const res = await axios.get(
+                '/api/v1/admin/pos/products/categories',
+                {
+                    headers: { 'X-Active-Outlet': activeOutlet },
+                }
+            );
             return res.data;
         },
         staleTime: 1000 * 60 * 5, // 5 minutes
@@ -738,12 +743,16 @@ export default function DrinkManager() {
     const stats = useMemo(
         () => ({
             total: apiStats?.pos_products ?? (meta.total || drinks.length),
-            active: apiStats?.pos_active_products ?? (meta.total || drinks.length),
-            lowStock: apiStats?.low_stock ?? drinks.filter(
-                (d) => d.stock_qty <= 5 && d.stock_qty > 0 && !d.is_service
-            ).length,
-            outOfStock: apiStats?.out_of_stock ?? drinks.filter((d) => d.stock_qty <= 0 && !d.is_service)
-                .length,
+            active:
+                apiStats?.pos_active_products ?? (meta.total || drinks.length),
+            lowStock:
+                apiStats?.low_stock ??
+                drinks.filter(
+                    (d) => d.stock_qty <= 5 && d.stock_qty > 0 && !d.is_service
+                ).length,
+            outOfStock:
+                apiStats?.out_of_stock ??
+                drinks.filter((d) => d.stock_qty <= 0 && !d.is_service).length,
             unlimited: drinks.filter((d) => d.is_service).length,
         }),
         [drinks, meta.total, apiStats]
@@ -752,12 +761,14 @@ export default function DrinkManager() {
     // Grouping should happen on the API results directly to maintain pagination integrity
     const groupedByCategory = useMemo(() => {
         const groups = {};
-        drinks.forEach(d => {
+        drinks.forEach((d) => {
             const cat = d.category || 'Uncategorized';
             if (!groups[cat]) groups[cat] = { name: cat, items: [] };
             groups[cat].items.push(d);
         });
-        return Object.values(groups).sort((a, b) => a.name.localeCompare(b.name));
+        return Object.values(groups).sort((a, b) =>
+            a.name.localeCompare(b.name)
+        );
     }, [drinks]);
 
     // Mutations
@@ -785,8 +796,6 @@ export default function DrinkManager() {
             )
                 data.stock_qty = 0;
             if (data.category === '') delete data.category;
-
-
 
             if (editingDrink) {
                 return axios.put(
@@ -922,29 +931,40 @@ export default function DrinkManager() {
 
     // Handlers
     // Selection state helpers
-    const selectedCount = useMemo(() => Object.keys(selectedDrinksMap).length, [selectedDrinksMap]);
+    const selectedCount = useMemo(
+        () => Object.keys(selectedDrinksMap).length,
+        [selectedDrinksMap]
+    );
 
-    const toggleSelect = useCallback((drinkOrId) => {
-        setSelectedDrinksMap((prev) => {
-            const next = { ...prev };
-            const id = typeof drinkOrId === 'object' ? drinkOrId.id : drinkOrId;
-            if (next[id]) {
-                delete next[id];
-            } else {
-                const drink = typeof drinkOrId === 'object' ? drinkOrId : drinks.find(d => d.id === id);
-                if (drink) {
-                    next[id] = drink;
+    const toggleSelect = useCallback(
+        (drinkOrId) => {
+            setSelectedDrinksMap((prev) => {
+                const next = { ...prev };
+                const id =
+                    typeof drinkOrId === 'object' ? drinkOrId.id : drinkOrId;
+                if (next[id]) {
+                    delete next[id];
+                } else {
+                    const drink =
+                        typeof drinkOrId === 'object'
+                            ? drinkOrId
+                            : drinks.find((d) => d.id === id);
+                    if (drink) {
+                        next[id] = drink;
+                    }
                 }
-            }
-            return next;
-        });
-    }, [drinks]);
+                return next;
+            });
+        },
+        [drinks]
+    );
 
     const handleSelectAll = () => {
-        const allOnPageSelected = drinks.length > 0 && drinks.every(d => !!selectedDrinksMap[d.id]);
+        const allOnPageSelected =
+            drinks.length > 0 && drinks.every((d) => !!selectedDrinksMap[d.id]);
         setSelectedDrinksMap((prev) => {
             const next = { ...prev };
-            drinks.forEach(d => {
+            drinks.forEach((d) => {
                 if (allOnPageSelected) {
                     delete next[d.id];
                 } else {
@@ -955,31 +975,46 @@ export default function DrinkManager() {
         });
     };
 
-    const handleBulkDeactivate = () => {
+    const handleBulkDeactivate = async () => {
         const ids = Object.keys(selectedDrinksMap).map(Number);
         if (ids.length === 0) return;
-        if (!window.confirm(`Deactivate ${ids.length} selected drinks?`))
-            return;
+        const ok = await confirm({
+            title: `Deactivate ${ids.length} selected drink${ids.length === 1 ? '' : 's'}?`,
+            message:
+                'They come off the till but stay in the catalogue, and can be restored.',
+            confirmLabel: 'Deactivate',
+            cancelLabel: 'Cancel',
+            danger: true,
+        });
+        if (!ok) return;
         bulkDeactivateMutation.mutate(ids);
     };
 
-    const handleBulkRestore = () => {
+    const handleBulkRestore = async () => {
         const ids = Object.keys(selectedDrinksMap).map(Number);
         if (ids.length === 0) return;
-        if (!window.confirm(`Restore ${ids.length} selected drinks?`))
-            return;
+        const ok = await confirm({
+            title: `Restore ${ids.length} selected drink${ids.length === 1 ? '' : 's'}?`,
+            message: 'They go back on the till.',
+            confirmLabel: 'Restore',
+            cancelLabel: 'Cancel',
+        });
+        if (!ok) return;
         bulkRestoreMutation.mutate(ids);
     };
 
-    const handleBulkDelete = () => {
+    const handleBulkDelete = async () => {
         const ids = Object.keys(selectedDrinksMap).map(Number);
         if (ids.length === 0) return;
-        if (
-            !window.confirm(
-                `⚠️ PERMANENTLY DELETE ${ids.length} selected drink(s)?\n\nThis action cannot be undone. The products will be removed from the database forever.`
-            )
-        )
-            return;
+        const ok = await confirm({
+            title: `Permanently delete ${ids.length} drink${ids.length === 1 ? '' : 's'}?`,
+            message:
+                'This cannot be undone. They are removed from the database, not archived.',
+            confirmLabel: 'Delete',
+            cancelLabel: 'Cancel',
+            danger: true,
+        });
+        if (!ok) return;
         bulkDeleteMutation.mutate(ids);
     };
 
@@ -991,34 +1026,51 @@ export default function DrinkManager() {
                     sku: p.sku || '',
                     name: p.name || '',
                     price: p.price !== '' ? parseFloat(p.price) : null,
-                    stock_qty: p.is_service ? 0 : (p.stock_qty !== '' ? parseInt(p.stock_qty, 10) : 0),
+                    stock_qty: p.is_service
+                        ? 0
+                        : p.stock_qty !== ''
+                          ? parseInt(p.stock_qty, 10)
+                          : 0,
                     category: p.category || '',
                     is_active: p.is_active,
                     is_service: p.is_service,
-                }))
+                })),
             };
-            return axios.post('/api/v1/admin/pos/products/bulk-update', payload, {
-                headers: { 'X-Active-Outlet': activeOutlet },
-            });
+            return axios.post(
+                '/api/v1/admin/pos/products/bulk-update',
+                payload,
+                {
+                    headers: { 'X-Active-Outlet': activeOutlet },
+                }
+            );
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['admin-drinks'] });
             queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
             setIsBulkEditOpen(false);
             setSelectedDrinksMap({});
-            setToast({ message: 'Beverages bulk updated successfully!', type: 'success' });
+            setToast({
+                message: 'Beverages bulk updated successfully!',
+                type: 'success',
+            });
         },
         onError: (err) => {
             const errors = err.response?.data?.errors;
             let detail = '';
             if (errors) {
-                detail = ': ' + Object.values(errors).map((e) => e.join(', ')).join(' | ');
+                detail =
+                    ': ' +
+                    Object.values(errors)
+                        .map((e) => e.join(', '))
+                        .join(' | ');
             }
             setToast({
-                message: (err.response?.data?.message || 'Failed to update beverages.') + detail,
+                message:
+                    (err.response?.data?.message ||
+                        'Failed to update beverages.') + detail,
                 type: 'error',
             });
-        }
+        },
     });
 
     const handleBulkEditOpen = () => {
@@ -1048,7 +1100,10 @@ export default function DrinkManager() {
         setBulkProducts((prev) =>
             prev.map((p) => ({ ...p, category: bulkBatchCategory }))
         );
-        setToast({ message: `Applied category "${bulkBatchCategory}" to all rows.`, type: 'success' });
+        setToast({
+            message: `Applied category "${bulkBatchCategory}" to all rows.`,
+            type: 'success',
+        });
     };
 
     const applyPriceToAll = () => {
@@ -1080,7 +1135,10 @@ export default function DrinkManager() {
                 return { ...p, price: parseFloat(newPrice.toFixed(2)) };
             })
         );
-        setToast({ message: 'Applied price updates to all rows.', type: 'success' });
+        setToast({
+            message: 'Applied price updates to all rows.',
+            type: 'success',
+        });
     };
 
     const applyStockToAll = () => {
@@ -1093,7 +1151,10 @@ export default function DrinkManager() {
                 return { ...p, stock_qty: Math.max(0, val) };
             })
         );
-        setToast({ message: `Set stock quantity to ${val} for all products.`, type: 'success' });
+        setToast({
+            message: `Set stock quantity to ${val} for all products.`,
+            type: 'success',
+        });
     };
 
     const applyServiceStateToAll = (val) => {
@@ -1101,17 +1162,21 @@ export default function DrinkManager() {
             prev.map((p) => ({
                 ...p,
                 is_service: val,
-                stock_qty: val ? '' : (p.stock_qty || 0),
+                stock_qty: val ? '' : p.stock_qty || 0,
             }))
         );
-        setToast({ message: `Marked all selected items as ${val ? 'Services' : 'Products'}.`, type: 'success' });
+        setToast({
+            message: `Marked all selected items as ${val ? 'Services' : 'Products'}.`,
+            type: 'success',
+        });
     };
 
     const applyActiveStateToAll = (val) => {
-        setBulkProducts((prev) =>
-            prev.map((p) => ({ ...p, is_active: val }))
-        );
-        setToast({ message: `Marked all selected items as ${val ? 'Active' : 'Archived'}.`, type: 'success' });
+        setBulkProducts((prev) => prev.map((p) => ({ ...p, is_active: val })));
+        setToast({
+            message: `Marked all selected items as ${val ? 'Active' : 'Archived'}.`,
+            type: 'success',
+        });
     };
 
     // Keyboard Navigation
@@ -1134,9 +1199,7 @@ export default function DrinkManager() {
                 setFocusedId((prev) => {
                     const idx = drinks.findIndex((d) => d.id === prev);
                     if (idx === -1) return drinks[0]?.id;
-                    return drinks[
-                        Math.min(idx + 1, drinks.length - 1)
-                    ]?.id;
+                    return drinks[Math.min(idx + 1, drinks.length - 1)]?.id;
                 });
             }
             if (e.key === 'ArrowUp') {
@@ -1177,9 +1240,7 @@ export default function DrinkManager() {
                     !quickEditField
                 ) {
                     e.preventDefault();
-                    const drink = drinks.find(
-                        (d) => d.id === focusedId
-                    );
+                    const drink = drinks.find((d) => d.id === focusedId);
                     if (drink) {
                         setEditingDrink(drink);
                         setFormData({
@@ -1231,33 +1292,34 @@ export default function DrinkManager() {
 
     // UI Render Matrix
     return (
-        <div className="p-8 space-y-8 font-sans bg-background min-h-screen text-gray-900 dark:text-foreground">
+        <div className="mx-auto mt-4 max-w-[1240px] space-y-5 px-4 pb-16 font-sans text-foreground sm:px-6">
             {toast && (
-                <div className="fixed top-6 right-6 z-50 animate-in slide-in-from-top-4 fade-in">
-                    <div
-                        className={`px-6 py-4 rounded-xl border flex items-center gap-3 font-bold text-[11px] uppercase tracking-widest shadow-2xl ${toast.type === 'error' ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400' : 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-900/50 text-emerald-600 dark:text-emerald-400'}`}
-                    >
-                        {toast.type === 'error' ? (
-                            <AlertCircle size={16} />
-                        ) : (
-                            <Check size={16} />
-                        )}
-                        {toast.message}
-                    </div>
-                </div>
+                <p
+                    className={`border-l-2 bg-secondary px-4 py-3 text-[12.5px] text-foreground ${
+                        toast.type === 'error'
+                            ? 'border-l-destructive'
+                            : 'border-l-primary'
+                    }`}
+                >
+                    {toast.message}
+                </p>
             )}
 
             {/* Header Section */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <header className="flex flex-col gap-4 border-b border-border pb-5 md:flex-row md:items-end md:justify-between">
                 <div>
-                    <h1 className="text-2xl font-serif text-gray-900 dark:text-foreground uppercase tracking-[0.2em]">
+                    <p className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#7a5c40]">
+                        Bar
+                    </p>
+                    <h1 className="mt-2 font-serif text-[clamp(24px,2.4vw,32px)] leading-[1.1] text-foreground">
                         {activeOutlet === 'attire_lounge'
                             ? 'Lounge'
                             : activeOutlet}{' '}
-                        Menu
+                        menu
                     </h1>
-                    <p className="text-sm text-gray-500 dark:text-muted-foreground/60 mt-1 uppercase tracking-widest font-medium">
-                        Manage beverage inventory, prices, and categories
+                    <p className="mt-1.5 text-[12.5px] tabular-nums text-muted-foreground">
+                        {stats.total} drink{stats.total === 1 ? '' : 's'} ·
+                        prices, stock and categories
                     </p>
                 </div>
 
@@ -1277,72 +1339,58 @@ export default function DrinkManager() {
                             });
                             setIsModalOpen(true);
                         }}
-                        className="flex items-center gap-2 px-4 py-2 bg-primary text-white dark:text-black rounded-xl text-xs font-bold uppercase tracking-widest hover:scale-105 transition-all shadow-none border border-transparent"
+                        className="inline-flex h-10 items-center gap-2 bg-primary px-4 text-[11px] uppercase tracking-[0.14em] text-primary-foreground transition-colors duration-150 hover:opacity-90"
                     >
-                        <Plus size={14} /> New Drink
+                        <Plus size={13} strokeWidth={1.8} /> New drink
                     </button>
                 </div>
-            </div>
+            </header>
 
             {/* Quick Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <section className="grid grid-cols-2 gap-px border border-border bg-border lg:grid-cols-4">
                 {[
                     {
-                        label: 'ALL DRINKS',
+                        label: 'All drinks',
                         value: stats.total,
-                        icon: <Coffee size={20} />,
-                        color: 'text-primary',
+                        tone: 'text-foreground',
                     },
                     {
-                        label: 'Active Items',
+                        label: 'Active',
                         value: stats.active,
-                        icon: <CheckCircle size={20} />,
-                        color: 'text-green-500',
+                        tone: 'text-foreground',
                     },
                     {
-                        label: 'Low Stock',
+                        label: 'Low stock',
                         value: stats.lowStock,
-                        icon: <AlertCircle size={20} />,
-                        color: 'text-amber-500',
+                        tone: 'text-foreground',
                     },
                     {
-                        label: 'Out of Stock',
+                        label: 'Out of stock',
                         value: stats.outOfStock,
-                        icon: <AlertCircle size={20} />,
-                        color: 'text-red-500',
+                        tone: 'text-destructive',
                     },
-                ].map((stat, idx) => (
-                    <div
-                        key={idx}
-                        className="p-6 bg-white dark:bg-card border border-black/5 dark:border-border rounded-xl shadow-none relative overflow-hidden group"
-                    >
-                        <div className="flex items-center justify-between relative z-10">
-                            <div className="space-y-1">
-                                <p className="text-xs font-bold text-gray-500 dark:text-muted-foreground/40 uppercase tracking-widest">
-                                    {stat.label}
-                                </p>
-                                <p
-                                    className={`text-2xl font-bold tracking-tighter ${stat.color}`}
-                                >
-                                    {stat.value}
-                                </p>
-                            </div>
-                            <div
-                                className={`p-4 rounded-lg bg-black/[0.03] dark:bg-background ${stat.color} group-hover:scale-110 transition-transform border border-black/5 dark:border-border`}
-                            >
-                                {stat.icon}
-                            </div>
-                        </div>
+                ].map((stat) => (
+                    <div key={stat.label} className="bg-card px-4 py-3.5">
+                        <p className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+                            {stat.label}
+                        </p>
+                        <p
+                            className={`mt-1.5 font-mono text-[18px] leading-none tabular-nums ${
+                                stat.value > 0 ? stat.tone : 'text-foreground'
+                            }`}
+                        >
+                            {stat.value}
+                        </p>
                     </div>
                 ))}
-            </div>
+            </section>
 
             {/* Filter Bar */}
-            <div className="relative z-20 flex flex-col md:flex-row gap-4 items-center bg-white dark:bg-card p-4 rounded-xl border border-black/5 dark:border-border shadow-none">
+            <div className="relative z-20 flex flex-col md:flex-row gap-4 items-center bg-card p-4 border border-border">
                 <div className="relative flex-1 w-full group">
                     <Search
                         size={18}
-                        className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary transition-colors"
+                        className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors"
                     />
                     <input
                         id="search-drinks"
@@ -1356,7 +1404,7 @@ export default function DrinkManager() {
                             }));
                             setPage(1);
                         }}
-                        className="w-full bg-black/[0.02] dark:bg-background border border-black/5 dark:border-border rounded-lg py-3 pl-12 pr-4 text-sm font-bold uppercase tracking-widest outline-none focus:border-primary/50 transition-all placeholder:text-gray-400 dark:placeholder:text-muted-foreground/20"
+                        className="w-full bg-secondary border border-border py-3 pl-12 pr-4 text-sm font-medium uppercase tracking-[0.14em] outline-none focus:border-primary/50 transition-all placeholder:text-muted-foreground"
                     />
                 </div>
                 <div className="flex flex-wrap gap-2 w-full md:w-auto pb-1 md:pb-0">
@@ -1364,12 +1412,12 @@ export default function DrinkManager() {
                         label="All Categories"
                         icon={Layers}
                         value={filters.category}
-                        options={['', ...categories].map(cat => ({
+                        options={['', ...categories].map((cat) => ({
                             label: cat || 'All Categories',
-                            value: cat
+                            value: cat,
                         }))}
                         onChange={(val) => {
-                            setFilters(f => ({ ...f, category: val }));
+                            setFilters((f) => ({ ...f, category: val }));
                             setPage(1);
                         }}
                     />
@@ -1381,10 +1429,10 @@ export default function DrinkManager() {
                         options={[
                             { label: 'All Stock', value: '' },
                             { label: 'Low Stock', value: 'low' },
-                            { label: 'Out of Stock', value: 'out' }
+                            { label: 'Out of Stock', value: 'out' },
                         ]}
                         onChange={(val) => {
-                            setFilters(f => ({ ...f, stockStatus: val }));
+                            setFilters((f) => ({ ...f, stockStatus: val }));
                             setPage(1);
                         }}
                     />
@@ -1396,10 +1444,10 @@ export default function DrinkManager() {
                         options={[
                             { label: 'Active', value: 'active' },
                             { label: 'Archived', value: 'inactive' },
-                            { label: 'All Status', value: 'all' }
+                            { label: 'All Status', value: 'all' },
                         ]}
                         onChange={(val) => {
-                            setFilters(f => ({ ...f, status: val }));
+                            setFilters((f) => ({ ...f, status: val }));
                             setPage(1);
                         }}
                     />
@@ -1407,57 +1455,59 @@ export default function DrinkManager() {
             </div>
 
             {/* Table Area */}
-            <div className="bg-white dark:bg-card border border-black/5 dark:border-border rounded-xl shadow-none overflow-hidden min-h-[400px]">
+            <div className="bg-card border border-border overflow-hidden min-h-[400px]">
                 <table className="w-full text-left border-collapse table-fixed">
                     <thead>
-                        <tr className="bg-black/[0.02] dark:bg-background border-b border-black/5 dark:border-border">
+                        <tr className="bg-secondary border-b border-border">
                             <th className="w-16 px-6 py-5 text-center">
                                 <button
                                     onClick={handleSelectAll}
-                                    className={`w-5 h-5 rounded-md border flex items-center justify-center transition-all mx-auto ${drinks.length > 0 && drinks.every(d => !!selectedDrinksMap[d.id]) ? 'bg-primary border-primary' : 'bg-black/5 dark:bg-background border-black/10 dark:border-border hover:border-primary/40'}`}
+                                    className={`w-5 h-5  border flex items-center justify-center transition-all mx-auto ${drinks.length > 0 && drinks.every((d) => !!selectedDrinksMap[d.id]) ? 'bg-primary border-primary' : 'bg-black/5  border-border hover:border-primary/40'}`}
                                 >
                                     {drinks.length > 0 &&
-                                        drinks.every(d => !!selectedDrinksMap[d.id]) && (
+                                        drinks.every(
+                                            (d) => !!selectedDrinksMap[d.id]
+                                        ) && (
                                             <Check
                                                 size={12}
-                                                className="text-white dark:text-black"
+                                                className="text-primary-foreground"
                                             />
                                         )}
                                 </button>
                             </th>
-                            <th className="w-16 px-6 py-5 text-center text-xs font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-muted-foreground/40 whitespace-nowrap">
+                            <th className="w-16 px-6 py-5 text-center text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground whitespace-nowrap">
                                 STS
                             </th>
-                            <th className="w-32 px-6 py-5 text-center text-xs font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-muted-foreground/40 whitespace-nowrap">
+                            <th className="w-32 px-6 py-5 text-center text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground whitespace-nowrap">
                                 SKU
                             </th>
-                            <th className="w-auto px-6 py-5 text-left text-xs font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-muted-foreground/40 whitespace-nowrap">
+                            <th className="w-auto px-6 py-5 text-left text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground whitespace-nowrap">
                                 Beverage
                             </th>
-                            <th className="w-40 px-6 py-5 text-center text-xs font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-muted-foreground/40 whitespace-nowrap">
+                            <th className="w-40 px-6 py-5 text-center text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground whitespace-nowrap">
                                 Category
                             </th>
-                            <th className="w-32 px-6 py-5 text-right text-xs font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-muted-foreground/40 whitespace-nowrap">
+                            <th className="w-32 px-6 py-5 text-right text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground whitespace-nowrap">
                                 Stock
                             </th>
-                            <th className="w-32 px-6 py-5 text-center text-xs font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-muted-foreground/40 whitespace-nowrap">
+                            <th className="w-32 px-6 py-5 text-center text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground whitespace-nowrap">
                                 Price
                             </th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-black/5 dark:divide-border">
+                    <tbody className="divide-y divide-border">
                         {isLoading && drinks.length === 0 ? (
                             Array.from({ length: 8 }).map((_, i) => (
                                 <tr key={i} className="animate-pulse">
                                     <td className="px-6 py-4 text-center">
-                                        <div className="w-5 h-5 rounded bg-gray-200 dark:bg-white/5 mx-auto" />
+                                        <div className="w-5 h-5 bg-secondary mx-auto" />
                                     </td>
                                     <td className="px-6 py-4 text-center">
-                                        <div className="w-2 h-2 rounded-full bg-gray-200 dark:bg-white/5 mx-auto" />
+                                        <div className="w-2 h-2 bg-secondary mx-auto" />
                                     </td>
                                     <td className="px-6 py-4 text-center">
                                         <div
-                                            className="h-4 w-16 mx-auto rounded bg-gray-200 dark:bg-white/5"
+                                            className="h-4 w-16 mx-auto bg-secondary"
                                             style={{
                                                 animationDelay: `${i * 80}ms`,
                                             }}
@@ -1465,9 +1515,9 @@ export default function DrinkManager() {
                                     </td>
                                     <td className="px-6 py-4">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 rounded-lg bg-gray-200 dark:bg-white/5" />
+                                            <div className="w-10 h-10 bg-secondary" />
                                             <div
-                                                className={`h-4 rounded bg-gray-200 dark:bg-white/5`}
+                                                className={`h-4  bg-secondary`}
                                                 style={{
                                                     width: `${100 + Math.random() * 120}px`,
                                                     animationDelay: `${i * 80 + 20}ms`,
@@ -1477,7 +1527,7 @@ export default function DrinkManager() {
                                     </td>
                                     <td className="px-6 py-4 text-center">
                                         <div
-                                            className="h-5 w-20 mx-auto rounded-lg bg-gray-200 dark:bg-white/5"
+                                            className="h-5 w-20 mx-auto bg-secondary"
                                             style={{
                                                 animationDelay: `${i * 80 + 40}ms`,
                                             }}
@@ -1485,7 +1535,7 @@ export default function DrinkManager() {
                                     </td>
                                     <td className="px-6 py-4 text-right">
                                         <div
-                                            className="h-4 w-10 ml-auto rounded bg-gray-200 dark:bg-white/5"
+                                            className="h-4 w-10 ml-auto bg-secondary"
                                             style={{
                                                 animationDelay: `${i * 80 + 60}ms`,
                                             }}
@@ -1493,7 +1543,7 @@ export default function DrinkManager() {
                                     </td>
                                     <td className="px-6 py-4 text-center">
                                         <div
-                                            className="h-4 w-14 mx-auto rounded bg-gray-200 dark:bg-white/5"
+                                            className="h-4 w-14 mx-auto bg-secondary"
                                             style={{
                                                 animationDelay: `${i * 80 + 80}ms`,
                                             }}
@@ -1509,12 +1559,12 @@ export default function DrinkManager() {
                                 >
                                     <Coffee
                                         size={48}
-                                        className="mx-auto mb-4 text-gray-400"
+                                        className="mx-auto mb-4 text-muted-foreground"
                                     />
-                                    <h3 className="text-sm font-bold uppercase tracking-widest text-gray-900 dark:text-white mb-1">
+                                    <h3 className="text-sm font-medium uppercase tracking-[0.14em] text-foreground mb-1">
                                         No Drinks Found
                                     </h3>
-                                    <p className="text-xs text-gray-500 uppercase tracking-widest">
+                                    <p className="text-xs text-muted-foreground uppercase tracking-[0.14em]">
                                         Try adjusting your search or filters.
                                     </p>
                                 </td>
@@ -1527,27 +1577,69 @@ export default function DrinkManager() {
                                             <div className="flex items-center gap-3">
                                                 <button
                                                     onClick={() => {
-                                                        setSelectedDrinksMap((prev) => {
-                                                            const next = { ...prev };
-                                                            const allSelected = group.items.every(d => !!next[d.id]);
-                                                            group.items.forEach(d => {
-                                                                if (allSelected) delete next[d.id];
-                                                                else next[d.id] = d;
-                                                            });
-                                                            return next;
-                                                        });
+                                                        setSelectedDrinksMap(
+                                                            (prev) => {
+                                                                const next = {
+                                                                    ...prev,
+                                                                };
+                                                                const allSelected =
+                                                                    group.items.every(
+                                                                        (d) =>
+                                                                            !!next[
+                                                                                d
+                                                                                    .id
+                                                                            ]
+                                                                    );
+                                                                group.items.forEach(
+                                                                    (d) => {
+                                                                        if (
+                                                                            allSelected
+                                                                        )
+                                                                            delete next[
+                                                                                d
+                                                                                    .id
+                                                                            ];
+                                                                        else
+                                                                            next[
+                                                                                d.id
+                                                                            ] =
+                                                                                d;
+                                                                    }
+                                                                );
+                                                                return next;
+                                                            }
+                                                        );
                                                     }}
-                                                    className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all shrink-0 ${
-                                                        group.items.every(d => !!selectedDrinksMap[d.id])
+                                                    className={`w-5 h-5  border-2 flex items-center justify-center transition-all shrink-0 ${
+                                                        group.items.every(
+                                                            (d) =>
+                                                                !!selectedDrinksMap[
+                                                                    d.id
+                                                                ]
+                                                        )
                                                             ? 'bg-primary border-primary'
-                                                            : 'border-black/25 dark:border-border'
+                                                            : 'border-border'
                                                     }`}
                                                 >
-                                                     {group.items.every(d => !!selectedDrinksMap[d.id]) && <Check size={12} className="text-white dark:text-black" />}
+                                                    {group.items.every(
+                                                        (d) =>
+                                                            !!selectedDrinksMap[
+                                                                d.id
+                                                            ]
+                                                    ) && (
+                                                        <Check
+                                                            size={12}
+                                                            className="text-primary-foreground"
+                                                        />
+                                                    )}
                                                 </button>
-                                                <div className="h-1 w-8 bg-primary rounded-full" />
-                                                <span className="text-[11px] font-black uppercase tracking-[0.25em] text-primary">{group.name}</span>
-                                                <span className="px-2 py-0.5 bg-black/10 dark:bg-white/10 text-[9px] font-black text-gray-500 dark:text-white/40 uppercase tracking-widest rounded">{group.items.length} items</span>
+                                                <div className="h-1 w-8 bg-primary" />
+                                                <span className="text-[11px] font-medium uppercase tracking-[0.25em] text-primary">
+                                                    {group.name}
+                                                </span>
+                                                <span className="px-2 py-0.5 bg-secondary text-[9px] font-medium text-muted-foreground uppercase tracking-[0.14em]">
+                                                    {group.items.length} items
+                                                </span>
                                             </div>
                                         </td>
                                     </tr>
@@ -1555,7 +1647,9 @@ export default function DrinkManager() {
                                         <DrinkRow
                                             key={d.id}
                                             drink={d}
-                                            isSelected={!!selectedDrinksMap[d.id]}
+                                            isSelected={
+                                                !!selectedDrinksMap[d.id]
+                                            }
                                             isFocused={focusedId === d.id}
                                             quickEditField={quickEditField}
                                             onToggleSelect={toggleSelect}
@@ -1566,17 +1660,26 @@ export default function DrinkManager() {
                                                     sku: drink.sku || '',
                                                     name: drink.name || '',
                                                     price: drink.price || '',
-                                                    stock_qty: drink.stock_qty || '',
-                                                    category: drink.category || '',
-                                                    is_active: drink.is_active ?? true,
-                                                    is_service: drink.is_service || false,
-                                                    image_path: drink.image_path || '',
+                                                    stock_qty:
+                                                        drink.stock_qty || '',
+                                                    category:
+                                                        drink.category || '',
+                                                    is_active:
+                                                        drink.is_active ?? true,
+                                                    is_service:
+                                                        drink.is_service ||
+                                                        false,
+                                                    image_path:
+                                                        drink.image_path || '',
                                                 });
                                                 setIsModalOpen(true);
                                             }}
                                             onQuickEdit={setQuickEditField}
                                             onUpdateField={(id, data) =>
-                                                updateMutation.mutate({ id, data })
+                                                updateMutation.mutate({
+                                                    id,
+                                                    data,
+                                                })
                                             }
                                             performanceMode={performanceMode}
                                         />
@@ -1590,22 +1693,22 @@ export default function DrinkManager() {
 
             {/* Pagination Controls */}
             <div className="flex items-center justify-between pb-10">
-                <p className="text-xs font-bold text-gray-500 dark:text-muted-foreground/40 uppercase tracking-widest">
-                    Showing {drinks.length} of{' '}
-                    {meta.total || drinks.length} drinks
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-[0.14em]">
+                    Showing {drinks.length} of {meta.total || drinks.length}{' '}
+                    drinks
                 </p>
                 <div className="flex items-center gap-2">
                     <button
                         disabled={page === 1}
                         onClick={() => setPage((p) => Math.max(1, p - 1))}
-                        className="p-2 rounded-xl border border-black/5 dark:border-border text-gray-400 hover:text-primary transition-all disabled:opacity-30"
+                        className="p-2 border border-border text-muted-foreground hover:text-primary transition-all disabled:opacity-30"
                     >
                         <ChevronLeft size={16} />
                     </button>
                     <button
                         disabled={!meta.last_page || page >= meta.last_page}
                         onClick={() => setPage((p) => p + 1)}
-                        className="p-2 rounded-xl border border-black/5 dark:border-border text-gray-400 hover:text-primary transition-all disabled:opacity-30"
+                        className="p-2 border border-border text-muted-foreground hover:text-primary transition-all disabled:opacity-30"
                     >
                         <ChevronRight size={16} />
                     </button>
@@ -1630,9 +1733,9 @@ export default function DrinkManager() {
                         className="space-y-6"
                     >
                         {/* Image Uploader */}
-                        <div className="flex items-center gap-4 p-4 bg-white dark:bg-card border border-black/5 dark:border-border rounded-xl shadow-sm">
+                        <div className="flex items-center gap-4 p-4 bg-card border border-border">
                             <label
-                                className={`w-20 h-20 shrink-0 rounded-xl border border-dashed border-black/10 dark:border-border bg-black/[0.02] dark:bg-background flex flex-col items-center justify-center cursor-pointer hover:border-primary/50 transition-all group overflow-hidden relative ${uploading ? 'pointer-events-none opacity-50' : ''}`}
+                                className={`w-20 h-20 shrink-0  border border-dashed border-border bg-secondary flex flex-col items-center justify-center cursor-pointer hover:border-primary/50 transition-all group overflow-hidden relative ${uploading ? 'pointer-events-none opacity-50' : ''}`}
                             >
                                 <input
                                     type="file"
@@ -1654,15 +1757,15 @@ export default function DrinkManager() {
                                 ) : (
                                     <Upload
                                         size={20}
-                                        className="text-gray-400 dark:text-muted-foreground group-hover:text-primary transition-colors mb-1"
+                                        className="text-muted-foreground group-hover:text-primary transition-colors mb-1"
                                     />
                                 )}
                             </label>
                             <div className="flex-1">
-                                <h4 className="text-[12px] font-bold uppercase tracking-widest text-gray-900 dark:text-white mb-1">
+                                <h4 className="text-[12px] font-medium uppercase tracking-[0.14em] text-foreground mb-1">
                                     Drink Image
                                 </h4>
-                                <p className="text-[11px] font-medium text-gray-500 dark:text-muted-foreground">
+                                <p className="text-[11px] font-medium text-muted-foreground">
                                     Upload a high-quality picture for the POS
                                     menu (Optional).
                                 </p>
@@ -1675,7 +1778,7 @@ export default function DrinkManager() {
                                                 image_path: '',
                                             }))
                                         }
-                                        className="mt-2 text-[10px] font-bold uppercase tracking-widest text-red-500 hover:text-red-600 transition-colors"
+                                        className="mt-2 text-[10px] font-medium uppercase tracking-[0.14em] text-destructive hover:text-destructive transition-colors"
                                     >
                                         Remove Image
                                     </button>
@@ -1685,7 +1788,7 @@ export default function DrinkManager() {
 
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-1.5 col-span-2">
-                                <label className="block text-[10px] font-bold text-gray-500 dark:text-muted-foreground/80 uppercase tracking-[0.15em] ml-0.5">
+                                <label className="block text-[10px] font-medium text-muted-foreground uppercase tracking-[0.15em] ml-0.5">
                                     Name
                                 </label>
                                 <input
@@ -1697,12 +1800,12 @@ export default function DrinkManager() {
                                             name: e.target.value,
                                         }))
                                     }
-                                    className="w-full bg-white dark:bg-background text-gray-900 dark:text-white px-4 py-3 rounded-xl border border-black/5 dark:border-border focus:border-primary outline-none text-sm font-bold tracking-wide transition-colors"
+                                    className="w-full bg-card text-foreground px-4 py-3 border border-border focus:border-primary outline-none text-sm font-medium tracking-wide transition-colors"
                                     placeholder="Latte, Mocha..."
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="block text-[10px] font-bold text-gray-500 dark:text-muted-foreground/80 uppercase tracking-[0.15em] ml-0.5">
+                                <label className="block text-[10px] font-medium text-muted-foreground uppercase tracking-[0.15em] ml-0.5">
                                     Category
                                 </label>
                                 {isCreatingCategory ? (
@@ -1740,7 +1843,7 @@ export default function DrinkManager() {
                                                 }
                                             }}
                                             autoFocus
-                                            className="flex-1 min-w-0 w-full bg-white dark:bg-background text-gray-900 dark:text-white px-4 py-3 rounded-xl border border-black/5 dark:border-border focus:border-primary outline-none text-sm font-bold tracking-wide transition-colors"
+                                            className="flex-1 min-w-0 w-full bg-card text-foreground px-4 py-3 border border-border focus:border-primary outline-none text-sm font-medium tracking-wide transition-colors"
                                             placeholder="ENTER CATEGORY..."
                                         />
                                         <button
@@ -1758,7 +1861,7 @@ export default function DrinkManager() {
                                                     setNewCategoryName('');
                                                 }
                                             }}
-                                            className="px-3 py-3 bg-primary text-white dark:text-black rounded-xl hover:opacity-90 transition-all"
+                                            className="px-3 py-3 bg-primary text-primary-foreground hover:opacity-90 transition-all"
                                         >
                                             <Check size={16} />
                                         </button>
@@ -1768,7 +1871,7 @@ export default function DrinkManager() {
                                                 setIsCreatingCategory(false);
                                                 setNewCategoryName('');
                                             }}
-                                            className="px-3 py-3 bg-black/5 dark:bg-white/5 text-gray-500 hover:bg-red-500/10 hover:text-red-500 rounded-xl transition-all"
+                                            className="px-3 py-3 bg-secondary text-muted-foreground hover:bg-secondary hover:text-destructive transition-all"
                                         >
                                             <X size={16} />
                                         </button>
@@ -1798,7 +1901,7 @@ export default function DrinkManager() {
                                 )}{' '}
                             </div>
                             <div className="space-y-1.5">
-                                <label className="block text-[10px] font-bold text-gray-500 dark:text-muted-foreground/80 uppercase tracking-[0.15em] ml-0.5">
+                                <label className="block text-[10px] font-medium text-muted-foreground uppercase tracking-[0.15em] ml-0.5">
                                     Price
                                 </label>
                                 <input
@@ -1812,12 +1915,12 @@ export default function DrinkManager() {
                                             price: e.target.value,
                                         }))
                                     }
-                                    className="w-full bg-white dark:bg-background text-gray-900 dark:text-white px-4 py-3 rounded-xl border border-black/5 dark:border-border focus:border-primary outline-none text-sm font-bold tracking-wide transition-colors"
+                                    className="w-full bg-card text-foreground px-4 py-3 border border-border focus:border-primary outline-none text-sm font-medium tracking-wide transition-colors"
                                     placeholder="0.00"
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="block text-[10px] font-bold text-gray-500 dark:text-muted-foreground/80 uppercase tracking-[0.15em] ml-0.5">
+                                <label className="block text-[10px] font-medium text-muted-foreground uppercase tracking-[0.15em] ml-0.5">
                                     Stock
                                 </label>
                                 <input
@@ -1830,14 +1933,14 @@ export default function DrinkManager() {
                                             stock_qty: e.target.value,
                                         }))
                                     }
-                                    className="w-full bg-white dark:bg-background text-gray-900 dark:text-white px-4 py-3 rounded-xl border border-black/5 dark:border-border focus:border-primary outline-none text-sm font-bold tracking-wide transition-colors disabled:opacity-50"
+                                    className="w-full bg-card text-foreground px-4 py-3 border border-border focus:border-primary outline-none text-sm font-medium tracking-wide transition-colors disabled:opacity-50"
                                     placeholder={
                                         formData.is_service ? '∞' : '0'
                                     }
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="block text-[10px] font-bold text-gray-500 dark:text-muted-foreground/80 uppercase tracking-[0.15em] ml-0.5">
+                                <label className="block text-[10px] font-medium text-muted-foreground uppercase tracking-[0.15em] ml-0.5">
                                     SKU (Optional)
                                 </label>
                                 <input
@@ -1848,14 +1951,14 @@ export default function DrinkManager() {
                                             sku: e.target.value,
                                         }))
                                     }
-                                    className="w-full bg-white dark:bg-background text-gray-900 dark:text-white px-4 py-3 rounded-xl border border-black/5 dark:border-border focus:border-primary outline-none text-sm font-bold tracking-wide transition-colors"
+                                    className="w-full bg-card text-foreground px-4 py-3 border border-border focus:border-primary outline-none text-sm font-medium tracking-wide transition-colors"
                                     placeholder="Auto-gen if empty"
                                 />
                             </div>
                         </div>
 
                         <div className="grid grid-cols-2 gap-4">
-                            <div className="p-4 bg-white dark:bg-card border border-black/5 dark:border-border rounded-xl shadow-sm">
+                            <div className="p-4 bg-card border border-border">
                                 <label className="flex items-center gap-4 cursor-pointer">
                                     <input
                                         type="checkbox"
@@ -1866,19 +1969,19 @@ export default function DrinkManager() {
                                                 is_active: e.target.checked,
                                             }))
                                         }
-                                        className="w-4 h-4 text-primary bg-white border-gray-300 rounded focus:ring-primary"
+                                        className="w-4 h-4 text-primary bg-white border-border focus:ring-primary"
                                     />
                                     <div>
-                                        <span className="text-xs font-bold uppercase tracking-widest text-gray-900 dark:text-white">
+                                        <span className="text-xs font-medium uppercase tracking-[0.14em] text-foreground">
                                             Active Product
                                         </span>
-                                        <p className="text-[10px] font-medium text-gray-500 uppercase tracking-widest mt-0.5">
+                                        <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-[0.14em] mt-0.5">
                                             Uncheck to archive
                                         </p>
                                     </div>
                                 </label>
                             </div>
-                            <div className="p-4 bg-white dark:bg-card border border-black/5 dark:border-border rounded-xl shadow-sm">
+                            <div className="p-4 bg-card border border-border">
                                 <label className="flex items-center gap-4 cursor-pointer">
                                     <input
                                         type="checkbox"
@@ -1892,13 +1995,13 @@ export default function DrinkManager() {
                                                     : f.stock_qty,
                                             }))
                                         }
-                                        className="w-4 h-4 text-primary bg-white border-gray-300 rounded focus:ring-primary"
+                                        className="w-4 h-4 text-primary bg-white border-border focus:ring-primary"
                                     />
                                     <div>
-                                        <span className="text-xs font-bold uppercase tracking-widest text-gray-900 dark:text-white">
+                                        <span className="text-xs font-medium uppercase tracking-[0.14em] text-foreground">
                                             Service Item
                                         </span>
-                                        <p className="text-[10px] font-medium text-gray-500 uppercase tracking-widest mt-0.5">
+                                        <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-[0.14em] mt-0.5">
                                             Does not track stock
                                         </p>
                                     </div>
@@ -1906,29 +2009,23 @@ export default function DrinkManager() {
                             </div>
                         </div>
 
-                        <div className="flex gap-3 pt-4 border-t border-black/5 dark:border-border">
+                        <div className="flex gap-3 pt-4 border-t border-border">
                             {editingDrink && (
                                 <button
                                     type="button"
-                                    onClick={() => {
-                                        Swal.fire({
+                                    onClick={async () => {
+                                        const ok = await confirm({
                                             title: 'Delete this drink?',
-                                            text: 'This action cannot be undone.',
-                                            icon: 'warning',
-                                            showCancelButton: true,
-                                            confirmButtonColor: '#ef4444',
-                                            cancelButtonColor: '#6b7280',
-                                            confirmButtonText: 'Yes, delete it',
-                                            background: document.documentElement.classList.contains('dark') ? '#161b22' : '#fff',
-                                            color: document.documentElement.classList.contains('dark') ? '#c9d1d9' : '#111',
-                                        }).then((result) => {
-                                            if (result.isConfirmed) {
-                                                deleteMutation.mutate(editingDrink.id);
-                                                closeModal();
-                                            }
+                                            message: 'This cannot be undone.',
+                                            confirmLabel: 'Delete',
+                                            cancelLabel: 'Cancel',
+                                            danger: true,
                                         });
+                                        if (!ok) return;
+                                        deleteMutation.mutate(editingDrink.id);
+                                        closeModal();
                                     }}
-                                    className="px-4 py-3 rounded-xl text-gray-500 hover:text-red-500 hover:bg-red-500/10 transition-colors border border-transparent"
+                                    className="px-4 py-3 text-muted-foreground hover:text-destructive hover:bg-secondary transition-colors border border-transparent"
                                     title="Delete Drink"
                                 >
                                     <Trash2 size={16} />
@@ -1937,17 +2034,20 @@ export default function DrinkManager() {
                             <button
                                 type="button"
                                 onClick={closeModal}
-                                className="flex-1 py-3 rounded-xl text-[11px] font-bold uppercase tracking-widest border border-black/10 dark:border-border hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+                                className="flex-1 py-3 text-[11px] font-medium uppercase tracking-[0.14em] border border-border hover:bg-secondary transition-colors"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="submit"
                                 disabled={isSaving}
-                                className="flex-[2] py-3 bg-primary text-white dark:text-black rounded-xl text-[11px] font-bold uppercase tracking-widest hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2 shadow-none"
+                                className="flex-[2] py-3 bg-primary text-primary-foreground text-[11px] font-medium uppercase tracking-[0.14em] hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
                             >
                                 {isSaving ? (
-                                    <Loader2 className="animate-spin" size={16} />
+                                    <Loader2
+                                        className="animate-spin"
+                                        size={16}
+                                    />
                                 ) : (
                                     <Save size={16} />
                                 )}
@@ -1959,41 +2059,80 @@ export default function DrinkManager() {
             </ModernModal>
 
             {/* --- Floating Command Bar --- */}
-            <AnimatePresence>
-                {selectedCount > 0 && (
-                    <motion.div initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 50, opacity: 0 }} className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
-                        <div className="bg-secondary rounded-xl px-6 h-14 flex items-center gap-4 shadow-xl border border-primary/20 ring-1 ring-inset ring-white/10 dark:ring-black/10 transition-all duration-300">
-                            <div className="flex items-center gap-2 pr-4 border-r border-black/10 dark:border-white/10">
-                                <div className="bg-primary text-white dark:text-black text-[10px] font-black h-6 w-6 rounded-md flex items-center justify-center shadow-lg">{selectedCount}</div>
-                                <span className="text-primary text-[10px] font-black uppercase tracking-[0.2em] whitespace-nowrap hidden sm:inline">Selected</span>
+            {selectedCount > 0 && (
+                <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
+                    <div className="bg-secondary px-6 h-14 flex items-center gap-4 border border-primary/20 ring-inset transition-all duration-300">
+                        <div className="flex items-center gap-2 pr-4 border-r border-border">
+                            <div className="bg-primary text-primary-foreground text-[10px] font-medium h-6 w-6 flex items-center justify-center">
+                                {selectedCount}
                             </div>
-                            <div className="flex items-center gap-4">
-                                <button onClick={handleBulkEditOpen} className="flex items-center gap-1.5 text-gray-500 dark:text-white/40 hover:text-primary transition-colors group">
-                                    <Edit size={12} className="group-hover:scale-110 transition-transform" />
-                                    <span className="text-[9px] font-black uppercase tracking-[0.2em]">Bulk Edit</span>
-                                </button>
-                                <div className="w-px h-4 bg-black/10 dark:bg-white/10" />
-                                <button onClick={handleBulkDeactivate} className="flex items-center gap-1.5 text-gray-500 dark:text-white/40 hover:text-amber-500 transition-colors group">
-                                    <Archive size={12} className="group-hover:scale-110 transition-transform" />
-                                    <span className="text-[9px] font-black uppercase tracking-[0.2em]">Deactivate</span>
-                                </button>
-                                <div className="w-px h-4 bg-black/10 dark:bg-white/10" />
-                                <button onClick={handleBulkRestore} className="flex items-center gap-1.5 text-gray-500 dark:text-white/40 hover:text-emerald-500 transition-colors group">
-                                    <RefreshCw size={12} className="group-hover:scale-110 transition-transform" />
-                                    <span className="text-[9px] font-black uppercase tracking-[0.2em]">Restore</span>
-                                </button>
-                                <div className="w-px h-4 bg-black/10 dark:bg-white/10" />
-                                <button onClick={handleBulkDelete} className="flex items-center gap-1.5 text-gray-500 dark:text-white/40 hover:text-red-500 transition-colors group">
-                                    <Trash2 size={12} className="group-hover:scale-110 transition-transform" />
-                                    <span className="text-[9px] font-black uppercase tracking-[0.2em]">Delete</span>
-                                </button>
-                                <div className="w-px h-4 bg-black/10 dark:bg-white/10" />
-                                <button onClick={() => setSelectedDrinksMap({})} className="text-gray-400 dark:text-white/20 hover:text-gray-900 dark:hover:text-white text-[9px] font-black uppercase tracking-[0.2em]">Clear</button>
-                            </div>
+                            <span className="text-primary text-[10px] font-medium uppercase tracking-[0.2em] whitespace-nowrap hidden sm:inline">
+                                Selected
+                            </span>
                         </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+                        <div className="flex items-center gap-4">
+                            <button
+                                onClick={handleBulkEditOpen}
+                                className="flex items-center gap-1.5 text-muted-foreground hover:text-primary transition-colors group"
+                            >
+                                <Edit
+                                    size={12}
+                                    className="group- transition-colors"
+                                />
+                                <span className="text-[9px] font-medium uppercase tracking-[0.2em]">
+                                    Bulk Edit
+                                </span>
+                            </button>
+                            <div className="w-px h-4 bg-secondary" />
+                            <button
+                                onClick={handleBulkDeactivate}
+                                className="flex items-center gap-1.5 text-muted-foreground hover:text-muted-foreground transition-colors group"
+                            >
+                                <Archive
+                                    size={12}
+                                    className="group- transition-colors"
+                                />
+                                <span className="text-[9px] font-medium uppercase tracking-[0.2em]">
+                                    Deactivate
+                                </span>
+                            </button>
+                            <div className="w-px h-4 bg-secondary" />
+                            <button
+                                onClick={handleBulkRestore}
+                                className="flex items-center gap-1.5 text-muted-foreground hover:text-muted-foreground transition-colors group"
+                            >
+                                <RefreshCw
+                                    size={12}
+                                    className="group- transition-colors"
+                                />
+                                <span className="text-[9px] font-medium uppercase tracking-[0.2em]">
+                                    Restore
+                                </span>
+                            </button>
+                            <div className="w-px h-4 bg-secondary" />
+                            <button
+                                onClick={handleBulkDelete}
+                                className="flex items-center gap-1.5 text-muted-foreground hover:text-destructive transition-colors group"
+                            >
+                                <Trash2
+                                    size={12}
+                                    className="group- transition-colors"
+                                />
+                                <span className="text-[9px] font-medium uppercase tracking-[0.2em]">
+                                    Delete
+                                </span>
+                            </button>
+                            <div className="w-px h-4 bg-secondary" />
+                            <button
+                                onClick={() => setSelectedDrinksMap({})}
+                                className="text-muted-foreground hover:text-foreground text-[9px] font-medium uppercase tracking-[0.2em]"
+                            >
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* --- Bulk Edit Spreadsheet Modal --- */}
             <ModernModal
@@ -2005,34 +2144,40 @@ export default function DrinkManager() {
             >
                 <div className="p-6 space-y-6 max-h-[85vh] flex flex-col font-sans">
                     {/* --- Batch Apply Card (Top) --- */}
-                    <div className="bg-black/[0.02] dark:bg-background border border-black/5 dark:border-border rounded-xl p-4 shrink-0">
-                        <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-3 flex items-center gap-2">
+                    <div className="bg-secondary border border-border p-4 shrink-0">
+                        <h4 className="text-[10px] font-medium uppercase tracking-[0.2em] text-primary mb-3 flex items-center gap-2">
                             <Command size={12} />
                             Quick-Apply to All Rows
                         </h4>
                         <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
                             {/* Category Batch */}
                             <div className="space-y-1 col-span-1 md:col-span-2">
-                                <label className="block text-[9px] font-bold text-gray-500 uppercase tracking-widest">
+                                <label className="block text-[9px] font-medium text-muted-foreground uppercase tracking-[0.14em]">
                                     Category
                                 </label>
-                                <div className="flex items-center bg-white dark:bg-card rounded-xl border border-black/10 dark:border-border focus-within:border-primary overflow-hidden">
-                                    <select
+                                <div className="flex items-center bg-card border border-border focus-within:border-primary overflow-hidden">
+                                    <HouseSelect
+                                        id="bulk-batch-category"
+                                        ariaLabel="Category"
+                                        variant="control"
                                         value={bulkBatchCategory}
-                                        onChange={(e) => setBulkBatchCategory(e.target.value)}
-                                        className="flex-1 min-w-0 bg-transparent text-gray-900 dark:text-white px-3 py-2 text-xs font-bold uppercase tracking-wider outline-none border-none cursor-pointer focus:ring-0 focus:outline-none"
-                                    >
-                                        <option value="">Select Category...</option>
-                                        {categories.map((cat, idx) => (
-                                            <option key={idx} value={cat}>
-                                                {cat}
-                                            </option>
-                                        ))}
-                                    </select>
+                                        onChange={setBulkBatchCategory}
+                                        options={[
+                                            {
+                                                label: 'Select category',
+                                                value: '',
+                                            },
+                                            ...categories.map((cat) => ({
+                                                label: cat,
+                                                value: cat,
+                                            })),
+                                        ]}
+                                        placeholder="Select category"
+                                    />
                                     <button
                                         type="button"
                                         onClick={applyCategoryToAll}
-                                        className="px-3 py-2 bg-primary text-white dark:text-black hover:opacity-90 shrink-0 h-full border-l border-black/10 dark:border-border transition-all cursor-pointer flex items-center justify-center"
+                                        className="px-3 py-2 bg-primary text-primary-foreground hover:opacity-90 shrink-0 h-full border-l border-border transition-all cursor-pointer flex items-center justify-center"
                                         title="Apply Category to All"
                                     >
                                         <Check size={16} strokeWidth={3} />
@@ -2042,33 +2187,51 @@ export default function DrinkManager() {
 
                             {/* Price Batch */}
                             <div className="space-y-1 col-span-1 md:col-span-2">
-                                <label className="block text-[9px] font-bold text-gray-500 uppercase tracking-widest">
+                                <label className="block text-[9px] font-medium text-muted-foreground uppercase tracking-[0.14em]">
                                     Price Change
                                 </label>
-                                <div className="flex items-center bg-white dark:bg-card rounded-xl border border-black/10 dark:border-border focus-within:border-primary overflow-hidden">
-                                    <select
+                                <div className="flex items-center bg-card border border-border focus-within:border-primary overflow-hidden">
+                                    <HouseSelect
+                                        id="bulk-batch-price-type"
+                                        ariaLabel="Adjustment"
+                                        variant="control"
                                         value={bulkBatchPriceType}
-                                        onChange={(e) => setBulkBatchPriceType(e.target.value)}
-                                        className="w-1/3 min-w-[100px] bg-transparent text-gray-900 dark:text-white px-3 py-2 text-xs font-bold uppercase tracking-wider outline-none border-none border-r border-black/10 dark:border-border cursor-pointer focus:ring-0 focus:outline-none"
-                                    >
-                                        <option value="set">Set to $</option>
-                                        <option value="fixed_inc">Increase by $</option>
-                                        <option value="fixed_dec">Decrease by $</option>
-                                        <option value="percent_inc">Increase by %</option>
-                                        <option value="percent_dec">Decrease by %</option>
-                                    </select>
+                                        onChange={setBulkBatchPriceType}
+                                        options={[
+                                            { label: 'Set to $', value: 'set' },
+                                            {
+                                                label: 'Increase by $',
+                                                value: 'fixed_inc',
+                                            },
+                                            {
+                                                label: 'Decrease by $',
+                                                value: 'fixed_dec',
+                                            },
+                                            {
+                                                label: 'Increase by %',
+                                                value: 'percent_inc',
+                                            },
+                                            {
+                                                label: 'Decrease by %',
+                                                value: 'percent_dec',
+                                            },
+                                        ]}
+                                        placeholder="Adjustment"
+                                    />
                                     <input
                                         type="number"
                                         step="0.01"
                                         placeholder="0.00"
                                         value={bulkBatchPriceVal}
-                                        onChange={(e) => setBulkBatchPriceVal(e.target.value)}
-                                        className="flex-1 bg-transparent text-gray-900 dark:text-white px-3 py-2 text-xs font-bold outline-none border-none focus:ring-0 focus:outline-none"
+                                        onChange={(e) =>
+                                            setBulkBatchPriceVal(e.target.value)
+                                        }
+                                        className="flex-1 bg-transparent text-foreground px-3 py-2 text-xs font-medium outline-none border-none focus: focus:outline-none"
                                     />
                                     <button
                                         type="button"
                                         onClick={applyPriceToAll}
-                                        className="px-3 py-2 bg-primary text-white dark:text-black hover:opacity-90 shrink-0 h-full border-l border-black/10 dark:border-border transition-all cursor-pointer flex items-center justify-center"
+                                        className="px-3 py-2 bg-primary text-primary-foreground hover:opacity-90 shrink-0 h-full border-l border-border transition-all cursor-pointer flex items-center justify-center"
                                         title="Apply Price to All"
                                     >
                                         <Check size={16} strokeWidth={3} />
@@ -2078,21 +2241,23 @@ export default function DrinkManager() {
 
                             {/* Stock Batch */}
                             <div className="space-y-1">
-                                <label className="block text-[9px] font-bold text-gray-500 uppercase tracking-widest">
+                                <label className="block text-[9px] font-medium text-muted-foreground uppercase tracking-[0.14em]">
                                     Stock Level
                                 </label>
-                                <div className="flex items-center bg-white dark:bg-card rounded-xl border border-black/10 dark:border-border focus-within:border-primary overflow-hidden">
+                                <div className="flex items-center bg-card border border-border focus-within:border-primary overflow-hidden">
                                     <input
                                         type="number"
                                         placeholder="Reset Qty"
                                         value={bulkBatchStockVal}
-                                        onChange={(e) => setBulkBatchStockVal(e.target.value)}
-                                        className="flex-1 bg-transparent text-gray-900 dark:text-white px-3 py-2 text-xs font-bold outline-none border-none focus:ring-0 focus:outline-none"
+                                        onChange={(e) =>
+                                            setBulkBatchStockVal(e.target.value)
+                                        }
+                                        className="flex-1 bg-transparent text-foreground px-3 py-2 text-xs font-medium outline-none border-none focus: focus:outline-none"
                                     />
                                     <button
                                         type="button"
                                         onClick={applyStockToAll}
-                                        className="px-3 py-2 bg-primary text-white dark:text-black hover:opacity-90 shrink-0 h-full border-l border-black/10 dark:border-border transition-all cursor-pointer flex items-center justify-center"
+                                        className="px-3 py-2 bg-primary text-primary-foreground hover:opacity-90 shrink-0 h-full border-l border-border transition-all cursor-pointer flex items-center justify-center"
                                         title="Apply Stock to All"
                                     >
                                         <Check size={16} strokeWidth={3} />
@@ -2102,33 +2267,35 @@ export default function DrinkManager() {
                         </div>
 
                         {/* Additional Quick Status Toggles */}
-                        <div className="flex flex-wrap gap-3 mt-4 pt-3 border-t border-black/5 dark:border-border/40">
-                            <span className="text-[9px] font-bold text-gray-500 uppercase tracking-widest mr-2 flex items-center">Status Shortcuts:</span>
+                        <div className="flex flex-wrap gap-3 mt-4 pt-3 border-t border-border/40">
+                            <span className="text-[9px] font-medium text-muted-foreground uppercase tracking-[0.14em] mr-2 flex items-center">
+                                Status Shortcuts:
+                            </span>
                             <button
                                 type="button"
                                 onClick={() => applyActiveStateToAll(true)}
-                                className="px-3 py-1.5 bg-green-500/10 hover:bg-green-500/20 text-green-600 dark:text-green-400 border border-green-500/20 rounded-lg text-[10px] font-bold uppercase tracking-wider"
+                                className="px-3 py-1.5 bg-secondary hover:bg-secondary text-foreground border border-border text-[10px] font-medium uppercase tracking-wider"
                             >
                                 Activate All
                             </button>
                             <button
                                 type="button"
                                 onClick={() => applyActiveStateToAll(false)}
-                                className="px-3 py-1.5 bg-gray-500/10 hover:bg-gray-500/20 text-gray-600 dark:text-gray-400 border border-gray-500/20 rounded-lg text-[10px] font-bold uppercase tracking-wider"
+                                className="px-3 py-1.5 bg-secondary hover:bg-secondary text-muted-foreground border border-border text-[10px] font-medium uppercase tracking-wider"
                             >
                                 Archive All
                             </button>
                             <button
                                 type="button"
                                 onClick={() => applyServiceStateToAll(true)}
-                                className="px-3 py-1.5 bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/20 rounded-lg text-[10px] font-bold uppercase tracking-wider"
+                                className="px-3 py-1.5 bg-secondary hover:bg-secondary text-muted-foreground border border-border text-[10px] font-medium uppercase tracking-wider"
                             >
                                 Set All as Service (No Stock)
                             </button>
                             <button
                                 type="button"
                                 onClick={() => applyServiceStateToAll(false)}
-                                className="px-3 py-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/20 rounded-lg text-[10px] font-bold uppercase tracking-wider"
+                                className="px-3 py-1.5 bg-secondary hover:bg-secondary text-muted-foreground border border-border text-[10px] font-medium uppercase tracking-wider"
                             >
                                 Set All as Product (Stock Enabled)
                             </button>
@@ -2136,35 +2303,71 @@ export default function DrinkManager() {
                     </div>
 
                     {/* --- Spreadsheet Table (Middle) --- */}
-                    <div className="flex-1 overflow-auto border border-black/5 dark:border-border rounded-xl attire-scrollbar">
+                    <div className="flex-1 overflow-auto border border-border attire-scrollbar">
                         <table className="w-full text-left border-collapse table-fixed">
-                            <thead className="sticky top-0 z-30 bg-gray-50 dark:bg-background border-b border-black/10 dark:border-border">
+                            <thead className="sticky top-0 z-30 bg-secondary border-b border-border">
                                 <tr>
-                                    <th className="w-1/4 px-4 py-3 text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-muted-foreground/40">Beverage</th>
-                                    <th className="w-1/6 px-4 py-3 text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-muted-foreground/40">SKU</th>
-                                    <th className="w-1/6 px-4 py-3 text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-muted-foreground/40">Category</th>
-                                    <th className="w-1/8 px-4 py-3 text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-muted-foreground/40 text-center">Stock</th>
-                                    <th className="w-1/8 px-4 py-3 text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-muted-foreground/40 text-center">Price ($)</th>
-                                    <th className="w-28 px-4 py-3 text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-muted-foreground/40 text-center">Service?</th>
-                                    <th className="w-24 px-4 py-3 text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-muted-foreground/40 text-center">Active?</th>
+                                    <th className="w-1/4 px-4 py-3 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                                        Beverage
+                                    </th>
+                                    <th className="w-1/6 px-4 py-3 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                                        SKU
+                                    </th>
+                                    <th className="w-1/6 px-4 py-3 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                                        Category
+                                    </th>
+                                    <th className="w-1/8 px-4 py-3 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground text-center">
+                                        Stock
+                                    </th>
+                                    <th className="w-1/8 px-4 py-3 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground text-center">
+                                        Price ($)
+                                    </th>
+                                    <th className="w-28 px-4 py-3 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground text-center">
+                                        Service?
+                                    </th>
+                                    <th className="w-24 px-4 py-3 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground text-center">
+                                        Active?
+                                    </th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-black/5 dark:divide-border">
+                            <tbody className="divide-y divide-border">
                                 {bulkProducts.map((p, idx) => {
-                                    const colorScheme = getCategoryColor(p.category);
+                                    const colorScheme = getCategoryColor(
+                                        p.category
+                                    );
                                     return (
-                                        <tr key={p.id} className="hover:bg-black/[0.01] dark:hover:bg-white/[0.02]">
+                                        <tr
+                                            key={p.id}
+                                            className="hover:bg-black/[0.01]"
+                                        >
                                             {/* Name & Icon */}
                                             <td className="px-4 py-2">
                                                 <div className="flex items-center gap-2 truncate">
-                                                    <div className={`w-6 h-6 rounded flex items-center justify-center shrink-0 ${colorScheme.bg} border ${colorScheme.border}`}>
+                                                    <div
+                                                        className={`w-6 h-6  flex items-center justify-center shrink-0 ${colorScheme.bg} border ${colorScheme.border}`}
+                                                    >
                                                         {p.image_path ? (
-                                                            <img src={p.image_path} alt={p.name} className="w-full h-full object-cover rounded" />
+                                                            <img
+                                                                src={
+                                                                    p.image_path
+                                                                }
+                                                                alt={p.name}
+                                                                className="w-full h-full object-cover"
+                                                            />
                                                         ) : (
-                                                            React.createElement(getCatIcon(p.category), { size: 12, className: colorScheme.text })
+                                                            React.createElement(
+                                                                getCatIcon(
+                                                                    p.category
+                                                                ),
+                                                                {
+                                                                    size: 12,
+                                                                    className:
+                                                                        colorScheme.text,
+                                                                }
+                                                            )
                                                         )}
                                                     </div>
-                                                    <span className="font-bold text-xs uppercase tracking-wider text-gray-900 dark:text-foreground truncate">
+                                                    <span className="font-medium text-xs uppercase tracking-wider text-foreground truncate">
                                                         {p.name}
                                                     </span>
                                                 </div>
@@ -2176,55 +2379,209 @@ export default function DrinkManager() {
                                                     type="text"
                                                     value={p.sku}
                                                     onChange={(e) => {
-                                                        const val = e.target.value;
-                                                        setBulkProducts((prev) =>
-                                                            prev.map((item, i) => (i === idx ? { ...item, sku: val } : item))
+                                                        const val =
+                                                            e.target.value;
+                                                        setBulkProducts(
+                                                            (prev) =>
+                                                                prev.map(
+                                                                    (
+                                                                        item,
+                                                                        i
+                                                                    ) =>
+                                                                        i ===
+                                                                        idx
+                                                                            ? {
+                                                                                  ...item,
+                                                                                  sku: val,
+                                                                              }
+                                                                            : item
+                                                                )
                                                         );
                                                     }}
-                                                    className="w-full bg-white dark:bg-card text-gray-900 dark:text-white px-2 py-1 rounded-lg border border-black/10 dark:border-border text-xs font-semibold focus:border-primary outline-none"
+                                                    className="w-full bg-card text-foreground px-2 py-1 border border-border text-xs font-semibold focus:border-primary outline-none"
                                                 />
                                             </td>
 
                                             {/* Category */}
                                             <td className="px-4 py-2">
-                                                <select
-                                                    value={p.category}
-                                                    onChange={async (e) => {
-                                                        const val = e.target.value;
-                                                        if (val === 'NEW_CATEGORY') {
-                                                            const { value: newCat } = await Swal.fire({
-                                                                title: 'Create New Category',
-                                                                input: 'text',
-                                                                inputPlaceholder: 'Enter category name...',
-                                                                showCancelButton: true,
-                                                                background: document.documentElement.classList.contains('dark') ? '#161b22' : '#fff',
-                                                                color: document.documentElement.classList.contains('dark') ? '#c9d1d9' : '#111',
-                                                                inputValidator: (value) => {
-                                                                    if (!value) return 'You need to write something!';
-                                                                }
-                                                            });
-                                                            if (newCat) {
-                                                                const formattedNewCat = newCat.trim().toUpperCase();
-                                                                // Dynamically add to products
-                                                                setBulkProducts((prev) =>
-                                                                    prev.map((item, i) => (i === idx ? { ...item, category: formattedNewCat } : item))
-                                                                );
+                                                {newCategoryRow === idx ? (
+                                                    <div className="flex items-center gap-1">
+                                                        <input
+                                                            autoFocus
+                                                            value={
+                                                                newCategoryValue
                                                             }
-                                                        } else {
-                                                            setBulkProducts((prev) =>
-                                                                    prev.map((item, i) => (i === idx ? { ...item, category: val } : item))
+                                                            onChange={(e) =>
+                                                                setNewCategoryValue(
+                                                                    e.target
+                                                                        .value
+                                                                )
+                                                            }
+                                                            onKeyDown={(e) => {
+                                                                if (
+                                                                    e.key ===
+                                                                    'Enter'
+                                                                ) {
+                                                                    e.preventDefault();
+                                                                    const name =
+                                                                        newCategoryValue
+                                                                            .trim()
+                                                                            .toUpperCase();
+                                                                    if (!name)
+                                                                        return;
+                                                                    setBulkProducts(
+                                                                        (
+                                                                            prev
+                                                                        ) =>
+                                                                            prev.map(
+                                                                                (
+                                                                                    item,
+                                                                                    i
+                                                                                ) =>
+                                                                                    i ===
+                                                                                    idx
+                                                                                        ? {
+                                                                                              ...item,
+                                                                                              category:
+                                                                                                  name,
+                                                                                          }
+                                                                                        : item
+                                                                            )
+                                                                    );
+                                                                    setNewCategoryRow(
+                                                                        null
+                                                                    );
+                                                                    setNewCategoryValue(
+                                                                        ''
+                                                                    );
+                                                                }
+                                                                if (
+                                                                    e.key ===
+                                                                    'Escape'
+                                                                ) {
+                                                                    setNewCategoryRow(
+                                                                        null
+                                                                    );
+                                                                    setNewCategoryValue(
+                                                                        ''
+                                                                    );
+                                                                }
+                                                            }}
+                                                            placeholder="New category"
+                                                            className="h-8 w-full min-w-0 border border-border bg-secondary px-2 text-[11px] uppercase tracking-[0.08em] text-foreground outline-none focus:border-foreground/40"
+                                                        />
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                const name =
+                                                                    newCategoryValue
+                                                                        .trim()
+                                                                        .toUpperCase();
+                                                                if (!name)
+                                                                    return;
+                                                                setBulkProducts(
+                                                                    (prev) =>
+                                                                        prev.map(
+                                                                            (
+                                                                                item,
+                                                                                i
+                                                                            ) =>
+                                                                                i ===
+                                                                                idx
+                                                                                    ? {
+                                                                                          ...item,
+                                                                                          category:
+                                                                                              name,
+                                                                                      }
+                                                                                    : item
+                                                                        )
+                                                                );
+                                                                setNewCategoryRow(
+                                                                    null
+                                                                );
+                                                                setNewCategoryValue(
+                                                                    ''
+                                                                );
+                                                            }}
+                                                            title="Use this category"
+                                                            className="grid h-8 w-8 shrink-0 place-items-center border border-border text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
+                                                        >
+                                                            <Check
+                                                                size={12}
+                                                                strokeWidth={2}
+                                                            />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setNewCategoryRow(
+                                                                    null
+                                                                );
+                                                                setNewCategoryValue(
+                                                                    ''
+                                                                );
+                                                            }}
+                                                            title="Cancel"
+                                                            className="grid h-8 w-8 shrink-0 place-items-center border border-border text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
+                                                        >
+                                                            <X
+                                                                size={12}
+                                                                strokeWidth={2}
+                                                            />
+                                                        </button>
+                                                    </div>
+                                                ) : (
+                                                    <HouseSelect
+                                                        id={`bulk-category-${idx}`}
+                                                        ariaLabel="Category"
+                                                        variant="control"
+                                                        value={p.category}
+                                                        onChange={(val) => {
+                                                            if (
+                                                                val ===
+                                                                'NEW_CATEGORY'
+                                                            ) {
+                                                                setNewCategoryRow(
+                                                                    idx
+                                                                );
+                                                                setNewCategoryValue(
+                                                                    ''
+                                                                );
+                                                                return;
+                                                            }
+                                                            setBulkProducts(
+                                                                (prev) =>
+                                                                    prev.map(
+                                                                        (
+                                                                            item,
+                                                                            i
+                                                                        ) =>
+                                                                            i ===
+                                                                            idx
+                                                                                ? {
+                                                                                      ...item,
+                                                                                      category:
+                                                                                          val,
+                                                                                  }
+                                                                                : item
+                                                                    )
                                                             );
-                                                        }
-                                                    }}
-                                                    className="w-full bg-white dark:bg-card text-gray-900 dark:text-white px-2 py-1 rounded-lg border border-black/10 dark:border-border text-xs font-semibold uppercase tracking-wider outline-none"
-                                                >
-                                                    {categories.map((cat, cIdx) => (
-                                                        <option key={cIdx} value={cat}>
-                                                            {cat}
-                                                        </option>
-                                                    ))}
-                                                    <option value="NEW_CATEGORY">+ Create New...</option>
-                                                </select>
+                                                        }}
+                                                        options={[
+                                                            ...categories.map(
+                                                                (cat) => ({
+                                                                    label: cat,
+                                                                    value: cat,
+                                                                })
+                                                            ),
+                                                            {
+                                                                label: '+ New category',
+                                                                value: 'NEW_CATEGORY',
+                                                            },
+                                                        ]}
+                                                        placeholder="Pick a category"
+                                                    />
+                                                )}
                                             </td>
 
                                             {/* Stock */}
@@ -2232,15 +2589,36 @@ export default function DrinkManager() {
                                                 <input
                                                     type="number"
                                                     disabled={p.is_service}
-                                                    value={p.is_service ? '' : p.stock_qty}
-                                                    placeholder={p.is_service ? '∞' : '0'}
+                                                    value={
+                                                        p.is_service
+                                                            ? ''
+                                                            : p.stock_qty
+                                                    }
+                                                    placeholder={
+                                                        p.is_service ? '∞' : '0'
+                                                    }
                                                     onChange={(e) => {
-                                                        const val = e.target.value;
-                                                        setBulkProducts((prev) =>
-                                                            prev.map((item, i) => (i === idx ? { ...item, stock_qty: val } : item))
+                                                        const val =
+                                                            e.target.value;
+                                                        setBulkProducts(
+                                                            (prev) =>
+                                                                prev.map(
+                                                                    (
+                                                                        item,
+                                                                        i
+                                                                    ) =>
+                                                                        i ===
+                                                                        idx
+                                                                            ? {
+                                                                                  ...item,
+                                                                                  stock_qty:
+                                                                                      val,
+                                                                              }
+                                                                            : item
+                                                                )
                                                         );
                                                     }}
-                                                    className="w-full bg-white dark:bg-card text-gray-900 dark:text-white px-2 py-1 rounded-lg border border-black/10 dark:border-border text-xs text-center font-bold outline-none disabled:opacity-40"
+                                                    className="w-full bg-card text-foreground px-2 py-1 border border-border text-xs text-center font-medium outline-none disabled:opacity-40"
                                                 />
                                             </td>
 
@@ -2251,12 +2629,26 @@ export default function DrinkManager() {
                                                     step="0.01"
                                                     value={p.price}
                                                     onChange={(e) => {
-                                                        const val = e.target.value;
-                                                        setBulkProducts((prev) =>
-                                                            prev.map((item, i) => (i === idx ? { ...item, price: val } : item))
+                                                        const val =
+                                                            e.target.value;
+                                                        setBulkProducts(
+                                                            (prev) =>
+                                                                prev.map(
+                                                                    (
+                                                                        item,
+                                                                        i
+                                                                    ) =>
+                                                                        i ===
+                                                                        idx
+                                                                            ? {
+                                                                                  ...item,
+                                                                                  price: val,
+                                                                              }
+                                                                            : item
+                                                                )
                                                         );
                                                     }}
-                                                    className="w-full bg-white dark:bg-card text-gray-900 dark:text-white px-2 py-1 rounded-lg border border-black/10 dark:border-border text-xs text-center font-bold outline-none"
+                                                    className="w-full bg-card text-foreground px-2 py-1 border border-border text-xs text-center font-medium outline-none"
                                                 />
                                             </td>
 
@@ -2266,16 +2658,32 @@ export default function DrinkManager() {
                                                     type="checkbox"
                                                     checked={p.is_service}
                                                     onChange={(e) => {
-                                                        const checked = e.target.checked;
-                                                        setBulkProducts((prev) =>
-                                                            prev.map((item, i) =>
-                                                                i === idx
-                                                                    ? { ...item, is_service: checked, stock_qty: checked ? '' : (item.stock_qty || 0) }
-                                                                    : item
-                                                            )
+                                                        const checked =
+                                                            e.target.checked;
+                                                        setBulkProducts(
+                                                            (prev) =>
+                                                                prev.map(
+                                                                    (
+                                                                        item,
+                                                                        i
+                                                                    ) =>
+                                                                        i ===
+                                                                        idx
+                                                                            ? {
+                                                                                  ...item,
+                                                                                  is_service:
+                                                                                      checked,
+                                                                                  stock_qty:
+                                                                                      checked
+                                                                                          ? ''
+                                                                                          : item.stock_qty ||
+                                                                                            0,
+                                                                              }
+                                                                            : item
+                                                                )
                                                         );
                                                     }}
-                                                    className="w-4 h-4 text-primary bg-white border-gray-300 rounded focus:ring-primary"
+                                                    className="w-4 h-4 text-primary bg-white border-border focus:ring-primary"
                                                 />
                                             </td>
 
@@ -2285,12 +2693,27 @@ export default function DrinkManager() {
                                                     type="checkbox"
                                                     checked={p.is_active}
                                                     onChange={(e) => {
-                                                        const checked = e.target.checked;
-                                                        setBulkProducts((prev) =>
-                                                            prev.map((item, i) => (i === idx ? { ...item, is_active: checked } : item))
+                                                        const checked =
+                                                            e.target.checked;
+                                                        setBulkProducts(
+                                                            (prev) =>
+                                                                prev.map(
+                                                                    (
+                                                                        item,
+                                                                        i
+                                                                    ) =>
+                                                                        i ===
+                                                                        idx
+                                                                            ? {
+                                                                                  ...item,
+                                                                                  is_active:
+                                                                                      checked,
+                                                                              }
+                                                                            : item
+                                                                )
                                                         );
                                                     }}
-                                                    className="w-4 h-4 text-primary bg-white border-gray-300 rounded focus:ring-primary"
+                                                    className="w-4 h-4 text-primary bg-white border-border focus:ring-primary"
                                                 />
                                             </td>
                                         </tr>
@@ -2301,19 +2724,21 @@ export default function DrinkManager() {
                     </div>
 
                     {/* --- Footer Buttons (Bottom) --- */}
-                    <div className="flex justify-end gap-3 pt-4 border-t border-black/5 dark:border-border shrink-0">
+                    <div className="flex justify-end gap-3 pt-4 border-t border-border shrink-0">
                         <button
                             type="button"
                             onClick={() => setIsBulkEditOpen(false)}
-                            className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest border border-black/10 dark:border-border hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+                            className="px-5 py-2.5 text-xs font-medium uppercase tracking-[0.14em] border border-border hover:bg-secondary transition-colors"
                         >
                             Cancel
                         </button>
                         <button
                             type="button"
                             disabled={bulkUpdateProductsMutation.isPending}
-                            onClick={() => bulkUpdateProductsMutation.mutate(bulkProducts)}
-                            className="px-6 py-2.5 bg-primary text-white dark:text-black rounded-xl text-xs font-bold uppercase tracking-widest hover:opacity-90 disabled:opacity-50 flex items-center gap-2 shadow-none"
+                            onClick={() =>
+                                bulkUpdateProductsMutation.mutate(bulkProducts)
+                            }
+                            className="px-6 py-2.5 bg-primary text-primary-foreground text-xs font-medium uppercase tracking-[0.14em] hover:opacity-90 disabled:opacity-50 flex items-center gap-2"
                         >
                             {bulkUpdateProductsMutation.isPending ? (
                                 <Loader2 size={14} className="animate-spin" />
