@@ -1,33 +1,44 @@
 import React, { useState, useEffect } from 'react';
-import { 
-    X, 
-    CreditCard, 
-    Banknote, 
-    QrCode, 
-    Wallet, 
-    Check, 
-    Loader2, 
-    Sparkles, 
-    ArrowRightCircle,
+import {
+    X,
+    CreditCard,
+    Banknote,
+    QrCode,
+    Wallet,
+    Check,
+    Loader2,
     AlertCircle,
     Undo2,
 } from 'lucide-react';
 import axios from 'axios';
 import { usePOS } from './POSContext';
 import { useAdmin } from '../admin/AdminContext';
-import { motion, AnimatePresence } from 'framer-motion';
 import ModernModal from '../../common/ModernModal';
 import { printReceipt } from './ThermalReceipt';
 
-const roundCurrency = (val) => Math.round((Number(val || 0) + Number.EPSILON) * 100) / 100;
+const roundCurrency = (val) =>
+    Math.round((Number(val || 0) + Number.EPSILON) * 100) / 100;
+
+const MICRO =
+    'text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground';
+const MONEY = (value) =>
+    `$${Number(value || 0).toLocaleString(undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    })}`;
 
 const PaymentModal = ({ onClose }) => {
-    const { activeTab, closeTab, activeTabIndex, updatePayments, totals } = usePOS();
+    const { activeTab, closeTab, activeTabIndex, updatePayments, totals } =
+        usePOS();
     const { activeOutlet } = useAdmin();
     const payments = activeTab.payments || [];
     const currentPaid = roundCurrency(totals.currentPaid ?? 0);
     const finalTotal = roundCurrency(totals.finalTotal ?? 0);
-    const remaining = roundCurrency(totals.remaining !== undefined ? totals.remaining : Math.max(0, finalTotal - currentPaid));
+    const remaining = roundCurrency(
+        totals.remaining !== undefined
+            ? totals.remaining
+            : Math.max(0, finalTotal - currentPaid)
+    );
     const noPaymentRequired = finalTotal <= 0.005;
     const isFullyPaid = remaining <= 0.005;
     const [currentMethod, setCurrentMethod] = useState('Cash');
@@ -38,19 +49,21 @@ const PaymentModal = ({ onClose }) => {
     const [createdInvoice, setCreatedInvoice] = useState(null);
 
     const paymentMethods = [
-        { name: 'Cash', icon: <Banknote size={20} /> },
-        { name: 'Card', icon: <CreditCard size={20} /> },
-        { name: 'ABA', icon: <QrCode size={20} /> },
-        { name: 'ACLEDA', icon: <QrCode size={20} /> },
-        { name: 'True MONEY', icon: <Wallet size={20} /> },
-        { name: 'FOODPANDA', icon: <Wallet size={20} /> },
-        { name: 'GRAB', icon: <Wallet size={20} /> },
-        { name: 'WOWNOW', icon: <Wallet size={20} /> },
-        { name: 'Deposit', icon: <Wallet size={20} /> }
+        { name: 'Cash', icon: <Banknote size={15} strokeWidth={1.8} /> },
+        { name: 'Card', icon: <CreditCard size={15} strokeWidth={1.8} /> },
+        { name: 'ABA', icon: <QrCode size={15} strokeWidth={1.8} /> },
+        { name: 'ACLEDA', icon: <QrCode size={15} strokeWidth={1.8} /> },
+        { name: 'True MONEY', icon: <Wallet size={15} strokeWidth={1.8} /> },
+        { name: 'FOODPANDA', icon: <Wallet size={15} strokeWidth={1.8} /> },
+        { name: 'GRAB', icon: <Wallet size={15} strokeWidth={1.8} /> },
+        { name: 'WOWNOW', icon: <Wallet size={15} strokeWidth={1.8} /> },
+        { name: 'Deposit', icon: <Wallet size={15} strokeWidth={1.8} /> },
     ];
 
     useEffect(() => {
-        setAmountInput(noPaymentRequired ? '' : parseFloat(remaining.toFixed(2)).toString());
+        setAmountInput(
+            noPaymentRequired ? '' : parseFloat(remaining.toFixed(2)).toString()
+        );
     }, [remaining, noPaymentRequired]);
 
     const addPayment = () => {
@@ -60,9 +73,15 @@ const PaymentModal = ({ onClose }) => {
         if (isNaN(amount) || amount <= 0) return;
 
         // Allow overpayment for Cash only
-        const actualAmount = currentMethod === 'Cash' ? roundCurrency(amount) : roundCurrency(Math.min(amount, remaining));
-        
-        updatePayments([...payments, { method: currentMethod, amount: actualAmount }]);
+        const actualAmount =
+            currentMethod === 'Cash'
+                ? roundCurrency(amount)
+                : roundCurrency(Math.min(amount, remaining));
+
+        updatePayments([
+            ...payments,
+            { method: currentMethod, amount: actualAmount },
+        ]);
         setAmountInput('');
     };
 
@@ -73,7 +92,7 @@ const PaymentModal = ({ onClose }) => {
     const handleCheckout = async () => {
         if (loading) return;
 
-        if (!activeTab.isRefundMode && (currentPaid + 0.005) < finalTotal) {
+        if (!activeTab.isRefundMode && currentPaid + 0.005 < finalTotal) {
             setError('Please pay the full amount before checking out.');
             return;
         }
@@ -84,8 +103,10 @@ const PaymentModal = ({ onClose }) => {
         try {
             if (activeTab.isRefundMode) {
                 // Refund Logic — filter only selected items (qty > 0)
-                const refundItems = activeTab.cartItems.filter(item => item.quantity > 0);
-                
+                const refundItems = activeTab.cartItems.filter(
+                    (item) => item.quantity > 0
+                );
+
                 if (refundItems.length === 0) {
                     setError('Please select at least one item to refund.');
                     setLoading(false);
@@ -93,31 +114,43 @@ const PaymentModal = ({ onClose }) => {
                 }
 
                 const originalItems = activeTab.originalInvoice.items;
-                
+
                 // Smarter Full Refund check: check if every original item is selected with its MAX quantity
-                const isFull = originalItems.length === refundItems.length && 
-                              refundItems.every(item => item.quantity === item.max_quantity);
+                const isFull =
+                    originalItems.length === refundItems.length &&
+                    refundItems.every(
+                        (item) => item.quantity === item.max_quantity
+                    );
 
                 const payload = {
                     type: isFull ? 'full' : 'partial',
-                    items: refundItems.map(i => ({
+                    items: refundItems.map((i) => ({
                         id: i.original_item_id,
-                        quantity: i.quantity
+                        quantity: i.quantity,
                     })),
-                    reason: activeTab.note || 'Refund processed via POS Ledger'
+                    reason: activeTab.note || 'Refund processed via POS Ledger',
                 };
 
-                const response = await axios.post(`/api/v1/admin/pos/invoices/${activeTab.originalInvoice.id}/refund`, payload);
+                const response = await axios.post(
+                    `/api/v1/admin/pos/invoices/${activeTab.originalInvoice.id}/refund`,
+                    payload
+                );
                 console.log('POS Refund Response:', response.data);
-                const refundInvoiceData = response.data.invoice || response.data;
+                const refundInvoiceData =
+                    response.data.invoice || response.data;
                 setCreatedInvoice(refundInvoiceData);
                 setSuccess(true);
-                
+
                 setTimeout(() => {
-                    console.log('Triggering Refund Print via iframe:', refundInvoiceData);
+                    console.log(
+                        'Triggering Refund Print via iframe:',
+                        refundInvoiceData
+                    );
                     printReceipt(refundInvoiceData, activeOutlet, true, {
-                        items: activeTab.cartItems.filter(item => item.quantity > 0),
-                        total: totals.finalTotal
+                        items: activeTab.cartItems.filter(
+                            (item) => item.quantity > 0
+                        ),
+                        total: totals.finalTotal,
                     });
                 }, 1000);
                 return;
@@ -125,32 +158,36 @@ const PaymentModal = ({ onClose }) => {
 
             // Standard Sale Logic
             const methodMap = {
-                'Cash': 'cash',
-                'Card': 'card',
-                'ABA': 'aba',
-                'ACLEDA': 'acleda',
+                Cash: 'cash',
+                Card: 'card',
+                ABA: 'aba',
+                ACLEDA: 'acleda',
                 'True MONEY': 'true_money',
-                'FOODPANDA': 'foodpanda',
-                'GRAB': 'grab',
-                'WOWNOW': 'wownow',
-                'Deposit': 'deposit'
+                FOODPANDA: 'foodpanda',
+                GRAB: 'grab',
+                WOWNOW: 'wownow',
+                Deposit: 'deposit',
             };
 
             const discountTypeMap = {
-                'none': 'none',
-                'percentage': 'percent',
-                'price': 'amount'
+                none: 'none',
+                percentage: 'percent',
+                price: 'amount',
             };
 
             // Map cart-level discount type to backend format
-            const cartDiscount = activeTab.cartDiscount || { type: 'percentage', value: 0 };
-            const cartDiscountType = cartDiscount.type === 'fixed' ? 'fixed' : 'percentage';
+            const cartDiscount = activeTab.cartDiscount || {
+                type: 'percentage',
+                value: 0,
+            };
+            const cartDiscountType =
+                cartDiscount.type === 'fixed' ? 'fixed' : 'percentage';
 
             const payload = {
                 customer_profile_id: activeTab.customer?.id,
                 discount_type: cartDiscountType,
                 discount_value: cartDiscount.value || 0,
-                items: activeTab.cartItems.map(item => {
+                items: activeTab.cartItems.map((item) => {
                     const customizations = [];
                     if (activeOutlet === 'caffeine' && !item.is_service) {
                         const sugar = item.sugar_level || '100%';
@@ -160,303 +197,419 @@ const PaymentModal = ({ onClose }) => {
                             customizations.push(`Milk: ${milk}`);
                         }
                     }
-                    const variant = [item.product_variant, ...customizations].filter(Boolean).join(' | ');
+                    const variant = [item.product_variant, ...customizations]
+                        .filter(Boolean)
+                        .join(' | ');
 
                     return {
                         product_id: item.product_id,
                         product_name: item.product_name,
                         product_variant: variant,
                         product_sku: item.product_sku,
-                    is_service: item.is_service,
-                    quantity: item.quantity,
-                    unit_price: item.unit_price,
-                    discount_type: discountTypeMap[item.discount_type] || 'none',
-                    discount_value: item.discount_value,
-                    gift_wrap: item.gift_wrap
+                        is_service: item.is_service,
+                        quantity: item.quantity,
+                        unit_price: item.unit_price,
+                        discount_type:
+                            discountTypeMap[item.discount_type] || 'none',
+                        discount_value: item.discount_value,
+                        gift_wrap: item.gift_wrap,
                     };
                 }),
-                payments: payments.map(p => ({
+                payments: payments.map((p) => ({
                     method: methodMap[p.method] || p.method.toLowerCase(),
-                    amount: p.amount
+                    amount: p.amount,
                 })),
-                notes: activeTab.notes
+                notes: activeTab.notes,
             };
 
-            const response = await axios.post('/api/v1/admin/pos/invoices', payload);
+            const response = await axios.post(
+                '/api/v1/admin/pos/invoices',
+                payload
+            );
             console.log('POS Checkout Response:', response.data);
             const invoiceData = response.data.data || response.data;
             setCreatedInvoice(invoiceData);
             setSuccess(true);
-            
+
             // Auto-print receipt via iframe injection
             setTimeout(() => {
-                console.log('Triggering Print via iframe with data:', invoiceData);
+                console.log(
+                    'Triggering Print via iframe with data:',
+                    invoiceData
+                );
                 printReceipt(invoiceData, activeOutlet);
             }, 1000);
         } catch (err) {
-            setError(err.response?.data?.message || `Failed to process ${activeTab.isRefundMode ? 'refund' : 'checkout'}. Please try again.`);
+            setError(
+                err.response?.data?.message ||
+                    `Failed to process ${activeTab.isRefundMode ? 'refund' : 'checkout'}. Please try again.`
+            );
         } finally {
             setLoading(false);
         }
     };
 
+    const canConfirm = (isFullyPaid || activeTab.isRefundMode) && !loading;
+
     return (
-        <ModernModal isOpen={true} onClose={onClose} maxWidth={success ? "max-w-md" : "max-w-4xl"} showCloseButton={!success}>
-             {success ? (
-                <div className="text-center space-y-6 p-10">
-                    <div className="w-24 h-24 bg-primary rounded-full flex items-center justify-center mx-auto shadow-none border border-black/5 dark:border-white/5 relative">
-                        <Check size={48} className="text-white dark:text-black" />
-                        <motion.div 
-                            animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.1, 0.3] }}
-                            transition={{ repeat: Infinity, duration: 2 }}
-                            className="absolute inset-0 bg-primary rounded-full -z-10"
+        <ModernModal
+            isOpen={true}
+            onClose={onClose}
+            maxWidth={success ? 'max-w-md' : 'max-w-4xl'}
+            showCloseButton={!success}
+        >
+            {success ? (
+                <div className="space-y-6 p-8 text-center">
+                    <span className="mx-auto grid h-16 w-16 place-items-center border border-border bg-secondary">
+                        <Check
+                            size={28}
+                            strokeWidth={1.8}
+                            className="text-primary"
                         />
-                    </div>
-                    <div className="space-y-2">
-                        <h2 className="text-2xl font-serif uppercase tracking-[0.3em] text-gray-900 dark:text-foreground">
-                            {activeTab.isRefundMode ? 'Refund Processed' : 'Sale Successful'}
+                    </span>
+
+                    <div>
+                        <p className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#7a5c40]">
+                            {activeTab.isRefundMode ? 'Refund' : 'Sale'}
+                        </p>
+                        <h2 className="mt-2 font-serif text-[26px] leading-tight text-foreground">
+                            {activeTab.isRefundMode
+                                ? 'Refund processed'
+                                : 'Sale complete'}
                         </h2>
-                        <p className="text-[10px] text-primary font-bold uppercase tracking-widest">
-                            {activeTab.isRefundMode ? `Invoice ${activeTab.originalInvoice?.invoice_number} Updated` : `Invoice ${createdInvoice?.invoice_number}`}
+                        <p className="mt-1.5 font-mono text-[11.5px] text-muted-foreground">
+                            {activeTab.isRefundMode
+                                ? `Invoice ${activeTab.originalInvoice?.invoice_number} updated`
+                                : `Invoice ${createdInvoice?.invoice_number}`}
                         </p>
                     </div>
-                    <p className="text-[12px] text-gray-500 dark:text-muted-foreground/60 uppercase tracking-widest leading-relaxed">
-                        {activeTab.isRefundMode 
-                            ? 'The refund ledger has been finalized. Inventory records and financial logs have been updated accordingly.'
-                            : 'The transaction has been processed. The inventory has been updated and the sale recorded.'}
+
+                    <p className="text-[12.5px] leading-relaxed text-muted-foreground">
+                        {activeTab.isRefundMode
+                            ? "The refund is on the ledger. Stock and the day's takings have been updated."
+                            : 'The sale is on the ledger. Stock has been adjusted and the invoice recorded.'}
                     </p>
-                    
+
                     {activeTab.customer?.is_vip && (
-                        <div className="p-4 bg-primary/10 border border-primary/30 rounded-2xl flex items-center gap-4 text-left">
-                            <Sparkles className="text-primary" size={24} />
-                            <div>
-                                <p className="text-[10px] font-bold uppercase tracking-widest text-primary">VIP Customer</p>
-                                <p className="text-[9px] text-gray-500 dark:text-muted-foreground uppercase tracking-widest">This customer holds Platinum VIP status</p>
-                            </div>
-                        </div>
+                        <p className="border-l-2 border-l-primary bg-secondary px-3 py-2 text-left text-[11.5px] text-foreground">
+                            VIP customer · the spend tier applies to this sale
+                        </p>
                     )}
 
-                    <div className="pt-4 flex flex-col md:flex-row gap-4 justify-center">
-                        <button 
-                            onClick={() => printReceipt(
-                                createdInvoice, 
-                                activeOutlet,
-                                activeTab.isRefundMode,
-                                activeTab.isRefundMode ? {
-                                    items: activeTab.cartItems.filter(item => item.quantity > 0),
-                                    total: totals.finalTotal
-                                } : null
-                            )}
-                            className="px-8 py-3 bg-white text-primary dark:bg-card dark:text-primary border border-black/10 dark:border-border text-[10px] font-bold uppercase tracking-widest rounded-xl hover:scale-105 transition-all active:scale-95"
+                    <div className="flex flex-col gap-2 pt-2 sm:flex-row sm:justify-center">
+                        <button
+                            onClick={() =>
+                                printReceipt(
+                                    createdInvoice,
+                                    activeOutlet,
+                                    activeTab.isRefundMode,
+                                    activeTab.isRefundMode
+                                        ? {
+                                              items: activeTab.cartItems.filter(
+                                                  (item) => item.quantity > 0
+                                              ),
+                                              total: totals.finalTotal,
+                                          }
+                                        : null
+                                )
+                            }
+                            className="h-10 border border-border px-4 text-[10.5px] uppercase tracking-[0.14em] text-foreground transition-colors duration-150 hover:bg-secondary"
                         >
-                            Reprint Receipt
+                            Reprint receipt
                         </button>
-                        <button 
+                        <button
                             onClick={() => {
                                 closeTab(activeTabIndex);
                                 onClose();
                             }}
-                            className="px-8 py-3 bg-black dark:bg-primary text-white dark:text-white text-[10px] font-bold uppercase tracking-widest rounded-xl hover:scale-105 transition-all active:scale-95 border border-black/10 dark:border-border"
+                            className="h-10 bg-primary px-4 text-[10.5px] uppercase tracking-[0.14em] text-primary-foreground transition-colors duration-150 hover:opacity-90"
                         >
-                            Close Terminal
+                            Close terminal
                         </button>
                     </div>
-
-                    {/* Receipt is now printed via iframe injection — no portal needed */}
                 </div>
-             ) : (
-                <div className="flex flex-col md:flex-row max-h-[90vh]">
+            ) : (
+                <div className="flex max-h-[90vh] flex-col md:flex-row">
                     {/* Left: Summary & Payment Input */}
-                    <div className="flex-1 p-8 border-r border-black/5 dark:border-border flex flex-col">
-                        <div className="flex items-center gap-3 mb-8">
-                             <div className={`p-2.5 rounded-2xl border ${activeTab.isRefundMode ? 'bg-red-500/10 text-red-500 border-red-500/20' : 'bg-primary/10 text-primary border border-border/20'}`}>
-                                {activeTab.isRefundMode ? <Undo2 size={20} /> : <Wallet size={20} />}
-                            </div>
-                            <h2 className="text-[14px] font-bold uppercase tracking-[0.3em] text-gray-900 dark:text-foreground">
-                                {activeTab.isRefundMode ? 'Refund Processing' : 'Payment Method'}
-                            </h2>
+                    <div className="flex flex-1 flex-col border-b border-border p-5 md:border-b-0 md:border-r">
+                        <div className="mb-4 flex items-center gap-2.5 border-b border-border pb-3">
+                            <span
+                                className={`grid h-8 w-8 shrink-0 place-items-center border ${
+                                    activeTab.isRefundMode
+                                        ? 'border-destructive/40 text-destructive'
+                                        : 'border-border text-muted-foreground'
+                                }`}
+                            >
+                                {activeTab.isRefundMode ? (
+                                    <Undo2 size={15} strokeWidth={1.8} />
+                                ) : (
+                                    <Wallet size={15} strokeWidth={1.8} />
+                                )}
+                            </span>
+                            <span>
+                                <span className="block text-[13px] text-foreground">
+                                    {activeTab.isRefundMode
+                                        ? 'Refund'
+                                        : 'Payment'}
+                                </span>
+                                <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                                    {activeTab.isRefundMode
+                                        ? 'Check the items, then confirm'
+                                        : 'Choose a method and add the amount'}
+                                </span>
+                            </span>
                         </div>
 
                         {activeTab.isRefundMode ? (
-                            <div className="flex-1 flex flex-col items-center justify-center text-center space-y-4 py-12">
-                                <div className="p-6 rounded-full bg-red-500/5 border border-red-500/10">
-                                    <AlertCircle className="text-red-500 opacity-20" size={48} />
-                                </div>
-                                <div className="space-y-2 max-w-xs">
-                                    <h4 className="text-[12px] font-black uppercase tracking-widest text-gray-900 dark:text-white">Refund Authorization</h4>
-                                    <p className="text-[10px] text-gray-500 uppercase tracking-widest leading-relaxed">
-                                        Returning ${totals.finalTotal.toLocaleString()} to the customer. Please verify items before confirming.
-                                    </p>
-                                </div>
+                            <div className="flex flex-1 flex-col items-start justify-center gap-3 py-8">
+                                <p className="text-[12.5px] leading-relaxed text-muted-foreground">
+                                    Returning{' '}
+                                    <span className="font-mono text-foreground">
+                                        {MONEY(totals.finalTotal)}
+                                    </span>{' '}
+                                    to the customer. The items and quantities on
+                                    the ledger are what gets refunded.
+                                </p>
                             </div>
                         ) : (
                             <>
-                                <div className="grid grid-cols-3 gap-3 mb-8">
-                                    {paymentMethods.map(method => (
-                                         <button
-                                            key={method.name}
-                                            onClick={() => setCurrentMethod(method.name)}
-                                             className={`flex flex-col items-center justify-center gap-3 p-5 rounded-2xl border transition-all ${
-                                                currentMethod === method.name 
-                                                    ? 'bg-primary border-primary text-white dark:bg-primary dark:border-primary dark:text-black shadow-none scale-105 z-10' 
-                                                    : 'bg-black/[0.02] dark:bg-card border-black/5 dark:border-border text-gray-400 dark:text-muted-foreground/40 hover:border-primary/30'
-                                            }`}
-                                        >
-                                            {method.icon}
-                                            <span className="text-[9px] font-bold uppercase tracking-widest">{method.name}</span>
-                                        </button>
-                                    ))}
+                                <div className="mb-4 grid grid-cols-3 gap-px border border-border bg-border">
+                                    {paymentMethods.map((method) => {
+                                        const selected =
+                                            currentMethod === method.name;
+                                        return (
+                                            <button
+                                                key={method.name}
+                                                onClick={() =>
+                                                    setCurrentMethod(
+                                                        method.name
+                                                    )
+                                                }
+                                                className={`flex flex-col items-center justify-center gap-1.5 bg-card py-3 transition-colors duration-150 ${
+                                                    selected
+                                                        ? 'bg-primary text-primary-foreground'
+                                                        : 'text-muted-foreground hover:text-foreground'
+                                                }`}
+                                            >
+                                                {method.icon}
+                                                <span className="text-[9.5px] uppercase tracking-[0.08em]">
+                                                    {method.name}
+                                                </span>
+                                            </button>
+                                        );
+                                    })}
                                 </div>
 
-                                <div className="space-y-6 mt-auto">
-                                    <div className="space-y-2">
-                                        <label className="text-[9px] font-bold uppercase tracking-[0.2em] text-gray-500 ml-1">
-                                            {noPaymentRequired ? 'Payment Not Required' : 'Payment Amount'}
-                                        </label>
-                                        {noPaymentRequired ? (
-                                            <div className="rounded-[1.5rem] border border-emerald-500/20 bg-emerald-500/10 px-6 py-5 text-center">
-                                                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-500">No payment required</p>
-                                                <p className="mt-1 text-[9px] uppercase tracking-widest text-emerald-500/70">The discount covers this order</p>
-                                            </div>
-                                        ) : (
-                                            <div className="relative group">
-                                                <span className="absolute left-6 top-1/2 -translate-y-1/2 text-2xl font-bold text-gray-400 dark:text-muted-foreground/20 group-focus-within:text-primary transition-colors">$</span>
-                                                <input
-                                                    type="number"
-                                                    placeholder="0.00"
-                                                    className="w-full bg-black/[0.02] dark:bg-card border border-black/10 dark:border-border rounded-[1.5rem] py-6 pl-14 pr-32 text-3xl font-bold tracking-tighter text-gray-900 dark:text-foreground outline-none focus:border-primary/50 focus:bg-background transition-all"
-                                                    value={amountInput}
-                                                    onChange={(e) => setAmountInput(e.target.value)}
-                                                />
-                                                <button
-                                                    onClick={addPayment}
-                                                    className="absolute right-4 top-1/2 -translate-y-1/2 px-6 py-3 bg-primary text-white dark:text-black text-[9px] font-bold uppercase tracking-widest rounded-xl hover:scale-105 transition-all shadow-none border border-black/5 dark:border-white/5"
-                                                >
-                                                    Add Payment
-                                                </button>
-                                            </div>
-                                        )}
-                                    </div>
+                                <div className="mt-auto">
+                                    <p className="mb-2 text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+                                        {noPaymentRequired
+                                            ? 'Payment not required'
+                                            : 'Amount received'}
+                                    </p>
+                                    {noPaymentRequired ? (
+                                        <p className="border-l-2 border-l-primary bg-secondary px-3 py-2.5 text-[12px] text-foreground">
+                                            The discount covers this order.
+                                            Nothing to collect.
+                                        </p>
+                                    ) : (
+                                        <div className="flex items-stretch border border-border transition-colors duration-150 focus-within:border-foreground/30">
+                                            <span className="grid w-8 shrink-0 place-items-center border-r border-border font-mono text-[15px] text-muted-foreground">
+                                                $
+                                            </span>
+                                            <input
+                                                type="number"
+                                                placeholder="0.00"
+                                                className="h-12 min-w-0 flex-1 bg-transparent px-3 font-mono text-[24px] tabular-nums text-foreground outline-none placeholder:text-muted-foreground/40 [appearance:textfield]"
+                                                value={amountInput}
+                                                onChange={(e) =>
+                                                    setAmountInput(
+                                                        e.target.value
+                                                    )
+                                                }
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter')
+                                                        addPayment();
+                                                }}
+                                            />
+                                            <button
+                                                onClick={addPayment}
+                                                className="shrink-0 border-l border-border px-4 text-[10.5px] uppercase tracking-[0.14em] text-foreground transition-colors duration-150 hover:bg-secondary"
+                                            >
+                                                Add
+                                            </button>
+                                        </div>
+                                    )}
                                 </div>
                             </>
                         )}
 
                         {error && (
-                            <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center gap-3 text-red-500 text-[10px] font-bold uppercase tracking-widest animate-shake">
-                                <AlertCircle size={14} />
+                            <p className="mt-4 border-l-2 border-l-destructive bg-secondary px-3 py-2 text-[12px] text-destructive">
                                 {error}
-                            </div>
+                            </p>
                         )}
                     </div>
 
                     {/* Right: Checkout Summary */}
-                    <div className="w-full md:w-[350px] p-8 bg-black/[0.02] dark:bg-background/50 flex flex-col border-l border-black/5 dark:border-border">
-                        <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500 mb-8">Checkout Summary</h3>
-                        
-                        <div className="space-y-4 flex-1">
-                            <div className="space-y-2">
-                                <div className="flex justify-between items-center text-[10px] uppercase tracking-widest text-gray-400 dark:text-muted-foreground/40">
-                                    <span>Product Subtotal</span>
-                                    <span className="font-bold text-gray-900 dark:text-foreground">${totals.productSubtotal.toLocaleString()}</span>
-                                </div>
-                                {totals.manualDiscountAmount > 0 && (
-                                    <div className="flex justify-between items-center text-[10px] uppercase tracking-widest text-attire-accent">
-                                        <span>Discount ({totals.cartDiscountType === 'percentage' ? `${totals.cartDiscountValue}%` : `$${totals.cartDiscountValue}`})</span>
-                                        <span className="font-bold">-${totals.manualDiscountAmount.toLocaleString()}</span>
-                                    </div>
-                                )}
-                                {totals.serviceSubtotal > 0 && (
-                                    <div className="flex justify-between items-center text-[10px] uppercase tracking-widest text-primary">
-                                        <span>Service Add-ons</span>
-                                        <span className="font-bold">+${totals.serviceSubtotal.toLocaleString()}</span>
-                                    </div>
-                                )}
-                            </div>
-                            
-                            <div className="h-px bg-black/5 dark:bg-border" />
+                    <div className="flex w-full flex-col bg-card p-5 md:w-[340px]">
+                        <p
+                            className={`mb-3 border-b border-border pb-2 ${MICRO}`}
+                        >
+                            Summary
+                        </p>
 
-                            <div className="flex justify-between items-center text-[10px] uppercase tracking-widest text-gray-400 dark:text-muted-foreground/40">
-                                <span className={`font-black ${activeTab.isRefundMode ? 'text-red-500' : 'text-primary'}`}>
-                                    {activeTab.isRefundMode ? 'Amount to Refund' : 'Total Payable'}
-                                </span>
-                                <span className={`font-black text-[16px] tracking-tighter ${activeTab.isRefundMode ? 'text-red-500' : 'text-gray-900 dark:text-foreground'}`}>
-                                    ${totals.finalTotal.toLocaleString()}
+                        <div className="flex-1 space-y-2.5">
+                            <div className="flex items-baseline justify-between">
+                                <span className={MICRO}>Product subtotal</span>
+                                <span className="font-mono text-[13px] tabular-nums text-foreground">
+                                    {MONEY(totals.productSubtotal)}
                                 </span>
                             </div>
-                            
-                            <div className="h-px bg-black/5 dark:bg-border" />
-                            
-                            <div className="space-y-3">
-                                <span className="text-[9px] font-bold uppercase tracking-widest text-gray-500">Payments Applied</span>
+
+                            {totals.manualDiscountAmount > 0 && (
+                                <div className="flex items-baseline justify-between">
+                                    <span className="text-[10.5px] uppercase tracking-[0.18em] text-primary">
+                                        Discount (
+                                        {totals.cartDiscountType ===
+                                        'percentage'
+                                            ? `${totals.cartDiscountValue}%`
+                                            : `$${totals.cartDiscountValue}`}
+                                        )
+                                    </span>
+                                    <span className="font-mono text-[13px] tabular-nums text-primary">
+                                        -{MONEY(totals.manualDiscountAmount)}
+                                    </span>
+                                </div>
+                            )}
+
+                            {totals.serviceSubtotal > 0 && (
+                                <div className="flex items-baseline justify-between">
+                                    <span className={MICRO}>
+                                        Service add-ons
+                                    </span>
+                                    <span className="font-mono text-[13px] tabular-nums text-foreground">
+                                        +{MONEY(totals.serviceSubtotal)}
+                                    </span>
+                                </div>
+                            )}
+
+                            <div className="h-px bg-border" />
+
+                            <div className="flex items-end justify-between">
+                                <span className={MICRO}>
+                                    {activeTab.isRefundMode
+                                        ? 'To refund'
+                                        : 'Total payable'}
+                                </span>
+                                <span
+                                    className={`font-mono text-[22px] leading-none tabular-nums ${
+                                        activeTab.isRefundMode
+                                            ? 'text-destructive'
+                                            : 'text-foreground'
+                                    }`}
+                                >
+                                    {MONEY(totals.finalTotal)}
+                                </span>
+                            </div>
+
+                            <div className="h-px bg-border" />
+
+                            <div>
+                                <p className={`mb-2 ${MICRO}`}>
+                                    Payments applied
+                                </p>
                                 {payments.length === 0 ? (
-                                    <p className="text-[10px] italic text-gray-400 py-4 opacity-50">No payments added yet...</p>
+                                    <p className="text-[11.5px] text-muted-foreground/70">
+                                        None yet
+                                    </p>
                                 ) : (
-                                    <div className="space-y-2">
-                                        <AnimatePresence mode="popLayout">
-                                            {payments.map((p, idx) => (
-                                                <motion.div 
-                                                    layout
-                                                    initial={{ opacity: 0, x: 10 }}
-                                                    animate={{ opacity: 1, x: 0 }}
-                                                    exit={{ opacity: 0, x: 10 }}
-                                                    key={idx} 
-                                                    className="flex items-center justify-between p-3 bg-white dark:bg-card rounded-xl border border-black/5 dark:border-border group"
+                                    <div className="space-y-px">
+                                        {payments.map((p, idx) => (
+                                            <div
+                                                key={idx}
+                                                className="group flex items-center justify-between border-b border-border py-1.5 last:border-0"
+                                            >
+                                                <span className="flex items-baseline gap-2">
+                                                    <span className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                                                        {p.method}
+                                                    </span>
+                                                    <span className="font-mono text-[12.5px] tabular-nums text-foreground">
+                                                        {MONEY(p.amount)}
+                                                    </span>
+                                                </span>
+                                                <button
+                                                    onClick={() =>
+                                                        removePayment(idx)
+                                                    }
+                                                    aria-label={`Remove ${p.method} payment`}
+                                                    className="grid h-6 w-6 place-items-center border border-transparent text-muted-foreground transition-colors duration-150 hover:border-destructive/40 hover:text-destructive"
                                                 >
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="text-[9px] font-bold uppercase text-primary">{p.method}</span>
-                                                        <span className="text-[11px] font-bold text-gray-900 dark:text-foreground">${p.amount.toLocaleString()}</span>
-                                                    </div>
-                                                    <button onClick={() => removePayment(idx)} className="p-1.5 opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-500 transition-all">
-                                                        <X size={12} />
-                                                    </button>
-                                                </motion.div>
-                                            ))}
-                                        </AnimatePresence>
+                                                    <X
+                                                        size={11}
+                                                        strokeWidth={2}
+                                                    />
+                                                </button>
+                                            </div>
+                                        ))}
                                     </div>
                                 )}
                             </div>
                         </div>
 
-                        <div className="pt-8 border-t border-black/5 dark:border-border space-y-6">
-                            <div className="space-y-1 text-right">
-                                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400 dark:text-muted-foreground/40">Remaining Balance</p>
-                                <p className={`text-3xl font-bold tracking-tighter ${isFullyPaid ? 'text-green-500' : 'text-gray-900 dark:text-foreground'}`}>
-                                    ${remaining.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                                </p>
-                                {noPaymentRequired ? (
-                                    <p className="text-[8px] font-bold text-green-500 uppercase tracking-[0.3em]">No payment required</p>
-                                ) : isFullyPaid ? (
-                                    <p className="text-[8px] font-bold text-green-500 uppercase tracking-[0.3em]">Fully Paid</p>
-                                ) : null}
+                        <div className="mt-4 space-y-3 border-t border-border pt-3">
+                            <div className="flex items-end justify-between">
+                                <span className={MICRO}>Remaining</span>
+                                <span className="font-mono text-[24px] leading-none tabular-nums text-foreground">
+                                    {MONEY(remaining)}
+                                </span>
                             </div>
+                            <p className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                                {noPaymentRequired
+                                    ? 'Nothing to pay'
+                                    : isFullyPaid
+                                      ? 'Fully paid'
+                                      : 'Waiting for payment'}
+                            </p>
 
-                                 <button 
-                                disabled={(!isFullyPaid && !activeTab.isRefundMode) || loading}
+                            <button
+                                disabled={!canConfirm}
                                 onClick={handleCheckout}
-                                 className={`w-full py-5 rounded-[1.5rem] flex items-center justify-center gap-3 transition-all active:scale-95 relative overflow-hidden group ${
-                                    (isFullyPaid || activeTab.isRefundMode) && !loading 
-                                        ? (activeTab.isRefundMode 
-                                            ? 'bg-red-600 text-white shadow-lg shadow-red-600/20 hover:bg-red-700' 
-                                            : 'bg-gradient-to-r from-primary to-primary text-background shadow-2xl shadow-primary/40') 
-                                        : 'bg-gray-200 dark:bg-card text-gray-400 dark:text-muted-foreground/40 cursor-not-allowed border border-transparent dark:border-border'
+                                className={`flex h-12 w-full items-center justify-center gap-2 text-[11.5px] uppercase tracking-[0.18em] transition-colors duration-150 ${
+                                    canConfirm
+                                        ? activeTab.isRefundMode
+                                            ? 'bg-destructive text-primary-foreground hover:opacity-90'
+                                            : 'bg-primary text-primary-foreground hover:opacity-90'
+                                        : 'cursor-not-allowed border border-border text-muted-foreground'
                                 }`}
                             >
-                                {loading ? <Loader2 className="animate-spin" size={20} /> : (
+                                {loading ? (
+                                    <Loader2
+                                        className="animate-spin"
+                                        size={17}
+                                    />
+                                ) : (
                                     <>
-                                        <span className="text-[12px] font-black uppercase tracking-[0.3em] relative z-10">
-                                            {activeTab.isRefundMode ? 'Confirm Refund' : 'Complete Order'}
-                                        </span>
-                                        <ArrowRightCircle size={20} className="relative z-10 group-hover:translate-x-1 transition-transform" />
-                                        {(isFullyPaid || activeTab.isRefundMode) && !loading && !activeTab.isRefundMode && (
-                                            <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                                        {activeTab.isRefundMode ? (
+                                            <Undo2
+                                                size={14}
+                                                strokeWidth={1.8}
+                                            />
+                                        ) : (
+                                            <Check
+                                                size={14}
+                                                strokeWidth={1.8}
+                                            />
                                         )}
+                                        {activeTab.isRefundMode
+                                            ? 'Confirm refund'
+                                            : 'Complete order'}
                                     </>
                                 )}
                             </button>
                         </div>
                     </div>
                 </div>
-             )}
+            )}
         </ModernModal>
     );
 };
