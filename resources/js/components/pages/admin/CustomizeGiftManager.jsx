@@ -1,15 +1,37 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { User, Mail, Phone, Gift, CheckCircle, XCircle, Trash2, ChevronDown, Loader2, Plus, X, Search } from 'lucide-react';
+import {
+    Gift,
+    CheckCircle,
+    XCircle,
+    Trash2,
+    ChevronDown,
+    Plus,
+    X,
+    Search,
+    RefreshCw,
+} from 'lucide-react';
 import { LumaSpin } from '@/components/ui/luma-spin';
-import { useAdmin } from './AdminContext';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import OptimizedImage from '../../common/OptimizedImage.jsx';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useToast } from '@/components/ui/toast';
+import ModernModal from '../../common/ModernModal.jsx';
+import { useConfirm } from '@/components/ui/confirm-dialog';
+
+const MICRO =
+    'text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground';
+const ICON_BTN =
+    'inline-flex h-7 w-7 items-center justify-center border border-border text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground disabled:pointer-events-none disabled:opacity-40';
+
+const STATUS_TONE = {
+    Pending: { dot: 'bg-muted-foreground', label: 'Pending' },
+    Completed: { dot: 'bg-primary', label: 'Completed' },
+    Cancelled: { dot: 'bg-destructive', label: 'Cancelled' },
+};
+
+const FILTERS = ['All', 'Pending', 'Completed', 'Cancelled'];
 
 /* ------------------------------------------------------------------ */
-/*  Product Picker Modal                                               */
+/*  Product picker                                                     */
 /* ------------------------------------------------------------------ */
 const ProductPickerModal = ({ isOpen, onClose, onSelect, existingIds }) => {
     const [search, setSearch] = useState('');
@@ -20,11 +42,14 @@ const ProductPickerModal = ({ isOpen, onClose, onSelect, existingIds }) => {
         setLoading(true);
         try {
             const { data } = await axios.get('/api/v1/products', {
-                params: { per_page: 100, include_hidden: true, search }
+                params: { per_page: 100, include_hidden: true, search },
             });
             setProducts(data.data || []);
-        } catch { /* ignore */ }
-        finally { setLoading(false); }
+        } catch {
+            /* the list simply stays as it was */
+        } finally {
+            setLoading(false);
+        }
     }, [search]);
 
     useEffect(() => {
@@ -33,299 +58,385 @@ const ProductPickerModal = ({ isOpen, onClose, onSelect, existingIds }) => {
 
     const filtered = useMemo(() => {
         if (!existingIds?.length) return products;
-        return products.filter(p => !existingIds.includes(p.id));
+        return products.filter((p) => !existingIds.includes(p.id));
     }, [products, existingIds]);
 
     return (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
-            <div className="relative bg-white dark:bg-card border border-black/10 dark:border-border rounded-2xl p-5 max-w-lg w-full shadow-2xl max-h-[80vh] flex flex-col">
-                <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-sm font-bold text-gray-900 dark:text-foreground">Add Product</h3>
-                    <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 text-gray-400">
-                        <X size={16} />
-                    </button>
-                </div>
-                <div className="relative mb-3">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} />
+        <ModernModal
+            isOpen={isOpen}
+            onClose={onClose}
+            title="Add a product"
+            maxWidth="max-w-[520px]"
+        >
+            <div className="bg-card p-6">
+                <div className="relative">
+                    <Search
+                        size={13}
+                        strokeWidth={1.6}
+                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                    />
                     <input
                         type="text"
-                        placeholder="Search products..."
+                        placeholder="Search the catalogue"
                         value={search}
-                        onChange={e => setSearch(e.target.value)}
-                        className="w-full h-9 bg-black/[0.02] dark:bg-white/[0.02] border border-black/[0.06] dark:border-white/[0.06] rounded-lg pl-9 pr-3 text-[12px] text-gray-900 dark:text-foreground outline-none focus:border-primary/40"
+                        onChange={(e) => setSearch(e.target.value)}
+                        className="h-[46px] w-full border border-border bg-secondary pl-9 pr-3 text-[13px] text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground focus:border-foreground/40"
                     />
                 </div>
-                <div className="flex-1 overflow-y-auto space-y-1.5 min-h-0">
+
+                <div className="mt-3 max-h-[52vh] overflow-y-auto border border-border">
                     {loading ? (
-                        <div className="py-8 flex justify-center"><LumaSpin size="md" /></div>
+                        <div className="flex justify-center py-12">
+                            <LumaSpin size="md" />
+                        </div>
                     ) : filtered.length === 0 ? (
-                        <p className="text-[10px] text-gray-400 text-center py-8 uppercase tracking-widest">No products available</p>
+                        <p className="px-4 py-12 text-center text-[12.5px] text-muted-foreground">
+                            Nothing left to add.
+                        </p>
                     ) : (
-                        filtered.map(product => (
+                        filtered.map((product) => (
                             <button
                                 key={product.id}
+                                type="button"
                                 onClick={() => onSelect(product)}
-                                className="w-full flex items-center gap-3 p-2.5 rounded-lg hover:bg-black/[0.03] dark:hover:bg-white/[0.03] transition-colors text-left"
+                                className="flex w-full items-center gap-3 border-b border-border px-3 py-2.5 text-left last:border-0 hover:bg-secondary"
                             >
-                                <div className="w-10 h-10 rounded-lg overflow-hidden border border-black/5 dark:border-border shrink-0 bg-black/5 dark:bg-white/5">
+                                <span className="h-10 w-10 shrink-0 overflow-hidden border border-border bg-secondary">
                                     {product.images?.[0] ? (
-                                        <OptimizedImage src={product.images[0]} alt={product.name} containerClassName="w-full h-full" className="w-full h-full object-cover" />
+                                        <OptimizedImage
+                                            src={product.images[0]}
+                                            alt={product.name}
+                                            containerClassName="h-full w-full"
+                                            className="h-full w-full object-cover"
+                                        />
                                     ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-gray-300 dark:text-muted-foreground/30">
-                                            <Gift size={14} />
-                                        </div>
+                                        <span className="flex h-full w-full items-center justify-center text-muted-foreground/50">
+                                            <Gift size={13} strokeWidth={1.5} />
+                                        </span>
                                     )}
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                    <p className="text-[12px] font-medium text-gray-900 dark:text-foreground truncate">{product.name}</p>
-                                    <p className="text-[10px] text-gray-400 font-mono">${product.price}</p>
-                                </div>
-                                <Plus size={14} className="text-gray-400 shrink-0" />
+                                </span>
+                                <span className="min-w-0 flex-1">
+                                    <span className="block truncate text-[12.5px] text-foreground">
+                                        {product.name}
+                                    </span>
+                                    <span className="block font-mono text-[10.5px] text-muted-foreground">
+                                        ${product.price}
+                                    </span>
+                                </span>
+                                <Plus
+                                    size={13}
+                                    strokeWidth={1.8}
+                                    className="shrink-0 text-muted-foreground"
+                                />
                             </button>
                         ))
                     )}
                 </div>
             </div>
-        </div>
+        </ModernModal>
     );
 };
 
 /* ------------------------------------------------------------------ */
-/*  Gift Request Card                                                  */
+/*  Request card                                                       */
 /* ------------------------------------------------------------------ */
-const GiftRequestCard = React.forwardRef(({ request, onUpdate, onDelete, onRefresh }, ref) => {
+const GiftRequestCard = ({ request, onUpdate, onDelete, onRefresh, flash }) => {
     const [isUpdating, setIsUpdating] = useState(false);
     const [showPicker, setShowPicker] = useState(false);
-    const { toast } = useToast();
 
     const handleUpdate = async (status) => {
         setIsUpdating(true);
-        await onUpdate(request.id, status);
-        setIsUpdating(false);
+        try {
+            await onUpdate(request.id, status);
+        } finally {
+            setIsUpdating(false);
+        }
     };
 
     const handleAddItem = async (product) => {
         try {
-            await axios.post(`/api/v1/admin/gift-requests/${request.id}/items`, { product_id: product.id });
+            await axios.post(
+                `/api/v1/admin/gift-requests/${request.id}/items`,
+                {
+                    product_id: product.id,
+                }
+            );
             onRefresh();
             setShowPicker(false);
-            toast.success('Item added');
+            flash('Product added to the request.');
         } catch (err) {
-            toast.error(err.response?.data?.message || 'Failed to add item.');
+            flash(
+                err.response?.data?.message || 'Could not add that product.',
+                true
+            );
         }
     };
 
     const handleRemoveItem = async (productId) => {
         try {
-            await axios.delete(`/api/v1/admin/gift-requests/${request.id}/items`, { data: { product_id: productId } });
+            await axios.delete(
+                `/api/v1/admin/gift-requests/${request.id}/items`,
+                {
+                    data: { product_id: productId },
+                }
+            );
             onRefresh();
-            toast.success('Item removed');
-        } catch (err) {
-            toast.error('Failed to remove item.');
+            flash('Product removed.');
+        } catch {
+            flash('Could not remove that product.', true);
         }
     };
 
-    const statusConfig = {
-        Pending: { color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-400/10', border: 'border-amber-400/20' },
-        Completed: { color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-400/10', border: 'border-emerald-400/20' },
-        Cancelled: { color: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-400/10', border: 'border-rose-400/20' },
-    };
-
-    const status = statusConfig[request.status] || statusConfig.Pending;
+    const tone = STATUS_TONE[request.status] || STATUS_TONE.Pending;
     const selectedItems = request.selected_items || [];
 
     return (
         <>
-            <div
-                ref={ref}
-                className="group p-5 rounded-xl bg-white dark:bg-card border border-black/[0.06] dark:border-border transition-all hover:border-primary/15"
-            >
-                {/* Header */}
-                <div className="flex justify-between items-start pb-3 mb-4 border-b border-black/[0.04] dark:border-white/[0.04]">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-black/[0.03] dark:bg-white/[0.03] flex items-center justify-center border border-black/[0.04] dark:border-white/[0.04]">
-                            <Gift size={16} className="text-gray-400 dark:text-muted-foreground/40" />
-                        </div>
-                        <div>
-                            <h3 className="text-[14px] font-bold text-gray-900 dark:text-foreground">
-                                {request.recipient_title}. {request.recipient_name}
-                            </h3>
-                            <p className="text-[10px] text-gray-400 dark:text-muted-foreground/50 mt-0.5">
-                                {new Date(request.created_at).toLocaleDateString()}
-                            </p>
-                        </div>
+            <article className="flex flex-col border border-border bg-card">
+                <div className="flex items-start justify-between gap-3 border-b border-border px-4 py-3">
+                    <div className="min-w-0">
+                        <h3 className="truncate text-[13.5px] text-foreground">
+                            {request.recipient_title}. {request.recipient_name}
+                        </h3>
+                        <p className="mt-0.5 text-[11px] tabular-nums text-muted-foreground">
+                            {new Date(request.created_at).toLocaleDateString()}
+                        </p>
                     </div>
-                    <span className={`px-2 py-1 text-[9px] font-bold uppercase tracking-widest rounded-md border ${status.color} ${status.bg} ${status.border}`}>
-                        {request.status}
+                    <span className="inline-flex shrink-0 items-center gap-1.5">
+                        <span className={`h-1.5 w-1.5 ${tone.dot}`} />
+                        <span className={MICRO}>{tone.label}</span>
                     </span>
                 </div>
 
-                {/* Sender & Recipient */}
-                <div className="grid grid-cols-2 gap-3 mb-4">
-                    <div className="bg-black/[0.02] dark:bg-white/[0.02] p-3 rounded-lg border border-black/[0.04] dark:border-white/[0.04]">
-                        <p className="text-[9px] font-bold text-gray-400 dark:text-muted-foreground/40 uppercase tracking-widest mb-1.5">Sender</p>
-                        <p className="text-[12px] font-bold text-gray-900 dark:text-foreground">{request.name}</p>
-                        <p className="text-[10px] text-gray-500 dark:text-muted-foreground mt-0.5">{request.phone}</p>
+                <div className="grid grid-cols-2 gap-px border-b border-border bg-border">
+                    <div className="bg-card px-4 py-3">
+                        <p className={MICRO}>Sender</p>
+                        <p className="mt-1 text-[12.5px] text-foreground">
+                            {request.name}
+                        </p>
+                        <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                            {request.phone}
+                        </p>
                     </div>
-                    <div className="bg-black/[0.02] dark:bg-white/[0.02] p-3 rounded-lg border border-black/[0.04] dark:border-white/[0.04]">
-                        <p className="text-[9px] font-bold text-gray-400 dark:text-muted-foreground/40 uppercase tracking-widest mb-1.5">Recipient</p>
-                        <p className="text-[12px] font-bold text-gray-900 dark:text-foreground">{request.recipient_title}. {request.recipient_name}</p>
-                        {request.recipient_phone && <p className="text-[10px] text-gray-500 dark:text-muted-foreground mt-0.5">{request.recipient_phone}</p>}
+                    <div className="bg-card px-4 py-3">
+                        <p className={MICRO}>Recipient</p>
+                        <p className="mt-1 text-[12.5px] text-foreground">
+                            {request.recipient_title}. {request.recipient_name}
+                        </p>
+                        {request.recipient_phone && (
+                            <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                                {request.recipient_phone}
+                            </p>
+                        )}
                     </div>
                 </div>
 
-                {/* Selected Items */}
-                <div className="mb-4">
-                    <div className="flex items-center justify-between mb-2">
-                        <p className="text-[9px] font-bold text-gray-400 dark:text-muted-foreground/40 uppercase tracking-widest">
-                            Selected Items ({selectedItems.length})
+                <div className="px-4 py-3">
+                    <div className="flex items-center justify-between gap-3">
+                        <p className={MICRO}>
+                            Items
+                            <span className="ml-1.5 tabular-nums">
+                                {selectedItems.length}
+                            </span>
                         </p>
                         <button
+                            type="button"
                             onClick={() => setShowPicker(true)}
-                            className="h-7 px-3 text-[9px] font-bold uppercase tracking-widest text-white dark:text-black bg-primary rounded-lg hover:opacity-90 transition-all flex items-center gap-1.5 active:scale-95"
+                            className="inline-flex h-7 items-center gap-1.5 border border-border px-2.5 text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
                         >
-                            <Plus size={11} /> Add Product
+                            <Plus size={11} strokeWidth={1.8} />
+                            Add product
                         </button>
                     </div>
+
                     {selectedItems.length > 0 ? (
-                        <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
+                        <div className="mt-2.5 flex gap-2 overflow-x-auto pb-1">
                             {selectedItems.map((item, index) => (
-                                <div key={index} className="flex-shrink-0 text-center relative group/item">
-                                    <div className="w-14 h-14 rounded-lg overflow-hidden border border-black/[0.06] dark:border-border mx-auto">
+                                <div
+                                    key={index}
+                                    className="relative w-14 shrink-0"
+                                >
+                                    <div className="h-14 w-14 overflow-hidden border border-border bg-secondary">
                                         {item.image ? (
-                                            <OptimizedImage src={item.image} alt={item.name} containerClassName="w-full h-full" className="w-full h-full object-cover" />
+                                            <OptimizedImage
+                                                src={item.image}
+                                                alt={item.name}
+                                                containerClassName="h-full w-full"
+                                                className="h-full w-full object-cover"
+                                            />
                                         ) : (
-                                            <div className="w-full h-full flex items-center justify-center bg-black/[0.02] dark:bg-white/[0.02] text-gray-300 dark:text-muted-foreground/20">
-                                                <Gift size={12} />
+                                            <div className="flex h-full w-full items-center justify-center text-muted-foreground/50">
+                                                <Gift
+                                                    size={12}
+                                                    strokeWidth={1.5}
+                                                />
                                             </div>
                                         )}
                                     </div>
-                                    <p className="text-[9px] mt-1.5 text-gray-500 dark:text-muted-foreground truncate max-w-[60px]">{item.name}</p>
                                     <button
-                                        onClick={() => handleRemoveItem(item.id)}
-                                        className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 text-white flex items-center justify-center opacity-0 group-hover/item:opacity-100 transition-opacity"
+                                        type="button"
+                                        onClick={() =>
+                                            handleRemoveItem(item.id)
+                                        }
+                                        title={`Remove ${item.name}`}
+                                        aria-label={`Remove ${item.name}`}
+                                        className="absolute -right-1 -top-1 inline-flex h-4 w-4 items-center justify-center border border-border bg-card text-muted-foreground transition-colors duration-150 hover:border-destructive/40 hover:text-destructive"
                                     >
-                                        <X size={8} />
+                                        <X size={8} strokeWidth={2} />
                                     </button>
+                                    <p className="mt-1 w-14 truncate text-[10px] text-muted-foreground">
+                                        {item.name}
+                                    </p>
                                 </div>
                             ))}
                         </div>
                     ) : (
-                        <button
-                            onClick={() => setShowPicker(true)}
-                            className="w-full py-3 border border-dashed border-black/[0.08] dark:border-white/[0.08] rounded-lg text-[10px] font-bold text-gray-400 dark:text-muted-foreground/30 hover:border-primary/30 hover:text-primary transition-all flex items-center justify-center gap-1.5 uppercase tracking-widest"
-                        >
-                            <Plus size={12} /> Add Product
-                        </button>
+                        <p className="mt-2 text-[11.5px] text-muted-foreground">
+                            Nothing picked yet.
+                        </p>
                     )}
                 </div>
 
-                {/* Preferences */}
                 {request.preferences && (
-                    <div className="mb-4 p-3 bg-black/[0.02] dark:bg-white/[0.02] rounded-lg border border-black/[0.04] dark:border-white/[0.04]">
-                        <p className="text-[9px] font-bold text-gray-400 dark:text-muted-foreground/40 uppercase tracking-widest mb-1">Notes</p>
-                        <p className="text-[11px] text-gray-600 dark:text-muted-foreground leading-relaxed">{request.preferences}</p>
+                    <div className="border-t border-border px-4 py-3">
+                        <p className={MICRO}>Notes</p>
+                        <p className="mt-1 text-[12px] leading-[1.6] text-muted-foreground">
+                            {request.preferences}
+                        </p>
                     </div>
                 )}
 
-                {/* Actions */}
-                <div className="flex justify-end gap-2 pt-4 border-t border-black/[0.04] dark:border-white/[0.04]">
+                <div className="mt-auto flex items-center justify-end gap-2 border-t border-border px-4 py-2.5">
                     {request.status === 'Pending' && (
                         <>
                             <button
+                                type="button"
                                 onClick={() => handleUpdate('Completed')}
                                 disabled={isUpdating}
-                                className="h-8 px-3 text-[9px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400 bg-emerald-400/10 border border-emerald-400/20 rounded-lg hover:bg-emerald-400/20 transition-all flex items-center gap-1.5 disabled:opacity-50"
+                                className="inline-flex h-8 items-center gap-1.5 border border-border px-3 text-[11px] text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
                             >
-                                {isUpdating ? <Loader2 className="animate-spin" size={12} /> : <CheckCircle size={12} />}
+                                {isUpdating ? (
+                                    <RefreshCw
+                                        size={11}
+                                        className="animate-spin"
+                                    />
+                                ) : (
+                                    <CheckCircle size={11} strokeWidth={1.6} />
+                                )}
                                 Complete
                             </button>
                             <button
+                                type="button"
                                 onClick={() => handleUpdate('Cancelled')}
                                 disabled={isUpdating}
-                                className="h-8 px-3 text-[9px] font-bold uppercase tracking-widest text-rose-600 dark:text-rose-400 bg-rose-400/10 border border-rose-400/20 rounded-lg hover:bg-rose-400/20 transition-all flex items-center gap-1.5 disabled:opacity-50"
+                                className="inline-flex h-8 items-center gap-1.5 border border-border px-3 text-[11px] text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
                             >
-                                {isUpdating ? <Loader2 className="animate-spin" size={12} /> : <XCircle size={12} />}
+                                <XCircle size={11} strokeWidth={1.6} />
                                 Cancel
                             </button>
                         </>
                     )}
                     <button
+                        type="button"
                         onClick={() => onDelete(request.id)}
-                        className="h-8 px-2 text-gray-400 dark:text-muted-foreground hover:text-rose-500 hover:bg-rose-500/5 rounded-lg transition-all flex items-center"
-                        title="Delete"
+                        title="Delete request"
+                        aria-label="Delete request"
+                        className={`${ICON_BTN} hover:border-destructive/40 hover:text-destructive`}
                     >
-                        <Trash2 size={13} />
+                        <Trash2 size={12} strokeWidth={1.6} />
                     </button>
                 </div>
-            </div>
+            </article>
 
-            {/* Product Picker */}
             <ProductPickerModal
                 isOpen={showPicker}
                 onClose={() => setShowPicker(false)}
                 onSelect={handleAddItem}
-                existingIds={selectedItems.map(i => i.id)}
+                existingIds={selectedItems.map((i) => i.id)}
             />
         </>
     );
-});
+};
 
 /* ------------------------------------------------------------------ */
-/*  Loading                                                            */
-/* ------------------------------------------------------------------ */
-const LoadingState = () => (
-    <div className="py-24 flex flex-col items-center justify-center gap-3">
-        <LumaSpin size="lg" />
-        <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-400 dark:text-muted-foreground/40">
-            Loading gift requests…
-        </p>
-    </div>
-);
-
-/* ------------------------------------------------------------------ */
-/*  Main Component                                                      */
+/*  Page                                                               */
 /* ------------------------------------------------------------------ */
 const CustomizeGiftManager = () => {
     const [giftPage, setGiftPage] = useState(1);
+    const [filter, setFilter] = useState('All');
+    const [notice, setNotice] = useState(null);
+    const [noticeIsError, setNoticeIsError] = useState(false);
     const queryClient = useQueryClient();
+    const { confirm } = useConfirm();
 
-    const { data: giftRequestsData, isLoading: giftRequestsLoading } = useQuery({
-        queryKey: ['admin-gift-requests', giftPage],
-        queryFn: async () => {
-            const { data } = await axios.get(`/api/v1/gift-requests?page=${giftPage}`);
-            return data;
-        },
-        staleTime: 60 * 1000,
-    });
+    const flash = (message, isError = false) => {
+        setNotice(message);
+        setNoticeIsError(isError);
+        setTimeout(() => {
+            setNotice((current) => (current === message ? null : current));
+            setNoticeIsError(false);
+        }, 4000);
+    };
 
-    const giftRequests = giftRequestsData?.data || (Array.isArray(giftRequestsData) ? giftRequestsData : []);
+    const { data: giftRequestsData, isLoading: giftRequestsLoading } = useQuery(
+        {
+            queryKey: ['admin-gift-requests', giftPage],
+            queryFn: async () => {
+                const { data } = await axios.get(
+                    `/api/v1/gift-requests?page=${giftPage}`
+                );
+                return data;
+            },
+            staleTime: 60 * 1000,
+        }
+    );
+
+    const giftRequests =
+        giftRequestsData?.data ||
+        (Array.isArray(giftRequestsData) ? giftRequestsData : []);
     const giftRequestsPagination = {
         currentPage: giftRequestsData?.current_page || 1,
         lastPage: giftRequestsData?.last_page || 1,
-        total: giftRequestsData?.total || 0
+        total: giftRequestsData?.total || 0,
     };
 
     const updateGiftRequestStatus = async (id, status) => {
         try {
-            await axios.patch(`/api/v1/admin/gift-requests/${id}/status`, { status });
-            queryClient.invalidateQueries({ queryKey: ['admin-gift-requests'] });
+            await axios.patch(`/api/v1/admin/gift-requests/${id}/status`, {
+                status,
+            });
+            queryClient.invalidateQueries({
+                queryKey: ['admin-gift-requests'],
+            });
             queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
+            flash(`Request marked ${status.toLowerCase()}.`);
         } catch (err) {
             console.error('Failed to update gift status:', err);
+            flash('Could not change the status.', true);
             throw err;
         }
     };
 
     const deleteGiftRequest = async (id) => {
+        const ok = await confirm({
+            title: 'Delete this request?',
+            message:
+                'The sender, the recipient and the picked items go with it.',
+            confirmLabel: 'Delete',
+            cancelLabel: 'Cancel',
+            danger: true,
+        });
+        if (!ok) return;
         try {
             await axios.delete(`/api/v1/admin/gift-requests/${id}`);
-            queryClient.invalidateQueries({ queryKey: ['admin-gift-requests'] });
+            queryClient.invalidateQueries({
+                queryKey: ['admin-gift-requests'],
+            });
             queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
+            flash('Request deleted.');
         } catch (err) {
             console.error('Failed to delete gift request:', err);
-            throw err;
+            flash('Could not delete the request.', true);
         }
     };
 
@@ -335,72 +446,148 @@ const CustomizeGiftManager = () => {
 
     const [visibleCount, setVisibleRows] = useState(6);
 
-    const visibleRequests = useMemo(() => {
-        return (giftRequests || []).slice(0, visibleCount);
-    }, [giftRequests, visibleCount]);
+    const matching = useMemo(() => {
+        if (filter === 'All') return giftRequests || [];
+        return (giftRequests || []).filter((r) => r.status === filter);
+    }, [giftRequests, filter]);
 
-    const hasMore = visibleCount < giftRequests.length || giftRequestsPagination.currentPage < giftRequestsPagination.lastPage;
+    const visibleRequests = useMemo(
+        () => matching.slice(0, visibleCount),
+        [matching, visibleCount]
+    );
+
+    const hasMore =
+        visibleCount < matching.length ||
+        (filter === 'All' &&
+            giftRequestsPagination.currentPage <
+                giftRequestsPagination.lastPage);
 
     const handleLoadMore = async () => {
-        if (visibleCount < giftRequests.length) {
-            setVisibleRows(v => v + 6);
-        } else {
-            if (giftRequestsPagination.currentPage < giftRequestsPagination.lastPage) {
-                setGiftPage(prev => prev + 1);
-                setVisibleRows(v => v + 6);
-            }
+        if (visibleCount < matching.length) {
+            setVisibleRows((v) => v + 6);
+        } else if (
+            filter === 'All' &&
+            giftRequestsPagination.currentPage < giftRequestsPagination.lastPage
+        ) {
+            setGiftPage((prev) => prev + 1);
+            setVisibleRows((v) => v + 6);
         }
     };
 
     return (
-        <div className="space-y-6 pb-16 max-w-[1100px] mx-auto px-4 sm:px-6 mt-4">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="mx-auto mt-4 max-w-[1240px] px-4 pb-16 font-sans text-foreground sm:px-6">
+            <header className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <h1 className="text-2xl sm:text-3xl font-serif text-gray-900 dark:text-foreground tracking-tight">
-                        Gift Management
+                    <p
+                        className={`${MICRO} text-[#7a5c40] dark:text-[#b18a62]`}
+                    >
+                        Clients
+                    </p>
+                    <h1 className="mt-2 font-serif text-[clamp(26px,2.6vw,34px)] leading-[1.1] text-foreground">
+                        Gift requests
                     </h1>
-                    <p className="text-[10px] text-gray-400 dark:text-muted-foreground/50 font-bold uppercase tracking-[0.3em] mt-1">
-                        {giftRequestsPagination.total} total requests
+                    <p className="mt-1.5 text-[12.5px] tabular-nums text-muted-foreground">
+                        {giftRequestsPagination.total} requests in all
                     </p>
                 </div>
-            </div>
+            </header>
 
-            {/* Content */}
-            {giftRequestsLoading && giftRequests.length === 0 ? (
-                <LoadingState />
-            ) : giftRequests.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-20 bg-white dark:bg-card rounded-xl border border-black/[0.06] dark:border-border">
-                    <Gift size={32} className="text-gray-300 dark:text-muted-foreground/30 mb-3" />
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 dark:text-muted-foreground/40">No gift requests found</p>
-                </div>
-            ) : (
-                <div className="space-y-6">
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        {visibleRequests.map(request => (
-                            <GiftRequestCard
-                                key={request.id}
-                                request={request}
-                                onUpdate={updateGiftRequestStatus}
-                                onDelete={deleteGiftRequest}
-                                onRefresh={refreshRequests}
-                            />
-                        ))}
+            <div className="mt-4 space-y-4">
+                {notice && (
+                    <p
+                        className={`border-l-2 bg-secondary px-4 py-3 text-[12.5px] text-foreground ${
+                            noticeIsError
+                                ? 'border-l-destructive'
+                                : 'border-l-primary'
+                        }`}
+                    >
+                        {notice}
+                    </p>
+                )}
+
+                {giftRequests.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-px border border-border bg-border">
+                        {FILTERS.map((f) => {
+                            const active = filter === f;
+                            return (
+                                <button
+                                    key={f}
+                                    type="button"
+                                    onClick={() => {
+                                        setFilter(f);
+                                        setVisibleRows(6);
+                                    }}
+                                    className={`h-8 px-3 text-[11px] uppercase tracking-[0.12em] transition-colors duration-150 ${
+                                        active
+                                            ? 'bg-primary text-primary-foreground'
+                                            : 'bg-card text-muted-foreground hover:text-foreground'
+                                    }`}
+                                >
+                                    {f}
+                                </button>
+                            );
+                        })}
                     </div>
+                )}
 
-                    {hasMore && (
-                        <div className="flex justify-center pt-4">
-                            <button
-                                onClick={handleLoadMore}
-                                className="flex items-center gap-2 px-6 py-3 bg-white dark:bg-card border border-black/[0.06] dark:border-border rounded-lg hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-all"
-                            >
-                                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-muted-foreground">Load More</span>
-                                <ChevronDown size={14} className="text-primary" />
-                            </button>
+                {giftRequestsLoading && giftRequests.length === 0 ? (
+                    <div className="flex justify-center border border-border bg-card py-24">
+                        <LumaSpin size="lg" />
+                    </div>
+                ) : giftRequests.length === 0 ? (
+                    <div className="border border-border bg-card px-6 py-16 text-center">
+                        <Gift
+                            size={18}
+                            strokeWidth={1.4}
+                            className="mx-auto text-muted-foreground/60"
+                        />
+                        <p className="mt-3 text-[13px] text-foreground">
+                            No gift requests yet
+                        </p>
+                        <p className="mt-1 text-[12px] text-muted-foreground">
+                            Requests made on the gift page land here for staff
+                            to build.
+                        </p>
+                    </div>
+                ) : visibleRequests.length === 0 ? (
+                    <div className="border border-border bg-card px-6 py-16 text-center">
+                        <p className="text-[13px] text-foreground">
+                            Nothing {filter} here
+                        </p>
+                        <p className="mt-1 text-[12px] text-muted-foreground">
+                            Try another status.
+                        </p>
+                    </div>
+                ) : (
+                    <>
+                        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+                            {visibleRequests.map((request) => (
+                                <GiftRequestCard
+                                    key={request.id}
+                                    request={request}
+                                    onUpdate={updateGiftRequestStatus}
+                                    onDelete={deleteGiftRequest}
+                                    onRefresh={refreshRequests}
+                                    flash={flash}
+                                />
+                            ))}
                         </div>
-                    )}
-                </div>
-            )}
+
+                        {hasMore && (
+                            <div className="flex justify-center pt-2">
+                                <button
+                                    type="button"
+                                    onClick={handleLoadMore}
+                                    className="inline-flex h-9 items-center gap-2 border border-border px-4 text-[11px] uppercase tracking-[0.14em] text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
+                                >
+                                    Load more
+                                    <ChevronDown size={12} strokeWidth={1.8} />
+                                </button>
+                            </div>
+                        )}
+                    </>
+                )}
+            </div>
         </div>
     );
 };
