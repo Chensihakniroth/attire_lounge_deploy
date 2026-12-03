@@ -7,17 +7,16 @@ import React, {
     useState,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, Check, Info, X, XCircle } from 'lucide-react';
 
 /**
- * Minimal, ultra-clean glassmorphic toast system for the admin panel.
+ * Minimal toast system for the admin panel.
  *
  * Usage (inside the provider tree):
  *   const { toast } = useToast();
- *   toast.success('Saved!');
+ *   toast.success('Saved');
  *   toast.error('Could not save invoice.');
- *   toast.info('Refreshing…');
+ *   toast.info('Refreshing');
  *
  * A global `window.uiToast` shim is also installed so non-React helpers can
  * surface feedback without a hook.
@@ -26,30 +25,14 @@ const ToastContext = createContext({ toast: () => {} });
 export const useToast = () => useContext(ToastContext);
 
 const TYPE_META = {
-    success: {
-        icon: Check,
-        iconClass: 'text-emerald-500 dark:text-emerald-400',
-        chipClass: 'bg-emerald-500/10 text-emerald-500 ring-1 ring-emerald-500/20 shadow-[0_0_12px_rgba(16,185,129,0.2)]',
-        barClass: 'bg-emerald-500/60',
-    },
-    error: {
-        icon: XCircle,
-        iconClass: 'text-rose-500 dark:text-rose-400',
-        chipClass: 'bg-rose-500/10 text-rose-500 ring-1 ring-rose-500/20 shadow-[0_0_12px_rgba(244,63,94,0.2)]',
-        barClass: 'bg-rose-500/60',
-    },
+    success: { icon: Check, tone: 'text-primary', rule: 'bg-primary' },
+    error: { icon: XCircle, tone: 'text-destructive', rule: 'bg-destructive' },
     warning: {
         icon: AlertTriangle,
-        iconClass: 'text-amber-500 dark:text-amber-400',
-        chipClass: 'bg-amber-500/10 text-amber-500 ring-1 ring-amber-500/20 shadow-[0_0_12px_rgba(245,158,11,0.2)]',
-        barClass: 'bg-amber-500/60',
+        tone: 'text-destructive',
+        rule: 'bg-destructive',
     },
-    info: {
-        icon: Info,
-        iconClass: 'text-sky-500 dark:text-sky-400',
-        chipClass: 'bg-sky-500/10 text-sky-500 ring-1 ring-sky-500/20 shadow-[0_0_12px_rgba(14,165,233,0.2)]',
-        barClass: 'bg-sky-500/60',
-    },
+    info: { icon: Info, tone: 'text-muted-foreground', rule: 'bg-border' },
 };
 
 const DURATION_MS = 4000;
@@ -74,7 +57,8 @@ export function ToastProvider({ children }) {
 
     const toast = useMemo(() => {
         const fn = (title, description) => push('info', title, description);
-        fn.success = (title, description) => push('success', title, description);
+        fn.success = (title, description) =>
+            push('success', title, description);
         fn.error = (title, description) => push('error', title, description);
         fn.info = (title, description) => push('info', title, description);
         fn.dismiss = dismiss;
@@ -97,67 +81,51 @@ export function ToastProvider({ children }) {
             {typeof document !== 'undefined' &&
                 createPortal(
                     <div
-                        className="fixed bottom-5 left-5 z-[999998] flex flex-col items-start gap-2.5 max-w-[92vw] sm:max-w-md pointer-events-none"
+                        className="pointer-events-none fixed bottom-5 left-5 z-[999998] flex max-w-[92vw] flex-col items-start gap-2 sm:max-w-md"
                         aria-live="polite"
                     >
-                        <AnimatePresence mode="popLayout">
-                            {toasts.map((t) => {
-                                const meta = TYPE_META[t.type] || TYPE_META.info;
-                                const Icon = meta.icon;
-                                return (
-                                    <motion.div
-                                        key={t.id}
-                                        layout
-                                        initial={{ opacity: 0, y: 16, scale: 0.94 }}
-                                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                                        exit={{
-                                            opacity: 0,
-                                            x: -20,
-                                            scale: 0.95,
-                                            transition: { duration: 0.16 }
-                                        }}
-                                        transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-                                        className="pointer-events-auto group relative overflow-hidden rounded-2xl border border-black/10 dark:border-[#0d3542]/12 bg-white/95 dark:bg-card/95 backdrop-blur-2xl shadow-[0_12px_36px_rgba(0,0,0,0.18)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)] flex items-center gap-3 px-4 py-3 min-w-[280px] max-w-sm transition-colors"
-                                    >
-                                        {/* Status Icon Badge */}
-                                        <span className={`w-7 h-7 shrink-0 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105 ${meta.chipClass}`}>
-                                            <Icon size={14} className={meta.iconClass} strokeWidth={2.5} />
-                                        </span>
+                        {toasts.map((t) => {
+                            const meta = TYPE_META[t.type] || TYPE_META.info;
+                            const Icon = meta.icon;
+                            return (
+                                <div
+                                    key={t.id}
+                                    className="pointer-events-auto relative flex w-full items-start gap-2.5 border border-border bg-card px-3 py-2.5"
+                                >
+                                    <Icon
+                                        size={13}
+                                        strokeWidth={2}
+                                        className={`mt-0.5 shrink-0 ${meta.tone}`}
+                                    />
 
-                                        {/* Content */}
-                                        <div className="flex-1 min-w-0 pr-1">
-                                            <p className="text-[13px] font-semibold tracking-tight text-gray-900 dark:text-[#0d3542] leading-snug">
-                                                {t.title}
+                                    <div className="min-w-0 flex-1">
+                                        <p className="text-[12.5px] leading-snug text-foreground">
+                                            {t.title}
+                                        </p>
+                                        {t.description && (
+                                            <p className="mt-0.5 text-[11.5px] leading-relaxed text-muted-foreground">
+                                                {t.description}
                                             </p>
-                                            {t.description && (
-                                                <p className="text-[11.5px] leading-relaxed text-gray-500 dark:text-[#0d3542]/70 mt-0.5">
-                                                    {t.description}
-                                                </p>
-                                            )}
-                                        </div>
+                                        )}
+                                    </div>
 
-                                        {/* Close Button */}
-                                        <button
-                                            type="button"
-                                            onClick={() => dismiss(t.id)}
-                                            aria-label="Dismiss notification"
-                                            className="shrink-0 p-1 rounded-lg text-gray-400 hover:text-gray-700 dark:text-[#0d3542]/70 dark:hover:text-[#0d3542] hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
-                                        >
-                                            <X size={13} />
-                                        </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => dismiss(t.id)}
+                                        aria-label="Dismiss notification"
+                                        className="shrink-0 border border-transparent p-0.5 text-muted-foreground transition-colors duration-150 hover:border-border hover:text-foreground"
+                                    >
+                                        <X size={12} strokeWidth={2} />
+                                    </button>
 
-                                        {/* Micro Progress Line */}
-                                        <motion.div
-                                            initial={{ scaleX: 1 }}
-                                            animate={{ scaleX: 0 }}
-                                            transition={{ duration: DURATION_MS / 1000, ease: 'linear' }}
-                                            style={{ originX: 0 }}
-                                            className={`absolute bottom-0 left-0 right-0 h-[2px] ${meta.barClass}`}
-                                        />
-                                    </motion.div>
-                                );
-                            })}
-                        </AnimatePresence>
+                                    {/* Micro Progress Line */}
+                                    <span
+                                        aria-hidden
+                                        className={`pointer-events-none absolute bottom-0 left-0 h-px w-full origin-left ${meta.rule} opacity-40`}
+                                    />
+                                </div>
+                            );
+                        })}
                     </div>,
                     document.body
                 )}
