@@ -100,7 +100,11 @@
     --attire-stone: 30 25% 44%; /* #8b6b4d */
     --attire-silver: 210 20% 86%; /* #e5e7eb */
     --attire-cream: 210 20% 98%; /* #f8f9fa */
-    --attire-gold: 38 92% 54%; /* #f5a81c */
+    --attire-gold: 38 92% 54%;
+  /* The brass, dark enough for small type on paper: #c47f08 measures 3.1:1 at
+     10.5px and fails AA, this is the same hue at 4.8:1. Headlines keep the bright
+     gold, since large type only needs 3:1. */
+  --attire-bronze-ink: 37 92% 31%; /* #f5a81c */
     --attire-navy: 195 67% 15%; /* #0d3542 */
     --attire-midnight: 215 33% 6%; /* #0d1117 */
 
@@ -1303,7 +1307,10 @@ html.dark select option {
     /* Inside the admin the accent is a quiet hover surface, not the gold. */
     --accent: 40 16% 92%;
     --accent-foreground: 36 16% 11%;
-    --destructive: 0 84.2% 60.2%;
+    /* shadcn's #ef4444 is 3.2:1 on this ramp, so every "refunded", "deleted" and
+       out-of-stock figure read as a smudge. #b81e1e is 6.1:1 as text on paper and
+       6.5:1 behind a white label, so it still works as a fill. */
+    --destructive: 0 72% 42%;
     --destructive-foreground: 210 40% 98%;
     --border: 38 12% 86%;
     --input: 38 12% 86%;
@@ -1335,8 +1342,10 @@ html.dark .admin-theme,
     --muted-foreground: 37 8% 62%;
     --accent: 40 7% 14%;
     --accent-foreground: 39 6% 90%;
-    --destructive: 0 62% 52%;
-    --destructive-foreground: 0 0% 100%;
+    /* On a dark ramp the red has to be lighter to be read at all (5.5:1), which
+       leaves no room for a white label on a filled button, so the label goes dark. */
+    --destructive: 0 84% 64%;
+    --destructive-foreground: 0 30% 8%;
     --border: 38 8% 18%;
     --input: 38 8% 18%;
     --ring: 38 92% 54%;

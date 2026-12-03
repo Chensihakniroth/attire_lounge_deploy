@@ -131,7 +131,7 @@ const InvoiceHistoryPanel = ({ onClose }) => {
                 {/* Header */}
                 <div className="flex items-start justify-between gap-4 border-b border-border px-4 py-3.5">
                     <div>
-                        <p className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#7a5c40]">
+                        <p className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#7a5c40] dark:text-[#b18a62]">
                             Till
                         </p>
                         <h2 className="mt-1.5 font-serif text-[22px] leading-none text-foreground">

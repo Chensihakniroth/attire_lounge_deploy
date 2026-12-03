@@ -124,7 +124,7 @@ const ReturnPolicyPage = lazyWithRetry(
 const Placeholder: React.FC<{ title: string }> = ({ title }) => (
     <div className="min-h-screen px-6 pt-24">
         <div className="mx-auto max-w-4xl">
-            <p className="text-[10.5px] uppercase tracking-[0.18em] text-[#c47f08]">
+            <p className="text-[10.5px] uppercase tracking-[0.18em] text-[hsl(var(--attire-bronze-ink))]">
                 Attire Lounge
             </p>
             <h1 className="mt-3 font-serif text-[28px] leading-tight text-[#0d3542]">

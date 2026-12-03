@@ -1636,7 +1636,7 @@ const ProductsPage = () => {
                         >
                             <header className="flex flex-col gap-4 border-b border-border px-6 py-4 sm:flex-row sm:items-end sm:justify-between">
                                 <div>
-                                    <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[#7a5c40]">
+                                    <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[#7a5c40] dark:text-[#b18a62]">
                                         Catalogue · Counter
                                     </p>
                                     <h1 className="mt-1.5 font-serif text-[clamp(24px,2.2vw,30px)] leading-[1.1] text-foreground">
@@ -1823,7 +1823,7 @@ const ProductsPage = () => {
                                                                                     group.name
                                                                                 }
                                                                             </span>
-                                                                            <span className="px-2 py-0.5 bg-border text-[10px] font-medium text-muted-foreground uppercase tracking-[0.16em] ">
+                                                                            <span className="px-2 py-0.5 bg-secondary text-[10px] font-medium text-muted-foreground uppercase tracking-[0.16em]">
                                                                                 {
                                                                                     group
                                                                                         .items

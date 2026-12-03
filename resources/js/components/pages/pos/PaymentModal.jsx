@@ -269,7 +269,7 @@ const PaymentModal = ({ onClose }) => {
                     </span>
 
                     <div>
-                        <p className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#7a5c40]">
+                        <p className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#7a5c40] dark:text-[#b18a62]">
                             {activeTab.isRefundMode ? 'Refund' : 'Sale'}
                         </p>
                         <h2 className="mt-2 font-serif text-[26px] leading-tight text-foreground">

@@ -1986,7 +1986,7 @@ const ProductsPage = () => {
                         className="flex-1 flex flex-col overflow-hidden"
                     >
                         <header className="border-b border-border px-6 py-5">
-                            <p className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#7a5c40]">
+                            <p className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#7a5c40] dark:text-[#b18a62]">
                                 Footwear
                             </p>
                             <h1 className="mt-2 font-serif text-[clamp(24px,2.4vw,32px)] leading-[1.1] text-foreground">

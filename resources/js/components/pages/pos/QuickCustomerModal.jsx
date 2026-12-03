@@ -72,7 +72,7 @@ export default function QuickCustomerModal({ isOpen, onClose, onSuccess }) {
             {/* Header */}
             <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
                 <div>
-                    <p className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#7a5c40]">
+                    <p className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#7a5c40] dark:text-[#b18a62]">
                         Client
                     </p>
                     <h2 className="mt-1.5 font-serif text-[22px] leading-none text-foreground">

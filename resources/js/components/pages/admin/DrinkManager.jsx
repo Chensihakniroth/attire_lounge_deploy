@@ -1312,7 +1312,7 @@ export default function DrinkManager() {
             {/* Header Section */}
             <header className="flex flex-col gap-4 border-b border-border pb-5 md:flex-row md:items-end md:justify-between">
                 <div>
-                    <p className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#7a5c40]">
+                    <p className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#7a5c40] dark:text-[#b18a62]">
                         Bar
                     </p>
                     <h1 className="mt-2 font-serif text-[clamp(24px,2.4vw,32px)] leading-[1.1] text-foreground">

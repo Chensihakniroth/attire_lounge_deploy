@@ -408,7 +408,7 @@ const ProductCatalog = ({ onSearchClick }) => {
             <div className="sticky top-0 z-30 shrink-0 border-b border-border bg-card px-5 py-4">
                 <div className="flex items-end justify-between gap-4">
                     <div>
-                        <p className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#7a5c40]">
+                        <p className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#7a5c40] dark:text-[#b18a62]">
                             Catalogue
                         </p>
                         <h1 className="mt-1.5 font-serif text-[24px] leading-none text-foreground">

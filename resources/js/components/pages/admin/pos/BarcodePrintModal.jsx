@@ -459,7 +459,7 @@ const BarcodePrintModal = ({ products, onClose, formatPrice }) => {
             <div className="relative flex max-h-[88vh] w-[94vw] max-w-7xl flex-col overflow-hidden border border-border bg-background">
                 <div className="flex shrink-0 items-center justify-between gap-4 border-b border-border px-5 py-4">
                     <div>
-                        <p className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#7a5c40]">
+                        <p className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#7a5c40] dark:text-[#b18a62]">
                             Labels
                         </p>
                         <h2 className="mt-1.5 font-serif text-[22px] leading-none text-foreground">
