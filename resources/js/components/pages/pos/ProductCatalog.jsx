@@ -1,210 +1,180 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-    Search, 
-    Filter, 
-    Check, 
-    ChevronDown, 
-    Package, 
-    Hash, 
-    Tag, 
-    Info, 
-    DollarSign,
-    Barcode,
-    Layers,
-    Activity,
-    X
-} from 'lucide-react';
+import React, {
+    useState,
+    useEffect,
+    useMemo,
+    useCallback,
+    useRef,
+} from 'react';
+import { Check, ChevronDown, Hash, Layers, Activity, Tag } from 'lucide-react';
 import { LumaSpin } from '@/components/ui/luma-spin';
 import axios from 'axios';
 import { usePOS } from './POSContext';
+import HouseSelect from '../../common/HouseSelect';
 
-// --- Animation Variants ---
-// Animations removed for performance on large lists
+const MICRO =
+    'text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground';
+const FIELD =
+    'h-[46px] w-full border border-border bg-card px-3 text-[11.5px] uppercase tracking-[0.1em] text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground/50 focus:border-foreground/30';
 
 // --- Sub-Components ---
 
-const ProductLogRow = React.memo(React.forwardRef(({ product, isSelected, onToggleSelect }, ref) => {
-    return (
-        <div 
-            ref={ref}
-            className="border-b border-black/5 dark:border-border last:border-0 hover:z-10 relative"
-            onClick={() => onToggleSelect(product)}
-        >
-            <div
-                className={`w-full min-h-13 flex items-center transition-all cursor-pointer hover:bg-black/[0.02] dark:hover:bg-card active:bg-black/[0.04] dark:active:bg-background ${isSelected ? 'bg-primary/10' : ''}`}
-            >
-                {/* Selection Indicator Bar - Absolute to prevent shifting */}
-                {isSelected && <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary z-10" />}
+const ProductLogRow = React.memo(
+    React.forwardRef(({ product, isSelected, onToggleSelect }, ref) => {
+        const low = product.stock_qty <= 5;
 
-                {/* Custom Checkbox */}
-                <div className="w-16 h-13 border-r border-black/5 dark:border-border flex items-center justify-center transition-all flex-shrink-0">
-                    <div className={`w-4 h-4 rounded-md border-2 flex items-center justify-center transition-all ${isSelected ? 'bg-primary border-primary' : 'border-black/10 dark:border-border group-hover:border-primary/40'}`}>
-                        {isSelected && <Check size={10} className="text-white dark:text-black font-black" />}
+        return (
+            <div ref={ref} className="relative">
+                {isSelected && (
+                    <span
+                        aria-hidden
+                        className="absolute inset-y-0 left-0 w-0.5 bg-primary"
+                    />
+                )}
+                <div
+                    onClick={() => onToggleSelect(product)}
+                    className={`flex min-h-[52px] cursor-pointer items-center border-b border-border transition-colors duration-150 last:border-0 ${
+                        isSelected ? 'bg-secondary' : 'hover:bg-secondary/60'
+                    }`}
+                >
+                    {/* Custom Checkbox */}
+                    <div className="flex w-16 shrink-0 items-center justify-center border-r border-border">
+                        <span
+                            className={`grid h-4 w-4 place-items-center border transition-colors duration-150 ${
+                                isSelected
+                                    ? 'border-primary bg-primary'
+                                    : 'border-border'
+                            }`}
+                        >
+                            {isSelected && (
+                                <Check
+                                    size={10}
+                                    strokeWidth={3}
+                                    className="text-primary-foreground"
+                                />
+                            )}
+                        </span>
                     </div>
-                </div>
 
-                <div className="w-32 border-r border-black/5 dark:border-border px-4 h-13 flex items-center flex-shrink-0">
-                    <div className={`px-2 py-0.5 rounded-lg text-[11px] font-black uppercase tracking-widest ${
-                        product.stock_qty > 0 
-                            ? 'bg-green-500/10 text-green-500 dark:text-green-400' 
-                            : 'bg-red-500/10 text-red-500 dark:text-red-400'
-                    }`}>
-                        {product.stock_qty > 0 ? 'In Stock' : 'Out Stock'}
+                    <div className="flex w-32 shrink-0 items-center gap-2 border-r border-border px-4">
+                        <span
+                            aria-hidden
+                            className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                                product.stock_qty > 0
+                                    ? 'bg-foreground/40'
+                                    : 'bg-destructive'
+                            }`}
+                        />
+                        <span
+                            className={`text-[10px] uppercase tracking-[0.1em] ${
+                                product.stock_qty > 0
+                                    ? 'text-muted-foreground'
+                                    : 'text-destructive'
+                            }`}
+                        >
+                            {product.stock_qty > 0 ? 'In stock' : 'Out'}
+                        </span>
                     </div>
-                </div>
 
-                <div className="w-40 border-r border-black/5 dark:border-border px-5 h-13 flex items-center flex-shrink-0 font-mono text-[13px] font-black text-primary tracking-tighter truncate">
-                    {product.sku}
-                </div>
+                    <div className="w-40 shrink-0 truncate border-r border-border px-4 font-mono text-[11.5px] uppercase tracking-wide text-muted-foreground">
+                        {product.sku}
+                    </div>
 
-                <div className="flex-1 border-r border-black/5 dark:border-border px-6 h-13 flex items-center min-w-0 overflow-hidden">
-                    <p className={`text-[14px] font-black uppercase tracking-wider truncate transition-colors ${isSelected ? 'text-primary' : 'text-gray-900 dark:text-foreground'}`}>
-                        {product.display_name || product.name}
-                    </p>
-                </div>
+                    <div className="flex h-full min-w-0 flex-1 items-center overflow-hidden border-r border-border px-4">
+                        <p className="truncate text-[13.5px] text-foreground">
+                            {product.display_name || product.name}
+                        </p>
+                    </div>
 
-                <div className="w-28 border-r border-black/5 dark:border-border px-4 h-13 flex items-center justify-center">
-                    <span className={`font-mono text-[12px] font-black px-3 py-1 rounded-xl border ${product.stock_qty <= 5 ? 'bg-red-500/10 border-red-500/20 text-red-500' : 'bg-black/5 dark:bg-background border-black/10 dark:border-border text-gray-500/60 dark:text-muted-foreground/40'}`}>
-                        {product.stock_qty}
-                    </span>
-                </div>
+                    <div className="flex w-24 shrink-0 items-center justify-center border-r border-border px-3">
+                        <span
+                            className={`font-mono text-[12px] tabular-nums ${
+                                low
+                                    ? 'text-destructive'
+                                    : 'text-muted-foreground'
+                            }`}
+                        >
+                            {product.stock_qty}
+                        </span>
+                    </div>
 
-                <div className="w-36 px-6 h-13 flex items-center justify-end font-mono text-[16px] font-black text-gray-900 dark:text-foreground pr-8">
-                    ${parseFloat(product.price).toLocaleString()}
+                    <div className="flex w-32 shrink-0 items-center justify-end px-4 font-mono text-[14px] tabular-nums text-foreground">
+                        ${parseFloat(product.price).toLocaleString()}
+                    </div>
                 </div>
             </div>
-        </div>
-    );
-}));
+        );
+    })
+);
 
-const FilterPanel = ({ filters, categories, onChange, totalResults, searchQuery, onSearchQueryChange }) => {
-    const [isGroupOpen, setIsGroupOpen] = useState(false);
-    const [dropUp, setDropUp] = useState(false);
-    const triggerRef = useRef(null);
-    const stockOptions = ["all", "in-stock", "out-of-stock"];
-
-    const toggleFilter = (category, value) => {
-        const current = Array.isArray(filters[category]) ? filters[category] : [filters[category]];
-        const isSelected = current.includes(value);
-
-        let updated;
-        if (category === 'stockStatus') {
-            updated = value;
-        } else {
-            updated = isSelected
-                ? current.filter(entry => entry !== value)
-                : [...current, value];
-        }
-
-        onChange({
-            ...filters,
-            [category]: updated,
-        });
-    };
+const FilterPanel = ({
+    filters,
+    categories,
+    onChange,
+    totalResults,
+    searchQuery,
+    onSearchQueryChange,
+}) => {
+    const stockOptions = [
+        { value: 'all', label: 'All' },
+        { value: 'in-stock', label: 'In stock' },
+        { value: 'out-of-stock', label: 'Out' },
+    ];
 
     const clearAll = () => {
         onChange({
             categories: [],
             stockStatus: 'all',
-            name: "",
-            attribute: "",
-            code: "",
+            name: '',
+            attribute: '',
+            code: '',
         });
     };
 
-    const hasActiveFilters = filters.categories.length > 0 || filters.stockStatus !== 'all' || filters.name || filters.attribute || filters.code;
+    const hasActiveFilters =
+        filters.categories.length > 0 ||
+        filters.stockStatus !== 'all' ||
+        filters.name ||
+        filters.attribute ||
+        filters.code;
 
     return (
-        <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="flex h-full flex-col space-y-8 overflow-y-auto bg-background p-8 no-scrollbar"
-        >
-            <div className="flex items-center justify-between">
-                <div>
-                    <h3 className="text-[18px] font-black uppercase tracking-[0.25em] text-gray-900 dark:text-foreground">Filter</h3>
-                    <p className="text-[10px] font-bold text-gray-400 dark:text-muted-foreground/40 uppercase tracking-widest mt-1">{totalResults} matches</p>
-                </div>
+        <div className="noscrollbar flex h-full flex-col gap-6 overflow-y-auto bg-background p-5">
+            <div className="flex items-baseline justify-between border-b border-border pb-3">
+                <p className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+                    {totalResults} match{totalResults === 1 ? '' : 'es'}
+                </p>
                 {hasActiveFilters && (
                     <button
                         onClick={clearAll}
-                        className="text-[10px] font-black uppercase tracking-widest text-primary hover:underline"
+                        className="text-[10.5px] uppercase tracking-[0.14em] text-primary transition-colors duration-150 hover:text-foreground"
                     >
                         Reset
                     </button>
                 )}
             </div>
 
-            {/* Specialized Search Hub */}
-            <div className="space-y-6">
-                <div className="space-y-3">
-                    <p className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-400 dark:text-muted-foreground/40 flex items-center gap-3">
-                        <Tag size={12} /> Search Name
-                    </p>
-                    <div className="relative">
-                        <input
-                            type="text"
-                            placeholder="PRODUCT NAME..."
-                            value={filters.name || ""}
-                            onChange={(e) => onChange({...filters, name: e.target.value})}
-                            className="w-full bg-white dark:bg-card border-2 border-black/5 dark:border-border focus:border-primary rounded-xl py-3.5 pl-5 pr-10 text-[12px] font-black uppercase tracking-widest outline-none transition-all text-gray-900 dark:text-foreground placeholder:text-gray-300 dark:placeholder:text-muted-foreground/20"
-                        />
-                    </div>
-                </div>
-
-                <div className="space-y-3">
-                    <p className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-400 dark:text-muted-foreground/40 flex items-center gap-3">
-                        <Layers size={12} /> Search Attribute
-                    </p>
-                    <div className="relative">
-                        <input
-                            type="text"
-                            placeholder="SIZE, FABRIC, ETC..."
-                            value={filters.attribute || ""}
-                            onChange={(e) => onChange({...filters, attribute: e.target.value})}
-                            className="w-full bg-white dark:bg-card border-2 border-black/5 dark:border-border focus:border-primary rounded-xl py-3.5 pl-5 pr-10 text-[12px] font-black uppercase tracking-widest outline-none transition-all text-gray-900 dark:text-foreground placeholder:text-gray-300 dark:placeholder:text-muted-foreground/20"
-                        />
-                    </div>
-                </div>
-
-                <div className="space-y-3">
-                    <p className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-400 dark:text-muted-foreground/40 flex items-center gap-3">
-                        <Hash size={12} /> Search Code
-                    </p>
-                    <div className="relative">
-                        <input
-                            type="text"
-                            placeholder="SKU OR ID..."
-                            value={filters.code || ""}
-                            onChange={(e) => onChange({...filters, code: e.target.value})}
-                            className="w-full bg-white dark:bg-card border-2 border-black/5 dark:border-border focus:border-primary rounded-xl py-3.5 pl-5 pr-10 text-[12px] font-black uppercase tracking-widest outline-none transition-all text-gray-900 dark:text-foreground placeholder:text-gray-300 dark:placeholder:text-muted-foreground/20"
-                        />
-                    </div>
-                </div>
-            </div>
-
             {/* Availability */}
-            <div className="space-y-4">
-                <p className="text-[12px] font-black uppercase tracking-[0.2em] text-gray-400 dark:text-muted-foreground/40 flex items-center gap-3">
-                    <Activity size={14} /> Availability
-                </p>
-                <div className="space-y-2">
+            <div>
+                <p className={`mb-2 ${MICRO}`}>Availability</p>
+                <div className="grid grid-cols-3 gap-px border border-border bg-border">
                     {stockOptions.map((opt) => {
-                        const selected = filters.stockStatus === opt;
+                        const selected = filters.stockStatus === opt.value;
                         return (
                             <button
-                                key={opt}
-                                onClick={() => toggleFilter("stockStatus", opt)}
-                                className={`flex w-full items-center justify-between px-6 py-4 rounded-xl border-2 text-[11px] font-black uppercase tracking-widest transition-all ${
+                                key={opt.value}
+                                onClick={() =>
+                                    onChange({
+                                        ...filters,
+                                        stockStatus: opt.value,
+                                    })
+                                }
+                                className={`py-2 text-[10.5px] uppercase tracking-[0.1em] transition-colors duration-150 ${
                                     selected
-                                        ? "border-primary bg-primary/10 text-primary shadow-none"
-                                        : "border-transparent bg-white dark:bg-card text-gray-500 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-border/50"
+                                        ? 'bg-primary text-primary-foreground'
+                                        : 'bg-card text-muted-foreground hover:text-foreground'
                                 }`}
                             >
-                                {opt.replace('-', ' ')}
-                                {selected && <Check className="h-4 w-4" />}
+                                {opt.label}
                             </button>
                         );
                     })}
@@ -212,81 +182,67 @@ const FilterPanel = ({ filters, categories, onChange, totalResults, searchQuery,
             </div>
 
             {/* Product Group */}
-            <div className="space-y-4">
-                <p className="text-[12px] font-black uppercase tracking-[0.2em] text-gray-400 dark:text-muted-foreground/40 flex items-center gap-3">
-                    <Layers size={14} /> Product Group
-                </p>
-                <div className="relative" ref={triggerRef}>
-                    <button
-                        onClick={() => {
-                            if (!isGroupOpen && triggerRef.current) {
-                                const rect = triggerRef.current.getBoundingClientRect();
-                                const spaceBelow = window.innerHeight - rect.bottom;
-                                setDropUp(spaceBelow < 300); // Popup if less than 300px below
-                            }
-                            setIsGroupOpen(!isGroupOpen);
-                        }}
-                        className={`w-full flex items-center justify-between px-6 py-4 bg-white dark:bg-card border-2 rounded-xl text-[13px] font-black uppercase tracking-widest transition-all ${isGroupOpen ? 'border-primary ring-4 ring-primary/5' : 'border-transparent text-gray-900 dark:text-foreground hover:bg-black/5 dark:hover:bg-border/50'}`}
-                    >
-                        <span className="truncate">{filters.categories[0] || 'All Groups'}</span>
-                        <motion.div
-                            animate={{ rotate: isGroupOpen ? 180 : 0 }}
-                            transition={{ duration: 0.2 }}
-                        >
-                            <ChevronDown size={18} className="text-primary" />
-                        </motion.div>
-                    </button>
+            <div>
+                <p className={`mb-2 ${MICRO}`}>Product group</p>
+                <HouseSelect
+                    id="catalogue-group"
+                    ariaLabel="Product group"
+                    variant="control"
+                    value={filters.categories[0] || ''}
+                    onChange={(val) =>
+                        onChange({ ...filters, categories: val ? [val] : [] })
+                    }
+                    options={[
+                        { label: 'All groups', value: '' },
+                        ...categories.map((cat) => ({
+                            label: cat,
+                            value: cat,
+                        })),
+                    ]}
+                    placeholder="All groups"
+                />
+            </div>
 
-                    <AnimatePresence>
-                        {isGroupOpen && (
-                            <>
-                                <motion.div 
-                                    initial={{ opacity: 0 }}
-                                    animate={{ opacity: 1 }}
-                                    exit={{ opacity: 0 }}
-                                    onClick={() => setIsGroupOpen(false)}
-                                    className="fixed inset-0 z-40"
-                                />
-                                <motion.div
-                                    initial={{ opacity: 0, y: dropUp ? 12 : -12, scale: 0.95 }}
-                                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                                    exit={{ opacity: 0, y: dropUp ? 12 : -12, scale: 0.95 }}
-                                    transition={{ duration: 0.2 }}
-                                    className={`absolute ${dropUp ? 'bottom-full mb-3' : 'top-full mt-3'} left-0 right-0 bg-white dark:bg-card border-2 border-black/10 dark:border-border rounded-2xl shadow-none overflow-hidden z-50`}
-                                >
-                                    <div className="max-h-72 overflow-y-auto no-scrollbar py-2">
-                                        <button 
-                                            onClick={() => {
-                                                onChange({ ...filters, categories: [] });
-                                                setIsGroupOpen(false);
-                                            }}
-                                            className={`w-full px-6 py-4 text-[11px] font-black uppercase tracking-widest text-left transition-all flex items-center justify-between ${filters.categories.length === 0 ? 'bg-primary text-white dark:text-black' : 'text-gray-400 dark:text-muted-foreground/40 hover:bg-black/5 dark:hover:bg-border/50'}`}
-                                        >
-                                            All Groups
-                                            {filters.categories.length === 0 && <Check size={14} />}
-                                        </button>
-                                        <div className="h-px bg-black/5 dark:bg-border/50 mx-3 my-1" />
-                                        {categories.map((cat) => (
-                                            <button
-                                                key={cat}
-                                                onClick={() => {
-                                                    onChange({ ...filters, categories: [cat] });
-                                                    setIsGroupOpen(false);
-                                                }}
-                                                className={`w-full px-6 py-5 text-[13px] font-black uppercase tracking-widest text-left transition-all flex items-center justify-between ${filters.categories.includes(cat) ? 'bg-primary text-white dark:text-black' : 'text-gray-500 dark:text-muted-foreground hover:bg-black/5 dark:hover:bg-border/50 hover:text-primary'}`}
-                                            >
-                                                {cat}
-                                                {filters.categories.includes(cat) && <Check size={16} />}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </motion.div>
-                            </>
-                        )}
-                    </AnimatePresence>
+            {/* Specialised Search */}
+            <div className="flex flex-col gap-4">
+                <div>
+                    <p className={`mb-2 ${MICRO}`}>Name</p>
+                    <input
+                        type="text"
+                        placeholder="Product name"
+                        value={filters.name || ''}
+                        onChange={(e) =>
+                            onChange({ ...filters, name: e.target.value })
+                        }
+                        className={FIELD}
+                    />
+                </div>
+                <div>
+                    <p className={`mb-2 ${MICRO}`}>Attribute</p>
+                    <input
+                        type="text"
+                        placeholder="Size, fabric, colour"
+                        value={filters.attribute || ''}
+                        onChange={(e) =>
+                            onChange({ ...filters, attribute: e.target.value })
+                        }
+                        className={FIELD}
+                    />
+                </div>
+                <div>
+                    <p className={`mb-2 ${MICRO}`}>Code</p>
+                    <input
+                        type="text"
+                        placeholder="SKU or barcode"
+                        value={filters.code || ''}
+                        onChange={(e) =>
+                            onChange({ ...filters, code: e.target.value })
+                        }
+                        className={FIELD}
+                    />
                 </div>
             </div>
-        </motion.div>
+        </div>
     );
 };
 
@@ -294,13 +250,13 @@ const FilterPanel = ({ filters, categories, onChange, totalResults, searchQuery,
 
 const ProductCatalog = ({ onSearchClick }) => {
     const { addItem, addItems } = usePOS();
-    
+
     const initialFilters = {
         categories: [],
         stockStatus: 'all',
-        name: "",
-        attribute: "",
-        code: "",
+        name: '',
+        attribute: '',
+        code: '',
     };
 
     const getInitialCache = () => {
@@ -316,7 +272,9 @@ const ProductCatalog = ({ onSearchClick }) => {
     const initialCache = getInitialCache();
 
     const [products, setProducts] = useState(initialCache || []);
-    const [categories, setCategories] = useState(window.__posCategoryCache || []);
+    const [categories, setCategories] = useState(
+        window.__posCategoryCache || []
+    );
     const [loading, setLoading] = useState(!initialCache);
     const [filters, setFilters] = useState(initialFilters);
     const [selectedProducts, setSelectedProducts] = useState(new Map());
@@ -331,11 +289,16 @@ const ProductCatalog = ({ onSearchClick }) => {
     // Fetch categories
     useEffect(() => {
         const fetchCategories = async () => {
-            if (window.__posCategoryCache && window.__posCategoryCache.length > 0) {
+            if (
+                window.__posCategoryCache &&
+                window.__posCategoryCache.length > 0
+            ) {
                 setCategories(window.__posCategoryCache);
             }
             try {
-                const response = await axios.get('/api/v1/admin/pos/products/categories');
+                const response = await axios.get(
+                    '/api/v1/admin/pos/products/categories'
+                );
                 window.__posCategoryCache = response.data;
                 setCategories(response.data);
             } catch (err) {
@@ -348,9 +311,9 @@ const ProductCatalog = ({ onSearchClick }) => {
     // Load data from API
     const fetchProducts = useCallback(async () => {
         const cacheKey = JSON.stringify(filters);
-        
+
         if (!window.__posProductCache) window.__posProductCache = {};
-        
+
         if (window.__posProductCache[cacheKey]) {
             setProducts(window.__posProductCache[cacheKey]);
             setLoading(false);
@@ -364,10 +327,18 @@ const ProductCatalog = ({ onSearchClick }) => {
                     name: filters.name,
                     attribute: filters.attribute,
                     code: filters.code,
-                    category: filters.categories.length > 0 ? filters.categories.join(',') : '',
-                    in_stock: filters.stockStatus === 'in-stock' ? 1 : (filters.stockStatus === 'out-of-stock' ? 0 : ''),
-                    per_page: 100
-                }
+                    category:
+                        filters.categories.length > 0
+                            ? filters.categories.join(',')
+                            : '',
+                    in_stock:
+                        filters.stockStatus === 'in-stock'
+                            ? 1
+                            : filters.stockStatus === 'out-of-stock'
+                              ? 0
+                              : '',
+                    per_page: 100,
+                },
             });
             window.__posProductCache[cacheKey] = response.data.data;
             setProducts(response.data.data);
@@ -396,15 +367,15 @@ const ProductCatalog = ({ onSearchClick }) => {
         setFilters({
             categories: [],
             stockStatus: 'all',
-            name: "",
-            attribute: "",
-            code: "",
+            name: '',
+            attribute: '',
+            code: '',
         });
         setSelectedProducts(new Map());
     }, []);
 
     const toggleSelect = useCallback((product) => {
-        setSelectedProducts(prevSelected => {
+        setSelectedProducts((prevSelected) => {
             const newSelected = new Map(prevSelected);
             if (newSelected.has(product.id)) {
                 newSelected.delete(product.id);
@@ -421,24 +392,32 @@ const ProductCatalog = ({ onSearchClick }) => {
         if (onSearchClick) onSearchClick();
     };
 
+    const allSelected =
+        selectedProducts.size === products.length && products.length > 0;
+
     return (
-        <div className="h-full w-full flex flex-col bg-background overflow-hidden rounded-2xl border border-black/10 dark:border-border shadow-none">
-            {/* Header - Clean & Minimalist */}
-            <div className="border-b-2 border-black/5 dark:border-border bg-background p-6 sticky top-0 z-30">
-                <div className="flex items-center justify-between">
+        <div className="flex h-full w-full flex-col overflow-hidden border border-border bg-background">
+            {/* Header */}
+            <div className="sticky top-0 z-30 shrink-0 border-b border-border bg-card px-5 py-4">
+                <div className="flex items-end justify-between gap-4">
                     <div>
-                        <h1 className="text-[20px] font-black uppercase tracking-[0.4em] text-gray-900 dark:text-foreground leading-none">Catalog</h1>
-                        <p className="text-[11px] font-bold text-gray-400 dark:text-muted-foreground/40 uppercase tracking-widest mt-2 flex items-center gap-3">
-                            <Hash size={12} className="text-primary" /> Product Inventory System
+                        <p className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#7a5c40]">
+                            Catalogue
                         </p>
+                        <h1 className="mt-1.5 font-serif text-[24px] leading-none text-foreground">
+                            Find a product
+                        </h1>
                     </div>
+                    <p className="pb-1 text-[11.5px] tabular-nums text-muted-foreground">
+                        {products.length} shown
+                    </p>
                 </div>
             </div>
 
             {/* Main Area */}
             <div className="flex flex-1 overflow-hidden">
                 {/* Sidebar Filter Hub */}
-                <div className="overflow-hidden border-r-2 border-black/5 dark:border-border h-full w-[340px]">
+                <div className="h-full w-[300px] shrink-0 overflow-hidden border-r border-border">
                     <FilterPanel
                         filters={filters}
                         categories={categories}
@@ -447,131 +426,143 @@ const ProductCatalog = ({ onSearchClick }) => {
                     />
                 </div>
 
-                <div className="flex-1 flex flex-col h-full bg-background">
+                <div className="flex h-full flex-1 flex-col bg-background">
                     {/* List Header */}
-                    <div className="bg-black/[0.02] dark:bg-card border-b-2 border-black/5 dark:border-border flex items-center text-[10px] font-black uppercase tracking-[0.3em] text-gray-400 dark:text-muted-foreground/40 sticky top-0 z-20 transition-colors">
-                        <div className="w-16 border-r border-black/5 dark:border-border flex items-center justify-center py-4">
-                            <button 
+                    <div className="sticky top-0 z-20 flex shrink-0 items-center border-b border-border bg-secondary">
+                        <div className="flex w-16 items-center justify-center border-r border-border py-2.5">
+                            <button
                                 onClick={() => {
-                                    if (selectedProducts.size === products.length && products.length > 0) {
+                                    if (allSelected) {
                                         setSelectedProducts(new Map());
                                     } else {
                                         const next = new Map();
-                                        products.forEach(p => next.set(p.id, p));
+                                        products.forEach((p) =>
+                                            next.set(p.id, p)
+                                        );
                                         setSelectedProducts(next);
                                     }
                                 }}
-                                className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all flex-shrink-0 ${selectedProducts.size === products.length && products.length > 0 ? 'bg-primary border-primary' : 'border-black/20 dark:border-border'}`}
+                                aria-label={
+                                    allSelected
+                                        ? 'Clear selection'
+                                        : 'Select all'
+                                }
+                                className={`grid h-4 w-4 place-items-center border transition-colors duration-150 ${
+                                    allSelected
+                                        ? 'border-primary bg-primary'
+                                        : 'border-border hover:border-foreground/40'
+                                }`}
                             >
-                                {selectedProducts.size === products.length && products.length > 0 && <Check size={12} className="text-white dark:text-black" />}
+                                {allSelected && (
+                                    <Check
+                                        size={10}
+                                        strokeWidth={3}
+                                        className="text-primary-foreground"
+                                    />
+                                )}
                             </button>
                         </div>
-                        <div className="w-32 border-r border-black/5 dark:border-border px-4 py-4">Status</div>
-                        <div className="w-40 border-r border-black/5 dark:border-border px-5 py-4">SKU</div>
-                        <div className="flex-1 border-r border-black/5 dark:border-border px-6 py-4">Product Name</div>
-                        <div className="w-28 border-r border-black/5 dark:border-border px-4 py-4 text-center">In Stock</div>
-                        <div className="w-36 px-6 py-4 text-right pr-8">Price</div>
+                        <div
+                            className={`w-32 border-r border-border px-4 py-2.5 ${MICRO}`}
+                        >
+                            Status
+                        </div>
+                        <div
+                            className={`w-40 border-r border-border px-4 py-2.5 ${MICRO}`}
+                        >
+                            SKU
+                        </div>
+                        <div
+                            className={`flex-1 border-r border-border px-4 py-2.5 ${MICRO}`}
+                        >
+                            Product name
+                        </div>
+                        <div
+                            className={`w-24 border-r border-border px-3 py-2.5 text-center ${MICRO}`}
+                        >
+                            In stock
+                        </div>
+                        <div className={`w-32 px-4 py-2.5 text-right ${MICRO}`}>
+                            Price
+                        </div>
                     </div>
 
-                    <div className="flex-1 overflow-y-auto attire-scrollbar relative">
-                        <AnimatePresence>
-                            {loading && products.length === 0 ? (
-                                <motion.div 
-                                    key="loader"
-                                    initial={{ opacity: 0 }}
-                                    animate={{ opacity: 1 }}
-                                    exit={{ opacity: 0 }}
-                                    transition={{ duration: 0.15 }}
-                                    className="h-full flex flex-col items-center justify-center space-y-10"
+                    <div className="attire-scrollbar relative flex-1 overflow-y-auto">
+                        {loading && products.length === 0 ? (
+                            <div className="flex h-full flex-col items-center justify-center gap-4">
+                                <LumaSpin size="lg" />
+                                <p className={MICRO}>Loading the catalogue</p>
+                            </div>
+                        ) : products.length === 0 ? (
+                            <div className="flex h-full flex-col items-center justify-center p-12 text-center">
+                                <Activity
+                                    size={28}
+                                    strokeWidth={1.4}
+                                    className="text-muted-foreground/40"
+                                />
+                                <p className="mt-4 text-[15px] text-foreground">
+                                    Nothing matches
+                                </p>
+                                <p className="mt-1.5 max-w-[300px] text-[12.5px] leading-relaxed text-muted-foreground">
+                                    Every filter is applied at once. Loosen one
+                                    and the list comes back.
+                                </p>
+                                <button
+                                    onClick={clearAll}
+                                    className="mt-5 h-9 border border-border px-4 text-[10.5px] uppercase tracking-[0.14em] text-foreground transition-colors duration-150 hover:bg-secondary"
                                 >
-                                    <LumaSpin size="lg" />
-                                    <p className="text-[13px] font-black uppercase tracking-[0.4em] text-gray-500 dark:text-muted-foreground/40 animate-pulse">Syncing Inventory...</p>
-                                </motion.div>
-                            ) : products.length === 0 ? (
-                                <motion.div 
-                                    key="empty"
-                                    initial={{ opacity: 0, y: 8 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ duration: 0.2 }}
-                                    className="h-full flex flex-col items-center justify-center p-20 text-center"
-                                >
-                                    <Activity size={64} className="text-gray-200 dark:text-border mb-8" />
-                                    <h3 className="text-[18px] font-black uppercase tracking-[0.2em] text-gray-400 dark:text-muted-foreground/40">Zero Results Found</h3>
-                                    <p className="text-[12px] text-gray-500 dark:text-muted-foreground/60 mt-4 max-w-sm">Try adjusting your filters or search terms for better accuracy.</p>
-                                    <button 
-                                        onClick={clearAll}
-                                        className="mt-12 px-10 py-5 bg-primary/10 border-2 border-primary/20 text-primary text-[12px] font-black uppercase tracking-widest rounded-2xl hover:bg-primary hover:text-white dark:hover:text-black transition-all shadow-none"
-                                    >
-                                        Clear All Filters
-                                    </button>
-                                </motion.div>
-                            ) : (
-                                <div 
-                                    key="results"
-                                    className="divide-y-2 divide-black/5 dark:divide-border/30"
-                                >
-                                    {(isAnimating ? products.slice(0, 10) : products).map((product) => (
-                                        <ProductLogRow
-                                            key={product.id}
-                                            product={product}
-                                            isSelected={selectedProducts.has(product.id)}
-                                            onToggleSelect={toggleSelect}
-                                        />
-                                    ))}
-                                </div>
-                            )}
-                        </AnimatePresence>
+                                    Clear all filters
+                                </button>
+                            </div>
+                        ) : (
+                            <div>
+                                {(isAnimating
+                                    ? products.slice(0, 10)
+                                    : products
+                                ).map((product) => (
+                                    <ProductLogRow
+                                        key={product.id}
+                                        product={product}
+                                        isSelected={selectedProducts.has(
+                                            product.id
+                                        )}
+                                        onToggleSelect={toggleSelect}
+                                    />
+                                ))}
+                            </div>
+                        )}
                     </div>
+
+                    {/* Selection bar, in the flow */}
+                    {selectedProducts.size > 0 && (
+                        <div className="flex shrink-0 items-center justify-between gap-4 border-t border-border bg-secondary px-4 py-2.5">
+                            <p className="text-[11.5px] tabular-nums text-foreground">
+                                {selectedProducts.size} item
+                                {selectedProducts.size !== 1 ? 's' : ''}{' '}
+                                selected
+                            </p>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    onClick={() =>
+                                        setSelectedProducts(new Map())
+                                    }
+                                    className="h-9 border border-border px-3 text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground transition-colors duration-150 hover:text-foreground"
+                                >
+                                    Clear
+                                </button>
+                                <button
+                                    onClick={handleBatchAdd}
+                                    className="h-9 bg-primary px-4 text-[10.5px] uppercase tracking-[0.14em] text-primary-foreground transition-colors duration-150 hover:opacity-90"
+                                >
+                                    Add to order
+                                </button>
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
-
-            {/* Floating Action Bar */}
-            <AnimatePresence>
-                {selectedProducts.size > 0 && (
-                    <motion.div
-                        initial={{ y: 80, opacity: 0, scale: 0.96 }}
-                        animate={{ y: 0, opacity: 1, scale: 1 }}
-                        exit={{ y: 80, opacity: 0, scale: 0.96 }}
-                        transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
-                        style={{ willChange: 'transform, opacity' }}
-                        className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[100]"
-                    >
-                        <div className="flex items-center gap-1 bg-white/90 dark:bg-card/95 backdrop-blur-xl border border-black/10 dark:border-border rounded-full shadow-lg shadow-black/10 dark:shadow-black/40 px-2 py-2">
-
-                            {/* Count Badge */}
-                            <div className="flex items-center gap-2.5 pl-3 pr-4">
-                                <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
-                                    <span className="text-[10px] font-black text-white dark:text-black leading-none">{selectedProducts.size}</span>
-                                </div>
-                                <span className="text-[11px] font-black uppercase tracking-widest text-gray-500 dark:text-muted-foreground whitespace-nowrap">
-                                    item{selectedProducts.size !== 1 ? 's' : ''} selected
-                                </span>
-                            </div>
-
-                            {/* Divider */}
-                            <div className="w-px h-5 bg-black/10 dark:bg-border mx-1 flex-shrink-0" />
-
-                            {/* Clear */}
-                            <button
-                                onClick={() => setSelectedProducts(new Map())}
-                                className="px-3 py-2 text-[11px] font-black uppercase tracking-widest text-gray-400 dark:text-muted-foreground/60 hover:text-gray-700 dark:hover:text-foreground transition-colors rounded-full hover:bg-black/5 dark:hover:bg-white/5"
-                            >
-                                Clear
-                            </button>
-
-                            {/* Add Button */}
-                            <button
-                                onClick={handleBatchAdd}
-                                className="px-5 py-2.5 bg-primary text-white dark:text-black text-[11px] font-black uppercase tracking-widest rounded-full hover:opacity-90 active:scale-95 transition-all"
-                            >
-                                Add to Cart
-                            </button>
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
         </div>
     );
-}
+};
 
 export default ProductCatalog;
