@@ -20,6 +20,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useToast } from '../../ui/toast';
 import { useAdmin } from './AdminContext';
 import { AIThinkingBlock } from '../../ui/ai-thinking-block';
+import HouseSelect from '../../common/HouseSelect';
 
 /**
  * Design system for this surface (deliberately small):
@@ -29,10 +30,11 @@ import { AIThinkingBlock } from '../../ui/ai-thinking-block';
  *            --primary is the gold #f5a81c and white-on-gold fails contrast.
  *            Primary actions use `bg-foreground text-background` (neutral,
  *            high contrast in both themes) rather than bg-primary.
- * Radius   - containers/cards/bubbles = rounded-xl, interactive controls =
- *            rounded-lg, inline chips = rounded-md. Nothing else.
+ * Radius   - none. Every surface is a rectangle on a hairline, like the rest of
+ *            the admin.
  * Motion   - message entry only (opacity plus a small rise), reduced-motion aware.
- * Status   - emerald/amber/rose reserved for real data state, never decoration.
+ * Status   - one ink ramp: full ink for good, muted for neutral, destruct for a
+ *            failure. No colour-coding beyond that.
  */
 
 const SUGGESTIONS = [
@@ -86,7 +88,7 @@ function renderInline(text) {
             return (
                 <code
                     key={i}
-                    className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[12.5px] text-foreground"
+                    className="bg-muted px-1.5 py-0.5 font-mono text-[12.5px] text-foreground"
                 >
                     {part.slice(1, -1)}
                 </code>
@@ -108,25 +110,32 @@ function renderTableCell(cell) {
     // Semantic state only - these carry real meaning in the data.
     const positive = ['active', 'yes', 'completed', 'done', 'approved'];
     const caution = ['low stock', 'pending', 'processing'];
-    const negative = ['out of stock', 'cancelled', 'no', 'inactive', 'void', 'refunded'];
+    const negative = [
+        'out of stock',
+        'cancelled',
+        'no',
+        'inactive',
+        'void',
+        'refunded',
+    ];
 
     if (positive.includes(lower)) {
         return (
-            <span className="inline-flex rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[11.5px] font-medium text-emerald-700 dark:text-emerald-400">
+            <span className="inline-flex bg-secondary px-1.5 py-0.5 text-[11.5px] font-medium text-foreground">
                 {trimmed}
             </span>
         );
     }
     if (caution.includes(lower)) {
         return (
-            <span className="inline-flex rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[11.5px] font-medium text-amber-700 dark:text-amber-400">
+            <span className="inline-flex bg-secondary px-1.5 py-0.5 text-[11.5px] font-medium text-muted-foreground">
                 {trimmed}
             </span>
         );
     }
     if (negative.includes(lower)) {
         return (
-            <span className="inline-flex rounded-md bg-rose-500/10 px-1.5 py-0.5 text-[11.5px] font-medium text-rose-700 dark:text-rose-400">
+            <span className="inline-flex bg-secondary px-1.5 py-0.5 text-[11.5px] font-medium text-destructive">
                 {trimmed}
             </span>
         );
@@ -141,7 +150,11 @@ function renderTableCell(cell) {
     }
 
     if (/^#\d+$/.test(trimmed)) {
-        return <span className="font-mono text-[12px] text-muted-foreground">{trimmed}</span>;
+        return (
+            <span className="font-mono text-[12px] text-muted-foreground">
+                {trimmed}
+            </span>
+        );
     }
 
     return renderInline(trimmed);
@@ -154,7 +167,9 @@ function MarkdownTable({ headers, rows, idKey }) {
         const cleanCell = (val) => {
             if (val === null || val === undefined) return '';
             let str = String(val).trim();
-            str = str.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`]/g, '');
+            str = str
+                .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+                .replace(/[*_`]/g, '');
             if (str.includes(',') || str.includes('"') || str.includes('\n')) {
                 return `"${str.replace(/"/g, '""')}"`;
             }
@@ -163,7 +178,11 @@ function MarkdownTable({ headers, rows, idKey }) {
 
         const headerLine = headers.map(cleanCell).join(',');
         const rowLines = rows.map((r) => {
-            const cells = Array.isArray(r.cells) ? r.cells : Array.isArray(r) ? r : [r];
+            const cells = Array.isArray(r.cells)
+                ? r.cells
+                : Array.isArray(r)
+                  ? r
+                  : [r];
             return cells.map(cleanCell).join(',');
         });
 
@@ -177,7 +196,9 @@ function MarkdownTable({ headers, rows, idKey }) {
     };
 
     const handleDownloadCsv = () => {
-        const blob = new Blob([generateCsv()], { type: 'text/csv;charset=utf-8;' });
+        const blob = new Blob([generateCsv()], {
+            type: 'text/csv;charset=utf-8;',
+        });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.setAttribute('href', url);
@@ -189,7 +210,10 @@ function MarkdownTable({ headers, rows, idKey }) {
     };
 
     return (
-        <div key={idKey} className="group/table my-4 overflow-hidden rounded-xl border border-border">
+        <div
+            key={idKey}
+            className="group/table my-4 overflow-hidden border border-border"
+        >
             <div className="flex items-center justify-between gap-3 border-b border-border bg-muted/40 px-3 py-1.5">
                 <span className="text-[11.5px] text-muted-foreground">
                     {rows.length} {rows.length === 1 ? 'row' : 'rows'}
@@ -199,10 +223,10 @@ function MarkdownTable({ headers, rows, idKey }) {
                     <button
                         type="button"
                         onClick={handleCopyCsv}
-                        className="inline-flex h-7 items-center gap-1.5 rounded-lg px-2 text-[11.5px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                        className="inline-flex h-7 items-center gap-1.5 px-2 text-[11.5px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                         {copied ? (
-                            <Check size={12} className="text-emerald-600 dark:text-emerald-400" />
+                            <Check size={12} className="text-primary" />
                         ) : (
                             <Copy size={12} />
                         )}
@@ -211,7 +235,7 @@ function MarkdownTable({ headers, rows, idKey }) {
                     <button
                         type="button"
                         onClick={handleDownloadCsv}
-                        className="inline-flex h-7 items-center gap-1.5 rounded-lg px-2 text-[11.5px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                        className="inline-flex h-7 items-center gap-1.5 px-2 text-[11.5px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                         <Download size={12} />
                         <span>CSV</span>
@@ -296,8 +320,15 @@ function getFollowUpChips(content) {
             label: 'Monthly sales target',
             prompt: 'Show current month sales target and actual performance.',
         });
-    } else if (text.includes('customer') || text.includes('client') || text.includes('profile')) {
-        chips.push({ label: 'Recent customers', prompt: 'Search and list recently active customers.' });
+    } else if (
+        text.includes('customer') ||
+        text.includes('client') ||
+        text.includes('profile')
+    ) {
+        chips.push({
+            label: 'Recent customers',
+            prompt: 'Search and list recently active customers.',
+        });
         chips.push({
             label: 'Gift requests',
             prompt: 'List any pending or processing customer gift requests.',
@@ -311,7 +342,10 @@ function getFollowUpChips(content) {
             label: "Today's appointments",
             prompt: 'What appointments are scheduled or pending for today?',
         });
-        chips.push({ label: 'Alteration orders', prompt: 'Show all alteration orders.' });
+        chips.push({
+            label: 'Alteration orders',
+            prompt: 'Show all alteration orders.',
+        });
     } else {
         chips.push({
             label: "Today's pulse",
@@ -331,7 +365,10 @@ function MarkdownRenderer({ content }) {
 
     // Strip any tool-call markup a model may leak into the content field.
     const sanitized = String(content)
-        .replace(/<function\s*[=:]\s*[A-Za-z0-9_.\-]+\s*>[\s\S]*?(?:<\/function>|$)/gi, '')
+        .replace(
+            /<function\s*[=:]\s*[A-Za-z0-9_.\-]+\s*>[\s\S]*?(?:<\/function>|$)/gi,
+            ''
+        )
         .replace(
             /<\/?(?:tool_calls?|tool_call|function|parameter|arg_key|arg_value)(?::[a-f0-9]+)?(?:\s*[=:]\s*[^>\s]*)?>/gi,
             ''
@@ -370,9 +407,14 @@ function MarkdownRenderer({ content }) {
         if (listItems.length === 0) return;
 
         // Auto-convert structured pipe list items into a table.
-        const pipeItems = listItems.filter((it) => (it.match(/\|/g) || []).length >= 2);
+        const pipeItems = listItems.filter(
+            (it) => (it.match(/\|/g) || []).length >= 2
+        );
 
-        if (pipeItems.length >= 2 && pipeItems.length >= listItems.length * 0.6) {
+        if (
+            pipeItems.length >= 2 &&
+            pipeItems.length >= listItems.length * 0.6
+        ) {
             const rows = listItems.map((item) => {
                 if ((item.match(/\|/g) || []).length < 2) return [item];
                 return item.split('|').map((part) => part.trim());
@@ -425,7 +467,8 @@ function MarkdownRenderer({ content }) {
         const trimmed = line.trim();
 
         const isTableLine =
-            (trimmed.startsWith('|') && (trimmed.match(/\|/g) || []).length >= 1) ||
+            (trimmed.startsWith('|') &&
+                (trimmed.match(/\|/g) || []).length >= 1) ||
             (!trimmed.startsWith('- ') &&
                 !trimmed.startsWith('* ') &&
                 (trimmed.match(/\|/g) || []).length >= 2);
@@ -439,14 +482,19 @@ function MarkdownRenderer({ content }) {
             if (rawCells.endsWith('|')) rawCells = rawCells.slice(0, -1);
 
             const cells = rawCells.split('|').map((c) => c.trim());
-            const isSeparator = cells.length > 0 && cells.every((c) => /^[:\s-]+$/.test(c));
+            const isSeparator =
+                cells.length > 0 && cells.every((c) => /^[:\s-]+$/.test(c));
             tableRows.push({ cells, isSeparator });
             continue;
         } else if (inTable) {
             flushTable(i);
         }
 
-        if (trimmed.startsWith('- ') || trimmed.startsWith('* ') || trimmed.startsWith('• ')) {
+        if (
+            trimmed.startsWith('- ') ||
+            trimmed.startsWith('* ') ||
+            trimmed.startsWith('• ')
+        ) {
             inList = true;
             listItems.push(trimmed.slice(2));
             continue;
@@ -456,7 +504,10 @@ function MarkdownRenderer({ content }) {
 
         if (trimmed.startsWith('### ')) {
             elements.push(
-                <h4 key={i} className="mb-1.5 mt-5 text-[13px] font-semibold text-foreground">
+                <h4
+                    key={i}
+                    className="mb-1.5 mt-5 text-[13px] font-semibold text-foreground"
+                >
                     {renderInline(trimmed.slice(4))}
                 </h4>
             );
@@ -481,12 +532,14 @@ function MarkdownRenderer({ content }) {
         }
 
         if (trimmed.startsWith('⚠') || trimmed.startsWith('Note:')) {
-            const body = trimmed.replace(/^⚠️?\s*/, '').replace(/^Note:\s*/, '');
+            const body = trimmed
+                .replace(/^⚠️?\s*/, '')
+                .replace(/^Note:\s*/, '');
 
             elements.push(
                 <div
                     key={i}
-                    className="my-3 rounded-lg border border-amber-500/25 bg-amber-500/[0.07] px-3.5 py-2.5 text-[13.5px] text-amber-800 dark:text-amber-300"
+                    className="my-3 border-l-2 border-l-destructive bg-secondary px-4 py-2.5 text-[13.5px] text-foreground"
                 >
                     {renderInline(body)}
                 </div>
@@ -509,7 +562,9 @@ function MarkdownRenderer({ content }) {
 
 export default function AiAgentChat() {
     const { user, activeOutlet, OUTLET_CONFIG } = useAdmin() || {};
-    const outletInfo = OUTLET_CONFIG?.[activeOutlet] || { label: 'Attire Lounge' };
+    const outletInfo = OUTLET_CONFIG?.[activeOutlet] || {
+        label: 'Attire Lounge',
+    };
     const outletLogo =
         outletInfo.logo ||
         'https://bucket-production-4ca0.up.railway.app/product-assets/uploads/asset/ALO.png';
@@ -540,12 +595,16 @@ export default function AiAgentChat() {
     const [historyIndex, setHistoryIndex] = useState(-1);
     const [draftInput, setDraftInput] = useState('');
     const [loading, setLoading] = useState(false);
-    const [thinkingText, setThinkingText] = useState('Evaluating query and preparing tools...');
+    const [thinkingText, setThinkingText] = useState(
+        'Evaluating query and preparing tools...'
+    );
     const [liveTools, setLiveTools] = useState([]);
     const [language, setLanguage] = useState(() => {
         try {
             return (
-                localStorage.getItem(`attire_ai_language_${user?.id || 'admin'}`) ||
+                localStorage.getItem(
+                    `attire_ai_language_${user?.id || 'admin'}`
+                ) ||
                 localStorage.getItem('attire_ai_language') ||
                 'en'
             );
@@ -577,7 +636,10 @@ export default function AiAgentChat() {
 
     useEffect(() => {
         try {
-            localStorage.setItem(`attire_ai_language_${user?.id || 'admin'}`, language);
+            localStorage.setItem(
+                `attire_ai_language_${user?.id || 'admin'}`,
+                language
+            );
             localStorage.setItem('attire_ai_language', language);
         } catch (e) {}
     }, [language, user?.id]);
@@ -594,14 +656,18 @@ export default function AiAgentChat() {
         if (bottomRef.current) {
             bottomRef.current.scrollIntoView({ behavior, block: 'end' });
         } else if (listRef.current) {
-            listRef.current.scrollTo({ top: listRef.current.scrollHeight, behavior });
+            listRef.current.scrollTo({
+                top: listRef.current.scrollHeight,
+                behavior,
+            });
         }
     }, []);
 
     const loadAiSettings = useCallback(async () => {
         try {
             const token =
-                localStorage.getItem('admin_token') || sessionStorage.getItem('admin_token');
+                localStorage.getItem('admin_token') ||
+                sessionStorage.getItem('admin_token');
 
             const res = await fetch('/api/v1/admin/ai/settings', {
                 headers: {
@@ -678,12 +744,16 @@ export default function AiAgentChat() {
     }, []);
 
     const handleVoiceInput = () => {
-        if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+        if (
+            !('webkitSpeechRecognition' in window) &&
+            !('SpeechRecognition' in window)
+        ) {
             toast.error('Voice dictation is not supported in this browser.');
             return;
         }
 
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const SpeechRecognition =
+            window.SpeechRecognition || window.webkitSpeechRecognition;
         const recognition = new SpeechRecognition();
 
         recognition.continuous = false;
@@ -696,7 +766,9 @@ export default function AiAgentChat() {
 
         recognition.onresult = (event) => {
             const transcript = event.results[0][0].transcript;
-            setInputValue((prev) => (prev ? `${prev} ${transcript}` : transcript));
+            setInputValue((prev) =>
+                prev ? `${prev} ${transcript}` : transcript
+            );
             setIsListening(false);
         };
 
@@ -711,13 +783,23 @@ export default function AiAgentChat() {
     };
 
     const handleSendMessage = async (textToSend = inputValue) => {
-        const text = (typeof textToSend === 'string' ? textToSend : inputValue).trim();
+        const text = (
+            typeof textToSend === 'string' ? textToSend : inputValue
+        ).trim();
         if (!text || loading) return;
 
-        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const next = [...messages, { role: 'user', content: text, timestamp: timeStr }];
+        const timeStr = new Date().toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+        });
+        const next = [
+            ...messages,
+            { role: 'user', content: text, timestamp: timeStr },
+        ];
 
-        setPromptHistory((prev) => [text, ...prev.filter((p) => p !== text)].slice(0, 50));
+        setPromptHistory((prev) =>
+            [text, ...prev.filter((p) => p !== text)].slice(0, 50)
+        );
         setHistoryIndex(-1);
         setDraftInput('');
 
@@ -734,8 +816,11 @@ export default function AiAgentChat() {
         const controller = new AbortController();
         abortRef.current = controller;
 
-        const token = localStorage.getItem('admin_token') || sessionStorage.getItem('admin_token');
-        const outlet = localStorage.getItem('admin_outlet_slug') || 'attire_lounge';
+        const token =
+            localStorage.getItem('admin_token') ||
+            sessionStorage.getItem('admin_token');
+        const outlet =
+            localStorage.getItem('admin_outlet_slug') || 'attire_lounge';
 
         try {
             const response = await fetch('/api/v1/admin/ai/chat', {
@@ -747,7 +832,10 @@ export default function AiAgentChat() {
                     ...(token ? { Authorization: `Bearer ${token}` } : {}),
                 },
                 body: JSON.stringify({
-                    messages: next.map(({ role, content }) => ({ role, content })),
+                    messages: next.map(({ role, content }) => ({
+                        role,
+                        content,
+                    })),
                     language,
                     outlet,
                     stream: true,
@@ -757,7 +845,9 @@ export default function AiAgentChat() {
 
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.message || `HTTP error ${response.status}`);
+                throw new Error(
+                    errorData.message || `HTTP error ${response.status}`
+                );
             }
 
             const reader = response.body.getReader();
@@ -801,13 +891,15 @@ export default function AiAgentChat() {
                         } else if (eventData.type === 'tool_end') {
                             setLiveTools((prev) =>
                                 prev.map((t) =>
-                                    (t.tool_call_id === eventData.tool_call_id ||
+                                    (t.tool_call_id ===
+                                        eventData.tool_call_id ||
                                         t.name === eventData.name) &&
                                     t.status === 'running'
                                         ? {
                                               ...t,
                                               status: 'done',
-                                              duration_ms: eventData.duration_ms,
+                                              duration_ms:
+                                                  eventData.duration_ms,
                                               summary: eventData.summary,
                                           }
                                         : t
@@ -818,7 +910,8 @@ export default function AiAgentChat() {
                             finalToolCalls = eventData.tool_calls || [];
                         } else if (eventData.type === 'error') {
                             throw new Error(
-                                eventData.message || 'An error occurred during AI processing.'
+                                eventData.message ||
+                                    'An error occurred during AI processing.'
                             );
                         }
                     } catch (err) {
@@ -837,7 +930,8 @@ export default function AiAgentChat() {
                 {
                     role: 'assistant',
                     content:
-                        finalReply || 'I processed your request but received an empty response.',
+                        finalReply ||
+                        'I processed your request but received an empty response.',
                     timestamp: assistantTime,
                     tool_calls: finalToolCalls,
                 },
@@ -845,7 +939,8 @@ export default function AiAgentChat() {
         } catch (error) {
             if (error.name === 'AbortError') return;
 
-            const errorMsg = error.message || 'Failed to communicate with the AI agent.';
+            const errorMsg =
+                error.message || 'Failed to communicate with the AI agent.';
             toast.error(errorMsg);
 
             setMessages((prev) => [
@@ -882,7 +977,10 @@ export default function AiAgentChat() {
                 e.preventDefault();
                 if (historyIndex === -1) setDraftInput(inputValue);
 
-                const nextIdx = Math.min(historyIndex + 1, promptHistory.length - 1);
+                const nextIdx = Math.min(
+                    historyIndex + 1,
+                    promptHistory.length - 1
+                );
                 setHistoryIndex(nextIdx);
                 setInputValue(promptHistory[nextIdx]);
             }
@@ -892,7 +990,9 @@ export default function AiAgentChat() {
 
                 const nextIdx = historyIndex - 1;
                 setHistoryIndex(nextIdx);
-                setInputValue(nextIdx === -1 ? draftInput : promptHistory[nextIdx]);
+                setInputValue(
+                    nextIdx === -1 ? draftInput : promptHistory[nextIdx]
+                );
             }
         }
     };
@@ -904,7 +1004,8 @@ export default function AiAgentChat() {
             setSavingModel(true);
 
             const token =
-                localStorage.getItem('admin_token') || sessionStorage.getItem('admin_token');
+                localStorage.getItem('admin_token') ||
+                sessionStorage.getItem('admin_token');
 
             const res = await fetch('/api/v1/admin/ai/settings', {
                 method: 'POST',
@@ -920,7 +1021,9 @@ export default function AiAgentChat() {
 
             const data = await res.json().catch(() => ({}));
             if (!res.ok || !data?.success) {
-                throw new Error(data?.message || 'Unable to update the AI model.');
+                throw new Error(
+                    data?.message || 'Unable to update the AI model.'
+                );
             }
 
             setModelPanelOpen(false);
@@ -947,7 +1050,9 @@ export default function AiAgentChat() {
     };
 
     const handleRetry = (idx) => {
-        const previousUserMsg = [...messages.slice(0, idx)].reverse().find((m) => m.role === 'user');
+        const previousUserMsg = [...messages.slice(0, idx)]
+            .reverse()
+            .find((m) => m.role === 'user');
         if (previousUserMsg) handleSendMessage(previousUserMsg.content);
     };
 
@@ -974,7 +1079,9 @@ export default function AiAgentChat() {
             return `[${m.timestamp || '-'}] ${role}:\n${m.content}\n`;
         });
 
-        const blob = new Blob([lines.join('\n---\n\n')], { type: 'text/plain' });
+        const blob = new Blob([lines.join('\n---\n\n')], {
+            type: 'text/plain',
+        });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -1003,25 +1110,26 @@ export default function AiAgentChat() {
     };
 
     const iconButton =
-        'inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30';
+        'inline-flex h-8 w-8 items-center justify-center text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground focus-visible:outline-none';
 
-    const modelShortName = (modelSettings.model || '').split('/').pop() || 'Model';
+    const modelShortName =
+        (modelSettings.model || '').split('/').pop() || 'Model';
 
     return (
         <div className="relative flex h-full w-full flex-col overflow-hidden bg-background text-foreground">
             {/* Header */}
-            <header className="z-10 flex shrink-0 items-center justify-between gap-3 border-b border-border bg-background px-4 py-2.5 sm:px-6">
+            <header className="z-10 flex shrink-0 items-center justify-between gap-3 border-b border-border bg-background px-4 py-3 sm:px-6">
                 <div className="flex min-w-0 items-center gap-2.5">
                     <img
                         src={outletLogo}
                         alt=""
                         className="h-6 w-auto max-w-[30px] shrink-0 object-contain"
                     />
-                    <h1 className="font-display truncate text-[15px] font-semibold leading-tight">
+                    <h1 className="truncate font-serif text-[17px] leading-tight">
                         {outletInfo.label} AI
                     </h1>
                     {modelShortName && modelShortName !== 'Model' && (
-                        <span className="hidden truncate rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground sm:inline">
+                        <span className="hidden truncate border border-border px-1.5 py-0.5 font-mono text-[10.5px] text-muted-foreground sm:inline">
                             {modelShortName}
                         </span>
                     )}
@@ -1035,8 +1143,12 @@ export default function AiAgentChat() {
                             setLanguage(next);
                             toast.info(next === 'km' ? 'Khmer' : 'English');
                         }}
-                        className="inline-flex h-8 items-center rounded-lg px-2 text-[11px] font-semibold tracking-wide text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
-                        title={language === 'en' ? 'Switch to Khmer' : 'Switch to English'}
+                        className="inline-flex h-8 items-center px-2 text-[11px] font-semibold tracking-wide text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                        title={
+                            language === 'en'
+                                ? 'Switch to Khmer'
+                                : 'Switch to English'
+                        }
                     >
                         {language === 'en' ? 'EN' : 'KH'}
                     </button>
@@ -1045,7 +1157,7 @@ export default function AiAgentChat() {
                         <button
                             type="button"
                             onClick={() => setModelPanelOpen((v) => !v)}
-                            className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                            className="inline-flex h-8 items-center gap-1 px-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
                             title="Model settings"
                         >
                             <span className="hidden max-w-[130px] truncate text-[11px] font-medium sm:inline">
@@ -1062,11 +1174,19 @@ export default function AiAgentChat() {
                                         onClick={() => setModelPanelOpen(false)}
                                     />
                                     <motion.div
-                                        initial={reduceMotion ? false : { opacity: 0, y: -4 }}
+                                        initial={
+                                            reduceMotion
+                                                ? false
+                                                : { opacity: 0, y: -4 }
+                                        }
                                         animate={{ opacity: 1, y: 0 }}
-                                        exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
+                                        exit={
+                                            reduceMotion
+                                                ? undefined
+                                                : { opacity: 0, y: -4 }
+                                        }
                                         transition={{ duration: 0.14 }}
-                                        className="absolute right-0 top-full z-30 mt-1.5 w-[19rem] rounded-xl border border-border bg-popover p-3 shadow-lg"
+                                        className="absolute right-0 top-full z-30 mt-1.5 w-[19rem] border border-border bg-popover p-3 shadow-[0_24px_48px_-32px_rgba(13,53,66,0.45)]"
                                     >
                                         <div className="mb-3 flex items-center justify-between">
                                             <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
@@ -1074,8 +1194,10 @@ export default function AiAgentChat() {
                                             </span>
                                             <button
                                                 type="button"
-                                                onClick={() => setModelPanelOpen(false)}
-                                                className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                                onClick={() =>
+                                                    setModelPanelOpen(false)
+                                                }
+                                                className="p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                                             >
                                                 <X size={13} />
                                             </button>
@@ -1087,14 +1209,20 @@ export default function AiAgentChat() {
                                                     Provider URL
                                                 </span>
                                                 <input
-                                                    value={modelSettings.api_base}
-                                                    onChange={(e) =>
-                                                        setModelSettings((prev) => ({
-                                                            ...prev,
-                                                            api_base: e.target.value,
-                                                        }))
+                                                    value={
+                                                        modelSettings.api_base
                                                     }
-                                                    className="w-full rounded-lg border border-input bg-background px-2.5 py-1.5 text-[12px] text-foreground outline-none transition focus:border-primary/40 focus:ring-2 focus:ring-primary/20"
+                                                    onChange={(e) =>
+                                                        setModelSettings(
+                                                            (prev) => ({
+                                                                ...prev,
+                                                                api_base:
+                                                                    e.target
+                                                                        .value,
+                                                            })
+                                                        )
+                                                    }
+                                                    className="h-[40px] w-full border border-border bg-secondary px-2.5 text-[12px] text-foreground outline-none transition-colors duration-150 focus:border-foreground/40"
                                                 />
                                             </label>
 
@@ -1102,33 +1230,39 @@ export default function AiAgentChat() {
                                                 <span className="mb-1 block text-[11px] font-medium text-muted-foreground">
                                                     Model
                                                 </span>
-                                                <select
+                                                <HouseSelect
+                                                    id="ai-model"
+                                                    ariaLabel="Model"
+                                                    variant="control"
                                                     value={modelSettings.model}
-                                                    onChange={(e) =>
-                                                        setModelSettings((prev) => ({
-                                                            ...prev,
-                                                            model: e.target.value,
-                                                        }))
-                                                    }
-                                                    className="w-full rounded-lg border border-input bg-background px-2.5 py-1.5 text-[12px] text-foreground outline-none transition focus:border-primary/40 focus:ring-2 focus:ring-primary/20"
-                                                >
-                                                    {(modelSettings.available_models || []).map(
-                                                        (option) => (
-                                                            <option key={option} value={option}>
-                                                                {option}
-                                                            </option>
+                                                    onChange={(v) =>
+                                                        setModelSettings(
+                                                            (prev) => ({
+                                                                ...prev,
+                                                                model: v,
+                                                            })
                                                         )
-                                                    )}
-                                                </select>
+                                                    }
+                                                    options={(
+                                                        modelSettings.available_models ||
+                                                        []
+                                                    ).map((option) => ({
+                                                        label: option,
+                                                        value: option,
+                                                    }))}
+                                                    placeholder="Pick a model"
+                                                />
                                             </label>
 
                                             <button
                                                 type="button"
                                                 onClick={handleModelChange}
                                                 disabled={savingModel}
-                                                className="w-full rounded-lg bg-foreground px-3 py-1.5 text-[12px] font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-50"
+                                                className="h-[40px] w-full bg-primary text-[10.5px] uppercase tracking-[0.16em] text-primary-foreground transition-colors duration-150 hover:opacity-90 disabled:opacity-50"
                                             >
-                                                {savingModel ? 'Saving...' : 'Save'}
+                                                {savingModel
+                                                    ? 'Saving...'
+                                                    : 'Save'}
                                             </button>
                                         </div>
                                     </motion.div>
@@ -1151,28 +1285,44 @@ export default function AiAgentChat() {
                     <button
                         type="button"
                         onClick={clearChat}
-                        className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${
+                        className={`inline-flex h-8 items-center gap-1.5 px-2 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${
                             confirmClear
-                                ? 'text-rose-600 hover:bg-rose-500/10 dark:text-rose-400'
+                                ? 'text-destructive hover:bg-secondary'
                                 : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                         }`}
-                        title={confirmClear ? 'Click again to confirm' : 'New chat'}
+                        title={
+                            confirmClear ? 'Click again to confirm' : 'New chat'
+                        }
                     >
-                        {confirmClear ? <Trash2 size={14} /> : <PlusCircle size={15} />}
-                        <span className="hidden sm:inline">{confirmClear ? 'Confirm' : 'New'}</span>
+                        {confirmClear ? (
+                            <Trash2 size={14} />
+                        ) : (
+                            <PlusCircle size={15} />
+                        )}
+                        <span className="hidden sm:inline">
+                            {confirmClear ? 'Confirm' : 'New'}
+                        </span>
                     </button>
                 </div>
             </header>
 
             {/* Conversation */}
-            <div ref={listRef} className="flex-1 overflow-y-auto overflow-x-hidden">
+            <div
+                ref={listRef}
+                className="flex-1 overflow-y-auto overflow-x-hidden"
+            >
                 <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col px-4 py-6 sm:px-6">
                     {messages.length === 0 ? (
                         <div className="my-auto flex flex-col items-center py-6 text-center">
                             <motion.div
-                                initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                                initial={
+                                    reduceMotion ? false : { opacity: 0, y: 8 }
+                                }
                                 animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                                transition={{
+                                    duration: 0.3,
+                                    ease: [0.16, 1, 0.3, 1],
+                                }}
                                 className="flex w-full flex-col items-center"
                             >
                                 <img
@@ -1181,13 +1331,16 @@ export default function AiAgentChat() {
                                     className="mb-5 h-11 w-auto max-w-[90px] object-contain"
                                 />
 
-                                <h2 className="font-display text-[26px] font-semibold leading-tight tracking-tight sm:text-[28px]">
+                                <h2 className="font-serif text-[26px] font-semibold leading-tight tracking-tight sm:text-[28px]">
                                     {getGreeting()}
-                                    {user?.name ? `, ${user.name.split(' ')[0]}` : ''}
+                                    {user?.name
+                                        ? `, ${user.name.split(' ')[0]}`
+                                        : ''}
                                 </h2>
 
                                 <p className="mt-2 max-w-sm text-[13.5px] leading-6 text-muted-foreground">
-                                    Ask about sales, inventory, customers, or appointments at{' '}
+                                    Ask about sales, inventory, customers, or
+                                    appointments at{' '}
                                     <span className="font-medium text-foreground">
                                         {outletInfo.label}
                                     </span>
@@ -1202,11 +1355,17 @@ export default function AiAgentChat() {
                                     return (
                                         <motion.button
                                             key={item.title}
-                                            initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+                                            initial={
+                                                reduceMotion
+                                                    ? false
+                                                    : { opacity: 0, y: 6 }
+                                            }
                                             animate={{ opacity: 1, y: 0 }}
                                             transition={{
                                                 duration: 0.24,
-                                                delay: reduceMotion ? 0 : idx * 0.04,
+                                                delay: reduceMotion
+                                                    ? 0
+                                                    : idx * 0.04,
                                                 ease: [0.16, 1, 0.3, 1],
                                             }}
                                             type="button"
@@ -1214,7 +1373,7 @@ export default function AiAgentChat() {
                                                 setInputValue(item.prompt);
                                                 textareaRef.current?.focus();
                                             }}
-                                            className="group flex items-start gap-3 rounded-xl border border-border bg-card p-3 text-left transition-colors hover:border-primary/30 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                                            className="group flex items-start gap-3 border border-border bg-card p-3 text-left transition-colors hover:border-primary/30 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
                                         >
                                             <Icon
                                                 size={15}
@@ -1238,21 +1397,30 @@ export default function AiAgentChat() {
                             {messages.map((m, idx) => {
                                 const isUser = m.role === 'user';
                                 const isLastAssistant =
-                                    !isUser && idx === messages.length - 1 && !loading;
+                                    !isUser &&
+                                    idx === messages.length - 1 &&
+                                    !loading;
 
                                 return (
                                     <motion.div
                                         key={idx}
-                                        initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+                                        initial={
+                                            reduceMotion
+                                                ? false
+                                                : { opacity: 0, y: 4 }
+                                        }
                                         animate={{ opacity: 1, y: 0 }}
-                                        transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                                        transition={{
+                                            duration: 0.22,
+                                            ease: [0.16, 1, 0.3, 1],
+                                        }}
                                         className={`group flex flex-col ${
                                             isUser ? 'items-end' : 'items-start'
                                         }`}
                                     >
                                         {isUser ? (
                                             <div className="flex max-w-[85%] flex-col items-end">
-                                                <div className="rounded-xl bg-muted px-3.5 py-2.5 text-[14px] leading-6 text-foreground">
+                                                <div className="border border-border bg-secondary px-3.5 py-2.5 text-[14px] leading-6 text-foreground">
                                                     <p className="whitespace-pre-wrap break-words">
                                                         {m.content}
                                                     </p>
@@ -1261,14 +1429,19 @@ export default function AiAgentChat() {
                                                 <div className="mt-1.5 flex items-center gap-1 pr-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
                                                     <button
                                                         type="button"
-                                                        onClick={() => copyMessage(m.content, idx)}
-                                                        className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                                        onClick={() =>
+                                                            copyMessage(
+                                                                m.content,
+                                                                idx
+                                                            )
+                                                        }
+                                                        className="p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                                                         title="Copy"
                                                     >
                                                         {copiedIndex === idx ? (
                                                             <Check
                                                                 size={12}
-                                                                className="text-emerald-600 dark:text-emerald-400"
+                                                                className="text-primary"
                                                             />
                                                         ) : (
                                                             <Copy size={12} />
@@ -1276,8 +1449,10 @@ export default function AiAgentChat() {
                                                     </button>
                                                     <button
                                                         type="button"
-                                                        onClick={() => deleteMessage(idx)}
-                                                        className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-rose-600 dark:hover:text-rose-400"
+                                                        onClick={() =>
+                                                            deleteMessage(idx)
+                                                        }
+                                                        className="p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-destructive"
                                                         title="Delete"
                                                     >
                                                         <Trash2 size={12} />
@@ -1287,20 +1462,27 @@ export default function AiAgentChat() {
                                         ) : (
                                             <div className="w-full">
                                                 <div className="text-[14px] leading-7 text-foreground">
-                                                    <MarkdownRenderer content={m.content} />
+                                                    <MarkdownRenderer
+                                                        content={m.content}
+                                                    />
                                                 </div>
 
                                                 <div className="mt-1.5 flex items-center gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
                                                     <button
                                                         type="button"
-                                                        onClick={() => copyMessage(m.content, idx)}
-                                                        className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                                        onClick={() =>
+                                                            copyMessage(
+                                                                m.content,
+                                                                idx
+                                                            )
+                                                        }
+                                                        className="p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                                                         title="Copy"
                                                     >
                                                         {copiedIndex === idx ? (
                                                             <Check
                                                                 size={13}
-                                                                className="text-emerald-600 dark:text-emerald-400"
+                                                                className="text-primary"
                                                             />
                                                         ) : (
                                                             <Copy size={13} />
@@ -1308,16 +1490,20 @@ export default function AiAgentChat() {
                                                     </button>
                                                     <button
                                                         type="button"
-                                                        onClick={() => handleRetry(idx)}
-                                                        className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                                        onClick={() =>
+                                                            handleRetry(idx)
+                                                        }
+                                                        className="p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                                                         title="Retry"
                                                     >
                                                         <RotateCcw size={13} />
                                                     </button>
                                                     <button
                                                         type="button"
-                                                        onClick={() => deleteMessage(idx)}
-                                                        className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-rose-600 dark:hover:text-rose-400"
+                                                        onClick={() =>
+                                                            deleteMessage(idx)
+                                                        }
+                                                        className="p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-destructive"
                                                         title="Delete"
                                                     >
                                                         <Trash2 size={13} />
@@ -1330,21 +1516,23 @@ export default function AiAgentChat() {
 
                                                 {isLastAssistant && (
                                                     <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                                                        {getFollowUpChips(m.content).map(
-                                                            (chip, cIdx) => (
-                                                                <button
-                                                                    key={cIdx}
-                                                                    type="button"
-                                                                    onClick={() => {
-                                                                        setInputValue(chip.prompt);
-                                                                        textareaRef.current?.focus();
-                                                                    }}
-                                                                    className="inline-flex items-center rounded-md border border-border bg-card px-2.5 py-1 text-[11.5px] font-medium text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
-                                                                >
-                                                                    {chip.label}
-                                                                </button>
-                                                            )
-                                                        )}
+                                                        {getFollowUpChips(
+                                                            m.content
+                                                        ).map((chip, cIdx) => (
+                                                            <button
+                                                                key={cIdx}
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    setInputValue(
+                                                                        chip.prompt
+                                                                    );
+                                                                    textareaRef.current?.focus();
+                                                                }}
+                                                                className="inline-flex items-center border border-border bg-card px-2.5 py-1 text-[11.5px] font-medium text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                                                            >
+                                                                {chip.label}
+                                                            </button>
+                                                        ))}
                                                     </div>
                                                 )}
                                             </div>
@@ -1372,7 +1560,7 @@ export default function AiAgentChat() {
             {/* Composer */}
             <div className="shrink-0 bg-background px-4 pb-4 pt-1 sm:px-6">
                 <div className="mx-auto w-full max-w-3xl">
-                    <div className="rounded-xl border border-border bg-card transition-colors focus-within:border-primary/40">
+                    <div className="border border-border bg-card transition-colors duration-150 focus-within:border-foreground/40">
                         <textarea
                             ref={textareaRef}
                             value={inputValue}
@@ -1389,9 +1577,13 @@ export default function AiAgentChat() {
                                     type="button"
                                     onClick={handleVoiceInput}
                                     className={`${iconButton} ${
-                                        isListening ? 'text-rose-600 dark:text-rose-400' : ''
+                                        isListening ? 'text-destructive' : ''
                                     }`}
-                                    title={isListening ? 'Listening' : 'Voice input'}
+                                    title={
+                                        isListening
+                                            ? 'Listening'
+                                            : 'Voice input'
+                                    }
                                 >
                                     <Mic size={15} />
                                 </button>
@@ -1406,20 +1598,23 @@ export default function AiAgentChat() {
                                     <button
                                         type="button"
                                         onClick={stopGeneration}
-                                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-foreground text-background transition-opacity hover:opacity-90 active:scale-95"
+                                        className="inline-flex h-8 w-8 items-center justify-center bg-primary text-primary-foreground transition-colors duration-150 hover:opacity-90"
                                         title="Stop generating"
                                     >
-                                        <Square size={12} className="fill-current" />
+                                        <Square
+                                            size={12}
+                                            className="fill-current"
+                                        />
                                     </button>
                                 ) : (
                                     <button
                                         type="button"
                                         onClick={() => handleSendMessage()}
                                         disabled={!inputValue.trim()}
-                                        className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition-all active:scale-95 ${
+                                        className={`inline-flex h-8 w-8 items-center justify-center border transition-colors duration-150 ${
                                             inputValue.trim()
-                                                ? 'bg-foreground text-background hover:opacity-90'
-                                                : 'cursor-not-allowed bg-muted text-muted-foreground/40'
+                                                ? 'border-transparent bg-primary text-primary-foreground hover:opacity-90'
+                                                : 'cursor-not-allowed border-border text-muted-foreground/40'
                                         }`}
                                         title="Send"
                                     >
@@ -1431,8 +1626,8 @@ export default function AiAgentChat() {
                     </div>
 
                     <p className="mt-2 text-center text-[10.5px] text-muted-foreground/70">
-                        The assistant reads live business data. Verify figures before acting on
-                        them.
+                        The assistant reads live business data. Verify figures
+                        before acting on them.
                     </p>
                 </div>
             </div>
@@ -1441,12 +1636,23 @@ export default function AiAgentChat() {
             <AnimatePresence>
                 {showScrollTop && (
                     <motion.button
-                        initial={reduceMotion ? false : { opacity: 0, scale: 0.9 }}
+                        initial={
+                            reduceMotion ? false : { opacity: 0, scale: 0.9 }
+                        }
                         animate={{ opacity: 1, scale: 1 }}
-                        exit={reduceMotion ? undefined : { opacity: 0, scale: 0.9 }}
+                        exit={
+                            reduceMotion
+                                ? undefined
+                                : { opacity: 0, scale: 0.9 }
+                        }
                         type="button"
-                        onClick={() => listRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
-                        className="fixed bottom-32 right-6 z-20 flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground shadow-sm transition-colors hover:text-foreground sm:right-10"
+                        onClick={() =>
+                            listRef.current?.scrollTo({
+                                top: 0,
+                                behavior: 'smooth',
+                            })
+                        }
+                        className="fixed bottom-32 right-6 z-20 flex h-8 w-8 items-center justify-center border border-border bg-card text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground sm:right-10"
                         title="Scroll to top"
                     >
                         <ArrowUp size={15} />
