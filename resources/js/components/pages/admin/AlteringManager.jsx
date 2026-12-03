@@ -1,368 +1,336 @@
-import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
-    Scissors, Search, X, Smartphone, Clock, Plus, Download,
-    DollarSign, Package, User, AlertCircle, CheckCircle2, Mail,
-    RefreshCw, Eye, Loader2, ChevronLeft, ChevronRight, Trash2,
-    Filter, ArrowUpDown, ExternalLink, Phone,
-    Calendar, Check, ChevronDown, Sparkles, Edit3, Send
+    Search,
+    X,
+    Plus,
+    Download,
+    RefreshCw,
+    Eye,
+    Pencil,
+    ChevronLeft,
+    ChevronRight,
+    Trash2,
+    Send,
+    Check,
 } from 'lucide-react';
 import { LumaSpin } from '@/components/ui/luma-spin';
 import ModernModal from '../../common/ModernModal.jsx';
+import HouseSelect from '../../common/HouseSelect';
+import HouseDatePicker from '../../common/HouseDatePicker';
+import { Field, inputBase } from './common/FormPrimitives';
 import { formatDate } from '@/helpers/format';
-import { useToast } from '@/components/ui/toast';
+import { downloadCSV } from '@/utils/csvExport';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 
 /* ------------------------------------------------------------------ */
-/*  Status Configuration                                               */
+/*  Status                                                             */
 /* ------------------------------------------------------------------ */
-const STATUS_CONFIG = {
+const STATUS = {
     pending: {
         label: 'Pending',
-        color: 'text-amber-500 dark:text-amber-400',
-        bg: 'bg-amber-500/10 dark:bg-amber-500/15',
-        border: 'border-amber-500/20',
-        dot: 'bg-amber-500',
-        activeRing: 'ring-amber-500/30',
+        dot: 'bg-muted-foreground',
         next: 'in_progress',
-        nextLabel: 'Start Progress'
+        nextLabel: 'In progress',
     },
     in_progress: {
-        label: 'In Progress',
-        color: 'text-blue-500 dark:text-blue-400',
-        bg: 'bg-blue-500/10 dark:bg-blue-500/15',
-        border: 'border-blue-500/20',
-        dot: 'bg-blue-500',
-        activeRing: 'ring-blue-500/30',
+        label: 'In progress',
+        dot: 'bg-primary',
         next: 'ready',
-        nextLabel: 'Mark Ready'
+        nextLabel: 'Ready',
     },
     ready: {
         label: 'Ready',
-        color: 'text-emerald-500 dark:text-emerald-400',
-        bg: 'bg-emerald-500/10 dark:bg-emerald-500/15',
-        border: 'border-emerald-500/20',
-        dot: 'bg-emerald-500',
-        activeRing: 'ring-emerald-500/30',
+        dot: 'bg-foreground',
         next: 'completed',
-        nextLabel: 'Mark Completed'
+        nextLabel: 'Done',
     },
     completed: {
         label: 'Done',
-        color: 'text-muted-foreground dark:text-white/60',
-        bg: 'bg-muted/60 dark:bg-white/5',
-        border: 'border-border dark:border-white/10',
-        dot: 'bg-muted-foreground/60',
-        activeRing: 'ring-muted/30',
+        dot: 'bg-foreground/30',
         next: 'pending',
-        nextLabel: 'Reopen'
+        nextLabel: 'Pending',
     },
 };
 
 const STATUS_KEYS = ['all', 'pending', 'in_progress', 'ready', 'completed'];
 
+const STATUS_OPTIONS = [
+    { label: 'Pending', value: 'pending' },
+    { label: 'In progress', value: 'in_progress' },
+    { label: 'Ready', value: 'ready' },
+    { label: 'Done', value: 'completed' },
+];
+
+const FILTER_LABELS = {
+    all: 'All',
+    pending: 'Pending',
+    in_progress: 'In progress',
+    ready: 'Ready',
+    completed: 'Done',
+};
+
+const CSV_HEADERS = [
+    'Customer',
+    'Order No',
+    'Mobile',
+    'Garment / Work',
+    'Status',
+    'Cost ($)',
+    'Ready Date',
+];
+
+const MICRO =
+    'text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground';
+const ICON_BTN =
+    'inline-flex h-8 w-8 items-center justify-center border border-border text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground';
+const GHOST =
+    'inline-flex h-10 items-center gap-2 border border-border px-3.5 text-[11px] uppercase tracking-[0.14em] text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground';
+
 /* ------------------------------------------------------------------ */
-/*  Count Up Hook for KPIs                                            */
+/*  Ready date note                                                    */
 /* ------------------------------------------------------------------ */
-function useCountUp(target, duration = 800) {
-    const [val, setVal] = useState(0);
-    const prev = useRef(0);
-    useEffect(() => {
-        let raf = 0;
-        const start = performance.now();
-        const from = prev.current;
-        const tick = (now) => {
-            const t = Math.min(1, (now - start) / duration);
-            const eased = 1 - Math.pow(1 - t, 3);
-            setVal(from + (target - from) * eased);
-            if (t < 1) raf = requestAnimationFrame(tick);
-            else prev.current = target;
-        };
-        raf = requestAnimationFrame(tick);
-        return () => cancelAnimationFrame(raf);
-    }, [target, duration]);
-    return val;
+function readyNote(dateStr) {
+    if (!dateStr) return { text: 'No date', tone: 'text-muted-foreground' };
+    const ready = new Date(dateStr);
+    const now = new Date();
+    ready.setHours(0, 0, 0, 0);
+    now.setHours(0, 0, 0, 0);
+    const days = Math.round((ready - now) / (1000 * 60 * 60 * 24));
+    if (days < 0)
+        return { text: `${Math.abs(days)}d overdue`, tone: 'text-destructive' };
+    if (days === 0) return { text: 'Today', tone: 'text-foreground' };
+    if (days === 1) return { text: 'Tomorrow', tone: 'text-foreground' };
+    return {
+        text: formatDate(dateStr, { month: 'short' }),
+        tone: 'text-muted-foreground',
+    };
 }
 
-/* ------------------------------------------------------------------ */
-/*  KPI Stat Card (Interactive Filter)                                */
-/* ------------------------------------------------------------------ */
-function KpiCard({ icon: Icon, label, value, active, onClick, colorClass = 'text-primary' }) {
-    const animated = useCountUp(typeof value === 'number' ? value : 0);
-    const display = typeof value === 'number' ? Math.round(animated).toLocaleString() : value;
-
-    return (
-        <button
-            type="button"
-            onClick={onClick}
-            className={`group relative flex flex-col justify-between w-full text-left rounded-2xl border p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg ${
-                active
-                    ? 'border-primary/40 bg-primary/5 dark:bg-primary/10 shadow-sm ring-1 ring-primary/20'
-                    : 'border-border/70 dark:border-white/10 bg-card hover:border-primary/30'
-            }`}
-        >
-            <div className="flex items-center justify-between w-full">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                    {label}
-                </span>
-                <span className={`flex h-8 w-8 items-center justify-center rounded-xl bg-muted/60 dark:bg-white/5 transition-transform duration-300 group-hover:scale-110 ${colorClass}`}>
-                    <Icon size={16} />
-                </span>
-            </div>
-            <div className="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground tabular-nums">
-                {display}
-            </div>
-        </button>
-    );
-}
+const money = (v) =>
+    Number(parseFloat(v || 0)).toLocaleString(undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    });
 
 /* ------------------------------------------------------------------ */
-/*  Inline Interactive Status Badge                                    */
+/*  Row pieces                                                         */
 /* ------------------------------------------------------------------ */
-const StatusBadge = React.memo(({ status, onQuickAdvance, interactive = false }) => {
-    const cfg = STATUS_CONFIG[status] || STATUS_CONFIG.pending;
-
-    if (!interactive) {
-        return (
-            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider border ${cfg.color} ${cfg.bg} ${cfg.border}`}>
-                <span className={`w-1.5 h-1.5 rounded-full ${cfg.dot}`} />
-                {cfg.label}
-            </span>
-        );
-    }
-
+const StatusWord = React.memo(({ status, onAdvance }) => {
+    const cfg = STATUS[status] || STATUS.pending;
     return (
         <button
             type="button"
             onClick={(e) => {
                 e.stopPropagation();
-                if (onQuickAdvance) onQuickAdvance(cfg.next);
+                onAdvance(cfg.next);
             }}
-            title={`Click to advance to: ${cfg.nextLabel}`}
-            className={`group inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider border transition-all duration-200 hover:scale-105 active:scale-95 ${cfg.color} ${cfg.bg} ${cfg.border} hover:shadow-xs`}
+            title={`Move to ${cfg.nextLabel}`}
+            className="group inline-flex items-center gap-1.5 text-left"
         >
-            <span className={`w-1.5 h-1.5 rounded-full ${cfg.dot} group-hover:animate-ping`} />
-            <span>{cfg.label}</span>
-            <span className="opacity-40 group-hover:opacity-100 text-[8px] ml-0.5">→</span>
+            <span className={`h-1.5 w-1.5 shrink-0 ${cfg.dot}`} />
+            <span className="text-[10.5px] font-medium uppercase tracking-[0.14em] text-foreground">
+                {cfg.label}
+            </span>
+            <ChevronRight
+                size={10}
+                strokeWidth={2}
+                className="text-muted-foreground opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+            />
         </button>
     );
 });
 
-/* ------------------------------------------------------------------ */
-/*  Ready Timeline Helper                                              */
-/* ------------------------------------------------------------------ */
-function getReadyBadge(dateStr) {
-    if (!dateStr) return { text: 'TBD', color: 'text-muted-foreground' };
-    const ready = new Date(dateStr);
-    const now = new Date();
-    ready.setHours(0,0,0,0);
-    now.setHours(0,0,0,0);
-
-    const diffDays = Math.round((ready - now) / (1000 * 60 * 60 * 24));
-
-    if (diffDays < 0) {
-        return { text: `${Math.abs(diffDays)}d overdue`, color: 'text-rose-500 font-semibold' };
-    }
-    if (diffDays === 0) {
-        return { text: 'Ready Today', color: 'text-emerald-500 font-semibold' };
-    }
-    if (diffDays === 1) {
-        return { text: 'Tomorrow', color: 'text-blue-500 font-semibold' };
-    }
-    return { text: formatDate(dateStr, { month: 'short' }), color: 'text-foreground/80' };
-}
-
-/* ------------------------------------------------------------------ */
-/*  Altering Row (Table Component)                                     */
-/* ------------------------------------------------------------------ */
-const AlteringRow = React.memo(({ altering, onDetailOpen, onEditOpen, selected, onToggleSelect, onUpdateStatus }) => {
-    const readyBadge = getReadyBadge(altering.ready_at);
-
-    return (
-        <tr
-            className={`transition-colors group cursor-pointer border-b border-border/50 dark:border-white/5 ${
-                selected ? 'bg-primary/5 dark:bg-primary/10' : 'hover:bg-muted/40 dark:hover:bg-white/[0.02]'
-            }`}
-            onClick={() => onDetailOpen(altering)}
+const RowActions = ({ onEdit, onView }) => (
+    <div
+        className="flex items-center justify-end gap-1"
+        onClick={(e) => e.stopPropagation()}
+    >
+        <button
+            type="button"
+            onClick={onEdit}
+            title="Edit"
+            className={ICON_BTN}
         >
-            <td className="px-3.5 py-3.5 w-10" onClick={(e) => e.stopPropagation()}>
-                <input
-                    type="checkbox"
-                    checked={!!selected}
-                    onChange={() => onToggleSelect(altering.id)}
-                    className="h-4 w-4 rounded-md border-border text-primary accent-primary cursor-pointer transition"
-                />
-            </td>
+            <Pencil size={12} strokeWidth={1.6} />
+        </button>
+        <button
+            type="button"
+            onClick={onView}
+            title="View"
+            className={ICON_BTN}
+        >
+            <Eye size={12} strokeWidth={1.6} />
+        </button>
+    </div>
+);
 
-            {/* Customer & Ref */}
-            <td className="px-4 py-3.5">
-                <div className="flex items-center gap-2.5">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-muted/70 dark:bg-white/5 text-foreground/80 font-bold text-xs">
-                        {(altering.customer_name || 'A')[0].toUpperCase()}
-                    </div>
-                    <div className="min-w-0">
-                        <span className="text-[13px] font-bold text-foreground truncate block group-hover:text-primary transition-colors">
-                            {altering.customer_name}
-                        </span>
-                        <div className="flex items-center gap-2 mt-0.5 text-[11px] text-muted-foreground">
-                            {altering.order_no && (
-                                <span className="font-mono text-[10px] text-foreground/70 font-semibold">
-                                    #{altering.order_no}
-                                </span>
-                            )}
-                            {altering.mobile && (
-                                <span className="truncate">{altering.mobile}</span>
-                            )}
-                        </div>
-                    </div>
-                </div>
-            </td>
-
-            {/* Garment / Specs */}
-            <td className="px-4 py-3.5 max-w-[200px] hidden md:table-cell">
-                <span className="text-[12px] text-foreground/80 font-medium truncate block">
-                    {altering.product || 'Standard Alteration'}
-                </span>
-                {altering.remark && (
-                    <span className="text-[10px] text-muted-foreground/60 truncate block italic mt-0.5">
-                        {altering.remark}
+const AlteringRow = React.memo(
+    ({ record, selected, onSelect, onOpen, onEdit, onAdvance }) => {
+        const ready = readyNote(record.ready_at);
+        return (
+            <tr
+                className={`cursor-pointer border-b border-border transition-colors duration-150 ${
+                    selected ? 'bg-secondary' : 'hover:bg-secondary/50'
+                }`}
+                onClick={onOpen}
+            >
+                <td
+                    className="w-9 px-3 py-3"
+                    onClick={(e) => e.stopPropagation()}
+                >
+                    <button
+                        type="button"
+                        onClick={onSelect}
+                        aria-label="Select record"
+                        aria-pressed={selected}
+                        className={`grid h-4 w-4 place-items-center border transition-colors duration-150 ${
+                            selected
+                                ? 'border-primary bg-primary'
+                                : 'border-border hover:border-foreground/40'
+                        }`}
+                    >
+                        {selected && (
+                            <Check
+                                size={11}
+                                strokeWidth={3}
+                                className="text-primary-foreground"
+                            />
+                        )}
+                    </button>
+                </td>
+                <td className="px-4 py-3">
+                    <p className="truncate text-[13px] text-foreground">
+                        {record.customer_name}
+                    </p>
+                    <p className="mt-0.5 flex items-center gap-2 font-mono text-[10.5px] text-muted-foreground">
+                        {record.order_no && <span>#{record.order_no}</span>}
+                        {record.mobile && (
+                            <span className="truncate">{record.mobile}</span>
+                        )}
+                    </p>
+                </td>
+                <td className="hidden max-w-[240px] px-4 py-3 md:table-cell">
+                    <p className="truncate text-[12px] text-foreground">
+                        {record.product || 'Standard alteration'}
+                    </p>
+                    {record.remark && (
+                        <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                            {record.remark}
+                        </p>
+                    )}
+                </td>
+                <td className="whitespace-nowrap px-4 py-3 text-[12.5px] tabular-nums text-foreground">
+                    ${money(record.altering_cost)}
+                </td>
+                <td className="px-4 py-3">
+                    <StatusWord status={record.status} onAdvance={onAdvance} />
+                </td>
+                <td className="hidden whitespace-nowrap px-4 py-3 lg:table-cell">
+                    <span
+                        className={`text-[11.5px] tabular-nums ${ready.tone}`}
+                    >
+                        {ready.text}
                     </span>
-                )}
-            </td>
+                </td>
+                <td className="w-[86px] px-4 py-3">
+                    <RowActions onEdit={onEdit} onView={onOpen} />
+                </td>
+            </tr>
+        );
+    }
+);
 
-            {/* Cost */}
-            <td className="px-4 py-3.5 tabular-nums font-bold text-[13px] text-foreground">
-                ${parseFloat(altering.altering_cost || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </td>
-
-            {/* Status (Interactive) */}
-            <td className="px-4 py-3.5">
-                <StatusBadge
-                    status={altering.status}
-                    interactive={true}
-                    onQuickAdvance={(nextStatus) => onUpdateStatus(altering.id, nextStatus)}
-                />
-            </td>
-
-            {/* Due Timeline */}
-            <td className="px-4 py-3.5 hidden lg:table-cell">
-                <span className={`text-[11px] ${readyBadge.color}`}>
-                    {readyBadge.text}
-                </span>
-            </td>
-
-            {/* Quick Actions */}
-            <td className="px-4 py-3.5 text-right w-24" onClick={(e) => e.stopPropagation()}>
-                <div className="flex items-center justify-end gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
-                    <button
-                        type="button"
-                        onClick={() => onEditOpen(altering)}
-                        className="p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all"
-                        title="Edit Record"
+const AlteringCard = React.memo(
+    ({ record, selected, onSelect, onOpen, onEdit, onAdvance }) => {
+        const ready = readyNote(record.ready_at);
+        return (
+            <div
+                className={`border bg-card ${selected ? 'border-foreground/30' : 'border-border'}`}
+                onClick={onOpen}
+            >
+                <div className="flex items-start justify-between gap-3 px-4 py-3">
+                    <div className="min-w-0">
+                        <p className="truncate text-[13.5px] text-foreground">
+                            {record.customer_name}
+                        </p>
+                        <p className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
+                            {record.order_no ? `#${record.order_no} · ` : ''}
+                            {record.mobile || 'No number'}
+                        </p>
+                    </div>
+                    <div
+                        className="flex items-center gap-2"
+                        onClick={(e) => e.stopPropagation()}
                     >
-                        <Edit3 size={14} />
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => onDetailOpen(altering)}
-                        className="p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all"
-                        title="View Details"
-                    >
-                        <Eye size={14} />
-                    </button>
-                </div>
-            </td>
-        </tr>
-    );
-});
-
-/* ------------------------------------------------------------------ */
-/*  Altering Card (Mobile View)                                        */
-/* ------------------------------------------------------------------ */
-const AlteringCard = React.memo(({ altering, onDetailOpen, onEditOpen, selected, onToggleSelect, onUpdateStatus }) => {
-    const readyBadge = getReadyBadge(altering.ready_at);
-
-    return (
-        <motion.div
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            className={`bg-card border rounded-2xl p-4 transition-all cursor-pointer ${
-                selected ? 'border-primary/40 bg-primary/5 dark:bg-primary/10' : 'border-border/70 dark:border-white/10 hover:border-primary/30'
-            }`}
-            onClick={() => onDetailOpen(altering)}
-        >
-            <div className="flex items-start justify-between gap-3 mb-3">
-                <div className="min-w-0 flex-1">
-                    <h3 className="text-[13px] font-bold text-foreground truncate">
-                        {altering.customer_name}
-                    </h3>
-                    <div className="flex items-center gap-2 mt-0.5 text-[11px] text-muted-foreground">
-                        {altering.order_no && <span className="font-mono text-[10px]">#{altering.order_no}</span>}
-                        {altering.mobile && <span>{altering.mobile}</span>}
+                        <button
+                            type="button"
+                            onClick={onSelect}
+                            aria-label="Select record"
+                            aria-pressed={selected}
+                            className={`grid h-4 w-4 place-items-center border ${
+                                selected
+                                    ? 'border-primary bg-primary'
+                                    : 'border-border hover:border-foreground/40'
+                            }`}
+                        >
+                            {selected && (
+                                <Check
+                                    size={11}
+                                    strokeWidth={3}
+                                    className="text-primary-foreground"
+                                />
+                            )}
+                        </button>
+                        <StatusWord
+                            status={record.status}
+                            onAdvance={onAdvance}
+                        />
                     </div>
                 </div>
-
-                <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-                    <input
-                        type="checkbox"
-                        checked={!!selected}
-                        onChange={() => onToggleSelect(altering.id)}
-                        className="h-4 w-4 rounded border-border text-primary accent-primary cursor-pointer"
-                    />
-                    <StatusBadge
-                        status={altering.status}
-                        interactive={true}
-                        onQuickAdvance={(nextStatus) => onUpdateStatus(altering.id, nextStatus)}
-                    />
+                {record.product && (
+                    <p className="truncate px-4 pb-2.5 text-[11.5px] text-muted-foreground">
+                        {record.product}
+                    </p>
+                )}
+                <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-2.5">
+                    <span className="text-[12px] tabular-nums text-foreground">
+                        ${money(record.altering_cost)}
+                    </span>
+                    <div className="flex items-center gap-3">
+                        <span className={`text-[11px] ${ready.tone}`}>
+                            {ready.text}
+                        </span>
+                        <button
+                            type="button"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onEdit(record);
+                            }}
+                            title="Edit"
+                            className={ICON_BTN}
+                        >
+                            <Pencil size={12} strokeWidth={1.6} />
+                        </button>
+                    </div>
                 </div>
             </div>
-
-            {altering.product && (
-                <p className="text-[11px] text-foreground/80 font-medium mb-3 line-clamp-1">
-                    {altering.product}
-                </p>
-            )}
-
-            <div className="flex items-center justify-between pt-2 border-t border-border/50 dark:border-white/5 text-[11px]">
-                <div className="flex items-center gap-1.5 font-bold text-foreground tabular-nums">
-                    <DollarSign size={13} className="text-primary" />
-                    <span>${parseFloat(altering.altering_cost || 0).toFixed(2)}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                    <span className={readyBadge.color}>{readyBadge.text}</span>
-                    <button
-                        type="button"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            onEditOpen(altering);
-                        }}
-                        className="p-1 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all"
-                        title="Edit Record"
-                    >
-                        <Edit3 size={13} />
-                    </button>
-                </div>
-            </div>
-        </motion.div>
-    );
-});
+        );
+    }
+);
 
 /* ------------------------------------------------------------------ */
-/*  Main Altering Manager Component                                    */
+/*  Main                                                               */
 /* ------------------------------------------------------------------ */
 export default function AlteringManager() {
     const queryClient = useQueryClient();
-    const { toast } = useToast();
     const { confirm } = useConfirm();
 
     const [page, setPage] = useState(1);
     const [statusFilter, setStatusFilter] = useState('all');
     const [searchInput, setSearchInput] = useState('');
     const [searchQuery, setSearchQuery] = useState('');
-    const [sortField, setSortField] = useState(null);
-    const [sortOrder, setSortOrder] = useState('asc');
 
     const [selectedDetail, setSelectedDetail] = useState(null);
     const [isAdding, setIsAdding] = useState(false);
@@ -372,8 +340,11 @@ export default function AlteringManager() {
     const [isSyncing, setIsSyncing] = useState(false);
     const [isNotifying, setIsNotifying] = useState(null);
     const [selectedIds, setSelectedIds] = useState(() => new Set());
+    const [notice, setNotice] = useState(null);
+    const [noticeIsError, setNoticeIsError] = useState(false);
+    const [formError, setFormError] = useState(null);
 
-    const [formData, setFormData] = useState({
+    const emptyForm = () => ({
         customer_name: '',
         order_no: '',
         mobile: '',
@@ -384,6 +355,7 @@ export default function AlteringManager() {
         start_date: new Date().toISOString().split('T')[0],
     });
 
+    const [formData, setFormData] = useState(emptyForm());
     const [editFormData, setEditFormData] = useState({
         customer_name: '',
         order_no: '',
@@ -396,8 +368,18 @@ export default function AlteringManager() {
         status: 'pending',
     });
 
+    const flash = useCallback((message, isError = false) => {
+        setNotice(message);
+        setNoticeIsError(isError);
+        setTimeout(() => {
+            setNotice((current) => (current === message ? null : current));
+            setNoticeIsError(false);
+        }, 3400);
+    }, []);
+
     const handleOpenEdit = useCallback((record) => {
         if (!record) return;
+        setFormError(null);
         setEditingRecord(record);
         setEditFormData({
             customer_name: record.customer_name || '',
@@ -406,13 +388,16 @@ export default function AlteringManager() {
             product: record.product || '',
             remark: record.remark || '',
             altering_cost: record.altering_cost || '',
-            start_date: record.start_date ? String(record.start_date).split('T')[0] : '',
-            ready_at: record.ready_at ? String(record.ready_at).split('T')[0] : '',
+            start_date: record.start_date
+                ? String(record.start_date).split('T')[0]
+                : '',
+            ready_at: record.ready_at
+                ? String(record.ready_at).split('T')[0]
+                : '',
             status: record.status || 'pending',
         });
     }, []);
 
-    // Debounce search query to avoid stutter
     useEffect(() => {
         const timer = setTimeout(() => {
             setSearchQuery(searchInput.trim());
@@ -421,14 +406,18 @@ export default function AlteringManager() {
         return () => clearTimeout(timer);
     }, [searchInput]);
 
-    /* ---- Data Query ---- */
-    const { data: alteringsData, isLoading, isFetching } = useQuery({
+    /* ---- Data ---- */
+    const {
+        data: alteringsData,
+        isLoading,
+        isFetching,
+    } = useQuery({
         queryKey: ['admin-alterings', page, statusFilter, searchQuery],
         queryFn: async () => {
             const { data } = await axios.get('/api/v1/admin/alterings', {
                 params: {
                     page,
-                    status: statusFilter === 'all' ? 'all' : statusFilter,
+                    status: statusFilter,
                     search: searchQuery || undefined,
                 },
             });
@@ -444,57 +433,51 @@ export default function AlteringManager() {
         total: alteringsData?.total || 0,
     };
 
-    // Calculate status counts
     const statusCounts = useMemo(() => {
-        const c = { all: pagination.total, pending: 0, in_progress: 0, ready: 0, completed: 0 };
+        const c = {
+            all: pagination.total,
+            pending: 0,
+            in_progress: 0,
+            ready: 0,
+            completed: 0,
+        };
         alterings.forEach((a) => {
             if (c[a.status] !== undefined) c[a.status]++;
         });
         return c;
     }, [alterings, pagination.total]);
 
-    /* ---- Sorted Alterations ---- */
-    const sortedAlterings = useMemo(() => {
-        if (!sortField) return alterings;
-        return [...alterings].sort((a, b) => {
-            let aVal = a[sortField] || '';
-            let bVal = b[sortField] || '';
-            if (sortField === 'altering_cost') {
-                aVal = parseFloat(aVal) || 0;
-                bVal = parseFloat(bVal) || 0;
-            }
-            if (aVal < bVal) return sortOrder === 'asc' ? -1 : 1;
-            if (aVal > bVal) return sortOrder === 'asc' ? 1 : -1;
-            return 0;
-        });
-    }, [alterings, sortField, sortOrder]);
-
     /* ---- Mutations ---- */
     const updateMutation = useMutation({
-        mutationFn: async ({ id, data }) => axios.put(`/api/v1/admin/alterings/${id}`, data),
+        mutationFn: async ({ id, data }) =>
+            axios.put(`/api/v1/admin/alterings/${id}`, data),
         onSuccess: (_, variables) => {
             queryClient.invalidateQueries({ queryKey: ['admin-alterings'] });
             if (selectedDetail && selectedDetail.id === variables.id) {
                 setSelectedDetail((prev) => ({ ...prev, ...variables.data }));
             }
-            toast.success('Alteration record updated');
+            flash('Record updated.');
         },
-        onError: () => toast.error('Failed to update alteration record'),
+        onError: () => flash('Could not update the record.', true),
     });
 
     const handleSaveEdit = (e) => {
         e.preventDefault();
-        if (!editFormData.customer_name || !editFormData.product || !editFormData.altering_cost || !editFormData.ready_at) {
-            toast.error('Please complete all required fields.');
+        setFormError(null);
+        if (
+            !editFormData.customer_name ||
+            !editFormData.product ||
+            !editFormData.altering_cost ||
+            !editFormData.ready_at
+        ) {
+            setFormError(
+                'Fill in the client, the work, the cost and the pickup date.'
+            );
             return;
         }
         updateMutation.mutate(
             { id: editingRecord.id, data: editFormData },
-            {
-                onSuccess: () => {
-                    setEditingRecord(null);
-                },
-            }
+            { onSuccess: () => setEditingRecord(null) }
         );
     };
 
@@ -503,19 +486,20 @@ export default function AlteringManager() {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['admin-alterings'] });
             setSelectedDetail(null);
-            toast.success('Record removed');
+            flash('Record removed.');
         },
-        onError: () => toast.error('Failed to delete record'),
+        onError: () => flash('Could not delete the record.', true),
     });
 
     const bulkDeleteMutation = useMutation({
-        mutationFn: async (ids) => axios.post('/api/v1/admin/alterings/bulk-delete', { ids }),
-        onSuccess: () => {
+        mutationFn: async (ids) =>
+            axios.post('/api/v1/admin/alterings/bulk-delete', { ids }),
+        onSuccess: (_, ids) => {
             queryClient.invalidateQueries({ queryKey: ['admin-alterings'] });
             setSelectedIds(new Set());
-            toast.success('Selected records deleted');
+            flash(`${ids.length} records removed.`);
         },
-        onError: () => toast.error('Failed to delete records'),
+        onError: () => flash('Could not delete the records.', true),
     });
 
     const createMutation = useMutation({
@@ -523,17 +507,13 @@ export default function AlteringManager() {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['admin-alterings'] });
             setIsAdding(false);
-            setFormData({
-                customer_name: '', order_no: '', mobile: '', product: '',
-                remark: '', altering_cost: '', ready_at: '',
-                start_date: new Date().toISOString().split('T')[0]
-            });
-            toast.success('New alteration record created');
+            setFormData(emptyForm());
+            flash('New alteration added.');
         },
-        onError: () => toast.error('Failed to create alteration record'),
+        onError: () => setFormError('Could not save the record.'),
     });
 
-    /* ---- Selection Handlers ---- */
+    /* ---- Selection ---- */
     const toggleSelect = useCallback((id) => {
         setSelectedIds((prev) => {
             const next = new Set(prev);
@@ -543,48 +523,80 @@ export default function AlteringManager() {
         });
     }, []);
 
+    const allPageSelected =
+        alterings.length > 0 && alterings.every((a) => selectedIds.has(a.id));
+
     const toggleSelectAll = useCallback(() => {
         setSelectedIds((prev) => {
             const next = new Set(prev);
-            const allSel = sortedAlterings.length > 0 && sortedAlterings.every((a) => next.has(a.id));
-            if (allSel) sortedAlterings.forEach((a) => next.delete(a.id));
-            else sortedAlterings.forEach((a) => next.add(a.id));
+            const allSel =
+                alterings.length > 0 && alterings.every((a) => next.has(a.id));
+            if (allSel) alterings.forEach((a) => next.delete(a.id));
+            else alterings.forEach((a) => next.add(a.id));
             return next;
         });
-    }, [sortedAlterings]);
+    }, [alterings]);
 
     const clearSelection = useCallback(() => setSelectedIds(new Set()), []);
 
-    const handleBulkStatus = useCallback(async (status) => {
+    const handleBulkStatus = useCallback(
+        async (status) => {
+            const ids = [...selectedIds];
+            if (!ids.length) return;
+            try {
+                await Promise.all(
+                    ids.map((id) =>
+                        axios.put(`/api/v1/admin/alterings/${id}`, { status })
+                    )
+                );
+                queryClient.invalidateQueries({
+                    queryKey: ['admin-alterings'],
+                });
+                setSelectedIds(new Set());
+                flash(
+                    `${ids.length} records marked ${STATUS[status]?.label || status}.`
+                );
+            } catch {
+                flash('The bulk update failed.', true);
+            }
+        },
+        [selectedIds, queryClient, flash]
+    );
+
+    const handleBulkDelete = useCallback(async () => {
         const ids = [...selectedIds];
         if (!ids.length) return;
-        try {
-            await Promise.all(ids.map((id) => axios.put(`/api/v1/admin/alterings/${id}`, { status })));
-            queryClient.invalidateQueries({ queryKey: ['admin-alterings'] });
-            setSelectedIds(new Set());
-            toast.success(`Updated ${ids.length} records to ${status}`);
-        } catch {
-            toast.error('Bulk update failed');
-        }
-    }, [selectedIds, queryClient, toast]);
+        const ok = await confirm({
+            title: `Delete ${ids.length} record${ids.length === 1 ? '' : 's'}?`,
+            message:
+                'The alterations, the notes and the pickup dates go with them.',
+            confirmLabel: 'Delete',
+            cancelLabel: 'Cancel',
+            danger: true,
+        });
+        if (ok) bulkDeleteMutation.mutate(ids);
+    }, [selectedIds, confirm, bulkDeleteMutation]);
 
-    const allPageSelected = sortedAlterings.length > 0 && sortedAlterings.every((a) => selectedIds.has(a.id));
+    /* ---- Notify ---- */
+    const handleNotify = useCallback(
+        async (id) => {
+            setIsNotifying(id);
+            try {
+                await axios.post(`/api/v1/admin/alterings/${id}/notify`);
+                queryClient.invalidateQueries({
+                    queryKey: ['admin-alterings'],
+                });
+                flash('Client notified.');
+            } catch {
+                flash('Could not send the notification.', true);
+            } finally {
+                setIsNotifying(null);
+            }
+        },
+        [queryClient, flash]
+    );
 
-    /* ---- Quick Notification ---- */
-    const handleNotify = useCallback(async (id) => {
-        setIsNotifying(id);
-        try {
-            await axios.post(`/api/v1/admin/alterings/${id}/notify`);
-            queryClient.invalidateQueries({ queryKey: ['admin-alterings'] });
-            toast.success('Client notification dispatched');
-        } catch {
-            toast.error('Could not dispatch notification');
-        } finally {
-            setIsNotifying(null);
-        }
-    }, [queryClient, toast]);
-
-    /* ---- Google Sheets Sync Bridge ---- */
+    /* ---- Sheet sync ---- */
     const handleSync = useCallback(async () => {
         if (!syncUrl) return;
         setIsSyncing(true);
@@ -595,554 +607,599 @@ export default function AlteringManager() {
             queryClient.invalidateQueries({ queryKey: ['admin-alterings'] });
             setShowSyncModal(false);
             setSyncUrl('');
-            toast.success('Sheets sync complete');
+            flash('Spreadsheet sync complete.');
         } catch {
-            toast.error('Sheet sync failed');
+            flash('The sync failed. Check the URL and try again.', true);
         } finally {
             setIsSyncing(false);
         }
-    }, [syncUrl, queryClient, toast]);
+    }, [syncUrl, queryClient, flash]);
 
-    /* ---- Export Helpers ---- */
+    /* ---- Export ---- */
     const exportToCSV = useCallback(() => {
-        const headers = ['Customer', 'Order No', 'Mobile', 'Garment / Work', 'Status', 'Cost ($)', 'Ready Date'];
-        const rows = sortedAlterings.map((a) => [
-            a.customer_name,
+        const rows = alterings.map((a) => [
+            a.customer_name || '',
             a.order_no || '',
             a.mobile || '',
             a.product || '',
             a.status,
             a.altering_cost || '0',
-            a.ready_at || ''
+            a.ready_at || '',
         ]);
-        const csv = [headers.join(','), ...rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))].join('\n');
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-        link.download = `alterations-${new Date().toISOString().split('T')[0]}.csv`;
-        link.click();
-        toast.success('Exported CSV');
-    }, [sortedAlterings, toast]);
+        downloadCSV(
+            [CSV_HEADERS, ...rows],
+            `alterations-${new Date().toISOString().split('T')[0]}.csv`
+        );
+        flash(`Exported ${rows.length} records.`);
+    }, [alterings, flash]);
+
+    const filters = STATUS_KEYS.map((key) => ({
+        key,
+        label: FILTER_LABELS[key],
+        count: statusCounts[key],
+        onClick: () => {
+            setStatusFilter(key);
+            setPage(1);
+        },
+        active: statusFilter === key,
+    }));
 
     return (
-        <div className="space-y-6 pb-20 max-w-[1400px] mx-auto px-4 sm:px-6 mt-4">
-            {/* ---- Top Header Bar ---- */}
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto mt-4 max-w-[1240px] px-4 pb-16 font-sans text-foreground sm:px-6">
+            <header className="flex flex-col gap-4 border-b border-border pb-5 lg:flex-row lg:items-end lg:justify-between">
                 <div>
-                    <h1 className="flex items-center gap-2.5 font-serif text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-attire-gold/10 text-attire-gold border border-attire-gold/20 shadow-xs">
-                            <Scissors size={18} />
-                        </span>
+                    <p
+                        className={`${MICRO} text-[#7a5c40] dark:text-[#b18a62]`}
+                    >
+                        Sewing room
+                    </p>
+                    <h1 className="mt-2 font-serif text-[clamp(26px,2.6vw,34px)] leading-[1.1] text-foreground">
                         Alterations
                     </h1>
-                    <p className="mt-1 text-xs text-muted-foreground font-medium">
-                        Track garment fittings, alteration progress, pickup schedules, and client alerts.
+                    <p className="mt-1.5 text-[12.5px] tabular-nums text-muted-foreground">
+                        {pagination.total} records
+                        {statusCounts.pending > 0
+                            ? ` · ${statusCounts.pending} waiting`
+                            : ''}
                     </p>
                 </div>
 
-                <div className="flex items-center gap-2.5 flex-wrap">
+                <div className="flex flex-wrap items-center gap-2">
                     <button
                         type="button"
                         onClick={() => setShowSyncModal(true)}
-                        className="inline-flex h-9 items-center gap-2 rounded-xl border border-border/80 dark:border-white/10 bg-card px-3.5 text-xs font-semibold text-foreground transition-all hover:bg-muted/60 dark:hover:bg-white/5 active:scale-95"
+                        className={GHOST}
                     >
-                        <RefreshCw size={13} className={isSyncing ? 'animate-spin' : ''} />
-                        <span>Sync Sheet</span>
+                        <RefreshCw
+                            size={13}
+                            strokeWidth={1.6}
+                            className={isSyncing ? 'animate-spin' : ''}
+                        />
+                        Sync sheet
                     </button>
-
                     <button
                         type="button"
                         onClick={exportToCSV}
-                        className="inline-flex h-9 items-center gap-2 rounded-xl border border-border/80 dark:border-white/10 bg-card px-3.5 text-xs font-semibold text-foreground transition-all hover:bg-muted/60 dark:hover:bg-white/5 active:scale-95"
-                        title="Export CSV"
+                        className={GHOST}
                     >
-                        <Download size={13} />
-                        <span className="hidden sm:inline">Export</span>
+                        <Download size={13} strokeWidth={1.6} />
+                        Export
                     </button>
-
                     <button
                         type="button"
-                        onClick={() => setIsAdding(true)}
-                        className="inline-flex h-9 items-center gap-2 rounded-xl bg-primary px-4 text-xs font-bold text-primary-foreground shadow-sm transition-all hover:opacity-95 active:scale-95"
+                        onClick={() => {
+                            setFormError(null);
+                            setFormData(emptyForm());
+                            setIsAdding(true);
+                        }}
+                        className="inline-flex h-10 items-center gap-2 bg-primary px-4 text-[11px] uppercase tracking-[0.14em] text-primary-foreground transition-colors duration-150 hover:opacity-90"
                     >
-                        <Plus size={14} />
-                        <span>New Record</span>
+                        <Plus size={13} strokeWidth={1.8} />
+                        New record
                     </button>
                 </div>
-            </div>
+            </header>
 
-            {/* ---- Interactive KPI Strip ---- */}
-            <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-                <KpiCard
-                    icon={Scissors}
-                    label="All Records"
-                    value={pagination.total}
-                    active={statusFilter === 'all'}
-                    onClick={() => { setStatusFilter('all'); setPage(1); }}
-                    colorClass="text-primary"
-                />
-                <KpiCard
-                    icon={Clock}
-                    label="Pending"
-                    value={statusCounts.pending}
-                    active={statusFilter === 'pending'}
-                    onClick={() => { setStatusFilter('pending'); setPage(1); }}
-                    colorClass="text-amber-500"
-                />
-                <KpiCard
-                    icon={Loader2}
-                    label="In Progress"
-                    value={statusCounts.in_progress}
-                    active={statusFilter === 'in_progress'}
-                    onClick={() => { setStatusFilter('in_progress'); setPage(1); }}
-                    colorClass="text-blue-500"
-                />
-                <KpiCard
-                    icon={CheckCircle2}
-                    label="Ready / Done"
-                    value={statusCounts.ready + statusCounts.completed}
-                    active={statusFilter === 'ready'}
-                    onClick={() => { setStatusFilter('ready'); setPage(1); }}
-                    colorClass="text-emerald-500"
-                />
-            </div>
+            <div className="mt-4 space-y-4">
+                {notice && (
+                    <p
+                        className={`border-l-2 bg-secondary px-4 py-3 text-[12.5px] text-foreground ${
+                            noticeIsError
+                                ? 'border-l-destructive'
+                                : 'border-l-primary'
+                        }`}
+                    >
+                        {notice}
+                    </p>
+                )}
 
-            {/* ---- Filter & Search Bar ---- */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 rounded-2xl border border-border/80 dark:border-white/10 bg-card p-3 shadow-xs">
-                {/* Status Segmented Tabs */}
-                <div className="flex items-center gap-1 overflow-x-auto pb-1 lg:pb-0 custom-scrollbar">
-                    {STATUS_KEYS.map((key) => {
-                        const active = statusFilter === key;
-                        const label = key === 'all' ? 'All' : STATUS_CONFIG[key]?.label || key;
-                        const dotColor = STATUS_CONFIG[key]?.dot || 'bg-primary';
-
-                        return (
-                            <button
-                                key={key}
-                                type="button"
-                                onClick={() => {
-                                    setStatusFilter(key);
-                                    setPage(1);
-                                }}
-                                className={`flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all whitespace-nowrap ${
-                                    active
-                                        ? 'bg-primary text-primary-foreground shadow-xs'
-                                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/60 dark:hover:bg-white/5'
+                <section className="grid grid-cols-3 gap-px border border-border bg-border lg:grid-cols-5">
+                    {filters.map((f) => (
+                        <button
+                            key={f.key}
+                            type="button"
+                            onClick={f.onClick}
+                            aria-pressed={f.active}
+                            className={`px-4 py-3.5 text-left transition-colors duration-150 ${
+                                f.active
+                                    ? 'bg-secondary'
+                                    : 'bg-card hover:bg-secondary/60'
+                            }`}
+                        >
+                            <p
+                                className={`${MICRO} ${
+                                    f.active
+                                        ? 'text-foreground'
+                                        : 'text-muted-foreground'
                                 }`}
                             >
-                                {key !== 'all' && (
-                                    <span className={`w-1.5 h-1.5 rounded-full ${active ? 'bg-primary-foreground' : dotColor}`} />
-                                )}
-                                <span>{label}</span>
-                            </button>
-                        );
-                    })}
-                </div>
+                                {f.label}
+                            </p>
+                            <p className="mt-1.5 text-[18px] leading-none tabular-nums text-foreground">
+                                {f.count}
+                            </p>
+                        </button>
+                    ))}
+                </section>
 
-                {/* Search Input */}
-                <div className="flex items-center gap-2">
-                    <div className="relative flex-1 sm:w-72">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={14} />
+                {selectedIds.size > 0 && (
+                    <div className="flex flex-wrap items-center justify-between gap-3 border border-border bg-secondary px-4 py-2.5">
+                        <span className="text-[11px] uppercase tracking-[0.14em] text-foreground">
+                            {selectedIds.size} selected
+                        </span>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={() => handleBulkStatus('in_progress')}
+                                className="inline-flex h-8 items-center border border-border px-3 text-[11px] text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
+                            >
+                                In progress
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => handleBulkStatus('ready')}
+                                className="inline-flex h-8 items-center border border-border px-3 text-[11px] text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
+                            >
+                                Ready
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => handleBulkStatus('completed')}
+                                className="inline-flex h-8 items-center border border-border px-3 text-[11px] text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
+                            >
+                                Done
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleBulkDelete}
+                                className="inline-flex h-8 items-center gap-1.5 border border-border px-3 text-[11px] text-muted-foreground transition-colors duration-150 hover:border-destructive/40 hover:text-destructive"
+                            >
+                                <Trash2 size={12} strokeWidth={1.6} />
+                                Delete
+                            </button>
+                            <button
+                                type="button"
+                                onClick={clearSelection}
+                                title="Clear selection"
+                                aria-label="Clear selection"
+                                className={ICON_BTN}
+                            >
+                                <X size={12} strokeWidth={1.6} />
+                            </button>
+                        </div>
+                    </div>
+                )}
+
+                <section className="flex flex-col gap-2 border border-border bg-card p-2 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="relative flex-1">
+                        <Search
+                            size={13}
+                            strokeWidth={1.6}
+                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                        />
                         <input
                             type="text"
-                            placeholder="Search client, order #, phone..."
+                            placeholder="Client, order number or phone"
                             value={searchInput}
                             onChange={(e) => setSearchInput(e.target.value)}
-                            className="w-full h-9 bg-muted/50 dark:bg-white/5 border border-border/80 dark:border-white/10 rounded-xl pl-9 pr-8 text-xs font-medium text-foreground outline-none focus:border-primary/50 transition-colors placeholder:text-muted-foreground/50"
+                            className="h-[46px] w-full border border-border bg-secondary pl-9 pr-8 text-[13px] text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground focus:border-foreground/40"
                         />
                         {searchInput && (
                             <button
                                 type="button"
                                 onClick={() => setSearchInput('')}
-                                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-muted-foreground hover:text-foreground"
+                                aria-label="Clear search"
+                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                             >
-                                <X size={13} />
+                                <X size={13} strokeWidth={1.6} />
                             </button>
                         )}
                     </div>
-
                     <button
                         type="button"
-                        onClick={() => queryClient.invalidateQueries({ queryKey: ['admin-alterings'] })}
-                        className="h-9 w-9 shrink-0 flex items-center justify-center rounded-xl border border-border/80 dark:border-white/10 bg-card text-foreground hover:bg-muted/60 dark:hover:bg-white/5 transition-all"
+                        onClick={() =>
+                            queryClient.invalidateQueries({
+                                queryKey: ['admin-alterings'],
+                            })
+                        }
                         title="Refresh"
+                        className="inline-flex h-[46px] w-[46px] shrink-0 items-center justify-center border border-border text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
                     >
-                        <RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} />
+                        <RefreshCw
+                            size={13}
+                            strokeWidth={1.6}
+                            className={isFetching ? 'animate-spin' : ''}
+                        />
                     </button>
-                </div>
-            </div>
+                </section>
 
-            {/* ---- Floating Bulk Selection Pill ---- */}
-            <AnimatePresence>
-                {selectedIds.size > 0 && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 20, scale: 0.95 }}
-                        className="sticky bottom-6 z-30 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-primary/30 bg-background/95 dark:bg-card/95 px-5 py-3 shadow-xl backdrop-blur-md"
-                    >
-                        <div className="flex items-center gap-2">
-                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
-                                {selectedIds.size}
-                            </span>
-                            <span className="text-xs font-bold text-foreground">Records Selected</span>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                            <button
-                                type="button"
-                                onClick={() => handleBulkStatus('in_progress')}
-                                className="h-8 px-3 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-bold hover:bg-blue-500/20 transition-all"
-                            >
-                                In Progress
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => handleBulkStatus('ready')}
-                                className="h-8 px-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-bold hover:bg-emerald-500/20 transition-all"
-                            >
-                                Mark Ready
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => handleBulkStatus('completed')}
-                                className="h-8 px-3 rounded-xl bg-muted border border-border text-foreground text-xs font-bold hover:bg-muted/80 transition-all"
-                            >
-                                Mark Done
-                            </button>
-                            <button
-                                type="button"
-                                onClick={async () => {
-                                    if (await confirm({
-                                        title: 'Delete selected records?',
-                                        message: `${selectedIds.size} record(s) will be permanently deleted.`,
-                                        confirmLabel: 'Delete',
-                                        cancelLabel: 'Cancel',
-                                        danger: true
-                                    })) {
-                                        bulkDeleteMutation.mutate([...selectedIds]);
-                                    }
-                                }}
-                                className="h-8 px-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold hover:bg-rose-500/20 transition-all flex items-center gap-1.5"
-                            >
-                                <Trash2 size={13} />
-                                <span>Delete</span>
-                            </button>
-                            <button
-                                type="button"
-                                onClick={clearSelection}
-                                className="h-8 px-3 rounded-xl border border-border/80 text-muted-foreground text-xs font-medium hover:text-foreground transition-all"
-                            >
-                                Clear
-                            </button>
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
-            {/* ---- Content Area ---- */}
-            {isLoading ? (
-                <div className="flex flex-col items-center justify-center py-28 gap-3">
-                    <LumaSpin size="lg" />
-                    <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground/60">
-                        Loading alterations...
-                    </p>
-                </div>
-            ) : sortedAlterings.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-24 text-center rounded-2xl border border-dashed border-border/80 bg-card/40">
-                    <div className="w-14 h-14 rounded-2xl bg-muted/60 flex items-center justify-center mb-3.5 text-muted-foreground/60">
-                        <Scissors size={22} />
+                {isLoading ? (
+                    <div className="flex justify-center border border-border bg-card py-24">
+                        <LumaSpin size="lg" />
                     </div>
-                    <h3 className="text-sm font-bold text-foreground">No Alteration Records Found</h3>
-                    <p className="text-xs text-muted-foreground mt-1 max-w-sm">
-                        {searchQuery ? `No results matching "${searchQuery}".` : 'Get started by creating your first alteration log.'}
-                    </p>
-                    {searchQuery ? (
-                        <button
-                            type="button"
-                            onClick={() => setSearchInput('')}
-                            className="mt-4 px-3.5 py-1.5 rounded-xl border border-border text-xs font-bold text-foreground hover:bg-muted/60 transition-all"
-                        >
-                            Clear Search
-                        </button>
-                    ) : (
-                        <button
-                            type="button"
-                            onClick={() => setIsAdding(true)}
-                            className="mt-4 px-4 py-2 rounded-xl bg-primary text-xs font-bold text-primary-foreground hover:opacity-95 transition-all"
-                        >
-                            + New Alteration
-                        </button>
-                    )}
-                </div>
-            ) : (
-                <>
-                    {/* Desktop Table View */}
-                    <div className="hidden md:block rounded-2xl border border-border/80 dark:border-white/10 bg-card overflow-hidden shadow-xs">
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left border-collapse">
+                ) : alterings.length === 0 ? (
+                    <div className="border border-border bg-card px-6 py-16 text-center">
+                        <p className="text-[13px] text-foreground">
+                            {searchQuery
+                                ? 'Nothing matches that'
+                                : 'No alterations logged'}
+                        </p>
+                        <p className="mt-1 text-[12px] text-muted-foreground">
+                            {searchQuery
+                                ? 'Try a shorter search.'
+                                : 'Add a record, or sync the shop spreadsheet.'}
+                        </p>
+                        {searchQuery ? (
+                            <button
+                                type="button"
+                                onClick={() => setSearchInput('')}
+                                className="mt-4 inline-flex h-9 items-center border border-border px-3 text-[11px] uppercase tracking-[0.14em] text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
+                            >
+                                Clear search
+                            </button>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setFormError(null);
+                                    setFormData(emptyForm());
+                                    setIsAdding(true);
+                                }}
+                                className="mt-4 inline-flex h-9 items-center gap-2 bg-primary px-3 text-[11px] uppercase tracking-[0.14em] text-primary-foreground"
+                            >
+                                <Plus size={12} strokeWidth={1.8} />
+                                New record
+                            </button>
+                        )}
+                    </div>
+                ) : (
+                    <>
+                        <div className="hidden border border-border bg-card md:block">
+                            <table className="w-full border-collapse text-left">
                                 <thead>
-                                    <tr className="border-b border-border/70 dark:border-white/10 bg-muted/30 dark:bg-white/[0.02]">
-                                        <th className="w-10 px-3.5 py-3">
-                                            <input
-                                                type="checkbox"
-                                                checked={!!allPageSelected}
-                                                onChange={toggleSelectAll}
-                                                className="h-4 w-4 rounded border-border text-primary accent-primary cursor-pointer"
-                                            />
+                                    <tr className="border-b border-border">
+                                        <th className="w-9 px-3 py-2">
+                                            <button
+                                                type="button"
+                                                onClick={toggleSelectAll}
+                                                aria-label="Select all on page"
+                                                aria-pressed={allPageSelected}
+                                                className={`grid h-4 w-4 place-items-center border transition-colors duration-150 ${
+                                                    allPageSelected
+                                                        ? 'border-primary bg-primary'
+                                                        : 'border-border hover:border-foreground/40'
+                                                }`}
+                                            >
+                                                {allPageSelected && (
+                                                    <Check
+                                                        size={11}
+                                                        strokeWidth={3}
+                                                        className="text-primary-foreground"
+                                                    />
+                                                )}
+                                            </button>
                                         </th>
-                                        <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                            Client & Order
+                                        <th className={`px-4 py-2 ${MICRO}`}>
+                                            Client
                                         </th>
-                                        <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground hidden md:table-cell">
-                                            Garment / Scope
+                                        <th
+                                            className={`hidden px-4 py-2 md:table-cell ${MICRO}`}
+                                        >
+                                            Garment
                                         </th>
-                                        <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                            Cost ($)
+                                        <th
+                                            className={`whitespace-nowrap px-4 py-2 ${MICRO}`}
+                                        >
+                                            Cost
                                         </th>
-                                        <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                            Status (Click to Advance)
+                                        <th className={`px-4 py-2 ${MICRO}`}>
+                                            Status
                                         </th>
-                                        <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground hidden lg:table-cell">
-                                            Ready Date
+                                        <th
+                                            className={`hidden whitespace-nowrap px-4 py-2 lg:table-cell ${MICRO}`}
+                                        >
+                                            Pickup
                                         </th>
-                                        <th className="px-4 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-muted-foreground w-28">
-                                            Actions
-                                        </th>
+                                        <th
+                                            className={`px-4 py-2 text-right ${MICRO}`}
+                                        ></th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {sortedAlterings.map((altering) => (
+                                    {alterings.map((record) => (
                                         <AlteringRow
-                                            key={altering.id}
-                                            altering={altering}
-                                            onDetailOpen={setSelectedDetail}
-                                            onEditOpen={handleOpenEdit}
-                                            selected={selectedIds.has(altering.id)}
-                                            onToggleSelect={toggleSelect}
-                                            onUpdateStatus={(id, status) => updateMutation.mutate({ id, data: { status } })}
+                                            key={record.id}
+                                            record={record}
+                                            selected={selectedIds.has(
+                                                record.id
+                                            )}
+                                            onSelect={() =>
+                                                toggleSelect(record.id)
+                                            }
+                                            onOpen={() =>
+                                                setSelectedDetail(record)
+                                            }
+                                            onEdit={() =>
+                                                handleOpenEdit(record)
+                                            }
+                                            onAdvance={(status) =>
+                                                updateMutation.mutate({
+                                                    id: record.id,
+                                                    data: { status },
+                                                })
+                                            }
                                         />
                                     ))}
                                 </tbody>
                             </table>
                         </div>
-                    </div>
 
-                    {/* Mobile Card Grid View */}
-                    <div className="md:hidden grid grid-cols-1 gap-3">
-                        <AnimatePresence>
-                            {sortedAlterings.map((altering) => (
+                        <div className="grid grid-cols-1 gap-3 md:hidden">
+                            {alterings.map((record) => (
                                 <AlteringCard
-                                    key={altering.id}
-                                    altering={altering}
-                                    onDetailOpen={setSelectedDetail}
-                                    onEditOpen={handleOpenEdit}
-                                    selected={selectedIds.has(altering.id)}
-                                    onToggleSelect={toggleSelect}
-                                    onUpdateStatus={(id, status) => updateMutation.mutate({ id, data: { status } })}
+                                    key={record.id}
+                                    record={record}
+                                    selected={selectedIds.has(record.id)}
+                                    onSelect={() => toggleSelect(record.id)}
+                                    onOpen={() => setSelectedDetail(record)}
+                                    onEdit={handleOpenEdit}
+                                    onAdvance={(status) =>
+                                        updateMutation.mutate({
+                                            id: record.id,
+                                            data: { status },
+                                        })
+                                    }
                                 />
                             ))}
-                        </AnimatePresence>
-                    </div>
-
-                    {/* Pagination Bar */}
-                    {pagination.lastPage > 1 && (
-                        <div className="flex items-center justify-between pt-2">
-                            <span className="text-xs text-muted-foreground font-medium">
-                                Showing page <strong className="text-foreground">{page}</strong> of <strong className="text-foreground">{pagination.lastPage}</strong> ({pagination.total} total)
-                            </span>
-
-                            <div className="flex items-center gap-1.5">
-                                <button
-                                    type="button"
-                                    onClick={() => { setPage((p) => Math.max(1, p - 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                                    disabled={page === 1}
-                                    className="h-8 px-3 rounded-xl border border-border/80 text-xs font-semibold text-foreground disabled:opacity-30 disabled:pointer-events-none hover:bg-muted/60 transition-all flex items-center gap-1"
-                                >
-                                    <ChevronLeft size={14} />
-                                    <span>Prev</span>
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => { setPage((p) => Math.min(pagination.lastPage, p + 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                                    disabled={page === pagination.lastPage}
-                                    className="h-8 px-3 rounded-xl border border-border/80 text-xs font-semibold text-foreground disabled:opacity-30 disabled:pointer-events-none hover:bg-muted/60 transition-all flex items-center gap-1"
-                                >
-                                    <span>Next</span>
-                                    <ChevronRight size={14} />
-                                </button>
-                            </div>
                         </div>
-                    )}
-                </>
-            )}
 
-            {/* ---- Detail & Quick-Action Modal ---- */}
-            <ModernModal isOpen={!!selectedDetail} onClose={() => setSelectedDetail(null)} title="Alteration Specification">
+                        {pagination.lastPage > 1 && (
+                            <div className="flex items-center justify-between gap-3">
+                                <p className="text-[11px] tabular-nums text-muted-foreground">
+                                    Page {page} of {pagination.lastPage} ·{' '}
+                                    {pagination.total} in all
+                                </p>
+                                <div className="flex items-center gap-1">
+                                    <button
+                                        type="button"
+                                        title="Previous page"
+                                        onClick={() => {
+                                            setPage((p) => Math.max(1, p - 1));
+                                            window.scrollTo({ top: 0 });
+                                        }}
+                                        disabled={page === 1}
+                                        className={`${ICON_BTN} disabled:pointer-events-none disabled:opacity-40`}
+                                    >
+                                        <ChevronLeft
+                                            size={13}
+                                            strokeWidth={1.6}
+                                        />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        title="Next page"
+                                        onClick={() => {
+                                            setPage((p) =>
+                                                Math.min(
+                                                    pagination.lastPage,
+                                                    p + 1
+                                                )
+                                            );
+                                            window.scrollTo({ top: 0 });
+                                        }}
+                                        disabled={page === pagination.lastPage}
+                                        className={`${ICON_BTN} disabled:pointer-events-none disabled:opacity-40`}
+                                    >
+                                        <ChevronRight
+                                            size={13}
+                                            strokeWidth={1.6}
+                                        />
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </>
+                )}
+            </div>
+
+            {/* ---- Detail ---- */}
+            <ModernModal
+                isOpen={!!selectedDetail}
+                onClose={() => setSelectedDetail(null)}
+                title={
+                    selectedDetail ? selectedDetail.customer_name : 'Alteration'
+                }
+                maxWidth="max-w-[620px]"
+            >
                 {selectedDetail && (
-                    <div className="p-6 space-y-6">
-                        {/* Client Header */}
-                        <div className="flex items-center justify-between pb-4 border-b border-border/80">
-                            <div className="flex items-center gap-3">
-                                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary font-bold text-base">
-                                    {(selectedDetail.customer_name || 'A')[0].toUpperCase()}
-                                </div>
-                                <div>
-                                    <h3 className="text-base font-bold text-foreground">
-                                        {selectedDetail.customer_name}
-                                    </h3>
-                                    <p className="text-xs text-muted-foreground mt-0.5">
-                                        {selectedDetail.order_no ? `Order #${selectedDetail.order_no}` : 'Custom In-store Fitting'}
-                                    </p>
-                                </div>
-                            </div>
-
-                            <StatusBadge status={selectedDetail.status} />
+                    <div className="space-y-6 bg-card p-7 sm:p-8">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+                            <p className="font-mono text-[11px] text-muted-foreground">
+                                {selectedDetail.order_no
+                                    ? `#${selectedDetail.order_no}`
+                                    : 'No order number'}
+                            </p>
+                            <span className="inline-flex items-center gap-1.5">
+                                <span
+                                    className={`h-1.5 w-1.5 ${
+                                        (
+                                            STATUS[selectedDetail.status] ||
+                                            STATUS.pending
+                                        ).dot
+                                    }`}
+                                />
+                                <span className="text-[10.5px] font-medium uppercase tracking-[0.14em] text-foreground">
+                                    {
+                                        (
+                                            STATUS[selectedDetail.status] ||
+                                            STATUS.pending
+                                        ).label
+                                    }
+                                </span>
+                            </span>
                         </div>
 
-                        {/* Interactive Status Switcher in Modal */}
                         <div>
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-2">
-                                Change Status
-                            </span>
-                            <div className="grid grid-cols-4 gap-2">
-                                {Object.keys(STATUS_CONFIG).map((st) => {
-                                    const active = selectedDetail.status === st;
-                                    const cfg = STATUS_CONFIG[st];
-
+                            <p className={`${MICRO} mb-2`}>Move to</p>
+                            <div className="grid grid-cols-4 gap-px border border-border bg-border">
+                                {Object.entries(STATUS).map(([key, cfg]) => {
+                                    const active =
+                                        selectedDetail.status === key;
                                     return (
                                         <button
-                                            key={st}
+                                            key={key}
                                             type="button"
                                             onClick={() => {
-                                                updateMutation.mutate({ id: selectedDetail.id, data: { status: st } });
-                                                setSelectedDetail((d) => ({ ...d, status: st }));
+                                                updateMutation.mutate({
+                                                    id: selectedDetail.id,
+                                                    data: { status: key },
+                                                });
+                                                setSelectedDetail((d) => ({
+                                                    ...d,
+                                                    status: key,
+                                                }));
                                             }}
-                                            className={`flex flex-col items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border text-xs font-bold transition-all ${
+                                            aria-pressed={active}
+                                            className={`py-3 text-[10.5px] uppercase tracking-[0.12em] transition-colors duration-150 ${
                                                 active
-                                                    ? `${cfg.bg} ${cfg.border} ${cfg.color} ring-1 ring-primary/30 shadow-xs`
-                                                    : 'border-border/60 hover:bg-muted/50 text-muted-foreground'
+                                                    ? 'bg-secondary text-foreground'
+                                                    : 'bg-card text-muted-foreground hover:text-foreground'
                                             }`}
                                         >
-                                            <span className={`w-2 h-2 rounded-full ${cfg.dot}`} />
-                                            <span className="text-[11px]">{cfg.label}</span>
+                                            {cfg.label}
                                         </button>
                                     );
                                 })}
                             </div>
                         </div>
 
-                        {/* Detail Info Grid */}
-                        <div className="grid grid-cols-2 gap-3">
-                            <div className="rounded-xl border border-border/70 bg-muted/40 p-3">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">
-                                    Client Contact
-                                </span>
-                                <p className="text-xs font-semibold text-foreground">
-                                    {selectedDetail.mobile || 'No phone recorded'}
+                        <div className="grid grid-cols-2 gap-px border border-border bg-border">
+                            <div className="bg-card px-4 py-3">
+                                <p className={MICRO}>Phone</p>
+                                <p className="mt-1 font-mono text-[12px] text-foreground">
+                                    {selectedDetail.mobile || 'No number'}
                                 </p>
                             </div>
-
-                            <div className="rounded-xl border border-border/70 bg-muted/40 p-3">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">
-                                    Alteration Cost
-                                </span>
-                                <p className="text-xs font-bold text-primary">
-                                    ${parseFloat(selectedDetail.altering_cost || 0).toFixed(2)}
+                            <div className="bg-card px-4 py-3">
+                                <p className={MICRO}>Cost</p>
+                                <p className="mt-1 text-[12px] tabular-nums text-foreground">
+                                    ${money(selectedDetail.altering_cost)}
                                 </p>
                             </div>
-
-                            <div className="rounded-xl border border-border/70 bg-muted/40 p-3">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">
-                                    Start Date
-                                </span>
-                                <p className="text-xs font-semibold text-foreground">
-                                    {formatDate(selectedDetail.start_date, { fallback: 'Today', month: 'short' })}
+                            <div className="bg-card px-4 py-3">
+                                <p className={MICRO}>Started</p>
+                                <p className="mt-1 text-[12px] text-foreground">
+                                    {formatDate(selectedDetail.start_date, {
+                                        fallback: 'Today',
+                                        month: 'short',
+                                    })}
                                 </p>
                             </div>
-
-                            <div className="rounded-xl border border-border/70 bg-muted/40 p-3">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">
-                                    Ready / Pickup Date
-                                </span>
-                                <p className="text-xs font-semibold text-foreground">
-                                    {formatDate(selectedDetail.ready_at, { fallback: 'TBD', month: 'short' })}
+                            <div className="bg-card px-4 py-3">
+                                <p className={MICRO}>Pickup</p>
+                                <p className="mt-1 text-[12px] text-foreground">
+                                    {formatDate(selectedDetail.ready_at, {
+                                        fallback: 'Not set',
+                                        month: 'short',
+                                    })}
                                 </p>
                             </div>
                         </div>
 
-                        {/* Garment Details & Notes */}
-                        <div className="rounded-xl border border-border/70 bg-muted/40 p-3.5 space-y-2">
+                        <div>
+                            <p className={MICRO}>The work</p>
+                            <p className="mt-1.5 text-[13px] leading-[1.7] text-foreground">
+                                {selectedDetail.product ||
+                                    'Standard alteration'}
+                            </p>
+                        </div>
+
+                        {selectedDetail.remark && (
                             <div>
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">
-                                    Garment & Adjustments
-                                </span>
-                                <p className="text-xs text-foreground leading-relaxed font-medium">
-                                    {selectedDetail.product || 'Standard Alteration'}
+                                <p className={MICRO}>Notes</p>
+                                <p className="mt-1.5 text-[12.5px] leading-[1.7] text-muted-foreground">
+                                    {selectedDetail.remark}
                                 </p>
                             </div>
+                        )}
 
-                            {selectedDetail.remark && (
-                                <div className="pt-2 border-t border-border/60">
-                                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">
-                                        Alteration Notes
-                                    </span>
-                                    <p className="text-xs text-muted-foreground leading-relaxed italic">
-                                        {selectedDetail.remark}
-                                    </p>
-                                </div>
-                            )}
-                        </div>
-
-                        {/* Modal Action Buttons */}
-                        <div className="flex items-center justify-between gap-3 pt-4 border-t border-border/80 flex-wrap">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
                             <button
                                 type="button"
                                 onClick={async () => {
-                                    if (await confirm({
+                                    const ok = await confirm({
                                         title: 'Delete this record?',
-                                        message: 'This alteration record will be permanently deleted.',
+                                        message:
+                                            'The alteration, the notes and the pickup date go with it.',
                                         confirmLabel: 'Delete',
                                         cancelLabel: 'Cancel',
-                                        danger: true
-                                    })) {
-                                        deleteMutation.mutate(selectedDetail.id);
-                                    }
+                                        danger: true,
+                                    });
+                                    if (ok)
+                                        deleteMutation.mutate(
+                                            selectedDetail.id
+                                        );
                                 }}
-                                className="text-xs font-bold text-rose-500 hover:text-rose-600 transition-colors"
+                                className="inline-flex h-10 items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-muted-foreground transition-colors duration-150 hover:text-destructive"
                             >
-                                Delete Record
+                                <Trash2 size={12} strokeWidth={1.6} />
+                                Delete
                             </button>
-
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                                 <button
                                     type="button"
-                                    onClick={() => handleOpenEdit(selectedDetail)}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border/80 bg-card px-3.5 text-xs font-bold text-foreground hover:bg-muted/60 transition-all"
+                                    onClick={() =>
+                                        handleOpenEdit(selectedDetail)
+                                    }
+                                    className="inline-flex h-[46px] items-center gap-2 border border-border px-4 text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
                                 >
-                                    <Edit3 size={13} />
-                                    <span>Edit Record</span>
+                                    <Pencil size={12} strokeWidth={1.6} />
+                                    Edit
                                 </button>
-
                                 <button
                                     type="button"
-                                    onClick={() => handleNotify(selectedDetail.id)}
+                                    onClick={() =>
+                                        handleNotify(selectedDetail.id)
+                                    }
                                     disabled={isNotifying === selectedDetail.id}
-                                    className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border/80 bg-card px-3.5 text-xs font-bold text-foreground hover:bg-muted/60 transition-all disabled:opacity-50"
+                                    className="inline-flex h-[46px] items-center gap-2 border border-border px-4 text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground disabled:opacity-50"
                                 >
                                     {isNotifying === selectedDetail.id ? (
-                                        <Loader2 size={13} className="animate-spin" />
+                                        <RefreshCw
+                                            size={12}
+                                            className="animate-spin"
+                                        />
                                     ) : (
-                                        <Send size={13} />
+                                        <Send size={12} strokeWidth={1.6} />
                                     )}
-                                    <span>Notify</span>
+                                    Notify
                                 </button>
-
                                 <button
                                     type="button"
                                     onClick={() => setSelectedDetail(null)}
-                                    className="h-9 px-4 rounded-xl bg-primary text-xs font-bold text-primary-foreground hover:opacity-95 transition-all"
+                                    className="inline-flex h-[46px] items-center bg-primary px-6 text-[10.5px] uppercase tracking-[0.16em] text-primary-foreground transition-colors duration-150 hover:opacity-90"
                                 >
-                                    Done
+                                    Close
                                 </button>
                             </div>
                         </div>
@@ -1150,316 +1207,408 @@ export default function AlteringManager() {
                 )}
             </ModernModal>
 
-            {/* ---- New Alteration Modal ---- */}
-            <ModernModal isOpen={isAdding} onClose={() => setIsAdding(false)} title="New Alteration">
+            {/* ---- New ---- */}
+            <ModernModal
+                isOpen={isAdding}
+                onClose={() => setIsAdding(false)}
+                title="New alteration"
+                maxWidth="max-w-[620px]"
+            >
                 <form
                     onSubmit={(e) => {
                         e.preventDefault();
-                        if (!formData.customer_name || !formData.product || !formData.altering_cost || !formData.ready_at) {
-                            toast.error('Please complete all required fields.');
+                        setFormError(null);
+                        if (
+                            !formData.customer_name ||
+                            !formData.product ||
+                            !formData.altering_cost ||
+                            !formData.ready_at
+                        ) {
+                            setFormError(
+                                'Fill in the client, the work, the cost and the pickup date.'
+                            );
                             return;
                         }
                         createMutation.mutate(formData);
                     }}
-                    className="p-6 space-y-4"
+                    className="space-y-[26px] bg-card p-7 sm:p-8"
                 >
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <div className="flex flex-col gap-1">
-                            <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                Client Name *
-                            </label>
+                    <div className="grid grid-cols-1 gap-x-5 gap-y-[22px] sm:grid-cols-2">
+                        <Field label="Client">
                             <input
                                 type="text"
-                                required
-                                placeholder="e.g. Johnathan Vance"
                                 value={formData.customer_name}
-                                onChange={(e) => setFormData({ ...formData, customer_name: e.target.value })}
-                                className="h-10 bg-muted/50 dark:bg-white/5 border border-border/80 rounded-xl px-3 text-xs font-medium text-foreground outline-none focus:border-primary/50"
+                                onChange={(e) =>
+                                    setFormData({
+                                        ...formData,
+                                        customer_name: e.target.value,
+                                    })
+                                }
+                                className={inputBase}
+                                placeholder="Customer name"
                             />
-                        </div>
-
-                        <div className="flex flex-col gap-1">
-                            <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                Mobile / Phone
-                            </label>
+                        </Field>
+                        <Field label="Phone">
                             <input
                                 type="text"
-                                placeholder="+1 (555) 234-5678"
                                 value={formData.mobile}
-                                onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
-                                className="h-10 bg-muted/50 dark:bg-white/5 border border-border/80 rounded-xl px-3 text-xs font-medium text-foreground outline-none focus:border-primary/50"
+                                onChange={(e) =>
+                                    setFormData({
+                                        ...formData,
+                                        mobile: e.target.value,
+                                    })
+                                }
+                                className={`${inputBase} tabular-nums`}
+                                placeholder="012 345 678"
                             />
-                        </div>
-
-                        <div className="flex flex-col gap-1">
-                            <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                Order / Invoice #
-                            </label>
+                        </Field>
+                        <Field label="Order number">
                             <input
                                 type="text"
-                                placeholder="INV-2026-..."
                                 value={formData.order_no}
-                                onChange={(e) => setFormData({ ...formData, order_no: e.target.value })}
-                                className="h-10 bg-muted/50 dark:bg-white/5 border border-border/80 rounded-xl px-3 text-xs font-medium text-foreground outline-none focus:border-primary/50 font-mono"
+                                onChange={(e) =>
+                                    setFormData({
+                                        ...formData,
+                                        order_no: e.target.value,
+                                    })
+                                }
+                                className={`${inputBase} font-mono`}
+                                placeholder="INV-2026-001"
                             />
-                        </div>
-
-                        <div className="flex flex-col gap-1">
-                            <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                Alteration Cost ($) *
-                            </label>
+                        </Field>
+                        <Field label="Cost (USD)">
                             <input
                                 type="number"
                                 step="0.01"
-                                required
-                                placeholder="35.00"
                                 value={formData.altering_cost}
-                                onChange={(e) => setFormData({ ...formData, altering_cost: e.target.value })}
-                                className="h-10 bg-muted/50 dark:bg-white/5 border border-border/80 rounded-xl px-3 text-xs font-medium text-foreground outline-none focus:border-primary/50 font-bold"
+                                onChange={(e) =>
+                                    setFormData({
+                                        ...formData,
+                                        altering_cost: e.target.value,
+                                    })
+                                }
+                                className={`${inputBase} tabular-nums`}
+                                placeholder="35.00"
                             />
-                        </div>
+                        </Field>
                     </div>
 
-                    <div className="flex flex-col gap-1">
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                            Garment & Alteration Work Required *
-                        </label>
+                    <Field label="The work">
                         <textarea
-                            required
                             rows={3}
-                            placeholder="e.g. Navy Tuxedo jacket - shorten sleeves by 1.5 inches, taper trouser waist..."
                             value={formData.product}
-                            onChange={(e) => setFormData({ ...formData, product: e.target.value })}
-                            className="bg-muted/50 dark:bg-white/5 border border-border/80 rounded-xl p-3 text-xs font-medium text-foreground outline-none focus:border-primary/50 resize-none"
+                            onChange={(e) =>
+                                setFormData({
+                                    ...formData,
+                                    product: e.target.value,
+                                })
+                            }
+                            className={`${inputBase} resize-none leading-[1.6]`}
+                            placeholder="Navy jacket, shorten the sleeves an inch and a half, taper the trouser waist"
                         />
-                    </div>
+                    </Field>
 
-                    <div className="grid grid-cols-2 gap-3.5">
-                        <div className="flex flex-col gap-1">
-                            <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                Start Date
-                            </label>
-                            <input
-                                type="date"
+                    <Field label="Notes">
+                        <input
+                            type="text"
+                            value={formData.remark}
+                            onChange={(e) =>
+                                setFormData({
+                                    ...formData,
+                                    remark: e.target.value,
+                                })
+                            }
+                            className={inputBase}
+                            placeholder="Keep the original buttons"
+                        />
+                    </Field>
+
+                    <div className="grid grid-cols-1 gap-x-5 gap-y-[22px] sm:grid-cols-2">
+                        <Field label="Started">
+                            <HouseDatePicker
+                                id="altering-start"
+                                ariaLabel="Started"
+                                variant="control"
                                 value={formData.start_date}
-                                onChange={(e) => setFormData({ ...formData, start_date: e.target.value })}
-                                className="h-10 bg-muted/50 dark:bg-white/5 border border-border/80 rounded-xl px-3 text-xs font-medium text-foreground outline-none focus:border-primary/50"
+                                onChange={(v) =>
+                                    setFormData({ ...formData, start_date: v })
+                                }
+                                placeholder="Select date"
                             />
-                        </div>
-
-                        <div className="flex flex-col gap-1">
-                            <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                Target Pickup Date *
-                            </label>
-                            <input
-                                type="date"
-                                required
+                        </Field>
+                        <Field label="Pickup">
+                            <HouseDatePicker
+                                id="altering-ready"
+                                ariaLabel="Pickup"
+                                variant="control"
                                 value={formData.ready_at}
-                                onChange={(e) => setFormData({ ...formData, ready_at: e.target.value })}
-                                className="h-10 bg-muted/50 dark:bg-white/5 border border-border/80 rounded-xl px-3 text-xs font-medium text-foreground outline-none focus:border-primary/50"
+                                onChange={(v) =>
+                                    setFormData({ ...formData, ready_at: v })
+                                }
+                                placeholder="Select date"
                             />
-                        </div>
+                        </Field>
                     </div>
 
-                    <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-border/80">
+                    {formError && (
+                        <p className="border-l-2 border-l-destructive bg-secondary px-4 py-3 text-[12px] text-foreground">
+                            {formError}
+                        </p>
+                    )}
+
+                    <div className="flex items-center justify-end gap-3 border-t border-border pt-6">
                         <button
                             type="button"
                             onClick={() => setIsAdding(false)}
-                            className="h-10 px-4 rounded-xl border border-border/80 text-xs font-semibold text-muted-foreground hover:text-foreground transition-all"
+                            className="h-[46px] border border-border px-6 text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={createMutation.isPending}
-                            className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-5 text-xs font-bold text-primary-foreground shadow-sm hover:opacity-95 transition-all disabled:opacity-50"
+                            className="inline-flex h-[46px] items-center gap-2 bg-primary px-8 text-[10.5px] uppercase tracking-[0.16em] text-primary-foreground transition-colors duration-150 hover:opacity-90 disabled:pointer-events-none disabled:opacity-50"
                         >
-                            {createMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
-                            <span>Create Record</span>
+                            {createMutation.isPending ? (
+                                <RefreshCw size={12} className="animate-spin" />
+                            ) : (
+                                <Check size={13} strokeWidth={1.8} />
+                            )}
+                            Create
                         </button>
                     </div>
                 </form>
             </ModernModal>
 
-            {/* ---- Edit Alteration Modal ---- */}
-            <ModernModal isOpen={!!editingRecord} onClose={() => setEditingRecord(null)} title="Edit Alteration Record">
+            {/* ---- Edit ---- */}
+            <ModernModal
+                isOpen={!!editingRecord}
+                onClose={() => setEditingRecord(null)}
+                title={
+                    editingRecord
+                        ? `Edit ${editingRecord.customer_name}`
+                        : 'Edit'
+                }
+                maxWidth="max-w-[620px]"
+            >
                 {editingRecord && (
-                    <form onSubmit={handleSaveEdit} className="p-6 space-y-4">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                            <div className="flex flex-col gap-1">
-                                <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                    Client Name *
-                                </label>
+                    <form
+                        onSubmit={handleSaveEdit}
+                        className="space-y-[26px] bg-card p-7 sm:p-8"
+                    >
+                        <div className="grid grid-cols-1 gap-x-5 gap-y-[22px] sm:grid-cols-2">
+                            <Field label="Client">
                                 <input
                                     type="text"
-                                    required
                                     value={editFormData.customer_name}
-                                    onChange={(e) => setEditFormData({ ...editFormData, customer_name: e.target.value })}
-                                    className="h-10 bg-muted/50 dark:bg-white/5 border border-border/80 rounded-xl px-3 text-xs font-medium text-foreground outline-none focus:border-primary/50"
+                                    onChange={(e) =>
+                                        setEditFormData({
+                                            ...editFormData,
+                                            customer_name: e.target.value,
+                                        })
+                                    }
+                                    className={inputBase}
                                 />
-                            </div>
-
-                            <div className="flex flex-col gap-1">
-                                <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                    Mobile / Phone
-                                </label>
+                            </Field>
+                            <Field label="Phone">
                                 <input
                                     type="text"
                                     value={editFormData.mobile}
-                                    onChange={(e) => setEditFormData({ ...editFormData, mobile: e.target.value })}
-                                    className="h-10 bg-muted/50 dark:bg-white/5 border border-border/80 rounded-xl px-3 text-xs font-medium text-foreground outline-none focus:border-primary/50"
+                                    onChange={(e) =>
+                                        setEditFormData({
+                                            ...editFormData,
+                                            mobile: e.target.value,
+                                        })
+                                    }
+                                    className={`${inputBase} tabular-nums`}
                                 />
-                            </div>
-
-                            <div className="flex flex-col gap-1">
-                                <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                    Order / Invoice #
-                                </label>
+                            </Field>
+                            <Field label="Order number">
                                 <input
                                     type="text"
                                     value={editFormData.order_no}
-                                    onChange={(e) => setEditFormData({ ...editFormData, order_no: e.target.value })}
-                                    className="h-10 bg-muted/50 dark:bg-white/5 border border-border/80 rounded-xl px-3 text-xs font-medium text-foreground outline-none focus:border-primary/50 font-mono"
+                                    onChange={(e) =>
+                                        setEditFormData({
+                                            ...editFormData,
+                                            order_no: e.target.value,
+                                        })
+                                    }
+                                    className={`${inputBase} font-mono`}
                                 />
-                            </div>
-
-                            <div className="flex flex-col gap-1">
-                                <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                    Alteration Cost ($) *
-                                </label>
+                            </Field>
+                            <Field label="Cost (USD)">
                                 <input
                                     type="number"
                                     step="0.01"
-                                    required
                                     value={editFormData.altering_cost}
-                                    onChange={(e) => setEditFormData({ ...editFormData, altering_cost: e.target.value })}
-                                    className="h-10 bg-muted/50 dark:bg-white/5 border border-border/80 rounded-xl px-3 text-xs font-medium text-foreground outline-none focus:border-primary/50 font-bold"
+                                    onChange={(e) =>
+                                        setEditFormData({
+                                            ...editFormData,
+                                            altering_cost: e.target.value,
+                                        })
+                                    }
+                                    className={`${inputBase} tabular-nums`}
                                 />
-                            </div>
+                            </Field>
                         </div>
 
-                        <div className="flex flex-col gap-1">
-                            <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                Garment & Alteration Work Required *
-                            </label>
+                        <Field label="The work">
                             <textarea
-                                required
                                 rows={3}
                                 value={editFormData.product}
-                                onChange={(e) => setEditFormData({ ...editFormData, product: e.target.value })}
-                                className="bg-muted/50 dark:bg-white/5 border border-border/80 rounded-xl p-3 text-xs font-medium text-foreground outline-none focus:border-primary/50 resize-none"
+                                onChange={(e) =>
+                                    setEditFormData({
+                                        ...editFormData,
+                                        product: e.target.value,
+                                    })
+                                }
+                                className={`${inputBase} resize-none leading-[1.6]`}
                             />
-                        </div>
+                        </Field>
 
-                        <div className="flex flex-col gap-1">
-                            <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                Alteration Notes
-                            </label>
+                        <Field label="Notes">
                             <textarea
                                 rows={2}
                                 value={editFormData.remark}
-                                onChange={(e) => setEditFormData({ ...editFormData, remark: e.target.value })}
-                                className="bg-muted/50 dark:bg-white/5 border border-border/80 rounded-xl p-3 text-xs font-medium text-foreground outline-none focus:border-primary/50 resize-none"
+                                onChange={(e) =>
+                                    setEditFormData({
+                                        ...editFormData,
+                                        remark: e.target.value,
+                                    })
+                                }
+                                className={`${inputBase} resize-none leading-[1.6]`}
                             />
-                        </div>
+                        </Field>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                            <div className="flex flex-col gap-1">
-                                <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                    Status
-                                </label>
-                                <select
+                        <div className="grid grid-cols-1 gap-x-5 gap-y-[22px] sm:grid-cols-3">
+                            <Field label="Status">
+                                <HouseSelect
+                                    id="edit-status"
+                                    ariaLabel="Status"
+                                    variant="control"
                                     value={editFormData.status}
-                                    onChange={(e) => setEditFormData({ ...editFormData, status: e.target.value })}
-                                    className="h-10 bg-muted/50 dark:bg-white/5 border border-border/80 rounded-xl px-3 text-xs font-semibold text-foreground outline-none focus:border-primary/50 capitalize"
-                                >
-                                    <option value="pending">Pending</option>
-                                    <option value="in_progress">In Progress</option>
-                                    <option value="ready">Ready</option>
-                                    <option value="completed">Done</option>
-                                </select>
-                            </div>
-
-                            <div className="flex flex-col gap-1">
-                                <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                    Start Date
-                                </label>
-                                <input
-                                    type="date"
+                                    onChange={(v) =>
+                                        setEditFormData({
+                                            ...editFormData,
+                                            status: v,
+                                        })
+                                    }
+                                    options={STATUS_OPTIONS}
+                                    placeholder="Pick a status"
+                                />
+                            </Field>
+                            <Field label="Started">
+                                <HouseDatePicker
+                                    id="edit-start"
+                                    ariaLabel="Started"
+                                    variant="control"
                                     value={editFormData.start_date}
-                                    onChange={(e) => setEditFormData({ ...editFormData, start_date: e.target.value })}
-                                    className="h-10 bg-muted/50 dark:bg-white/5 border border-border/80 rounded-xl px-3 text-xs font-medium text-foreground outline-none focus:border-primary/50"
+                                    onChange={(v) =>
+                                        setEditFormData({
+                                            ...editFormData,
+                                            start_date: v,
+                                        })
+                                    }
+                                    placeholder="Select date"
                                 />
-                            </div>
-
-                            <div className="flex flex-col gap-1">
-                                <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                    Target Pickup Date *
-                                </label>
-                                <input
-                                    type="date"
-                                    required
+                            </Field>
+                            <Field label="Pickup">
+                                <HouseDatePicker
+                                    id="edit-ready"
+                                    ariaLabel="Pickup"
+                                    variant="control"
                                     value={editFormData.ready_at}
-                                    onChange={(e) => setEditFormData({ ...editFormData, ready_at: e.target.value })}
-                                    className="h-10 bg-muted/50 dark:bg-white/5 border border-border/80 rounded-xl px-3 text-xs font-medium text-foreground outline-none focus:border-primary/50"
+                                    onChange={(v) =>
+                                        setEditFormData({
+                                            ...editFormData,
+                                            ready_at: v,
+                                        })
+                                    }
+                                    placeholder="Select date"
                                 />
-                            </div>
+                            </Field>
                         </div>
 
-                        <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-border/80">
+                        {formError && (
+                            <p className="border-l-2 border-l-destructive bg-secondary px-4 py-3 text-[12px] text-foreground">
+                                {formError}
+                            </p>
+                        )}
+
+                        <div className="flex items-center justify-end gap-3 border-t border-border pt-6">
                             <button
                                 type="button"
                                 onClick={() => setEditingRecord(null)}
-                                className="h-10 px-4 rounded-xl border border-border/80 text-xs font-semibold text-muted-foreground hover:text-foreground transition-all"
+                                className="h-[46px] border border-border px-6 text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="submit"
                                 disabled={updateMutation.isPending}
-                                className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-5 text-xs font-bold text-primary-foreground shadow-sm hover:opacity-95 transition-all disabled:opacity-50"
+                                className="inline-flex h-[46px] items-center gap-2 bg-primary px-8 text-[10.5px] uppercase tracking-[0.16em] text-primary-foreground transition-colors duration-150 hover:opacity-90 disabled:pointer-events-none disabled:opacity-50"
                             >
-                                {updateMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
-                                <span>Save Changes</span>
+                                {updateMutation.isPending ? (
+                                    <RefreshCw
+                                        size={12}
+                                        className="animate-spin"
+                                    />
+                                ) : (
+                                    <Check size={13} strokeWidth={1.8} />
+                                )}
+                                Save
                             </button>
                         </div>
                     </form>
                 )}
             </ModernModal>
 
-            {/* ---- Google Sheets Sync Modal ---- */}
-            <ModernModal isOpen={showSyncModal} onClose={() => setShowSyncModal(false)} title="Google Sheets Sync">
-                <div className="p-6 space-y-4">
-                    <div className="flex flex-col items-center justify-center p-6 border border-dashed border-border/80 rounded-2xl bg-muted/30 text-center">
-                        <RefreshCw size={24} className={`text-primary mb-2.5 ${isSyncing ? 'animate-spin' : ''}`} />
-                        <h4 className="text-xs font-bold text-foreground">Import or Sync Spreadsheet</h4>
-                        <p className="text-[11px] text-muted-foreground mt-1 max-w-xs">
-                            Paste your published Google Sheet URL to import or sync alteration rows automatically.
-                        </p>
-                    </div>
+            {/* ---- Sheet sync ---- */}
+            <ModernModal
+                isOpen={showSyncModal}
+                onClose={() => setShowSyncModal(false)}
+                title="Sync from a Google Sheet"
+                maxWidth="max-w-[520px]"
+            >
+                <div className="space-y-[26px] bg-card p-7">
+                    <p className="text-[12.5px] leading-[1.7] text-muted-foreground">
+                        Paste the published sheet URL. Rows are matched to the
+                        alterations already here, so a second sync updates
+                        rather than duplicates.
+                    </p>
 
-                    <div className="flex flex-col gap-1">
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                            Google Sheet Shareable URL
-                        </label>
+                    <Field label="Sheet URL">
                         <input
                             type="url"
-                            placeholder="https://docs.google.com/spreadsheets/d/..."
                             value={syncUrl}
                             onChange={(e) => setSyncUrl(e.target.value)}
-                            className="h-10 bg-muted/50 dark:bg-white/5 border border-border/80 rounded-xl px-3 text-xs font-medium text-foreground outline-none focus:border-primary/50"
+                            className={`${inputBase} text-[12px]`}
+                            placeholder="https://docs.google.com/spreadsheets/d/..."
                         />
-                    </div>
+                    </Field>
 
-                    <button
-                        type="button"
-                        onClick={handleSync}
-                        disabled={isSyncing || !syncUrl}
-                        className="w-full h-10 rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-sm hover:opacity-95 transition-all disabled:opacity-40 flex items-center justify-center gap-2"
-                    >
-                        {isSyncing ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
-                        <span>{isSyncing ? 'Syncing Spreadsheet…' : 'Start Sync'}</span>
-                    </button>
+                    <div className="flex items-center justify-end gap-3 border-t border-border pt-6">
+                        <button
+                            type="button"
+                            onClick={() => setShowSyncModal(false)}
+                            className="h-[46px] border border-border px-6 text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleSync}
+                            disabled={isSyncing || !syncUrl}
+                            className="inline-flex h-[46px] items-center gap-2 bg-primary px-8 text-[10.5px] uppercase tracking-[0.16em] text-primary-foreground transition-colors duration-150 hover:opacity-90 disabled:pointer-events-none disabled:opacity-40"
+                        >
+                            {isSyncing ? (
+                                <RefreshCw size={12} className="animate-spin" />
+                            ) : (
+                                <RefreshCw size={12} strokeWidth={1.6} />
+                            )}
+                            {isSyncing ? 'Syncing' : 'Start sync'}
+                        </button>
+                    </div>
                 </div>
             </ModernModal>
         </div>
