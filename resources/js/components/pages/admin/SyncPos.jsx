@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import {
-    RefreshCw, CheckCircle, XCircle, ArrowRight, Clock,
-    AlertTriangle, Play, ChevronDown, Info,
-} from 'lucide-react';
+import { RefreshCw, ArrowRight, ChevronDown, Play } from 'lucide-react';
 import axios from 'axios';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
 import { LumaSpin } from '../../ui/luma-spin';
+
+const MICRO =
+    'text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground';
+const GHOST =
+    'inline-flex h-10 items-center gap-2 border border-border px-3.5 text-[11px] uppercase tracking-[0.14em] text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground';
 
 const timeAgo = (iso) => {
     if (!iso) return 'never';
@@ -20,21 +21,28 @@ const timeAgo = (iso) => {
 };
 
 const fmtTime = (iso) =>
-    iso ? new Date(iso).toLocaleString(undefined, {
-        month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
-    }) : '—';
+    iso
+        ? new Date(iso).toLocaleString(undefined, {
+              month: 'short',
+              day: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: false,
+          })
+        : '—';
 
-const statusStyles = {
-    success: 'bg-green-500/10 text-green-500 border-green-500/20',
-    error: 'bg-red-500/10 text-red-500 border-red-500/20',
-    skipped: 'bg-gray-500/10 text-gray-500 border-gray-500/20',
+const STATUS_DOT = {
+    success: 'bg-foreground',
+    error: 'bg-destructive',
+    skipped: 'bg-muted-foreground',
 };
 
-const StatusBadge = ({ status }) => (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[10px] font-black uppercase tracking-widest ${statusStyles[status] || statusStyles.skipped}`}>
-        {status === 'success' && <CheckCircle size={12} />}
-        {status === 'error' && <XCircle size={12} />}
-        {status}
+const StatusWord = ({ status }) => (
+    <span className="inline-flex items-center gap-1.5">
+        <span
+            className={`h-1.5 w-1.5 ${STATUS_DOT[status] || STATUS_DOT.skipped}`}
+        />
+        <span className={MICRO}>{status}</span>
     </span>
 );
 
@@ -44,25 +52,45 @@ const ChangeDetails = ({ details }) => {
     if (rows.length === 0) return null;
 
     return (
-        <div className="mt-3">
+        <div className="mt-2.5">
             <button
                 type="button"
                 onClick={() => setOpen((v) => !v)}
-                className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors"
+                aria-expanded={open}
+                className="inline-flex items-center gap-1.5 text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground transition-colors duration-150 hover:text-foreground"
             >
-                <ChevronDown size={12} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+                <ChevronDown
+                    size={12}
+                    strokeWidth={1.6}
+                    className={`transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+                />
                 {rows.length} change{rows.length === 1 ? '' : 's'}
             </button>
             {open && (
-                <div className="mt-2 space-y-1 max-h-64 overflow-y-auto">
+                <div className="mt-2 max-h-64 overflow-y-auto border border-border">
                     {rows.map((r, i) => (
-                        <div key={`${r.sku}-${i}`} className="flex items-center justify-between gap-3 text-[11px] px-3 py-1.5 rounded-lg bg-black/[0.03] dark:bg-white/[0.03]">
-                            <span className="font-mono font-bold shrink-0">{r.sku}</span>
-                            <span className="truncate text-gray-500 dark:text-gray-400 flex-1 text-left">{r.name}</span>
-                            <span className="font-mono shrink-0 whitespace-nowrap">
-                                {r.from === null || r.from === undefined ? '—' : Number(r.from).toLocaleString()}
-                                <ArrowRight size={10} className="inline mx-1" />
-                                <span className="font-bold">{Number(r.to).toLocaleString()}</span>
+                        <div
+                            key={`${r.sku}-${i}`}
+                            className="flex items-center justify-between gap-3 border-b border-border px-3 py-1.5 text-[11px] last:border-0"
+                        >
+                            <span className="shrink-0 font-mono text-[10.5px] text-foreground">
+                                {r.sku}
+                            </span>
+                            <span className="min-w-0 flex-1 truncate text-left text-muted-foreground">
+                                {r.name}
+                            </span>
+                            <span className="shrink-0 whitespace-nowrap font-mono text-[10.5px] tabular-nums text-muted-foreground">
+                                {r.from === null || r.from === undefined
+                                    ? '—'
+                                    : Number(r.from).toLocaleString()}
+                                <ArrowRight
+                                    size={9}
+                                    strokeWidth={2}
+                                    className="mx-1 inline"
+                                />
+                                <span className="text-foreground">
+                                    {Number(r.to).toLocaleString()}
+                                </span>
                             </span>
                         </div>
                     ))}
@@ -72,74 +100,100 @@ const ChangeDetails = ({ details }) => {
     );
 };
 
-const JobCard = ({ job, onRun, running }) => {
+const JobSection = ({ job, onRun, running }) => {
     const last = job.last_run;
     const isError = last?.status === 'error';
 
+    const figures = [
+        { label: 'Last run', value: timeAgo(last?.created_at) },
+        { label: 'Matched', value: last?.matched ?? '—' },
+        { label: 'Changed', value: last?.changed ?? '—' },
+        {
+            label: 'Duration',
+            value:
+                last?.duration_ms != null
+                    ? `${(last.duration_ms / 1000).toFixed(1)}s`
+                    : '—',
+        },
+    ];
+
     return (
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-background p-6">
-            <div className="flex items-start justify-between gap-4">
-                <div>
-                    <div className="flex items-center gap-2.5">
-                        <h3 className="text-lg font-black uppercase tracking-wider">{job.label}</h3>
-                        {last && <StatusBadge status={last.status} />}
+        <section className="border border-border bg-card">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border px-5 py-4">
+                <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-3">
+                        <h2 className="font-serif text-[19px] leading-tight text-foreground">
+                            {job.label}
+                        </h2>
+                        {last && <StatusWord status={last.status} />}
                     </div>
-                    <p className="mt-2 text-xs text-gray-500 dark:text-gray-400 leading-relaxed max-w-xl">
+                    <p className="mt-1.5 max-w-[62ch] text-[12.5px] leading-[1.7] text-muted-foreground">
                         {job.summary}
                     </p>
+                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                        <span className="text-[11px] text-foreground">
+                            {job.source}
+                        </span>
+                        <ArrowRight
+                            size={11}
+                            strokeWidth={1.6}
+                            className="text-muted-foreground"
+                        />
+                        <span className="text-[11px] text-foreground">
+                            {job.target}
+                        </span>
+                        <span className={`${MICRO} ml-1`}>Runs hourly</span>
+                    </div>
                 </div>
                 <button
                     type="button"
                     onClick={() => onRun(job.key)}
-                    disabled={running}
-                    className="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-attire-accent text-black text-[11px] font-black uppercase tracking-widest hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
+                    disabled={!!running}
+                    className="inline-flex h-10 shrink-0 items-center gap-2 bg-primary px-4 text-[11px] uppercase tracking-[0.14em] text-primary-foreground transition-colors duration-150 hover:opacity-90 disabled:pointer-events-none disabled:opacity-40"
                 >
-                    <Play size={13} />
-                    {running === job.key ? 'Running…' : 'Run now'}
+                    {running === job.key ? (
+                        <RefreshCw size={12} className="animate-spin" />
+                    ) : (
+                        <Play size={12} strokeWidth={2} />
+                    )}
+                    {running === job.key ? 'Running' : 'Run now'}
                 </button>
             </div>
 
-            {/* Direction */}
-            <div className="mt-5 flex items-center gap-3 px-4 py-3 rounded-xl bg-black/[0.03] dark:bg-white/[0.03]">
-                <span className="text-[11px] font-bold text-gray-600 dark:text-gray-300">{job.source}</span>
-                <ArrowRight size={14} className="text-attire-accent shrink-0" />
-                <span className="text-[11px] font-bold text-gray-600 dark:text-gray-300">{job.target}</span>
-                <span className="ml-auto text-[9px] font-black uppercase tracking-widest text-gray-400">
-                    runs hourly
-                </span>
-            </div>
-
-            {/* Stats */}
-            <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {[
-                    { label: 'Last run', value: timeAgo(last?.created_at) },
-                    { label: 'Matched', value: last?.matched ?? '—' },
-                    { label: 'Changed', value: last?.changed ?? '—' },
-                    { label: 'Duration', value: last?.duration_ms != null ? `${(last.duration_ms / 1000).toFixed(1)}s` : '—' },
-                ].map((s) => (
-                    <div key={s.label} className="px-3 py-2.5 rounded-xl bg-black/[0.03] dark:bg-white/[0.03]">
-                        <p className="text-[9px] font-black uppercase tracking-widest text-gray-400">{s.label}</p>
-                        <p className="mt-1 text-sm font-bold font-mono">{s.value}</p>
+            <div className="grid grid-cols-2 gap-px bg-border sm:grid-cols-4">
+                {figures.map((f) => (
+                    <div key={f.label} className="bg-card px-4 py-3">
+                        <p className={MICRO}>{f.label}</p>
+                        <p className="mt-1.5 font-mono text-[12.5px] tabular-nums text-foreground">
+                            {f.value}
+                        </p>
                     </div>
                 ))}
             </div>
 
             {last && (
-                <div className="mt-4 pt-4 border-t border-black/5 dark:border-white/5">
-                    <div className="flex items-start gap-2 text-[11px] text-gray-500 dark:text-gray-400">
-                        {isError
-                            ? <AlertTriangle size={13} className="text-red-500 shrink-0 mt-0.5" />
-                            : <Info size={13} className="shrink-0 mt-0.5" />}
-                        <span className="flex-1">
-                            {last.message}
+                <div className="border-t border-border px-5 py-4">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1">
+                            <p
+                                className={`max-w-[80ch] text-[12.5px] leading-[1.7] ${
+                                    isError
+                                        ? 'text-destructive'
+                                        : 'text-foreground'
+                                }`}
+                            >
+                                {last.message}
+                            </p>
                             {last.not_on_store > 0 && (
-                                <span className="block mt-0.5 text-gray-400">
-                                    {last.not_on_store} product(s) are not published to the website and are left alone.
-                                </span>
+                                <p className="mt-1 text-[11.5px] text-muted-foreground">
+                                    {last.not_on_store} product
+                                    {last.not_on_store === 1 ? '' : 's'} not
+                                    published to the website, left alone.
+                                </p>
                             )}
-                        </span>
-                        <span className="shrink-0 flex items-center gap-1 text-gray-400">
-                            <Clock size={11} />{fmtTime(last.created_at)}
+                        </div>
+                        <span className="shrink-0 font-mono text-[10.5px] tabular-nums text-muted-foreground">
+                            {fmtTime(last.created_at)}
                         </span>
                     </div>
                     <ChangeDetails details={last.details} />
@@ -147,11 +201,12 @@ const JobCard = ({ job, onRun, running }) => {
             )}
 
             {job.total_runs > 0 && job.total_errors > 0 && (
-                <p className="mt-3 text-[10px] font-bold uppercase tracking-widest text-red-500">
-                    {job.total_errors} of {job.total_runs} runs reported an error
+                <p className="border-t border-border px-5 py-2.5 text-[11px] tabular-nums text-destructive">
+                    {job.total_errors} of {job.total_runs} runs reported an
+                    error
                 </p>
             )}
-        </div>
+        </section>
     );
 };
 
@@ -159,14 +214,20 @@ const SyncPos = () => {
     const queryClient = useQueryClient();
     const [running, setRunning] = useState(null);
 
-    const { data, isLoading } = useQuery({
+    const { data, isLoading, isFetching } = useQuery({
         queryKey: ['nile-sync'],
-        queryFn: async () => (await axios.get('/api/v1/admin/nile-sync', { params: { limit: 30 } })).data,
+        queryFn: async () =>
+            (
+                await axios.get('/api/v1/admin/nile-sync', {
+                    params: { limit: 30 },
+                })
+            ).data,
         refetchInterval: 60000,
     });
 
     const runMutation = useMutation({
-        mutationFn: async (job) => (await axios.post('/api/v1/admin/nile-sync/run', { job })).data,
+        mutationFn: async (job) =>
+            (await axios.post('/api/v1/admin/nile-sync/run', { job })).data,
         onMutate: (job) => setRunning(job),
         onSettled: () => {
             setRunning(null);
@@ -175,74 +236,106 @@ const SyncPos = () => {
     });
 
     if (isLoading) {
-        return <div className="flex items-center justify-center min-h-[50vh]"><LumaSpin size={40} /></div>;
+        return (
+            <div className="flex justify-center py-32">
+                <LumaSpin size="lg" />
+            </div>
+        );
     }
 
     const jobs = data?.jobs || [];
     const runs = data?.runs || [];
 
     return (
-        <div className="p-6 space-y-6">
-            <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div className="mx-auto mt-4 max-w-[1120px] px-4 pb-16 font-sans text-foreground sm:px-6">
+            <header className="flex flex-col gap-4 border-b border-border pb-5 lg:flex-row lg:items-end lg:justify-between">
                 <div>
-                    <h1 className="text-2xl font-black uppercase tracking-widest">Sync POS</h1>
-                    <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400 max-w-2xl leading-relaxed">
-                        The Nile outlet and the nilecambodia.com website each own different facts, so two jobs run
-                        in opposite directions. Prices follow the website because that is where promotions are set.
-                        Stock follows the POS because that is where the shoes physically are.
+                    <p
+                        className={`${MICRO} text-[#7a5c40] dark:text-[#b18a62]`}
+                    >
+                        Storefront
+                    </p>
+                    <h1 className="mt-2 font-serif text-[clamp(26px,2.6vw,34px)] leading-[1.1] text-foreground">
+                        Nile sync
+                    </h1>
+                    <p className="mt-1.5 max-w-[70ch] text-[12.5px] leading-[1.7] text-muted-foreground">
+                        The Nile outlet and nilecambodia.com each own different
+                        facts, so two jobs run in opposite directions. Prices
+                        follow the website, because that is where promotions are
+                        set. Stock follows the POS, because that is where the
+                        shoes physically are.
                     </p>
                 </div>
                 <button
                     type="button"
-                    onClick={() => queryClient.invalidateQueries({ queryKey: ['nile-sync'] })}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-black/10 dark:border-white/10 text-[11px] font-black uppercase tracking-widest hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+                    onClick={() =>
+                        queryClient.invalidateQueries({
+                            queryKey: ['nile-sync'],
+                        })
+                    }
+                    className={GHOST}
                 >
-                    <RefreshCw size={13} /> Refresh
+                    <RefreshCw
+                        size={13}
+                        strokeWidth={1.6}
+                        className={isFetching ? 'animate-spin' : ''}
+                    />
+                    Refresh
                 </button>
-            </div>
+            </header>
 
-            {jobs.map((job) => (
-                <JobCard key={job.key} job={job} onRun={(j) => runMutation.mutate(j)} running={running} />
-            ))}
+            <div className="mt-4 space-y-4">
+                {jobs.map((job) => (
+                    <JobSection
+                        key={job.key}
+                        job={job}
+                        onRun={(j) => runMutation.mutate(j)}
+                        running={running}
+                    />
+                ))}
 
-            {/* History */}
-            <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-background overflow-hidden">
-                <div className="px-6 py-4 border-b border-black/5 dark:border-white/5">
-                    <h2 className="text-sm font-black uppercase tracking-widest">Run history</h2>
-                </div>
-                {runs.length === 0 ? (
-                    <p className="px-6 py-10 text-center text-xs text-gray-400">
-                        No runs recorded yet. The first hourly run will appear here.
-                    </p>
-                ) : (
-                    <div className="divide-y divide-black/5 dark:divide-white/5">
-                        {runs.map((run, i) => (
-                            <motion.div
+                <section className="border border-border bg-card">
+                    <div className="flex items-baseline justify-between border-b border-border px-5 py-3">
+                        <h2 className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-foreground">
+                            Run history
+                        </h2>
+                        <span className="text-[11px] tabular-nums text-muted-foreground">
+                            {runs.length} of the last 30
+                        </span>
+                    </div>
+
+                    {runs.length === 0 ? (
+                        <p className="px-5 py-12 text-center text-[12px] text-muted-foreground">
+                            No runs recorded yet. The first hourly run appears
+                            here.
+                        </p>
+                    ) : (
+                        runs.map((run) => (
+                            <div
                                 key={run.id}
-                                initial={i < 6 ? { opacity: 0, y: 6 } : false}
-                                animate={{ opacity: 1, y: 0 }}
-                                className="px-6 py-3.5"
+                                className="border-b border-border px-5 py-3 last:border-0"
                             >
-                                <div className="flex items-center gap-3 flex-wrap">
-                                    <StatusBadge status={run.status} />
-                                    <span className="text-[11px] font-black uppercase tracking-widest text-gray-500">
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                                    <StatusWord status={run.status} />
+                                    <span className="text-[11px] uppercase tracking-[0.12em] text-foreground">
                                         {run.job}
                                     </span>
-                                    <span className="text-[11px] text-gray-500 dark:text-gray-400 flex-1 min-w-[200px]">
+                                    <span className="min-w-[200px] flex-1 text-[12px] text-muted-foreground">
                                         {run.message}
                                     </span>
-                                    <span className="text-[11px] font-mono text-gray-400">
-                                        {run.changed} changed · {run.matched} matched
+                                    <span className="font-mono text-[10.5px] tabular-nums text-muted-foreground">
+                                        {run.changed} changed · {run.matched}{' '}
+                                        matched
                                     </span>
-                                    <span className="text-[10px] text-gray-400 flex items-center gap-1">
-                                        <Clock size={11} />{fmtTime(run.created_at)}
+                                    <span className="font-mono text-[10.5px] tabular-nums text-muted-foreground">
+                                        {fmtTime(run.created_at)}
                                     </span>
                                 </div>
                                 <ChangeDetails details={run.details} />
-                            </motion.div>
-                        ))}
-                    </div>
-                )}
+                            </div>
+                        ))
+                    )}
+                </section>
             </div>
         </div>
     );
