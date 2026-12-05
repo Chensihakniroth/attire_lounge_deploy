@@ -245,15 +245,17 @@ const SidebarBody = ({ onNavigate, onClose }) => {
 
     return (
         <>
-            <div className="flex h-16 flex-shrink-0 items-center gap-2.5 border-b border-border px-4">
-                <div className="grid h-7 w-7 flex-shrink-0 place-items-center bg-[#0d3542] text-[10px] font-medium tracking-[0.08em] text-[#faf8f3]">
+            {/* The rail header wears the same navy band as the main header, so
+                the two sides of the frame read as one piece of the brand. */}
+            <div className="brand-bar flex h-16 flex-shrink-0 items-center gap-2.5 px-4">
+                <div className="bar-plate grid h-7 w-7 flex-shrink-0 place-items-center text-[10px] font-medium tracking-[0.08em] text-[#0d3542]">
                     AL
                 </div>
                 <div className="min-w-0">
-                    <p className="truncate text-[13px] font-medium text-foreground">
+                    <p className="truncate text-[13px] font-medium">
                         {OUTLET_CONFIG[activeOutlet]?.label || 'Attire Lounge'}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">
+                    <p className="bar-soft mt-0.5 text-[11px]">
                         Operations
                     </p>
                 </div>
@@ -261,7 +263,7 @@ const SidebarBody = ({ onNavigate, onClose }) => {
                     <button
                         onClick={onClose}
                         aria-label="Close menu"
-                        className="press ml-auto p-1.5 text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground"
+                        className="press bar-ghost ml-auto p-1.5"
                     >
                         <X size={16} strokeWidth={1.5} />
                     </button>
