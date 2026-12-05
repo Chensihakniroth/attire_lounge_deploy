@@ -74,6 +74,7 @@ import {
 import { useConfirm } from '@/components/ui/confirm-dialog';
 import HouseSelect from '../../common/HouseSelect';
 import ModernModal from '../../common/ModernModal';
+import RowCheckbox from '../../common/RowCheckbox';
 
 /* ─── Category Icons Map ──────────────────────────────────── */
 const CATEGORY_ICONS = {
@@ -432,20 +433,12 @@ const DrinkRow = React.memo(
                         {isFocused && (
                             <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary" />
                         )}
-                        <button
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                onToggleSelect(d.id);
-                            }}
-                            className={`w-5 h-5  border-2 flex items-center justify-center ${performanceMode ? '' : 'transition-all'} mx-auto ${isSelected ? 'bg-primary border-primary' : `border-border ${performanceMode ? '' : 'group-hover:border-primary/40'}`}`}
-                        >
-                            {isSelected && (
-                                <Check
-                                    size={12}
-                                    className="text-primary-foreground"
-                                />
-                            )}
-                        </button>
+                        <RowCheckbox
+                            checked={isSelected}
+                            onToggle={() => onToggleSelect(d.id)}
+                            label={`Select ${d.name || d.sku || 'drink'}`}
+                            className={performanceMode ? 'transition-none' : ''}
+                        />
                     </td>
                     <td className="px-4 py-3 text-center border-l-2 border-border">
                         <div className="flex items-center justify-center gap-2">
@@ -1465,8 +1458,24 @@ export default function DrinkManager() {
                         <tr className="bg-secondary border-b border-border">
                             <th className="w-16 px-6 py-5 text-center">
                                 <button
+                                    type="button"
                                     onClick={handleSelectAll}
-                                    className={`w-5 h-5  border flex items-center justify-center transition-all mx-auto ${drinks.length > 0 && drinks.every((d) => !!selectedDrinksMap[d.id]) ? 'bg-primary border-primary' : 'bg-black/5  border-border hover:border-primary/40'}`}
+                                    role="checkbox"
+                                    aria-checked={
+                                        drinks.length > 0 &&
+                                        drinks.every(
+                                            (d) => !!selectedDrinksMap[d.id]
+                                        )
+                                    }
+                                    aria-label="Select every drink on this page"
+                                    className={`relative mx-auto flex h-[36px] w-[36px] shrink-0 items-center justify-center transition-colors duration-150 before:absolute before:left-1/2 before:top-1/2 before:h-[18px] before:w-[18px] before:-translate-x-1/2 before:-translate-y-1/2 before:border before:content-[''] [&_svg]:relative [&_svg]:z-[1] ${
+                                        drinks.length > 0 &&
+                                        drinks.every(
+                                            (d) => !!selectedDrinksMap[d.id]
+                                        )
+                                            ? 'before:border-primary before:bg-primary'
+                                            : 'before:border-border'
+                                    }`}
                                 >
                                     {drinks.length > 0 &&
                                         drinks.every(
@@ -1580,6 +1589,15 @@ export default function DrinkManager() {
                                         <td colSpan="7" className="px-6 py-3.5">
                                             <div className="flex items-center gap-3">
                                                 <button
+                                                    type="button"
+                                                    role="checkbox"
+                                                    aria-label="Select every item in this group"
+                                                    aria-checked={group.items.every(
+                                                        (d) =>
+                                                            !!selectedDrinksMap[
+                                                                d.id
+                                                            ]
+                                                    )}
                                                     onClick={() => {
                                                         setSelectedDrinksMap(
                                                             (prev) => {
@@ -1614,15 +1632,15 @@ export default function DrinkManager() {
                                                             }
                                                         );
                                                     }}
-                                                    className={`w-5 h-5  border-2 flex items-center justify-center transition-all shrink-0 ${
+                                                    className={`relative mx-auto flex h-[36px] w-[36px] shrink-0 items-center justify-center transition-colors duration-150 before:absolute before:left-1/2 before:top-1/2 before:h-[18px] before:w-[18px] before:-translate-x-1/2 before:-translate-y-1/2 before:border before:content-[''] [&_svg]:relative [&_svg]:z-[1] ${
                                                         group.items.every(
                                                             (d) =>
                                                                 !!selectedDrinksMap[
                                                                     d.id
                                                                 ]
                                                         )
-                                                            ? 'bg-primary border-primary'
-                                                            : 'border-border'
+                                                            ? 'before:border-primary before:bg-primary'
+                                                            : 'before:border-border'
                                                     }`}
                                                 >
                                                     {group.items.every(
@@ -1703,16 +1721,20 @@ export default function DrinkManager() {
                 </p>
                 <div className="flex items-center gap-2">
                     <button
+                        type="button"
                         disabled={page === 1}
                         onClick={() => setPage((p) => Math.max(1, p - 1))}
-                        className="p-2 border border-border text-muted-foreground hover:text-primary transition-all disabled:opacity-30"
+                        aria-label="Previous page"
+                        className="grid h-[32px] w-[32px] place-items-center border border-border text-muted-foreground transition-colors duration-150 hover:text-primary disabled:opacity-30"
                     >
                         <ChevronLeft size={16} />
                     </button>
                     <button
+                        type="button"
                         disabled={!meta.last_page || page >= meta.last_page}
                         onClick={() => setPage((p) => p + 1)}
-                        className="p-2 border border-border text-muted-foreground hover:text-primary transition-all disabled:opacity-30"
+                        aria-label="Next page"
+                        className="grid h-[32px] w-[32px] place-items-center border border-border text-muted-foreground transition-colors duration-150 hover:text-primary disabled:opacity-30"
                     >
                         <ChevronRight size={16} />
                     </button>

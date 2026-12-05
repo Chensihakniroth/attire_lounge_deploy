@@ -222,7 +222,7 @@ function MarkdownTable({ headers, rows, idKey }) {
                     <button
                         type="button"
                         onClick={handleCopyCsv}
-                        className="inline-flex h-7 items-center gap-1.5 px-2 text-[11.5px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                        className="inline-flex h-[28px] items-center gap-1.5 px-2 text-[11.5px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                         {copied ? (
                             <Check size={12} className="text-primary" />
@@ -234,7 +234,7 @@ function MarkdownTable({ headers, rows, idKey }) {
                     <button
                         type="button"
                         onClick={handleDownloadCsv}
-                        className="inline-flex h-7 items-center gap-1.5 px-2 text-[11.5px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                        className="inline-flex h-[28px] items-center gap-1.5 px-2 text-[11.5px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                         <Download size={12} />
                         <span>CSV</span>
@@ -1179,7 +1179,7 @@ export default function AiAgentChat() {
                                             onClick={() =>
                                                 setModelPanelOpen(false)
                                             }
-                                            className="p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                            className="grid h-[26px] w-[26px] place-items-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                                         >
                                             <X size={13} />
                                         </button>
@@ -1380,7 +1380,7 @@ export default function AiAgentChat() {
                                                                 idx
                                                             )
                                                         }
-                                                        className="p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                                        className="grid h-[26px] w-[26px] place-items-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                                                         title="Copy"
                                                     >
                                                         {copiedIndex === idx ? (
@@ -1397,7 +1397,7 @@ export default function AiAgentChat() {
                                                         onClick={() =>
                                                             deleteMessage(idx)
                                                         }
-                                                        className="p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-destructive"
+                                                        className="grid h-[26px] w-[26px] place-items-center text-muted-foreground transition-colors hover:bg-muted hover:text-destructive"
                                                         title="Delete"
                                                     >
                                                         <Trash2 size={12} />
@@ -1421,7 +1421,7 @@ export default function AiAgentChat() {
                                                                 idx
                                                             )
                                                         }
-                                                        className="p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                                        className="grid h-[26px] w-[26px] place-items-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                                                         title="Copy"
                                                     >
                                                         {copiedIndex === idx ? (
@@ -1438,7 +1438,7 @@ export default function AiAgentChat() {
                                                         onClick={() =>
                                                             handleRetry(idx)
                                                         }
-                                                        className="p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                                        className="grid h-[26px] w-[26px] place-items-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                                                         title="Retry"
                                                     >
                                                         <RotateCcw size={13} />
@@ -1448,7 +1448,7 @@ export default function AiAgentChat() {
                                                         onClick={() =>
                                                             deleteMessage(idx)
                                                         }
-                                                        className="p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-destructive"
+                                                        className="grid h-[26px] w-[26px] place-items-center text-muted-foreground transition-colors hover:bg-muted hover:text-destructive"
                                                         title="Delete"
                                                     >
                                                         <Trash2 size={13} />

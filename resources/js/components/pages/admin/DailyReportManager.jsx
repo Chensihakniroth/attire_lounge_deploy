@@ -1532,7 +1532,7 @@ const DailyReportManager = () => {
                     <button
                         type="button"
                         onClick={jumpToday}
-                        className="px-1 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground"
+                        className="-my-2.5 px-1 py-2.5 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground"
                     >
                         Back to today
                     </button>

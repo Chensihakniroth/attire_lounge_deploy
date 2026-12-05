@@ -21,7 +21,7 @@ import Notice from '../../common/Notice';
 const MICRO =
     'text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground';
 const ICON_BTN =
-    'inline-flex h-7 w-7 items-center justify-center border border-border text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground disabled:pointer-events-none disabled:opacity-40';
+    'relative inline-flex h-7 w-7 items-center justify-center border border-border text-muted-foreground transition-colors duration-150 before:absolute before:-inset-y-2 before:inset-x-0 before:content-[""] hover:border-foreground/30 hover:text-foreground disabled:pointer-events-none disabled:opacity-40';
 
 const STATUS_TONE = {
     Pending: { dot: 'bg-muted-foreground', label: 'Pending' },

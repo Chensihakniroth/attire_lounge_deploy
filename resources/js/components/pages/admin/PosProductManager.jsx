@@ -48,6 +48,7 @@ import QuickEditCell from './pos/QuickEditCell';
 import BarcodePrintModal from './pos/BarcodePrintModal';
 import { useToast } from '@/components/ui/toast';
 import { useConfirm } from '@/components/ui/confirm-dialog';
+import RowCheckbox from '../../common/RowCheckbox';
 const ProductRow = React.memo(
     ({
         product,
@@ -83,20 +84,11 @@ const ProductRow = React.memo(
                         {isFocused && (
                             <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary" />
                         )}
-                        <button
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                onToggleSelect(p.id);
-                            }}
-                            className={`w-5 h-5 border flex items-center justify-center transition-colors duration-150 mx-auto ${isSelected ? 'bg-primary border-primary' : 'border-border group-hover:border-primary/40'}`}
-                        >
-                            {isSelected && (
-                                <Check
-                                    size={12}
-                                    className="text-primary-foreground "
-                                />
-                            )}
-                        </button>
+                        <RowCheckbox
+                            checked={isSelected}
+                            onToggle={() => onToggleSelect(p.id)}
+                            label={`Select ${p.name || p.sku || 'product'}`}
+                        />
                     </td>
                     <td className="px-4 py-3 text-center border-l border-border">
                         <div className="flex items-center justify-center gap-2">
@@ -1688,14 +1680,22 @@ const ProductsPage = () => {
                                             <th className="px-4 py-4 w-14 text-center">
                                                 <button
                                                     onClick={handleSelectAll}
-                                                    className={`w-5 h-5 border flex items-center justify-center transition-colors duration-150 mx-auto ${selectedIds.size === products.length && products.length > 0 ? 'bg-primary border-primary' : 'border-border '}`}
+                                                    type="button"
+                                                    role="checkbox"
+                                                    aria-checked={
+                                                        selectedIds.size ===
+                                                            products.length &&
+                                                        products.length > 0
+                                                    }
+                                                    aria-label="Select every product on this page"
+                                                    className={`relative mx-auto flex h-[36px] w-[36px] shrink-0 items-center justify-center transition-colors duration-150 before:absolute before:left-1/2 before:top-1/2 before:h-[18px] before:w-[18px] before:-translate-x-1/2 before:-translate-y-1/2 before:border before:content-[''] [&_svg]:relative [&_svg]:z-[1] ${selectedIds.size === products.length && products.length > 0 ? 'before:border-primary before:bg-primary' : 'before:border-border '}`}
                                                 >
                                                     {selectedIds.size ===
                                                         products.length &&
                                                         products.length > 0 && (
                                                             <Check
                                                                 size={12}
-                                                                className="text-primary-foreground "
+                                                                className="relative z-[1] text-primary-foreground "
                                                             />
                                                         )}
                                                 </button>
@@ -1799,7 +1799,18 @@ const ProductsPage = () => {
                                                                                         }
                                                                                     );
                                                                                 }}
-                                                                                className={`w-5 h-5 border flex items-center justify-center transition-colors duration-150 ${group.items.every((p) => selectedIds.has(p.id)) ? 'bg-primary border-primary' : 'border-border '}`}
+                                                                                role="checkbox"
+                                                                                aria-checked={group.items.every(
+                                                                                    (
+                                                                                        p
+                                                                                    ) =>
+                                                                                        selectedIds.has(
+                                                                                            p.id
+                                                                                        )
+                                                                                )}
+                                                                                aria-label="Select every item in this group"
+                                                                                type="button"
+                                                                                className={`relative mx-auto flex h-[36px] w-[36px] shrink-0 items-center justify-center transition-colors duration-150 before:absolute before:left-1/2 before:top-1/2 before:h-[18px] before:w-[18px] before:-translate-x-1/2 before:-translate-y-1/2 before:border before:content-[''] [&_svg]:relative [&_svg]:z-[1] ${group.items.every((p) => selectedIds.has(p.id)) ? 'before:border-primary before:bg-primary' : 'before:border-border '}`}
                                                                             >
                                                                                 {group.items.every(
                                                                                     (

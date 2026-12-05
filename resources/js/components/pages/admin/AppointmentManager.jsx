@@ -180,31 +180,50 @@ const StatCard = memo(({ label, value, active, onClick }) => (
 /* Copy Button */
 /* ------------------------------------------------------------------ */
 const CopyButton = memo(({ text, label = 'Copy' }) => {
-    const [copied, setCopied] = useState(false);
+    const [state, setState] = useState('idle');
 
     const handleCopy = useCallback(async () => {
         try {
             await navigator.clipboard.writeText(text);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1500);
+            setState('copied');
         } catch {
-            /* clipboard unavailable (insecure context) - fail silently */
+            // The clipboard refuses outside a secure context, and a button that
+            // says nothing leaves the operator pasting the wrong thing.
+            setState('failed');
         }
+        setTimeout(() => setState('idle'), 1800);
     }, [text]);
 
     return (
         <button
             type="button"
             onClick={handleCopy}
-            title="Copy notes"
-            className={`flex items-center gap-1 px-2 py-1 text-[10px] font-medium uppercase tracking-[0.16em] transition-colors ${
-                copied
-                    ? 'text-primary '
-                    : 'text-muted-foreground hover:text-primary hover:bg-secondary '
+            title={
+                state === 'failed'
+                    ? 'The clipboard refused this copy'
+                    : 'Copy notes'
+            }
+            aria-label={
+                state === 'failed'
+                    ? 'Copy did not work'
+                    : 'Copy notes to the clipboard'
+            }
+            className={`flex h-[28px] items-center gap-1 px-2 text-[10px] font-medium uppercase tracking-[0.16em] transition-colors ${
+                state === 'copied'
+                    ? 'text-primary'
+                    : state === 'failed'
+                      ? 'text-destructive'
+                      : 'text-muted-foreground hover:bg-secondary hover:text-primary'
             }`}
         >
-            {copied ? <Check size={11} /> : <Copy size={11} />}
-            <span>{copied ? 'Copied' : label}</span>
+            {state === 'copied' ? <Check size={11} /> : <Copy size={11} />}
+            <span>
+                {state === 'copied'
+                    ? 'Copied'
+                    : state === 'failed'
+                      ? 'No'
+                      : label}
+            </span>
         </button>
     );
 });
@@ -323,7 +342,7 @@ const InfoCell = memo(({ icon, label, value, truncate, href }) => (
                     <a
                         href={href}
                         title={typeof value === 'string' ? value : undefined}
-                        className={`text-[12px] font-semibold text-foreground leading-tight block hover:text-primary transition-colors ${truncate ? 'truncate' : ''}`}
+                        className={`-my-1.5 block py-1.5 text-[12px] font-semibold leading-tight text-foreground transition-colors hover:text-primary ${truncate ? 'truncate' : ''}`}
                     >
                         {value}
                     </a>

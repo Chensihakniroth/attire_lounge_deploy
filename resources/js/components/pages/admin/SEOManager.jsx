@@ -11,7 +11,7 @@ const MICRO =
 const FIELD =
     'w-full border border-border bg-card px-2.5 py-1.5 text-[12px] text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground focus:border-foreground/40';
 const ICON_BTN =
-    'inline-flex h-7 w-7 items-center justify-center border border-border text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground';
+    'relative inline-flex h-7 w-7 items-center justify-center border border-border text-muted-foreground transition-colors duration-150 before:absolute before:-inset-y-2 before:inset-x-0 before:content-[""] hover:border-foreground/30 hover:text-foreground';
 const BTN =
     'inline-flex h-7 items-center border border-border px-2.5 text-[11px] text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground';
 

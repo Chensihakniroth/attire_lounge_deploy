@@ -26,7 +26,7 @@ import { useConfirm } from '@/components/ui/confirm-dialog';
 const MICRO =
     'text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground';
 const ICON_BTN =
-    'inline-flex h-7 w-7 items-center justify-center border border-border text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground disabled:pointer-events-none disabled:opacity-40';
+    'relative inline-flex h-7 w-7 items-center justify-center border border-border text-muted-foreground transition-colors duration-150 before:absolute before:-inset-y-2 before:inset-x-0 before:content-[""] hover:border-foreground/30 hover:text-foreground disabled:pointer-events-none disabled:opacity-40';
 const GHOST =
     'inline-flex h-10 items-center gap-2 border border-border px-3.5 text-[11px] uppercase tracking-[0.14em] text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground';
 

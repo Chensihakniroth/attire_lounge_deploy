@@ -1,5 +1,12 @@
 import React from 'react';
-import { Activity, User, Calendar, ShoppingBag, Gift, ArrowRight } from 'lucide-react';
+import {
+    Activity,
+    User,
+    Calendar,
+    ShoppingBag,
+    Gift,
+    ArrowRight,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAdmin } from './AdminContext';
 import { useQuery } from '@tanstack/react-query';
@@ -45,7 +52,10 @@ const ActivityItem = ({ item, type }) => {
             ? item.name
                 ? `${item.name}${item.status ? ` · ${item.status}` : ''}`
                 : item.phone || item.email || 'Scheduled booking'
-            : item.email || item.phone || item.nationality || 'New client profile';
+            : item.email ||
+              item.phone ||
+              item.nationality ||
+              'New client profile';
 
     return (
         <div className="flex gap-3">
@@ -55,8 +65,12 @@ const ActivityItem = ({ item, type }) => {
                 className="mt-0.5 shrink-0 text-muted-foreground"
             />
             <div className="min-w-0 flex-1">
-                <p className="truncate text-[12.5px] text-foreground">{primaryText}</p>
-                <p className="truncate text-[11.5px] text-muted-foreground">{secondaryText}</p>
+                <p className="truncate text-[12.5px] text-foreground">
+                    {primaryText}
+                </p>
+                <p className="truncate text-[11.5px] text-muted-foreground">
+                    {secondaryText}
+                </p>
             </div>
             <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
                 {timeAgo(item.created_at)}
@@ -72,8 +86,12 @@ const RecentActivityWidget = () => {
         queryKey: ['admin-recent-activities', activeOutlet],
         queryFn: async () => {
             const [appointments, customers] = await Promise.all([
-                API.getAdminAppointments({ per_page: 5 }).catch(() => ({ data: [] })),
-                API.getAdminCustomers({ per_page: 5 }).catch(() => ({ data: [] })),
+                API.getAdminAppointments({ per_page: 5 }).catch(() => ({
+                    data: [],
+                })),
+                API.getAdminCustomers({ per_page: 5 }).catch(() => ({
+                    data: [],
+                })),
             ]);
 
             const appList = Array.isArray(appointments)
@@ -92,7 +110,11 @@ const RecentActivityWidget = () => {
                 ...appList.map((item) => ({ ...item, type: 'appointment' })),
                 ...custList.map((item) => ({ ...item, type: 'customer' })),
             ]
-                .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))
+                .sort(
+                    (a, b) =>
+                        new Date(b.created_at || 0) -
+                        new Date(a.created_at || 0)
+                )
                 .slice(0, 6);
         },
         staleTime: 60000,
@@ -102,7 +124,9 @@ const RecentActivityWidget = () => {
         <div className="flex flex-col">
             <div className="flex-1 space-y-3.5 overflow-y-auto">
                 {recentActivities.length === 0 ? (
-                    <p className="py-6 text-[12px] text-muted-foreground">Nothing yet</p>
+                    <p className="py-6 text-[12px] text-muted-foreground">
+                        Nothing yet
+                    </p>
                 ) : (
                     recentActivities.map((item) => (
                         <ActivityItem
@@ -116,7 +140,7 @@ const RecentActivityWidget = () => {
 
             <Link
                 to="/admin/appointments"
-                className="mt-4 flex items-center gap-1.5 text-[12px] text-muted-foreground transition-colors duration-150 hover:text-foreground"
+                className="-my-1.5 mt-4 flex items-center py-1.5 gap-1.5 text-[12px] text-muted-foreground transition-colors duration-150 hover:text-foreground"
             >
                 All appointments
                 <ArrowRight size={12} strokeWidth={1.5} />
