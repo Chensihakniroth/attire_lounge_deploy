@@ -18,7 +18,7 @@ A full-stack web application with a **Laravel (PHP 8.2+)** backend and a **React
 ### Backend (Laravel 12)
 - **Architecture**: Repository + Service pattern for clean separation of concerns.
 - **Auth**: Laravel Sanctum for API authentication, Spatie Permission for roles.
-- **Multi-Tenant POS**: Supports `attire_lounge`, `caffeine`, and `kravat` outlets. Queries are scoped using traits like `BelongsToOutlet`.
+- **Multi-Tenant POS**: Supports `attire_lounge`, `caffeine`, `kravat`, and `nile` outlets. Queries are scoped using traits like `BelongsToOutlet`.
 - **Features**: Product management, appointments, gift item stock, gift requests, newsletter subscriptions, image uploads, POS invoicing.
 - **Real-time**: Laravel Reverb for WebSockets (stock updates), Telegram Bot notifications.
 - **Data Seeding**: Uses JSON exports (e.g., `pos_products.json`, `kravat_products.json`) to populate databases via `DrinkManagerSeeder` and `KravatDrinkSeeder`.
