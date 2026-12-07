@@ -19,6 +19,7 @@ use App\Models\SalesTarget;
 use App\Models\TelegramSubscriber;
 use App\Services\SalesService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
@@ -57,7 +58,7 @@ class BusinessDataTools
   {"type":"function","function":{"name":"update_gift_request_status","description":"Update a gift request status (pending, approved, processing, completed, cancelled).","parameters":{"type":"object","properties":{"id":{"type":"integer"},"status":{"type":"string","enum":["pending","approved","processing","completed","cancelled"]}},"required":["id","status"],"additionalProperties":false}}},
   {"type":"function","function":{"name":"list_altering_orders","description":"List alteration orders filtered by status or customer name/phone. Supports pagination (page) and limit up to 500.","parameters":{"type":"object","properties":{"status":{"type":"string"},"query":{"type":"string"},"limit":{"type":"integer","minimum":1,"maximum":500},"page":{"type":"integer","minimum":1}},"required":[]}}},
   {"type":"function","function":{"name":"get_altering_order","description":"Fetch full details for a single alteration order by ID.","parameters":{"type":"object","properties":{"id":{"type":"integer"}},"required":["id"]}}},
-  {"type":"function","function":{"name":"update_altering_status","description":"Update an altering order status, tailor pickup status, customer pickup status, or remark.","parameters":{"type":"object","properties":{"id":{"type":"integer"},"status":{"type":"string"},"pickup_status":{"type":"string"},"customer_pickup_status":{"type":"string"},"remark":{"type":"string"}},"required":["id"]}}},
+  {"type":"function","function":{"name":"update_altering_status","description":"Update an altering order status, tailor pickup status, customer pickup status, or remark.","parameters":{"type":"object","properties":{"id":{"type":"integer"},"status":{"type":"string","enum":["pending","in_progress","ready","completed"]},"pickup_status":{"type":"string"},"customer_pickup_status":{"type":"string"},"remark":{"type":"string"}},"required":["id"]}}},
   {"type":"function","function":{"name":"search_promocodes","description":"Search discount promo codes by code or name. Supports pagination (page) and limit up to 500.","parameters":{"type":"object","properties":{"query":{"type":"string"},"limit":{"type":"integer","minimum":1,"maximum":500},"page":{"type":"integer","minimum":1}},"required":[]}}},
   {"type":"function","function":{"name":"get_sales_target","description":"Fetch monthly sales target vs actual revenue performance for the active or specified outlet.","parameters":{"type":"object","properties":{"year":{"type":"integer","minimum":2000,"maximum":2100},"month":{"type":"integer","minimum":1,"maximum":12},"outlet":{"type":"string","description":"Optional outlet slug: 'attire_lounge', 'caffeine', 'kravat', or 'nile'."}},"required":[]}}},
   {"type":"function","function":{"name":"list_notifications","description":"List system notifications and alerts with unread count. Supports pagination (page) and limit up to 500.","parameters":{"type":"object","properties":{"unread_only":{"type":"boolean"},"type":{"type":"string"},"limit":{"type":"integer","minimum":1,"maximum":500},"page":{"type":"integer","minimum":1}},"required":[]}}},
@@ -145,7 +146,11 @@ JSON;
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return 'Not found: ' . $name;
         } catch (\Throwable $e) {
-            return 'Error while running ' . $name . ': ' . $e->getMessage();
+            // Never hand raw exception text (SQLSTATE, schema details) to the
+            // model — it quotes tool output back into the chat.
+            Log::error('AI tool failed', ['tool' => $name, 'exception' => $e]);
+
+            return 'Error while running ' . $name . '. Please try rephrasing the request.';
         }
     }
 
@@ -185,7 +190,7 @@ JSON;
             'update_gift_request_status'  => ['id' => 'required|integer|min:1', 'status' => "required|string|in:$gst"],
             'list_altering_orders'        => ['status' => 'nullable|string', 'query' => 'nullable|string', 'limit' => "nullable|integer|min:1|max:$max", 'page' => 'nullable|integer|min:1'],
             'get_altering_order'          => ['id' => 'required|integer|min:1'],
-            'update_altering_status'      => ['id' => 'required|integer|min:1', 'status' => 'nullable|string', 'pickup_status' => 'nullable|string', 'customer_pickup_status' => 'nullable|string', 'remark' => 'nullable|string'],
+            'update_altering_status'      => ['id' => 'required|integer|min:1', 'status' => 'nullable|string|in:pending,in_progress,ready,completed', 'pickup_status' => 'nullable|string', 'customer_pickup_status' => 'nullable|string', 'remark' => 'nullable|string'],
             'search_promocodes'           => ['query' => 'nullable|string', 'limit' => "nullable|integer|min:1|max:$max", 'page' => 'nullable|integer|min:1'],
             'get_sales_target'            => ['year' => 'nullable|integer|min:2000|max:2100', 'month' => 'nullable|integer|min:1|max:12', 'outlet' => 'nullable|string'],
             'list_notifications'          => ['unread_only' => 'nullable|boolean', 'type' => 'nullable|string', 'limit' => "nullable|integer|min:1|max:$max", 'page' => 'nullable|integer|min:1'],
@@ -223,29 +228,56 @@ JSON;
         return '$' . number_format($value, 2);
     }
 
+    /**
+     * Bust the SalesService report caches for one outlet + date (daily,
+     * monthly, weekly — keys must match SalesService exactly). The report keys
+     * are plain Cache::remember keys, NOT tagged, so the ClearsAdminStats tag
+     * flush cannot reach them on Redis; every sales-affecting write here must
+     * forget them itself, mirroring PosInvoiceController.
+     */
+    private function forgetSalesReportCaches(string $outlet, string $dateStr): void
+    {
+        $d = \Carbon\Carbon::parse($dateStr);
+        $weekStart = $d->copy()->startOfWeek(\Carbon\Carbon::MONDAY)->toDateString();
+
+        \Illuminate\Support\Facades\Cache::forget("sales_daily_v2_{$outlet}_{$dateStr}");
+        \Illuminate\Support\Facades\Cache::forget("sales_monthly_v2_{$outlet}_{$d->year}_{$d->month}");
+        \Illuminate\Support\Facades\Cache::forget("sales_weekly_v2_{$outlet}_{$weekStart}");
+    }
+
     // ─── Tool implementations (data-only: Eloquent read/write on business models) ──
 
     public function resolveOutlet(array $a = []): string
     {
         if (! empty($a['outlet'])) {
-            $val = strtolower(trim((string) $a['outlet']));
-            if (in_array($val, ['caffeine', 'cuffience', 'cuffence', 'caffeine_cafe', 'cafe', 'coffee', 'caffeine_outlet', 'drinks', 'beverages'])) {
+            // Models phrase outlets loosely ("Attire Lounge", "nile cambodia").
+            // Normalize case and separators, admit only known slugs/aliases,
+            // and let anything else fall through to the active outlet below —
+            // returning an unknown value raw silently zeroed every report.
+            $val = preg_replace('/[\s\-]+/', '_', strtolower(trim((string) $a['outlet'])));
+
+            if (in_array($val, ['caffeine', 'cuffience', 'cuffence', 'cuffeine', 'caffeine_cafe', 'cafe', 'coffee', 'caffeine_outlet', 'drinks', 'beverages'], true)) {
                 return 'caffeine';
             }
-            if (in_array($val, ['kravat', 'ties', 'neckwear', 'kravat_outlet'])) {
+            if (in_array($val, ['kravat', 'ties', 'neckwear', 'kravat_outlet'], true)) {
                 return 'kravat';
             }
-            if (in_array($val, ['attire_lounge', 'attire', 'suits', 'styling_house', 'attire_outlet'])) {
+            if (in_array($val, ['attire_lounge', 'attire', 'suits', 'styling_house', 'attire_outlet'], true)) {
                 return 'attire_lounge';
             }
-            return $val;
+            if (in_array($val, ['nile', 'nile_cambodia', 'nilecambodia', 'storefront'], true)) {
+                return 'nile';
+            }
         }
 
         $outlet = request()->header('X-Active-Outlet')
             ?? request()->get('outlet')
             ?? 'attire_lounge';
+        $outlet = is_string($outlet)
+            ? preg_replace('/[\s\-]+/', '_', strtolower(trim($outlet)))
+            : 'attire_lounge';
 
-        return in_array($outlet, ['attire_lounge', 'caffeine', 'kravat', 'nile']) ? $outlet : 'attire_lounge';
+        return in_array($outlet, ['attire_lounge', 'caffeine', 'kravat', 'nile'], true) ? $outlet : 'attire_lounge';
     }
 
     private function getStats(array $a = []): string
@@ -315,10 +347,18 @@ JSON;
 
     private function getProduct(array $a): string
     {
-        $p = PosProduct::findOrFail($a['id']);
+        // By-id lookups are unscoped: the list tools accept an outlet argument,
+        // so an id surfaced from another outlet's listing must still resolve.
+        // (A scoped findOrFail here answered "not found" for cross-outlet ids.)
+        $p = PosProduct::withoutGlobalScope(\App\Models\Scopes\OutletScope::class)->find($a['id']);
+
+        if (! $p) {
+            return "Product #{$a['id']} not found.";
+        }
+
         return sprintf(
-            'Product #%d — %s %s (SKU %s). Price: %s. Stock: %d (min %d, max %d). Category: %s. Service: %s. Accessory: %s. Active: %s.',
-            $p->id, $p->name, $p->variant, $p->sku ?? 'n/a', $this->fmtMoney((float) $p->price),
+            'Product #%d (%s outlet) — %s %s (SKU %s). Price: %s. Stock: %d (min %d, max %d). Category: %s. Service: %s. Accessory: %s. Active: %s.',
+            $p->id, $p->outlet ?? 'n/a', $p->name, $p->variant, $p->sku ?? 'n/a', $this->fmtMoney((float) $p->price),
             (int) $p->stock_qty, (int) $p->min_stock, (int) $p->max_stock, $p->category ?? 'n/a',
             $p->is_service ? 'yes' : 'no', $p->is_accessory ? 'yes' : 'no', $p->is_active ? 'yes' : 'no'
         );
@@ -326,7 +366,12 @@ JSON;
 
     private function updateProduct(array $a): string
     {
-        $p = PosProduct::findOrFail($a['id']);
+        $p = PosProduct::withoutGlobalScope(\App\Models\Scopes\OutletScope::class)->find($a['id']);
+
+        if (! $p) {
+            return "Product #{$a['id']} not found.";
+        }
+
         $changed = [];
         foreach (['price', 'stock_qty', 'min_stock', 'is_active'] as $field) {
             if (array_key_exists($field, $a)) {
@@ -335,8 +380,14 @@ JSON;
                 $changed[] = sprintf('%s: %s → %s', $field, $old ?? 'null', $a[$field]);
             }
         }
+
+        if (empty($changed)) {
+            return "No changes applied to product #{$p->id}.";
+        }
+
         $p->save();
-        return sprintf('Updated product #%d (%s). Changes: %s.', $p->id, $p->sku ?? 'n/a', implode('; ', $changed));
+
+        return sprintf('Updated product #%d (%s, %s outlet). Changes: %s.', $p->id, $p->sku ?? 'n/a', $p->outlet ?? 'n/a', implode('; ', $changed));
     }
 
     private function listLowStock(array $a): string
@@ -498,7 +549,13 @@ JSON;
         $date = $a['date'] ?? today()->toDateString();
         $revenue = (float) PosInvoice::withoutGlobalScope(\App\Models\Scopes\OutletScope::class)->where('outlet', $outlet)->whereDate('date', $date)->where('status', 'completed')->sum('grand_total');
         $orders = (int) PosInvoice::withoutGlobalScope(\App\Models\Scopes\OutletScope::class)->where('outlet', $outlet)->whereDate('date', $date)->where('status', 'completed')->count();
-        $refunds = (float) PosInvoice::withoutGlobalScope(\App\Models\Scopes\OutletScope::class)->where('outlet', $outlet)->whereDate('date', $date)->whereIn('status', ['refunded', 'void'])->sum('grand_total');
+        // Refunds from the pos_refunds ledger (SalesService's definition), not
+        // refunded invoices' grand totals — the two disagree on partial refunds.
+        $refunds = (float) DB::table('pos_refunds')
+            ->join('pos_invoices', 'pos_refunds.invoice_id', '=', 'pos_invoices.id')
+            ->whereDate('pos_invoices.date', $date)
+            ->where('pos_invoices.outlet', $outlet)
+            ->sum('pos_refunds.amount');
         return "Sales for {$date} (Outlet: {$outlet}): {$orders} completed orders, revenue {$this->fmtMoney($revenue)}, refunds (refunded/void) {$this->fmtMoney($refunds)}.";
     }
 
@@ -550,7 +607,18 @@ JSON;
 
     private function getInvoiceDetail(array $a): string
     {
-        $query = PosInvoice::with(['customer', 'items', 'payments', 'refunds', 'promoCode']);
+        // Unscoped invoice + eager loads (mirrors SalesService::invoiceRelations):
+        // items/payments/refunds are outlet-scoped too, so a header outlet that
+        // differs from the invoice's would otherwise load empty children.
+        $unscoped = fn ($q) => $q->withoutGlobalScope(\App\Models\Scopes\OutletScope::class);
+        $query = PosInvoice::withoutGlobalScope(\App\Models\Scopes\OutletScope::class)
+            ->with([
+                'customer',
+                'items'    => $unscoped,
+                'payments' => $unscoped,
+                'refunds'  => $unscoped,
+                'promoCode',
+            ]);
         if (! empty($a['id'])) {
             $invoice = $query->find($a['id']);
         } elseif (! empty($a['invoice_number'])) {
@@ -759,10 +827,11 @@ JSON;
         if (! empty($a['type'])) {
             $query->ofType($a['type']);
         }
-        if (! empty($a['unread_only']) || ! array_key_exists('unread_only', $a)) {
-            if (($a['unread_only'] ?? true) === true) {
-                $query->unread();
-            }
+        $unreadOnly = array_key_exists('unread_only', $a)
+            ? filter_var($a['unread_only'], FILTER_VALIDATE_BOOLEAN)
+            : true;
+        if ($unreadOnly) {
+            $query->unread();
         }
         $total = $query->count();
         $rows = $query->orderByDesc('created_at')
@@ -847,7 +916,13 @@ JSON;
 
     private function createPosRefund(array $a): string
     {
-        $invoice = PosInvoice::with('items')->findOrFail($a['invoice_id']);
+        $invoice = PosInvoice::withoutGlobalScope(\App\Models\Scopes\OutletScope::class)
+            ->with(['items' => fn ($q) => $q->withoutGlobalScope(\App\Models\Scopes\OutletScope::class)])
+            ->find($a['invoice_id']);
+
+        if (! $invoice) {
+            return "Invoice #{$a['invoice_id']} not found.";
+        }
         if (! in_array($invoice->status, ['completed', 'partial'])) {
             return "Cannot refund invoice #{$invoice->invoice_number} (status: {$invoice->status}). Only completed or partial invoices can be refunded.";
         }
@@ -859,7 +934,7 @@ JSON;
         DB::beginTransaction();
         try {
             if ($type === 'full') {
-                $previousRefundTotal = (float) PosRefund::where('invoice_id', $invoice->id)->sum('amount');
+                $previousRefundTotal = (float) PosRefund::withoutGlobalScope(\App\Models\Scopes\OutletScope::class)->where('invoice_id', $invoice->id)->sum('amount');
                 $refundAmount = max(0.0, (float) $invoice->grand_total - $previousRefundTotal);
 
                 $refund = PosRefund::create([
@@ -871,30 +946,45 @@ JSON;
                     'processed_by'    => $processedBy,
                 ]);
 
+                $stockMissing = [];
                 foreach ($invoice->items as $item) {
                     if (! $item->is_service && $item->product_id) {
-                        $alreadyRefunded = PosRefund::where('invoice_item_id', $item->id)->where('id', '!=', $refund->id)->sum('quantity');
+                        $alreadyRefunded = (int) PosRefund::withoutGlobalScope(\App\Models\Scopes\OutletScope::class)->where('invoice_item_id', $item->id)->where('id', '!=', $refund->id)->sum('quantity');
                         $qtyToRestore = $item->quantity - $alreadyRefunded;
                         if ($qtyToRestore > 0) {
-                            $posProduct = PosProduct::find($item->product_id);
+                            $posProduct = PosProduct::withoutGlobalScope(\App\Models\Scopes\OutletScope::class)->find($item->product_id);
                             if ($posProduct) {
                                 $posProduct->increment('stock_qty', $qtyToRestore);
+                            } else {
+                                $stockMissing[] = $item->product_name;
                             }
                         }
                     }
                 }
                 $invoice->update(['status' => 'refunded']);
+                $this->forgetSalesReportCaches(
+                    $invoice->outlet ?? 'attire_lounge',
+                    optional($invoice->date)->toDateString() ?? (string) $invoice->date
+                );
                 DB::commit();
 
-                return sprintf('Successfully processed FULL refund of %s for Invoice #%s (ID %d). Reason: %s. Product stock restored.', $this->fmtMoney((float) $refundAmount), $invoice->invoice_number, $invoice->id, $reason);
+                $stockNote = $stockMissing
+                    ? ' Stock NOT restored for: ' . implode(', ', $stockMissing) . ' (product record not found).'
+                    : ' Product stock restored.';
+
+                return sprintf('Successfully processed FULL refund of %s for Invoice #%s (ID %d). Reason: %s.%s', $this->fmtMoney((float) $refundAmount), $invoice->invoice_number, $invoice->id, $reason, $stockNote);
             } else {
                 if (empty($a['invoice_item_id'])) {
                     DB::rollBack();
                     return 'For partial refunds, invoice_item_id is required.';
                 }
-                $item = PosInvoiceItem::where('id', $a['invoice_item_id'])->where('invoice_id', $invoice->id)->firstOrFail();
+                $item = PosInvoiceItem::withoutGlobalScope(\App\Models\Scopes\OutletScope::class)->where('id', $a['invoice_item_id'])->where('invoice_id', $invoice->id)->first();
+                if (! $item) {
+                    DB::rollBack();
+                    return 'Invoice item not found on this invoice.';
+                }
                 $qtyToRefund = (int) ($a['quantity'] ?? 1);
-                $alreadyRefunded = PosRefund::where('invoice_item_id', $item->id)->sum('quantity');
+                $alreadyRefunded = (int) PosRefund::withoutGlobalScope(\App\Models\Scopes\OutletScope::class)->where('invoice_item_id', $item->id)->sum('quantity');
                 $remainingQty = $item->quantity - $alreadyRefunded;
 
                 if ($qtyToRefund > $remainingQty) {
@@ -921,16 +1011,19 @@ JSON;
                     'processed_by'    => $processedBy,
                 ]);
 
+                $stockNote = '';
                 if (! $item->is_service && $item->product_id) {
-                    $posProduct = PosProduct::find($item->product_id);
+                    $posProduct = PosProduct::withoutGlobalScope(\App\Models\Scopes\OutletScope::class)->find($item->product_id);
                     if ($posProduct) {
                         $posProduct->increment('stock_qty', $qtyToRefund);
+                    } else {
+                        $stockNote = " Stock for '{$item->product_name}' was NOT restored (product record not found).";
                     }
                 }
 
                 $allRefunded = true;
                 foreach ($invoice->items as $i) {
-                    $totalRef = PosRefund::where('invoice_item_id', $i->id)->sum('quantity');
+                    $totalRef = (int) PosRefund::withoutGlobalScope(\App\Models\Scopes\OutletScope::class)->where('invoice_item_id', $i->id)->sum('quantity');
                     if ($totalRef < $i->quantity) {
                         $allRefunded = false;
                         break;
@@ -943,17 +1036,18 @@ JSON;
                 }
 
                 $dateStr = optional($invoice->date)->toDateString() ?? (string) $invoice->date;
-                $outlet = $invoice->outlet ?? 'attire_lounge';
-                \Illuminate\Support\Facades\Cache::forget("sales_daily_v2_{$outlet}_{$dateStr}");
+                $this->forgetSalesReportCaches($invoice->outlet ?? 'attire_lounge', $dateStr);
 
                 DB::commit();
 
                 $newStatus = $allRefunded ? 'refunded' : 'partial (payment: partial, invoice: ' . $invoice->status . ')';
-                return sprintf('Successfully processed PARTIAL refund of %s (%d x %s) for Invoice #%s. Status: %s.', $this->fmtMoney((float) $lineTotal), $qtyToRefund, $item->product_name, $invoice->invoice_number, $newStatus);
+                return sprintf('Successfully processed PARTIAL refund of %s (%d x %s) for Invoice #%s. Status: %s.%s', $this->fmtMoney((float) $lineTotal), $qtyToRefund, $item->product_name, $invoice->invoice_number, $newStatus, $stockNote);
             }
         } catch (\Throwable $e) {
             DB::rollBack();
-            return 'Refund error: ' . $e->getMessage();
+            Log::error('AI refund failed', ['invoice_id' => $a['invoice_id'] ?? null, 'exception' => $e]);
+
+            return 'Refund failed. Please check the invoice and try again.';
         }
     }
 
@@ -1068,15 +1162,17 @@ JSON;
     {
         [$limit, $page, $offset] = $this->pagination($a, 10);
         $cust = CustomerProfile::findOrFail($a['customer_id']);
-        $totalOrders = PosInvoice::where('customer_profile_id', $cust->id)->count();
-        $invoices = PosInvoice::where('customer_profile_id', $cust->id)
-            ->with('items')
+        // Customers are single-tenant, so history spans every outlet — unscoped,
+        // and each invoice line names its outlet so spend is never misread.
+        $totalOrders = PosInvoice::withoutGlobalScope(\App\Models\Scopes\OutletScope::class)->where('customer_profile_id', $cust->id)->count();
+        $invoices = PosInvoice::withoutGlobalScope(\App\Models\Scopes\OutletScope::class)->where('customer_profile_id', $cust->id)
+            ->with(['items' => fn ($q) => $q->withoutGlobalScope(\App\Models\Scopes\OutletScope::class)])
             ->orderByDesc('date')
             ->offset($offset)
             ->limit($limit)
             ->get();
 
-        $totalSpent = PosInvoice::where('customer_profile_id', $cust->id)->where('status', 'completed')->sum('grand_total');
+        $totalSpent = PosInvoice::withoutGlobalScope(\App\Models\Scopes\OutletScope::class)->where('customer_profile_id', $cust->id)->where('status', 'completed')->sum('grand_total');
 
         if ($invoices->isEmpty()) {
             return sprintf('Customer #%d (%s, %s) has no order history yet. Total orders: 0 | Lifetime spend: $0.00.', $cust->id, $cust->name, $cust->phone ?? 'no phone');
@@ -1088,9 +1184,10 @@ JSON;
                 $itemsList .= ' (+' . ($inv->items->count() - 3) . ' more)';
             }
             return sprintf(
-                '- Invoice #%s (%s) | Status: %s | Total: %s | Items: %s',
+                '- Invoice #%s (%s) | Outlet: %s | Status: %s | Total: %s | Items: %s',
                 $inv->invoice_number ?? $inv->id,
                 optional($inv->date)->toDateString() ?? $inv->date,
+                $inv->outlet ?? 'n/a',
                 $inv->status,
                 $this->fmtMoney((float) $inv->grand_total),
                 $itemsList ?: 'No items recorded'
@@ -1100,7 +1197,7 @@ JSON;
         $totalPages = (int) ceil($totalOrders / $limit);
         $pageInfo = $totalPages > 1 ? " (Page {$page} of {$totalPages}, total orders: {$totalOrders})" : " ({$totalOrders} total orders)";
         return sprintf(
-            "Customer #%d: %s (%s) — Lifetime Spend: %s%s:\n%s",
+            "Customer #%d: %s (%s) — Lifetime Spend (all outlets): %s%s:\n%s",
             $cust->id,
             $cust->name,
             $cust->phone ?? 'no phone',
@@ -1374,13 +1471,15 @@ JSON;
         if (empty($fields)) {
             return 'No fields to update for bulk_update_products.';
         }
-        $outlet = request()->header('X-Active-Outlet', 'attire_lounge');
+        $outlet = $this->resolveOutlet();
         DB::beginTransaction();
         try {
             $updated = 0;
+            $skipped = 0;
             foreach ($ids as $id) {
-                $p = PosProduct::find($id);
+                $p = PosProduct::withoutGlobalScope(\App\Models\Scopes\OutletScope::class)->find($id);
                 if (! $p) {
+                    $skipped++;
                     continue;
                 }
                 foreach ($fields as $f => $v) {
@@ -1389,12 +1488,17 @@ JSON;
                 $p->save();
                 $updated++;
             }
-            \Illuminate\Support\Facades\Cache::forget("sales_daily_v2_{$outlet}_" . today()->toDateString());
+            $this->forgetSalesReportCaches($outlet, today()->toDateString());
             DB::commit();
-            return sprintf('Bulk updated %d product(s) with fields: %s.', $updated, implode(', ', array_keys($fields)));
+
+            $skipNote = $skipped > 0 ? " {$skipped} id(s) not found in any outlet and were skipped." : '';
+
+            return sprintf('Bulk updated %d of %d product(s) with fields: %s.%s', $updated, count($ids), implode(', ', array_keys($fields)), $skipNote);
         } catch (\Throwable $e) {
             DB::rollBack();
-            return 'Bulk update error: ' . $e->getMessage();
+            Log::error('AI bulk update failed', ['exception' => $e]);
+
+            return 'Bulk update failed. Please try again.';
         }
     }
 
