@@ -3,6 +3,7 @@ import { useAdmin } from './pages/admin/AdminContext';
 import { useQuery } from '@tanstack/react-query';
 import API from '../api';
 import RecentActivityWidget from './pages/admin/RecentActivityWidget';
+import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 
 const TIMEFRAMES = ['day', 'week', 'month'] as const;
@@ -162,7 +163,7 @@ export function Dashboard() {
               { label: 'Appointments', value: (stats as any).appointments ?? 0 },
               { label: 'Clients', value: (stats as any).total_customers ?? 0 },
               { label: 'Products', value: (stats as any).products ?? 0 },
-              { label: 'Subscribers', value: (stats as any).subscribers ?? 0 },
+              { label: 'Stock alerts', value: (stats as any).low_stock ?? 0 },
           ]
         : [
               { label: 'Menu items', value: (stats as any).pos_products ?? 0 },
@@ -170,6 +171,47 @@ export function Dashboard() {
               { label: 'Stock alerts', value: (stats as any).low_stock ?? 0 },
               { label: 'Daily orders', value: (stats as any).daily_orders ?? 0 },
           ];
+
+    // ── needs attention ──────────────────────────────────────────────
+    // Counts already ride along in the stats payload (outlet-scoped where the
+    // balance is outlet-scoped); the strip only exists when something wants a
+    // hand, so a quiet morning stays quiet.
+    const catalogueTo =
+        activeOutlet === 'nile'
+            ? '/admin/shoe-manager'
+            : activeOutlet === 'caffeine' || activeOutlet === 'kravat'
+              ? '/admin/drink-manager'
+              : '/admin/pos-products';
+    const attention = [
+        {
+            key: 'out',
+            count: Number((stats as any).out_of_stock ?? 0),
+            label: 'Out of stock',
+            to: catalogueTo,
+            destructive: true,
+        },
+        {
+            key: 'low',
+            count: Number((stats as any).low_stock ?? 0),
+            label: 'Low stock',
+            to: catalogueTo,
+            destructive: false,
+        },
+        {
+            key: 'appt',
+            count: Number((stats as any).pending_appointments ?? 0),
+            label: 'Pending appointments',
+            to: '/admin/appointments',
+            destructive: false,
+        },
+        {
+            key: 'gift',
+            count: Number((stats as any).pending_gifts ?? 0),
+            label: 'Pending gifts',
+            to: '/admin/customize-gift',
+            destructive: false,
+        },
+    ].filter((i) => i.count > 0);
 
     const outlets = Object.entries(OUTLET_CONFIG ?? {}) as Array<[string, any]>;
     const activeRevenue = Number((stats as any).pos_summary?.total_revenue ?? revenue ?? 0);
@@ -194,9 +236,70 @@ export function Dashboard() {
                     <p className="mt-1.5 text-[12.5px] tabular-nums text-muted-foreground">{today}</p>
                 </div>
 
+                <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                        to="/admin/pos"
+                        className="press inline-flex h-9 items-center border border-primary bg-primary px-3.5 text-[12px] font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90"
+                    >
+                        Open POS
+                    </Link>
+                    <Link
+                        to="/admin/appointments"
+                        className="press inline-flex h-9 items-center border border-border px-3.5 text-[12px] text-foreground transition-colors duration-150 hover:bg-secondary"
+                    >
+                        New appointment
+                    </Link>
+                    <Link
+                        to="/admin/ai"
+                        title="Ask Attire AI"
+                        className="press inline-flex h-9 items-center border border-border px-3.5 text-[12px] text-foreground transition-colors duration-150 hover:bg-secondary"
+                    >
+                        Ask Attire AI
+                    </Link>
+                </div>
             </header>
 
             <div className="mt-4 space-y-4">
+                {/* ── needs attention ── */}
+                {attention.length > 0 && (
+                    <section
+                        aria-label="Needs attention"
+                        className="border border-border bg-card"
+                    >
+                        <div className="flex flex-wrap items-stretch">
+                            <p
+                                className={cn(
+                                    MICRO,
+                                    'flex items-center px-4 py-2.5'
+                                )}
+                            >
+                                Needs attention
+                            </p>
+                            {attention.map((item) => (
+                                <Link
+                                    key={item.key}
+                                    to={item.to}
+                                    className="group press flex items-baseline gap-2 border-l border-border px-4 py-2.5 transition-colors duration-150 hover:bg-secondary/60"
+                                >
+                                    <span
+                                        className={cn(
+                                            'text-[16px] leading-none tabular-nums',
+                                            item.destructive
+                                                ? 'text-destructive'
+                                                : 'text-foreground'
+                                        )}
+                                    >
+                                        {item.count}
+                                    </span>
+                                    <span className="text-[12px] text-muted-foreground transition-colors duration-150 group-hover:text-foreground">
+                                        {item.label}
+                                    </span>
+                                </Link>
+                            ))}
+                        </div>
+                    </section>
+                )}
+
                 {/* ── today, as one ledger row ── */}
                 <section className="border border-border bg-card">
                     <div className="grid grid-cols-1 gap-px bg-border sm:grid-cols-3">
@@ -305,7 +408,18 @@ export function Dashboard() {
 
                 {/* ── invoices and activity ── */}
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                    <Panel className="lg:col-span-2" title="Recent invoices">
+                    <Panel
+                        className="lg:col-span-2"
+                        title="Recent invoices"
+                        action={
+                            <Link
+                                to="/admin/sales-history"
+                                className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground transition-colors duration-150 hover:text-foreground"
+                            >
+                                View all
+                            </Link>
+                        }
+                    >
                         {invoices.length === 0 ? (
                             <p className="px-4 py-10 text-center text-[12px] text-muted-foreground">No invoices yet</p>
                         ) : (
@@ -336,9 +450,14 @@ export function Dashboard() {
                                             const done = ['paid', 'completed'].includes(status);
 
                                             return (
-                                                <tr key={inv.id ?? i} className="border-b border-border last:border-0">
+                                                <tr key={inv.id ?? i} className="border-b border-border transition-colors duration-150 last:border-0 hover:bg-secondary/50">
                                                     <td className="px-4 py-2.5 text-[12px] tabular-nums text-muted-foreground">
-                                                        {refId}
+                                                        <Link
+                                                            to="/admin/sales-history"
+                                                            className="text-foreground/80 underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline"
+                                                        >
+                                                            {refId}
+                                                        </Link>
                                                     </td>
                                                     <td className="px-4 py-2.5 text-[12.5px] text-foreground">
                                                         {customerName}
