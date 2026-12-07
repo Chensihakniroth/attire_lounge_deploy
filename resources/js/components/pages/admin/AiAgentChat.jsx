@@ -574,6 +574,8 @@ export default function AiAgentChat() {
         api_base: 'https://openrouter.ai/api/v1',
         model: '',
         available_models: [],
+        env_pinned: false,
+        api_base_pinned: false,
     });
     const [modelPanelOpen, setModelPanelOpen] = useState(false);
     const [savingModel, setSavingModel] = useState(false);
@@ -682,6 +684,8 @@ export default function AiAgentChat() {
                     api_base: data.api_base || 'https://openrouter.ai/api/v1',
                     model: data.model || '',
                     available_models: data.available_models || [],
+                    env_pinned: !!data.env_pinned,
+                    api_base_pinned: !!data.api_base_pinned,
                 });
             }
         } catch (e) {
@@ -859,6 +863,7 @@ export default function AiAgentChat() {
             const decoder = new TextDecoder();
             let buffer = '';
             let finalReply = '';
+            let streamError = null;
             let finalToolCalls = [];
 
             while (true) {
@@ -895,11 +900,19 @@ export default function AiAgentChat() {
                             ]);
                         } else if (eventData.type === 'tool_end') {
                             setLiveTools((prev) =>
-                                prev.map((t) =>
-                                    (t.tool_call_id ===
-                                        eventData.tool_call_id ||
-                                        t.name === eventData.name) &&
-                                    t.status === 'running'
+                                prev.map((t) => {
+                                    // Prefer the call id: name-only matching
+                                    // closed every running step with that name
+                                    // (e.g. two parallel searches) at once.
+                                    const byId =
+                                        eventData.tool_call_id &&
+                                        t.tool_call_id ===
+                                            eventData.tool_call_id;
+                                    const byName =
+                                        !eventData.tool_call_id &&
+                                        t.name === eventData.name;
+                                    return (byId || byName) &&
+                                        t.status === 'running'
                                         ? {
                                               ...t,
                                               status: 'done',
@@ -907,14 +920,17 @@ export default function AiAgentChat() {
                                                   eventData.duration_ms,
                                               summary: eventData.summary,
                                           }
-                                        : t
-                                )
+                                        : t;
+                                })
                             );
                         } else if (eventData.type === 'done') {
                             finalReply = eventData.reply || '';
                             finalToolCalls = eventData.tool_calls || [];
                         } else if (eventData.type === 'error') {
-                            throw new Error(
+                            // Do NOT throw here: the catch below swallows
+                            // per-event errors, and the real provider error was
+                            // being silently dropped into an "empty response".
+                            streamError = new Error(
                                 eventData.message ||
                                     'An error occurred during AI processing.'
                             );
@@ -923,6 +939,10 @@ export default function AiAgentChat() {
                         // Skip malformed individual SSE events.
                     }
                 }
+            }
+
+            if (streamError && !finalReply) {
+                throw streamError;
             }
 
             const assistantTime = new Date().toLocaleTimeString([], {
@@ -1032,7 +1052,14 @@ export default function AiAgentChat() {
             }
 
             setModelPanelOpen(false);
-            toast.success(`Model set to ${data.model}`);
+            if (data.env_pinned || data.api_base_pinned) {
+                toast.warning(
+                    'Saved for local dev only',
+                    'This server pins its AI settings via environment variables, so on Railway change AI_MODEL / AI_API_BASE in the service variables.'
+                );
+            } else {
+                toast.success(`Model set to ${data.model}`);
+            }
         } catch (error) {
             toast.error(error.message || 'Could not update the AI model.');
         } finally {
@@ -1239,6 +1266,17 @@ export default function AiAgentChat() {
                                                 placeholder="Pick a model"
                                             />
                                         </label>
+
+                                        {(modelSettings.env_pinned ||
+                                            modelSettings.api_base_pinned) && (
+                                            <p className="text-[11px] leading-snug text-muted-foreground">
+                                                Pinned by environment variables —
+                                                saving here only affects local
+                                                dev. On Railway, edit AI_MODEL /
+                                                AI_API_BASE in the service
+                                                variables.
+                                            </p>
+                                        )}
 
                                         <button
                                             type="button"

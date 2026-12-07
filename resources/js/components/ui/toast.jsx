@@ -60,6 +60,8 @@ export function ToastProvider({ children }) {
         fn.success = (title, description) =>
             push('success', title, description);
         fn.error = (title, description) => push('error', title, description);
+        fn.warning = (title, description) =>
+            push('warning', title, description);
         fn.info = (title, description) => push('info', title, description);
         fn.dismiss = dismiss;
         return fn;

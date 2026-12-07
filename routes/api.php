@@ -117,7 +117,7 @@ Route::prefix('v1')->group(function () {
             // AI Data Assistant — admin-only (OpenCode Zen API, OpenAI-compatible)
             Route::get('/ai/settings', [AiAgentController::class, 'settings']);
             Route::post('/ai/settings', [AiAgentController::class, 'updateSettings']);
-            Route::post('/ai/chat', [AiAgentController::class, 'chat']);
+            Route::post('/ai/chat', [AiAgentController::class, 'chat'])->middleware('throttle:20,1');
 
             // Promocodes
             Route::get('/promocodes', [PromocodeController::class, 'index']);

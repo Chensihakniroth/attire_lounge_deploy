@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\OutletHelper;
 use App\Services\Agent\AgentService;
 use App\Services\Agent\ModelCatalog;
 use Illuminate\Http\Request;
@@ -25,6 +26,8 @@ class AiAgentController extends Controller
             // instead of being reported back to the UI as usable.
             'model' => ModelCatalog::resolve($configured),
             'available_models' => ModelCatalog::selectable($configured),
+            'env_pinned' => $this->pinnedByEnvironment('AI_MODEL'),
+            'api_base_pinned' => $this->pinnedByEnvironment('AI_API_BASE'),
         ]);
     }
 
@@ -61,6 +64,8 @@ class AiAgentController extends Controller
             'success' => true,
             'api_base' => $apiBase,
             'model' => $model,
+            'env_pinned' => $this->pinnedByEnvironment('AI_MODEL'),
+            'api_base_pinned' => $this->pinnedByEnvironment('AI_API_BASE'),
         ]);
     }
 
@@ -83,7 +88,8 @@ class AiAgentController extends Controller
 
         $messages = $data['messages'];
         $language = $data['language'] ?? 'en';
-        $outlet   = $request->header('X-Active-Outlet') ?: $request->input('outlet', 'attire_lounge');
+        $rawOutlet = $request->header('X-Active-Outlet') ?: $request->input('outlet');
+        $outlet = OutletHelper::resolve(is_string($rawOutlet) ? $rawOutlet : null);
         $stream   = $request->boolean('stream', false) || $request->header('Accept') === 'text/event-stream';
 
         if ($stream) {
@@ -122,6 +128,21 @@ class AiAgentController extends Controller
             'reply'      => $result['reply'],
             'tool_calls' => $result['tool_calls'] ?? [],
         ]);
+    }
+
+    /**
+     * True when the key is already present in the process environment.
+     *
+     * Dotenv is immutable, so a real environment variable (Railway service
+     * variables) always beats a .env write — meaning picker changes made here
+     * silently revert on the next deploy. Surfacing that lets the UI warn
+     * instead of claiming success.
+     */
+    private function pinnedByEnvironment(string $key): bool
+    {
+        $value = getenv($key);
+
+        return $value !== false && $value !== '';
     }
 
     private function writeEnvValue(string $key, string $value): void
