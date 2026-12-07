@@ -2,6 +2,7 @@
 
 namespace App\Services\Agent;
 
+use App\Helpers\OutletHelper;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
@@ -29,7 +30,9 @@ class AgentService
         @ini_set('max_execution_time', '180');
         @set_time_limit(180);
 
-        $outlet = $outlet ?: (request()->header('X-Active-Outlet') ?: request()->get('outlet') ?: 'attire_lounge');
+        $rawOutlet = $outlet ?: (request()->header('X-Active-Outlet') ?: request()->get('outlet'));
+
+        $outlet = OutletHelper::resolve(is_string($rawOutlet) ? $rawOutlet : null);
 
         $base  = config('agent.api_base');
         $key   = config('agent.api_key');
@@ -57,9 +60,12 @@ class AgentService
         }
 
         // Always start from a locked system prompt with the active outlet context.
+        // Trim from index 1, NEVER index 0: shifting from the front evicted the
+        // system prompt (persona, outlet, guardrails) once a stored chat passed
+        // 60 messages — and history persists in localStorage, so it always does.
         $history = array_merge([$this->systemPrompt($language, $outlet)], $this->sanitizeMessages($messages));
         while (count($history) > 60) {
-            array_shift($history);
+            array_splice($history, 1, 1);
         }
 
         $maxTurns     = (int) config('agent.max_turns', 4);
@@ -259,15 +265,9 @@ class AgentService
                 ];
             }
 
-            // Emit 'Finalizing' step immediately after all tools complete execution so timeline shows active synthesis while waiting for LLM
-            if ($onEvent) {
-                $onEvent([
-                    'type'         => 'tool_start',
-                    'name'         => 'Finalizing',
-                    'args'         => ['status' => 'Shaping the data and preparing the ledger table, sir...'],
-                    'tool_call_id' => '_finalizing',
-                ]);
-            }
+            // No 'Finalizing' step here: the forced-synthesis branch at the top
+            // of the loop emits it once, right before the final LLM call.
+            // Emitting it here as well rendered the same step twice.
 
             $turns++;
             if ($turns >= $maxTurns || $totalCalls >= $maxToolCalls) {
