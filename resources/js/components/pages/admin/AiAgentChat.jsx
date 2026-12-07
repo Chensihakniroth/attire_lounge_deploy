@@ -817,8 +817,15 @@ export default function AiAgentChat() {
         const token =
             localStorage.getItem('admin_token') ||
             sessionStorage.getItem('admin_token');
+        // The active outlet is owned by AdminContext, which persists it as
+        // 'active_outlet'. This used to read 'admin_outlet_slug' — a key
+        // nothing in the codebase ever writes — so the request always fell
+        // back to attire_lounge and the assistant answered for the wrong
+        // outlet while the heading still showed the one you were on.
         const outlet =
-            localStorage.getItem('admin_outlet_slug') || 'attire_lounge';
+            activeOutlet ||
+            localStorage.getItem('active_outlet') ||
+            'attire_lounge';
 
         try {
             const response = await fetch('/api/v1/admin/ai/chat', {
