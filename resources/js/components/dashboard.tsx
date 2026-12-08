@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import API from '../api';
 import RecentActivityWidget from './pages/admin/RecentActivityWidget';
 import { Link } from 'react-router-dom';
+import Skeleton from './common/Skeleton';
 import { cn } from '@/lib/utils';
 
 const TIMEFRAMES = ['day', 'week', 'month'] as const;
@@ -36,10 +37,14 @@ const Panel = ({
     </section>
 );
 
-const Figure = ({ label, value, tone = 'text-foreground' }: { label: string; value: string | number; tone?: string }) => (
+const Figure = ({ label, value, tone = 'text-foreground', loading = false }: { label: string; value?: string | number; tone?: string; loading?: boolean }) => (
     <div className="bg-card px-4 py-4">
         <p className={MICRO}>{label}</p>
-        <p className={cn('mt-2 text-[20px] leading-none tabular-nums', tone)}>{value}</p>
+        {loading ? (
+            <Skeleton className="mt-2 h-[20px] w-20" />
+        ) : (
+            <p className={cn('mt-2 text-[20px] leading-none tabular-nums', tone)}>{value}</p>
+        )}
     </div>
 );
 
@@ -120,7 +125,7 @@ const Trend = ({
 };
 
 export function Dashboard() {
-    const { stats, activeOutlet, setActiveOutlet, OUTLET_CONFIG } = useAdmin();
+    const { stats, statsLoading, activeOutlet, setActiveOutlet, OUTLET_CONFIG } = useAdmin();
     const [timeframe, setTimeframe] = useState<Timeframe>('month');
 
     const isAttire = activeOutlet === 'attire_lounge';
@@ -136,7 +141,7 @@ export function Dashboard() {
     }, [stats, timeframe, seriesKey]);
 
     const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
-    const { data: daily } = useQuery({
+    const { data: daily, isLoading: dailyLoading } = useQuery({
         queryKey: ['sales-report-daily', todayStr, activeOutlet],
         queryFn: () => API.getDailySalesReport(todayStr),
     });
@@ -146,7 +151,11 @@ export function Dashboard() {
     const refunds = Number((daily as any)?.total_refunds ?? (stats as any).pos_summary?.total_refunds ?? 0);
     const refundRate = revenue > 0 ? (refunds / revenue) * 100 : 0;
 
-    const { data: invoicesRaw } = useQuery({
+    // The ledger row reads daily-with-stats-fallback, so it is only settled
+    // once both have landed; until then it shows shapes, not invented zeros.
+    const ledgerLoading = statsLoading || dailyLoading;
+
+    const { data: invoicesRaw, isLoading: invoicesLoading } = useQuery({
         queryKey: ['pos-invoices', 'recent', activeOutlet],
         queryFn: () => API.getPosInvoices({ per_page: 6 }),
     });
@@ -305,16 +314,24 @@ export function Dashboard() {
                     <div className="grid grid-cols-1 gap-px bg-border sm:grid-cols-3">
                         <div className="bg-card px-4 py-4">
                             <p className={MICRO}>Takings today</p>
-                            <p className="mt-2 text-[20px] leading-none tabular-nums text-foreground">
-                                ${money(revenue)}
-                            </p>
+                            {ledgerLoading ? (
+                                <Skeleton className="mt-2 h-[20px] w-24" />
+                            ) : (
+                                <p className="mt-2 text-[20px] leading-none tabular-nums text-foreground">
+                                    ${money(revenue)}
+                                </p>
+                            )}
                         </div>
-                        <Figure label="Invoices" value={invoicesToday.toLocaleString()} />
+                        <Figure label="Invoices" value={invoicesToday.toLocaleString()} loading={ledgerLoading} />
                         <div className="bg-card px-4 py-4">
                             <p className={MICRO}>Refund rate</p>
-                            <p className="mt-2 text-[20px] leading-none tabular-nums text-foreground">
-                                {refundRate.toFixed(1)}%
-                            </p>
+                            {ledgerLoading ? (
+                                <Skeleton className="mt-2 h-[20px] w-14" />
+                            ) : (
+                                <p className="mt-2 text-[20px] leading-none tabular-nums text-foreground">
+                                    {refundRate.toFixed(1)}%
+                                </p>
+                            )}
                             <div className="mt-3 h-[2px] w-full bg-border">
                                 <div
                                     className="h-full bg-primary"
@@ -328,7 +345,12 @@ export function Dashboard() {
                 {/* ── four figures ── */}
                 <div className="grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-4">
                     {kpis.map((k) => (
-                        <Figure key={k.label} label={k.label} value={Number(k.value).toLocaleString()} />
+                        <Figure
+                            key={k.label}
+                            label={k.label}
+                            value={Number(k.value).toLocaleString()}
+                            loading={statsLoading}
+                        />
                     ))}
                 </div>
 
@@ -358,11 +380,17 @@ export function Dashboard() {
                             </div>
                         }
                     >
-                        <Trend
-                            points={trendData}
-                            isRevenue={isRevenue}
-                            label={timeframe === 'day' ? 'This day' : timeframe === 'week' ? 'This week' : 'This month'}
-                        />
+                        {statsLoading ? (
+                            <div className="px-4 pb-3 pt-4">
+                                <Skeleton className="h-[190px] w-full" />
+                            </div>
+                        ) : (
+                            <Trend
+                                points={trendData}
+                                isRevenue={isRevenue}
+                                label={timeframe === 'day' ? 'This day' : timeframe === 'week' ? 'This week' : 'This month'}
+                            />
+                        )}
                     </Panel>
 
                     <Panel title="Sales channels">
@@ -396,7 +424,15 @@ export function Dashboard() {
                                                 </span>
                                             </span>
                                             <span className="shrink-0 text-[12.5px] tabular-nums text-muted-foreground">
-                                                {active ? `$${money(activeRevenue)}` : '—'}
+                                                {active ? (
+                                                    statsLoading ? (
+                                                        <Skeleton className="inline-block h-[14px] w-16 align-middle" />
+                                                    ) : (
+                                                        `$${money(activeRevenue)}`
+                                                    )
+                                                ) : (
+                                                    '—'
+                                                )}
                                             </span>
                                         </button>
                                     </li>
@@ -420,9 +456,6 @@ export function Dashboard() {
                             </Link>
                         }
                     >
-                        {invoices.length === 0 ? (
-                            <p className="px-4 py-10 text-center text-[12px] text-muted-foreground">No invoices yet</p>
-                        ) : (
                             <div className="overflow-x-auto">
                                 <table className="w-full">
                                     <thead>
@@ -434,7 +467,37 @@ export function Dashboard() {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {invoices.map((inv: any, i: number) => {
+                                        {invoicesLoading ? (
+                                            [0, 1, 2, 3].map((i) => (
+                                                <tr
+                                                    key={i}
+                                                    className="border-b border-border last:border-0"
+                                                >
+                                                    <td className="px-4 py-2.5">
+                                                        <Skeleton className="h-[14px] w-16" />
+                                                    </td>
+                                                    <td className="px-4 py-2.5">
+                                                        <Skeleton className="h-[14px] w-28" />
+                                                    </td>
+                                                    <td className="px-4 py-2.5 text-right">
+                                                        <Skeleton className="ml-auto h-[14px] w-12" />
+                                                    </td>
+                                                    <td className="px-4 py-2.5">
+                                                        <Skeleton className="h-[14px] w-14" />
+                                                    </td>
+                                                </tr>
+                                            ))
+                                        ) : invoices.length === 0 ? (
+                                            <tr>
+                                                <td
+                                                    colSpan={4}
+                                                    className="px-4 py-10 text-center text-[12px] text-muted-foreground"
+                                                >
+                                                    No invoices yet
+                                                </td>
+                                            </tr>
+                                        ) : (
+                                            invoices.map((inv: any, i: number) => {
                                             const refId =
                                                 inv.invoice_number ||
                                                 (inv.id ? `INV-${String(inv.id).padStart(4, '0')}` : `#${i + 1}`);
@@ -479,11 +542,10 @@ export function Dashboard() {
                                                     </td>
                                                 </tr>
                                             );
-                                        })}
+                                        }))}
                                     </tbody>
                                 </table>
                             </div>
-                        )}
                     </Panel>
 
                     <Panel title="Recent activity">
