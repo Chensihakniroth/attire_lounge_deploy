@@ -51,12 +51,13 @@ const PieceTile = ({ item, isSelected, onSelect, isOutOfStock }) => (
         onClick={isOutOfStock ? undefined : onSelect}
         disabled={isOutOfStock}
         aria-pressed={isSelected}
+        aria-label={`${item.color || 'Signature'} · $${item.price}`}
         className={`group block w-full text-left ${isOutOfStock ? 'cursor-not-allowed' : ''}`}
     >
         <div className={`relative aspect-[3/4] overflow-hidden bg-[#efece5] ${isOutOfStock ? 'opacity-40' : ''}`}>
             <img
                 src={item.image}
-                alt={item.name}
+                alt=""
                 loading="lazy"
                 className={`h-full w-full object-cover transition-transform duration-700 ${
                     isSelected ? 'scale-[1.03]' : 'group-hover:scale-[1.03]'
@@ -73,10 +74,7 @@ const PieceTile = ({ item, isSelected, onSelect, isOutOfStock }) => (
                 isSelected ? 'border-[#0d3542]' : 'border-[#0d3542]/12'
             }`}
         >
-            <span className={`text-[13px] leading-[1.4] ${isSelected ? 'text-[#0d3542]' : 'text-[#35505a]'}`}>
-                {item.name}
-            </span>
-            <span className="shrink-0 text-[10px] uppercase tracking-[0.16em] text-[#35505a]/70">
+            <span className="text-[13px] leading-[1.4] text-[#35505a]">
                 {isOutOfStock ? 'Unavailable' : item.color || 'Signature'}
             </span>
         </div>
@@ -105,7 +103,7 @@ const SummaryRow = ({ label, item }) => (
         <div className="min-w-0 flex-1">
             <p className="text-[10px] uppercase tracking-[0.16em] text-[#35505a]/70">{label}</p>
             <p className={`truncate text-[13.5px] ${item ? 'text-[#0d3542]' : 'text-[#35505a]/60'}`}>
-                {item ? item.name : 'Not chosen'}
+                {item ? item.color || 'Signature' : 'Not chosen'}
             </p>
         </div>
         <span className="shrink-0 text-[12.5px] tabular-nums text-[#35505a]/85">{item ? money(item.price) : ''}</span>
