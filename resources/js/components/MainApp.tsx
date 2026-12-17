@@ -298,7 +298,7 @@ const AnimatedRoutes: React.FC = () => {
                     path="/product/:productId"
                     element={
                         <Layout
-                            includeHeader={false}
+                            includeHeader
                             includeFooter={false}
                             includePadding={false}
                         >

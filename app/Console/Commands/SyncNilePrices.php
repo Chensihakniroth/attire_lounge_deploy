@@ -76,6 +76,7 @@ class SyncNilePrices extends Command
         $notOnStore = 0;
         $lines = [];
         $changedRows = [];
+        $errorRows = [];
 
         foreach ($products as $product) {
             $sku = trim((string) $product->sku);
@@ -92,6 +93,11 @@ class SyncNilePrices extends Command
             // Never let a malformed storefront row zero out a live POS price.
             if ($regular <= 0) {
                 $this->warn("  ! {$sku}: storefront regular price is {$regular} — skipped");
+                $errorRows[] = [
+                    'sku' => $sku,
+                    'name' => trim($product->name . ' ' . $product->variant),
+                    'message' => "Invalid storefront regular price ({$regular}); price was left unchanged.",
+                ];
                 continue;
             }
 
@@ -180,8 +186,9 @@ class SyncNilePrices extends Command
                 $changed,
                 $unchanged,
                 $notOnStore,
-                0,
-                $changedRows
+                count($errorRows),
+                $changedRows,
+                $errorRows
             );
         }
 
@@ -201,7 +208,8 @@ class SyncNilePrices extends Command
         int $unchanged,
         int $notOnStore,
         int $errors,
-        array $details
+        array $details,
+        array $errorDetails = []
     ): void {
         try {
             NileSyncRun::create([
@@ -217,6 +225,7 @@ class SyncNilePrices extends Command
                 'duration_ms' => (int) round((microtime(true) - $startedAt) * 1000),
                 'message'     => $message,
                 'details'     => $details,
+                'error_details' => $errorDetails,
             ]);
         } catch (\Throwable $e) {
             // Never let telemetry bookkeeping break the actual sync.

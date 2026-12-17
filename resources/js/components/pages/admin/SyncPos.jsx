@@ -46,6 +46,27 @@ const StatusWord = ({ status }) => (
     </span>
 );
 
+const ErrorDetails = ({ details }) => {
+    const [open, setOpen] = useState(false);
+    const rows = Array.isArray(details) ? details : [];
+    if (rows.length === 0) return null;
+
+    return (
+        <div className="mt-2">
+            <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} className="inline-flex items-center gap-1.5 text-[10.5px] uppercase tracking-[0.14em] text-destructive">
+                <ChevronDown size={12} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+                {rows.length} error{rows.length === 1 ? '' : 's'} — details
+            </button>
+            {open && <div className="mt-2 space-y-2 border border-destructive/30 p-3">{rows.map((row, index) => (
+                <div key={`${row.sku || 'error'}-${index}`} className="text-[11.5px] leading-[1.6]">
+                    <p className="font-mono text-foreground">{row.sku || 'Sync error'}{row.name ? ` · ${row.name}` : ''}</p>
+                    <p className="text-destructive">{row.message}</p>
+                </div>
+            ))}</div>}
+        </div>
+    );
+};
+
 const ChangeDetails = ({ details }) => {
     const [open, setOpen] = useState(false);
     const rows = Array.isArray(details) ? details : [];
@@ -213,13 +234,16 @@ const JobSection = ({ job, onRun, running }) => {
 const SyncPos = () => {
     const queryClient = useQueryClient();
     const [running, setRunning] = useState(null);
+    const [activeTab, setActiveTab] = useState('overview');
+    const [jobFilter, setJobFilter] = useState('all');
+    const [logLimit, setLogLimit] = useState(25);
 
     const { data, isLoading, isFetching } = useQuery({
         queryKey: ['nile-sync'],
         queryFn: async () =>
             (
                 await axios.get('/api/v1/admin/nile-sync', {
-                    params: { limit: 30 },
+                    params: { limit: logLimit, ...(activeTab === 'logs' ? { status: 'error' } : {}) },
                 })
             ).data,
         refetchInterval: 60000,
@@ -284,7 +308,15 @@ const SyncPos = () => {
                 </button>
             </header>
 
-            <div className="mt-4 space-y-4">
+            <div className="mt-4 flex gap-2 border-b border-border" role="tablist" aria-label="Nile sync views">
+                {[{ key: 'overview', label: 'Overview' }, { key: 'logs', label: `Logs${(data?.error_count || 0) ? ` · ${data.error_count} errors` : ''}` }].map((tab) => (
+                    <button key={tab.key} type="button" role="tab" aria-selected={activeTab === tab.key} onClick={() => setActiveTab(tab.key)} className={`border-b-2 px-3 py-3 text-[10.5px] uppercase tracking-[0.16em] transition-colors ${activeTab === tab.key ? 'border-foreground text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}>
+                        {tab.label}
+                    </button>
+                ))}
+            </div>
+
+            {activeTab === 'overview' ? <div className="mt-4 space-y-4">
                 {jobs.map((job) => (
                     <JobSection
                         key={job.key}
@@ -300,7 +332,7 @@ const SyncPos = () => {
                             Run history
                         </h2>
                         <span className="text-[11px] tabular-nums text-muted-foreground">
-                            {runs.length} of the last 30
+                            {runs.length} of the latest {logLimit}
                         </span>
                     </div>
 
@@ -332,11 +364,43 @@ const SyncPos = () => {
                                     </span>
                                 </div>
                                 <ChangeDetails details={run.details} />
+                                {run.status === 'error' && <ErrorDetails details={run.error_details} />}
                             </div>
                         ))
                     )}
                 </section>
-            </div>
+            </div> : (
+                <section className="mt-4 border border-border bg-card">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3">
+                        <div>
+                            <h2 className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-foreground">Sync error log</h2>
+                            <p className="mt-1 text-[11px] text-muted-foreground">{data?.error_count ?? 0} failed runs across {data?.run_count ?? 0} total runs</p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <select value={jobFilter} onChange={(event) => setJobFilter(event.target.value)} className="h-9 border border-border bg-card px-2 text-[11px] text-foreground">
+                                <option value="all">All jobs</option><option value="prices">Price Sync</option><option value="stock">Stock Sync</option>
+                            </select>
+                            <select value={logLimit} onChange={(event) => setLogLimit(Number(event.target.value))} className="h-9 border border-border bg-card px-2 text-[11px] text-foreground">
+                                <option value={25}>Latest 25</option><option value={100}>Latest 100</option><option value={200}>Latest 200</option>
+                            </select>
+                        </div>
+                    </div>
+                    {(data?.runs || []).filter((run) => run.status === 'error' && (jobFilter === 'all' || run.job === jobFilter)).length === 0 ? (
+                        <p className="px-5 py-12 text-center text-[12px] text-muted-foreground">No error runs in the loaded history.</p>
+                    ) : (data?.runs || []).filter((run) => run.status === 'error' && (jobFilter === 'all' || run.job === jobFilter)).map((run) => (
+                        <div key={run.id} className="border-b border-border px-5 py-4 last:border-0">
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                                <StatusWord status={run.status} /><span className="text-[11px] uppercase tracking-[0.12em] text-foreground">{run.job}</span>
+                                <span className="min-w-[200px] flex-1 text-[12px] text-destructive">{run.message || 'Sync reported an error.'}</span>
+                                <span className="font-mono text-[10.5px] tabular-nums text-muted-foreground">{fmtTime(run.created_at)}</span>
+                            </div>
+                            <div className="mt-2 flex flex-wrap gap-3 text-[10.5px] tabular-nums text-muted-foreground"><span>{run.errors || 0} item errors</span><span>{run.changed || 0} changed</span><span>{run.matched || 0} matched</span></div>
+                            <ErrorDetails details={run.error_details} />
+                        </div>
+                    ))}
+                    {(data?.runs || []).length >= logLimit && <p className="border-t border-border px-5 py-3 text-[11px] text-muted-foreground">Showing the latest {logLimit} runs; older errors may not be loaded.</p>}
+                </section>
+            )}
         </div>
     );
 };

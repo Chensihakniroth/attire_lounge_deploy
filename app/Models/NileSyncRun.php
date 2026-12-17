@@ -19,10 +19,12 @@ class NileSyncRun extends Model
         'duration_ms',
         'message',
         'details',
+        'error_details',
     ];
 
     protected $casts = [
         'details'     => 'array',
+        'error_details' => 'array',
         'duration_ms' => 'integer',
         'matched'     => 'integer',
         'changed'     => 'integer',

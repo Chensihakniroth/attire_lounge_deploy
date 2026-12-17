@@ -22,6 +22,7 @@ return new class extends Migration
             $table->unsignedInteger('duration_ms')->nullable();
             $table->text('message')->nullable();
             $table->json('details')->nullable();     // per-change lines from the run
+            $table->json('error_details')->nullable(); // per-item failures from the run
             $table->timestamps();
 
             $table->index(['job', 'created_at']);

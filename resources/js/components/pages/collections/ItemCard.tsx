@@ -7,6 +7,7 @@ import { useFavorites } from '../../../context/FavoritesContext';
 
 interface ItemCardProps {
     product: Product;
+    tone?: 'light' | 'dark';
     /** Called instead of the context toggle when the page needs to track the
      *  removal itself (the saved list keeps the grid still while it refetches). */
     onToggle?: (slug: string) => void;
@@ -17,7 +18,7 @@ interface ItemCardProps {
  * shown in the storefront, matching the rest of the house (enquiries go
  * through an appointment).
  */
-const ItemCard: React.FC<ItemCardProps> = memo(({ product, onToggle }) => {
+const ItemCard: React.FC<ItemCardProps> = memo(({ product, onToggle, tone = 'light' }) => {
     const navigate = useNavigate();
     const { isFavorited, toggleFavorite } = useFavorites();
 
@@ -94,16 +95,16 @@ const ItemCard: React.FC<ItemCardProps> = memo(({ product, onToggle }) => {
             </div>
 
             <div className="mt-3 flex items-baseline justify-between gap-3">
-                <h3 className="text-[13.5px] leading-[1.4] text-[#0d3542] transition-colors duration-300 group-hover:text-[#8b6b4d]">
+                <h3 className={`text-[13.5px] leading-[1.4] transition-colors duration-300 ${tone === 'dark' ? 'text-[#faf8f3] group-hover:text-[#d8b58a]' : 'text-[#0d3542] group-hover:text-[#8b6b4d]'}`}>
                     {product.name}
                 </h3>
                 {isNew ? (
-                    <span className="shrink-0 text-[10px] uppercase tracking-[0.16em] text-[#8b6b4d]">New</span>
+                    <span className={`shrink-0 text-[10px] uppercase tracking-[0.16em] ${tone === 'dark' ? 'text-[#d8b58a]' : 'text-[#8b6b4d]'}`}>New</span>
                 ) : null}
             </div>
 
             {collection ? (
-                <p className="mt-1 text-[10.5px] uppercase tracking-[0.16em] text-[#35505a]/85">
+                <p className={`mt-1 text-[10.5px] uppercase tracking-[0.16em] ${tone === 'dark' ? 'text-[#faf8f3]/70' : 'text-[#35505a]/85'}`}>
                     {collection}
                 </p>
             ) : null}

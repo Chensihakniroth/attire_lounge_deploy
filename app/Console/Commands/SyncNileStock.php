@@ -83,6 +83,7 @@ class SyncNileStock extends Command
         $errors = 0;
         $lines = [];
         $changedRows = [];
+        $errorRows = [];
 
         foreach ($products as $product) {
             $sku = trim((string) $product->sku);
@@ -174,12 +175,23 @@ class SyncNileStock extends Command
             if (! $response->successful()) {
                 $errors++;
                 $this->warn("  ! {$sku}: HTTP {$response->status()} " . mb_strimwidth($response->body(), 0, 160));
+                $errorRows[] = [
+                    'sku' => $sku,
+                    'name' => trim($product->name . ' ' . $product->variant),
+                    'message' => 'WooCommerce HTTP ' . $response->status() . ': ' . mb_strimwidth(trim((string) ($response->json('message') ?? $response->body())), 0, 500),
+                ];
                 continue;
             }
 
             $confirmed = $response->json('stock_quantity');
             if ((int) $confirmed !== $freshTarget) {
                 $this->warn("  ! {$sku}: store reports {$confirmed}, expected {$freshTarget}");
+                $errors++;
+                $errorRows[] = [
+                    'sku' => $sku,
+                    'name' => trim($product->name . ' ' . $product->variant),
+                    'message' => "Store confirmed stock {$confirmed}; expected {$freshTarget}.",
+                ];
             }
         }
 
@@ -223,7 +235,8 @@ class SyncNileStock extends Command
                 $unchanged,
                 $notOnStore,
                 $errors,
-                $changedRows
+                $changedRows,
+                $errorRows
             );
         }
 
@@ -243,7 +256,8 @@ class SyncNileStock extends Command
         int $unchanged,
         int $notOnStore,
         int $errors,
-        array $details
+        array $details,
+        array $errorDetails = []
     ): void {
         try {
             NileSyncRun::create([
@@ -259,6 +273,7 @@ class SyncNileStock extends Command
                 'duration_ms' => (int) round((microtime(true) - $startedAt) * 1000),
                 'message'     => $message,
                 'details'     => $details,
+                'error_details' => $errorDetails,
             ]);
         } catch (\Throwable $e) {
             // Never let telemetry bookkeeping break the actual sync.

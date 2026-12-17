@@ -145,7 +145,7 @@ const ProductDetailPage: React.FC = () => {
                 image={hasImages ? productImages[0] : undefined}
             />
 
-            <div className="mx-auto max-w-[1400px] px-6 pt-9 md:px-10 md:pt-[124px]">
+            <div className="mx-auto max-w-[1400px] px-6 pt-[96px] md:px-10 md:pt-[124px]">
                 <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-[10.5px] uppercase tracking-[0.16em] text-[#35505a]/85">
                     <Link to="/collections" className="transition-colors hover:text-[#0d3542]">
                         Collections
@@ -190,10 +190,33 @@ const ProductDetailPage: React.FC = () => {
                                         </span>
                                     </div>
                                 )}
+                                {productImages.length > 1 ? (
+                                    <>
+                                        <button
+                                            type="button"
+                                            aria-label="Previous photograph"
+                                            onClick={() => setSelectedImageIndex((index) => (index - 1 + productImages.length) % productImages.length)}
+                                            className="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center bg-[#faf8f3]/90 text-[#0d3542] transition-colors hover:bg-[#faf8f3]"
+                                        >
+                                            <span aria-hidden="true">←</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            aria-label="Next photograph"
+                                            onClick={() => setSelectedImageIndex((index) => (index + 1) % productImages.length)}
+                                            className="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center bg-[#faf8f3]/90 text-[#0d3542] transition-colors hover:bg-[#faf8f3]"
+                                        >
+                                            <span aria-hidden="true">→</span>
+                                        </button>
+                                        <span className="absolute bottom-3 right-3 z-10 bg-[#0d3542]/85 px-2.5 py-1 text-[10px] uppercase tracking-[0.16em] text-[#faf8f3]">
+                                            {selectedImageIndex + 1} / {productImages.length}
+                                        </span>
+                                    </>
+                                ) : null}
                             </div>
 
                             {productImages.length > 1 ? (
-                                <div className="mt-3 flex items-center gap-2" role="tablist" aria-label="Photographs">
+                                <div className="mt-3 flex max-w-full gap-2 overflow-x-auto pb-1 touch-pan-x snap-x" role="tablist" aria-label="Photographs">
                                     {productImages.map((image, i) => (
                                         <button
                                             key={image ?? i}
@@ -202,10 +225,17 @@ const ProductDetailPage: React.FC = () => {
                                             aria-selected={i === selectedImageIndex}
                                             aria-label={`Photograph ${i + 1}`}
                                             onClick={() => setSelectedImageIndex(i)}
-                                            className={`h-[3px] w-8 transition-colors duration-300 ${
-                                                i === selectedImageIndex ? 'bg-[#0d3542]' : 'bg-[#0d3542]/20 hover:bg-[#0d3542]/45'
+                                            className={`relative h-20 w-16 flex-none snap-start overflow-hidden border transition-colors duration-300 ${
+                                                i === selectedImageIndex ? 'border-[#0d3542]' : 'border-transparent opacity-65 hover:opacity-100'
                                             }`}
-                                        />
+                                        >
+                                            <OptimizedImage
+                                                src={image}
+                                                alt={`${product.name}, photograph ${i + 1}`}
+                                                objectFit="cover"
+                                                containerClassName="h-full w-full"
+                                            />
+                                        </button>
                                     ))}
                                 </div>
                             ) : null}
@@ -388,14 +418,14 @@ const ProductDetailPage: React.FC = () => {
             </main>
 
             {related.length > 0 ? (
-                <section className="border-t border-[#0d3542]/12">
+                <section className="border-t border-[#faf8f3]/15 bg-[#0d3542]">
                     <div className="mx-auto max-w-[1400px] px-6 py-16 md:px-10 md:py-20">
-                        <h2 className="font-serif text-[clamp(22px,2.4vw,30px)] leading-[1.2] text-[#0d3542]">
+                        <h2 className="font-serif text-[clamp(22px,2.4vw,30px)] leading-[1.2] text-[#faf8f3]">
                             More from {product.collection || 'the house'}
                         </h2>
                         <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
                             {related.map((item: Product) => (
-                                <ItemCard key={item.id} product={item} />
+                                <ItemCard key={item.id} product={item} tone="dark" />
                             ))}
                         </div>
                     </div>

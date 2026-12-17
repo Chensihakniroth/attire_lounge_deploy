@@ -38,13 +38,18 @@ class NileSyncController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $limit = min((int) $request->get('limit', 25), 200);
+        $limit = min(max((int) $request->get('limit', 25), 1), 200);
         $job   = $request->get('job');
+        $status = $request->get('status');
 
         $query = NileSyncRun::query()->orderByDesc('id');
 
         if ($job !== null && isset(self::JOBS[$job])) {
             $query->where('job', $job);
+        }
+
+        if (in_array($status, ['success', 'error', 'skipped'], true)) {
+            $query->where('status', $status);
         }
 
         $runs = $query->limit($limit)->get();
@@ -70,6 +75,8 @@ class NileSyncController extends Controller
             'success' => true,
             'jobs'    => $jobs,
             'runs'    => $runs,
+            'run_count' => NileSyncRun::count(),
+            'error_count' => NileSyncRun::where('status', 'error')->count(),
         ]);
     }
 
