@@ -92,7 +92,7 @@ const Footer = () => {
         {/* Legal */}
         <div className="mt-[clamp(48px,6vw,72px)] flex flex-wrap justify-between gap-[20px] border-t border-white/10 pb-[30px] pt-[24px] text-[11.5px] text-white/[.58]">
           <span className="cursor-pointer" onClick={handleAdminClick}>
-            Attire Lounge {currentYear}. All rights reserved.
+            Attire Lounge Official {currentYear}. All rights reserved.
           </span>
 
           <div className="flex flex-wrap gap-[22px]">

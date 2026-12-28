@@ -590,7 +590,7 @@ const HouseLetterSection = memo(() => {
         ...(trimmedPhone ? { phone_number: trimmedPhone } : {}),
       });
       setStatus('success');
-      setMessage('You are on the list. One note a month.');
+      setMessage('You are on the list.');
       setEmail('');
       setPhone('');
     } catch (error: any) {
@@ -609,10 +609,10 @@ const HouseLetterSection = memo(() => {
         <div className="grid items-start gap-[34px] min-[821px]:grid-cols-2 min-[821px]:gap-[56px]">
           <div>
             <h2 className="font-serif text-[clamp(26px,2.9vw,37px)] leading-[1.22] text-[#0d3542]">
-              The house <span className="text-[#c47f08]">letter</span>
+              The house <span className="text-[#c47f08]">Gallery</span>
             </h2>
             <p className="mt-[14px] max-w-[42ch] text-[16px] leading-[1.7] text-[#0d3542]/70">
-              One note a month. No resale of your details.
+              Join our gallery to get news of our collections
             </p>
           </div>
 
@@ -653,21 +653,17 @@ const HouseLetterSection = memo(() => {
               </div>
             </div>
 
-            <div className="mt-[20px] flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <div className="mt-[20px] flex flex-wrap items-center gap-x-6 gap-y-3">
               {status === 'success' || status === 'error' ? (
                 <p className={`text-[12px] ${status === 'error' ? 'text-[#8c2f2f]' : 'text-[#8b6b4d]'}`}>
                   {message}
                 </p>
-              ) : (
-                <p className="text-[12px] text-[#0d3542]/70">
-                  No resale of your details. Unsubscribe in one click.
-                </p>
-              )}
+              ) : null}
 
               <button
                 type="submit"
                 disabled={status === 'loading'}
-                className="whitespace-nowrap border border-[#0d3542]/80 px-[22px] py-[12px] text-[10.5px] uppercase tracking-[0.18em] text-[#0d3542] transition-colors duration-300 hover:bg-[#0d3542] hover:text-[#faf8f3] active:translate-y-px disabled:opacity-40"
+                className="ml-auto whitespace-nowrap border border-[#0d3542]/80 px-[22px] py-[12px] text-[10.5px] uppercase tracking-[0.18em] text-[#0d3542] transition-colors duration-300 hover:bg-[#0d3542] hover:text-[#faf8f3] active:translate-y-px disabled:opacity-40"
               >
                 {status === 'loading' ? 'Sending' : 'Subscribe'}
               </button>
