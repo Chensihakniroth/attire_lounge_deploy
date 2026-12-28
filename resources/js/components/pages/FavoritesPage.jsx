@@ -89,6 +89,10 @@ const FavoritesPage = () => {
     // Bound but unrenderable: everything saved has left the catalogue.
     const allMissing = hasSaved && !isLoading && !isError && savedPieces.length === 0;
 
+    // Dead end: nothing to list, so the title block (and its rules) would only
+    // frame an empty page. The quiet block owns the screen instead.
+    const showHeader = isLoading || savedPieces.length > 0;
+
     const clear = () => {
         clearFavorites();
         setPendingClear(false);
@@ -102,6 +106,7 @@ const FavoritesPage = () => {
             />
             <GrainOverlay />
 
+            {showHeader ? (
             <header className="mx-auto max-w-[1400px] px-6 pt-9 md:px-10 md:pt-[132px]">
                 <Link
                     to="/collections"
@@ -154,8 +159,13 @@ const FavoritesPage = () => {
                     ) : null}
                 </div>
             </header>
+            ) : null}
 
-            <main className="mx-auto max-w-[1400px] px-6 pb-24 md:px-10 md:pb-32">
+            <main
+                className={`mx-auto max-w-[1400px] px-6 pb-24 md:px-10 md:pb-32 ${
+                    showHeader ? '' : 'pt-9 md:pt-[132px]'
+                }`}
+            >
                 <AnimatePresence mode="wait">
                     {isLoading && hasSaved && savedPieces.length === 0 ? (
                         <MDiv
