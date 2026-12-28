@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect, useMemo } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useProduct, useProducts } from '../../hooks/useProducts';
@@ -71,6 +71,67 @@ const ProductDetailPage: React.FC = () => {
         const legacy = (product as any).image_path;
         return legacy ? [legacy] : [];
     }, [product]);
+
+    // --- Swipe / drag the main photograph -----------------------------------
+    // Pointer events cover both touch and mouse. `touch-action: pan-y` on the
+    // frame keeps vertical page scrolling native while horizontal gestures
+    // come to us. A vertical-first drag is abandoned so scrolling never fights
+    // the gallery.
+    const [dragX, setDragX] = useState(0);
+    const dragState = useRef<{ pointerId: number; startX: number; startY: number; axis: 'x' | 'y' | null } | null>(null);
+    const SWIPE_THRESHOLD = 44;
+
+    const stepImage = (delta: number) => {
+        setSelectedImageIndex((index) => (index + delta + productImages.length) % productImages.length);
+    };
+
+    const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+        if (productImages.length < 2) return;
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        // The arrow buttons sit inside the frame; a tap there is a click, not a drag.
+        if ((event.target as HTMLElement).closest('button')) return;
+        dragState.current = {
+            pointerId: event.pointerId,
+            startX: event.clientX,
+            startY: event.clientY,
+            axis: null,
+        };
+    };
+
+    const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+        const drag = dragState.current;
+        if (!drag || drag.pointerId !== event.pointerId) return;
+
+        const dx = event.clientX - drag.startX;
+        const dy = event.clientY - drag.startY;
+
+        if (!drag.axis) {
+            if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+            drag.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+            if (drag.axis === 'y') return; // let the page scroll
+            try {
+                event.currentTarget.setPointerCapture(event.pointerId);
+            } catch {
+                /* ignore */
+            }
+        }
+
+        if (drag.axis !== 'x') return;
+        setDragX(dx);
+    };
+
+    const endDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+        const drag = dragState.current;
+        if (!drag || drag.pointerId !== event.pointerId) return;
+
+        const dx = event.clientX - drag.startX;
+        dragState.current = null;
+        setDragX(0);
+
+        if (drag.axis === 'x' && Math.abs(dx) > SWIPE_THRESHOLD) {
+            stepImage(dx < 0 ? 1 : -1);
+        }
+    };
 
     // Related pieces come from the same collection; the featured endpoint only
     // ever returns eight house picks, which are usually from another season.
@@ -171,18 +232,31 @@ const ProductDetailPage: React.FC = () => {
                     {/* Photography */}
                     <div className="lg:col-span-7">
                         <div className="lg:sticky lg:top-[96px]">
-                            <div className="relative aspect-[4/5] overflow-hidden bg-[#efece5]">
+                            <div
+                                className="relative aspect-[4/5] overflow-hidden bg-[#efece5] select-none"
+                                style={{ touchAction: 'pan-y' }}
+                                onPointerDown={handlePointerDown}
+                                onPointerMove={handlePointerMove}
+                                onPointerUp={endDrag}
+                                onPointerCancel={endDrag}
+                            >
                                 {hasImages ? (
-                                    <OptimizedImage
-                                        src={productImages[selectedImageIndex]}
-                                        fallback={productImages.length > 1 ? productImages[1] : null}
-                                        alt={product.name}
-                                        objectFit="cover"
-                                        containerClassName="h-full w-full"
-                                        className="h-full w-full"
-                                        priority={true}
-                                        loading="eager"
-                                    />
+                                    <div
+                                        className={`h-full w-full ${dragX === 0 ? 'transition-transform duration-300 ease-out' : ''}`}
+                                        style={{ transform: `translate3d(${dragX}px, 0, 0)` }}
+                                    >
+                                        <OptimizedImage
+                                            src={productImages[selectedImageIndex]}
+                                            fallback={productImages.length > 1 ? productImages[1] : null}
+                                            alt={product.name}
+                                            objectFit="cover"
+                                            containerClassName="h-full w-full"
+                                            className="h-full w-full"
+                                            priority={true}
+                                            loading="eager"
+                                            draggable={false}
+                                        />
+                                    </div>
                                 ) : (
                                     <div className="flex h-full w-full items-center justify-center">
                                         <span className="text-[10.5px] uppercase tracking-[0.18em] text-[#35505a]/85">
@@ -195,7 +269,7 @@ const ProductDetailPage: React.FC = () => {
                                         <button
                                             type="button"
                                             aria-label="Previous photograph"
-                                            onClick={() => setSelectedImageIndex((index) => (index - 1 + productImages.length) % productImages.length)}
+                                            onClick={() => stepImage(-1)}
                                             className="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center bg-[#faf8f3]/90 text-[#0d3542] transition-colors hover:bg-[#faf8f3]"
                                         >
                                             <span aria-hidden="true">←</span>
@@ -203,12 +277,12 @@ const ProductDetailPage: React.FC = () => {
                                         <button
                                             type="button"
                                             aria-label="Next photograph"
-                                            onClick={() => setSelectedImageIndex((index) => (index + 1) % productImages.length)}
+                                            onClick={() => stepImage(1)}
                                             className="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center bg-[#faf8f3]/90 text-[#0d3542] transition-colors hover:bg-[#faf8f3]"
                                         >
                                             <span aria-hidden="true">→</span>
                                         </button>
-                                        <span className="absolute bottom-3 right-3 z-10 bg-[#0d3542]/85 px-2.5 py-1 text-[10px] uppercase tracking-[0.16em] text-[#faf8f3]">
+                                        <span className="pointer-events-none absolute bottom-3 right-3 z-10 bg-[#0d3542]/85 px-2.5 py-1 text-[10px] uppercase tracking-[0.16em] text-[#faf8f3]">
                                             {selectedImageIndex + 1} / {productImages.length}
                                         </span>
                                     </>
