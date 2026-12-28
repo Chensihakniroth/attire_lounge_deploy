@@ -36,7 +36,6 @@ const ProductDetailPage: React.FC = () => {
     const [selectedColor, setSelectedColor] = useState<string>('');
     const [selectedSize, setSelectedSize] = useState<string>('');
     const [activeTab, setActiveTab] = useState<'description' | 'details'>('description');
-    const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
 
     const { data: product, isLoading, isError } = useProduct(productId || '');
     const { isFavorited, toggleFavorite } = useFavorites();
@@ -72,23 +71,114 @@ const ProductDetailPage: React.FC = () => {
         return legacy ? [legacy] : [];
     }, [product]);
 
-    // --- Swipe / drag the main photograph -----------------------------------
-    // Pointer events cover both touch and mouse. `touch-action: pan-y` on the
-    // frame keeps vertical page scrolling native while horizontal gestures
-    // come to us. A vertical-first drag is abandoned so scrolling never fights
-    // the gallery.
-    const [dragX, setDragX] = useState(0);
+    // --- Photo carousel ------------------------------------------------------
+    // The strip is a flex track holding [clone(last), ...photos, clone(first)]
+    // so it can be swiped in a loop. Pointer events cover touch and mouse;
+    // `touch-action: pan-y` on the stage keeps vertical page scrolling native
+    // while horizontal gestures come to us. The strip follows the finger and
+    // snaps to the neighbouring photo on release.
+    const SLIDE_MS = 420;
+    const stageRef = useRef<HTMLDivElement | null>(null);
+    const settleTimer = useRef<number | null>(null);
     const dragState = useRef<{ pointerId: number; startX: number; startY: number; axis: 'x' | 'y' | null } | null>(null);
-    const SWIPE_THRESHOLD = 44;
+    const [trackIndex, setTrackIndex] = useState<number>(1); // 1..n = real photo, 0 and n+1 = clones
+    const [animateSlide, setAnimateSlide] = useState<boolean>(true);
+    const [isDragging, setIsDragging] = useState<boolean>(false);
+    const [dragX, setDragX] = useState<number>(0);
 
-    const stepImage = (delta: number) => {
-        setSelectedImageIndex((index) => (index + delta + productImages.length) % productImages.length);
+    const imageCount = productImages.length;
+    const selectedImageIndex = imageCount > 0 ? ((trackIndex - 1) % imageCount + imageCount) % imageCount : 0;
+
+    const slides = useMemo(() => {
+        if (imageCount < 2) return productImages;
+        return [productImages[imageCount - 1], ...productImages, productImages[0]];
+    }, [productImages, imageCount]);
+
+    const clearSettleTimer = () => {
+        if (settleTimer.current !== null) {
+            window.clearTimeout(settleTimer.current);
+            settleTimer.current = null;
+        }
     };
 
+    // Once the strip has slid onto a clone, jump silently to the real photo it
+    // mirrors so the loop can keep going in that direction.
+    const armSettle = (index: number) => {
+        clearSettleTimer();
+        if (index === 0 || index === imageCount + 1) {
+            settleTimer.current = window.setTimeout(() => {
+                settleTimer.current = null;
+                setAnimateSlide(false);
+                setTrackIndex(index === 0 ? imageCount : 1);
+            }, SLIDE_MS + 20);
+        }
+    };
+
+    const goToIndex = (index: number) => {
+        if (imageCount < 2) return;
+        clearSettleTimer();
+        const clamped = Math.max(0, Math.min(imageCount + 1, index));
+        setAnimateSlide(true);
+        setTrackIndex(clamped);
+        armSettle(clamped);
+    };
+
+    const stepImage = (delta: number) => {
+        if (imageCount < 2) return;
+        // A parked clone shows the same picture as its real twin; step from there.
+        let current = trackIndex;
+        if (current === 0) current = imageCount;
+        else if (current === imageCount + 1) current = 1;
+        goToIndex(current + delta);
+    };
+
+    const selectImage = (index: number) => {
+        if (imageCount < 2) return;
+        clearSettleTimer();
+        if (trackIndex === 0 || trackIndex === imageCount + 1) {
+            // Snap off the clone first, then animate to the chosen photo.
+            const real = trackIndex === 0 ? imageCount : 1;
+            setAnimateSlide(false);
+            setTrackIndex(real);
+            window.requestAnimationFrame(() => {
+                window.requestAnimationFrame(() => goToIndex(index + 1));
+            });
+            return;
+        }
+        setAnimateSlide(true);
+        setTrackIndex(index + 1);
+    };
+
+    // Re-arm the transition after a silent jump (two frames so it paints first).
+    useEffect(() => {
+        if (animateSlide) return;
+        let second = 0;
+        const first = window.requestAnimationFrame(() => {
+            second = window.requestAnimationFrame(() => setAnimateSlide(true));
+        });
+        return () => {
+            window.cancelAnimationFrame(first);
+            window.cancelAnimationFrame(second);
+        };
+    }, [animateSlide]);
+
+    useEffect(() => {
+        clearSettleTimer();
+        dragState.current = null;
+        setTrackIndex(1);
+        setDragX(0);
+        setIsDragging(false);
+        setAnimateSlide(true);
+    }, [productId]);
+
+    useEffect(() => () => clearSettleTimer(), []);
+
+    const isTransitioning = animateSlide && !isDragging;
+
     const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-        if (productImages.length < 2) return;
+        if (imageCount < 2) return;
         if (event.pointerType === 'mouse' && event.button !== 0) return;
-        // The arrow buttons sit inside the frame; a tap there is a click, not a drag.
+        // The arrow buttons sit inside the stage; a tap there is a click, not a drag.
         if ((event.target as HTMLElement).closest('button')) return;
         dragState.current = {
             pointerId: event.pointerId,
@@ -114,10 +204,13 @@ const ProductDetailPage: React.FC = () => {
             } catch {
                 /* ignore */
             }
+            clearSettleTimer();
+            setIsDragging(true);
         }
 
         if (drag.axis !== 'x') return;
-        setDragX(dx);
+        const width = stageRef.current?.clientWidth ?? window.innerWidth;
+        setDragX(Math.max(-width, Math.min(width, dx)));
     };
 
     const endDrag = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -126,9 +219,13 @@ const ProductDetailPage: React.FC = () => {
 
         const dx = event.clientX - drag.startX;
         dragState.current = null;
+        const width = stageRef.current?.clientWidth ?? 360;
+        const threshold = Math.min(80, Math.max(36, width * 0.15));
+
+        setIsDragging(false);
         setDragX(0);
 
-        if (drag.axis === 'x' && Math.abs(dx) > SWIPE_THRESHOLD) {
+        if (drag.axis === 'x' && Math.abs(dx) > threshold) {
             stepImage(dx < 0 ? 1 : -1);
         }
     };
@@ -233,6 +330,7 @@ const ProductDetailPage: React.FC = () => {
                     <div className="lg:col-span-7">
                         <div className="lg:sticky lg:top-[96px]">
                             <div
+                                ref={stageRef}
                                 className="relative aspect-[4/5] overflow-hidden bg-[#efece5] select-none"
                                 style={{ touchAction: 'pan-y' }}
                                 onPointerDown={handlePointerDown}
@@ -242,20 +340,27 @@ const ProductDetailPage: React.FC = () => {
                             >
                                 {hasImages ? (
                                     <div
-                                        className={`h-full w-full ${dragX === 0 ? 'transition-transform duration-300 ease-out' : ''}`}
-                                        style={{ transform: `translate3d(${dragX}px, 0, 0)` }}
+                                        className={`flex h-full w-full will-change-transform ${
+                                            isTransitioning
+                                                ? 'transition-transform duration-[420ms] ease-[cubic-bezier(0.22,0.61,0.36,1)]'
+                                                : ''
+                                        }`}
+                                        style={{ transform: `translate3d(calc(${-trackIndex * 100}% + ${dragX}px), 0, 0)` }}
                                     >
-                                        <OptimizedImage
-                                            src={productImages[selectedImageIndex]}
-                                            fallback={productImages.length > 1 ? productImages[1] : null}
-                                            alt={product.name}
-                                            objectFit="cover"
-                                            containerClassName="h-full w-full"
-                                            className="h-full w-full"
-                                            priority={true}
-                                            loading="eager"
-                                            draggable={false}
-                                        />
+                                        {slides.map((image, i) => (
+                                            <div key={`${i}-${image}`} className="h-full w-full shrink-0">
+                                                <OptimizedImage
+                                                    src={image}
+                                                    alt={product.name}
+                                                    objectFit="cover"
+                                                    containerClassName="h-full w-full"
+                                                    className="h-full w-full"
+                                                    priority={i === trackIndex}
+                                                    loading="eager"
+                                                    draggable={false}
+                                                />
+                                            </div>
+                                        ))}
                                     </div>
                                 ) : (
                                     <div className="flex h-full w-full items-center justify-center">
@@ -298,7 +403,7 @@ const ProductDetailPage: React.FC = () => {
                                             role="tab"
                                             aria-selected={i === selectedImageIndex}
                                             aria-label={`Photograph ${i + 1}`}
-                                            onClick={() => setSelectedImageIndex(i)}
+                                            onClick={() => selectImage(i)}
                                             className={`relative h-20 w-16 flex-none snap-start overflow-hidden border transition-colors duration-300 ${
                                                 i === selectedImageIndex ? 'border-[#0d3542]' : 'border-transparent opacity-65 hover:opacity-100'
                                             }`}
