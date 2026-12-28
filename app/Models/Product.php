@@ -76,6 +76,30 @@ class Product extends Model
                 }
             }
         });
+
+        // Storefront product lists are cached for an hour (ProductService).
+        // Clearing on every save/delete means console or tinker edits can no
+        // longer leave the site serving a stale catalogue whose image URLs
+        // were already replaced (broken pictures).
+        static::saved(fn () => static::clearProductListCache());
+        static::deleted(fn () => static::clearProductListCache());
+    }
+
+    /**
+     * Flush the storefront product caches (lists, featured, metadata).
+     * Mirrors ProductService::clearProductCache().
+     */
+    protected static function clearProductListCache(): void
+    {
+        if (\Illuminate\Support\Facades\Cache::supportsTags()) {
+            \Illuminate\Support\Facades\Cache::tags(['products'])->flush();
+        } else {
+            \Illuminate\Support\Facades\Cache::flush();
+        }
+
+        \Illuminate\Support\Facades\Cache::forget('featured_products');
+        \Illuminate\Support\Facades\Cache::forget('product_categories');
+        \Illuminate\Support\Facades\Cache::forget('product_collections');
     }
 
     /**
