@@ -173,6 +173,38 @@ const ProductDetailPage: React.FC = () => {
 
     useEffect(() => () => clearSettleTimer(), []);
 
+    // Desktop: horizontal two-finger swipe (trackpad) or tilt wheel walks the
+    // gallery. React's synthetic wheel listener is passive, so bind a
+    // non-passive one on the stage to keep the browser from hijacking it.
+    const wheelLock = useRef(0);
+    useEffect(() => {
+        const stage = stageRef.current;
+        if (!stage || imageCount < 2) return;
+
+        const onWheel = (event: WheelEvent) => {
+            if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return; // vertical wheel scrolls the page
+            event.preventDefault();
+            if (Math.abs(event.deltaX) < 12) return;
+            const now = Date.now();
+            if (now - wheelLock.current < 450) return; // one photo per gesture burst
+            wheelLock.current = now;
+            stepImage(event.deltaX > 0 ? 1 : -1);
+        };
+
+        stage.addEventListener('wheel', onWheel, { passive: false });
+        return () => stage.removeEventListener('wheel', onWheel);
+    }, [imageCount, trackIndex]);
+
+    const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+        if (event.key === 'ArrowLeft') {
+            event.preventDefault();
+            stepImage(-1);
+        } else if (event.key === 'ArrowRight') {
+            event.preventDefault();
+            stepImage(1);
+        }
+    };
+
     const isTransitioning = animateSlide && !isDragging;
 
     const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -331,12 +363,16 @@ const ProductDetailPage: React.FC = () => {
                         <div className="lg:sticky lg:top-[96px]">
                             <div
                                 ref={stageRef}
-                                className="relative aspect-[4/5] overflow-hidden bg-[#efece5] select-none"
+                                role="group"
+                                aria-label="Product photographs"
+                                tabIndex={0}
+                                className="relative aspect-[4/5] cursor-grab overflow-hidden bg-[#efece5] select-none active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0d3542]"
                                 style={{ touchAction: 'pan-y' }}
                                 onPointerDown={handlePointerDown}
                                 onPointerMove={handlePointerMove}
                                 onPointerUp={endDrag}
                                 onPointerCancel={endDrag}
+                                onKeyDown={handleKeyDown}
                             >
                                 {hasImages ? (
                                     <div
@@ -375,7 +411,7 @@ const ProductDetailPage: React.FC = () => {
                                             type="button"
                                             aria-label="Previous photograph"
                                             onClick={() => stepImage(-1)}
-                                            className="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center bg-[#faf8f3]/90 text-[#0d3542] transition-colors hover:bg-[#faf8f3]"
+                                            className="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center bg-[#faf8f3]/90 text-[#0d3542] transition-colors hover:bg-[#faf8f3]"
                                         >
                                             <span aria-hidden="true">←</span>
                                         </button>
@@ -383,7 +419,7 @@ const ProductDetailPage: React.FC = () => {
                                             type="button"
                                             aria-label="Next photograph"
                                             onClick={() => stepImage(1)}
-                                            className="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center bg-[#faf8f3]/90 text-[#0d3542] transition-colors hover:bg-[#faf8f3]"
+                                            className="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center bg-[#faf8f3]/90 text-[#0d3542] transition-colors hover:bg-[#faf8f3]"
                                         >
                                             <span aria-hidden="true">→</span>
                                         </button>
