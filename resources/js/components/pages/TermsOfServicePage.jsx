@@ -1,5 +1,4 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import PolicyLayout, { PolicySection, PolicyList, PolicyItem, PolicyNote } from '../layouts/PolicyLayout';
 
 const SECTIONS = [
@@ -8,7 +7,6 @@ const SECTIONS = [
     { id: 'copyright', title: 'Copyright' },
     { id: 'communications', title: 'Communications' },
     { id: 'law', title: 'Applicable law' },
-    { id: 'comments', title: 'Comments and reviews' },
     { id: 'licence', title: 'Licence and site access' },
 ];
 
@@ -29,11 +27,8 @@ const TermsOfServicePage = () => (
 
         <PolicySection id="privacy" title="Privacy">
             <p>
-                Before using this site, read our{' '}
-                <Link to="/privacy" className="text-[#0d3542] underline decoration-[#0d3542]/30 underline-offset-4 transition-colors hover:decoration-[#0d3542]">
-                    Privacy Policy
-                </Link>{' '}
-                to understand how we handle your data.
+                We only collect the information we need to run the shop and answer you, and we never sell it to
+                anyone.
             </p>
         </PolicySection>
 
@@ -56,13 +51,6 @@ const TermsOfServicePage = () => (
                 By visiting this website you agree that the laws of the Kingdom of Cambodia, without regard to
                 conflict of law principles, govern these terms and any dispute that may arise.
             </PolicyNote>
-        </PolicySection>
-
-        <PolicySection id="comments" title="Comments and reviews">
-            <p>
-                Visitors may post content as long as it is not obscene, illegal, defamatory, or an infringement of
-                intellectual property. We reserve the right to remove or edit such content.
-            </p>
         </PolicySection>
 
         <PolicySection id="licence" title="Licence and site access">

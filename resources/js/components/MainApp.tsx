@@ -110,9 +110,6 @@ const CustomizeGiftPage = lazyWithRetry(
 const FavoritesPage = lazyWithRetry(() => import('./pages/FavoritesPage.jsx'));
 import { isSafari } from '../helpers/browserUtils.js';
 
-const PrivacyPolicyPage = lazyWithRetry(
-    () => import('./pages/PrivacyPolicyPage.jsx')
-);
 const TermsOfServicePage = lazyWithRetry(
     () => import('./pages/TermsOfServicePage.jsx')
 );
@@ -377,14 +374,6 @@ const AnimatedRoutes: React.FC = () => {
                     element={
                         <Layout>
                             <Placeholder title="Shipping" />
-                        </Layout>
-                    }
-                />
-                <Route
-                    path="/privacy"
-                    element={
-                        <Layout>
-                            <PrivacyPolicyPage />
                         </Layout>
                     }
                 />

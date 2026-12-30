@@ -96,7 +96,6 @@ const Footer = () => {
           </span>
 
           <div className="flex flex-wrap gap-[22px]">
-            <Link to="/privacy" className="transition-colors hover:text-white">Privacy</Link>
             <Link to="/terms" className="transition-colors hover:text-white">Terms</Link>
             <Link to="/returns" className="transition-colors hover:text-white">Returns</Link>
             <Link to="/returns" className="transition-colors hover:text-white">Shipping</Link>
